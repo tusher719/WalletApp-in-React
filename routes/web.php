@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Wallet\CategoryController;
+use App\Http\Controllers\WalletsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -15,6 +16,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::resource('walletcat', CategoryController::class)->middleware('auth');
+
+Route::get('/wallets', [WalletsController::class, 'Wallets'])->name('wallets');
 
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
