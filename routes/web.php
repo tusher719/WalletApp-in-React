@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\WalletCategory;
+use App\Http\Controllers\Wallet\CategoryController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -14,7 +14,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('dashboard');
 });
 
-
+Route::resource('walletcat', CategoryController::class)->middleware('auth');
 
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';

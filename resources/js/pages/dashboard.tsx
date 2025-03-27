@@ -18,7 +18,7 @@ export default function Dashboard() {
                 <div className="grid auto-rows-min gap-4 md:grid-cols-3">
                     <div className="border-sidebar-border/70 dark:border-sidebar-border relative aspect-video overflow-hidden rounded-xl border">
                         <Link
-                            href="/posts"
+                            href="/walletcat"
                             className="absolute inset-0 flex h-full w-full items-center justify-center bg-neutral-900/20 text-neutral-900/20 dark:bg-neutral-100/20 dark:text-neutral-100/20"
                         >
                             Posts
