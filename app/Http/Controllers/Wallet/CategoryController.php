@@ -30,7 +30,8 @@ class CategoryController extends Controller
 
         $category = new WalletCat();
         $category->name = $validated['name'];
-        $category->category_slug = Str::slug($validated['name']);
+        $category->category_slug = Str::slug($validated['name']) . '-' . uniqid();
+        // Str::slug($subCat->name) . '-' . uniqid();
         $category->category_nature = $validated['category_nature'];
         $category->category_icon = $validated['category_icon'] ?? null;
         $category->color = $validated['color'] ?? null;
@@ -53,7 +54,7 @@ class CategoryController extends Controller
         ]);
 
         $category->name = $validated['name'];
-        $category->category_slug = Str::slug($validated['name']);
+        $category->category_slug = Str::slug($validated['name']) . '-' . uniqid();
         $category->category_nature = $validated['category_nature'];
         $category->category_icon = $validated['category_icon'] ?? null;
         $category->color = $validated['color'] ?? null;

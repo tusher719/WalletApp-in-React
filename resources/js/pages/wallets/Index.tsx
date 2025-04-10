@@ -62,7 +62,7 @@ export default function Walletcat({ categories }: { categories: Category[] }) {
                 {/* Create Modal Toggle Button */}
                 <button
                     onClick={() => setIsCreateModalOpen(true)}
-                    className="rounded-lg bg-blue-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 focus:outline-none dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                    className="rounded-lg bg-blue-700 px-5 py-2.5 text-center text-sm font-medium text-white shadow-md shadow-blue-500/50 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 focus:outline-none dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
                     type="button"
                 >
                     <Plus /> Create Category
@@ -175,13 +175,18 @@ export default function Walletcat({ categories }: { categories: Category[] }) {
                     </div>
                 )}
 
+                <br />
+                <p className="mt-8 inline-block rounded-sm border-l-4 border-indigo-200 border-r-indigo-500 bg-blue-500/50 px-2 py-2 text-blue-600/50 italic dark:bg-green-700/20 dark:text-sky-400/50">
+                    Total Category: <span className="">{categories.length}</span>
+                </p>
+
                 {/* Table */}
                 <div className="mt-6 flex flex-col">
                     <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
                         <div className="inline-block min-w-full py-2 sm:px-6 lg:px-8">
                             <div className="overflow-hidden">
-                                <table className="text-surface min-w-full text-left text-sm font-light dark:text-white">
-                                    <thead className="border-b border-neutral-200 font-medium dark:border-white/10 dark:bg-neutral-500">
+                                <table className="text-surface min-w-full table-auto text-left text-sm font-light dark:bg-gray-800">
+                                    <thead className="border-b border-neutral-200 font-medium dark:border-white/10 dark:bg-gray-700">
                                         <tr>
                                             <th scope="col" className="px-6 py-4">
                                                 #
@@ -283,7 +288,7 @@ export default function Walletcat({ categories }: { categories: Category[] }) {
 
 const ShowModal = ({ category, onClose }: { category: Category; onClose: () => void }) => (
     <div>
-        <h3 className="mb-4 text-lg font-bold">Category Details</h3>
+        <h3 className="mb-4 border border-b-1 border-gray-600 text-lg font-bold">Category Details</h3>
         <p>
             <strong>Name:</strong> {category.name}
         </p>
