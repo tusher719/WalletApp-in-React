@@ -2,6 +2,10 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
+import CreateTag from './CreateTag';
+import EditTag from './EditTag';
+import ShowTag from './ShowTag';
+import TableTag from './TableTag';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Tags', href: '/wallettags' }];
 
@@ -17,10 +21,10 @@ interface Tag {
 }
 
 interface IndexProps {
-    categories: Tag[]; // Named 'categories' in the controller response
+    tags: Tag[]; // Named 'categories' in the controller response
 }
 
-export default function Index({ categories }: IndexProps) {
+export default function Index({ tags }: IndexProps) {
     const [modal, setModal] = useState<{
         isOpen: boolean;
         type: 'create' | 'show' | 'edit' | '';
@@ -44,6 +48,19 @@ export default function Index({ categories }: IndexProps) {
                         Add Tag
                     </button>
                 </div>
+
+                <TableTag
+                    tags={tags}
+                    onShow={(tag) => setModal({ isOpen: true, type: 'show', tag })}
+                    onEdit={(tag) => setModal({ isOpen: true, type: 'edit', tag })}
+                />
+                {modal.type === 'create' && <CreateTag isOpen={modal.isOpen} onClose={() => setModal({ isOpen: false, type: '' })} />}
+                {modal.type === 'show' && modal.tag && (
+                    <ShowTag isOpen={modal.isOpen} onClose={() => setModal({ isOpen: false, type: '', tag: null })} tag={modal.tag} />
+                )}
+                {modal.type === 'edit' && modal.tag && (
+                    <EditTag isOpen={modal.isOpen} onClose={() => setModal({ isOpen: false, type: '', tag: null })} tag={modal.tag} />
+                )}
             </div>
         </AppLayout>
     );

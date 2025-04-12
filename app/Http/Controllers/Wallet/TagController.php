@@ -35,7 +35,7 @@ class TagController extends Controller
         $tag->user_id = auth()->id();
         $tag->save();
 
-        return redirect()->route('wallets.tag.index')->with('success', 'Tag created successfully');
+        return redirect()->route('wallettags.index')->with('success', 'Tag created successfully');
     }
     // Update an existing category
     public function update(Request $request, $id)
@@ -55,7 +55,7 @@ class TagController extends Controller
         $tag->user_id = auth()->id();
         $tag->save();
 
-        return redirect()->route('wallets.tag.index')->with('success', 'Tag updated successfully');
+        return redirect()->route('wallettags.index')->with('success', 'Tag updated successfully');
     }
     // Delete an existing category
     public function destroy($id)
@@ -63,7 +63,7 @@ class TagController extends Controller
         $tag = Tag::findOrFail($id);
         $tag->delete();
 
-        return redirect()->route('wallets.tag.index')->with('success', 'Tag deleted successfully');
+        return redirect()->route('wallettags.index')->with('success', 'Tag deleted successfully');
     }
     // Restore a deleted category
     public function restore($id)
@@ -71,7 +71,7 @@ class TagController extends Controller
         $tag = Tag::withTrashed()->findOrFail($id);
         $tag->restore();
 
-        return redirect()->route('wallets.tag.index')->with('success', 'Tag restored successfully');
+        return redirect()->route('wallettags.index')->with('success', 'Tag restored successfully');
     }
     // Force delete a category
     public function forceDelete($id)
@@ -79,6 +79,6 @@ class TagController extends Controller
         $tag = Tag::withTrashed()->findOrFail($id);
         $tag->forceDelete();
 
-        return redirect()->route('wallets.tag.index')->with('success', 'Tag permanently deleted successfully');
+        return redirect()->route('wallettags.index')->with('success', 'Tag permanently deleted successfully');
     }
 }

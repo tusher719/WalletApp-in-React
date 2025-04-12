@@ -26,7 +26,7 @@ export default function EditTag({ isOpen, onClose, tag }: EditTagProps) {
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(`/wallets/tag/${tag.id}`, {
+        put(`/wallettags/${tag.id}`, {
             onSuccess: () => onClose(),
         });
     };
@@ -34,7 +34,7 @@ export default function EditTag({ isOpen, onClose, tag }: EditTagProps) {
     if (!isOpen) return null;
 
     return (
-        <div className="bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center bg-black" onClick={onClose}>
+        <div className="bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center" onClick={onClose}>
             <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg" onClick={(e) => e.stopPropagation()}>
                 <h3 className="text-xl font-semibold">Edit Tag</h3>
                 <form onSubmit={submit} className="mt-4 space-y-4">

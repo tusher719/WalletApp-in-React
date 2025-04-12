@@ -15,7 +15,7 @@ export default function CreateTag({ isOpen, onClose }: CreateTagProps) {
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/wallets/tag', {
+        post('/wallettags', {
             onSuccess: () => {
                 reset();
                 onClose();
@@ -26,8 +26,8 @@ export default function CreateTag({ isOpen, onClose }: CreateTagProps) {
     if (!isOpen) return null;
 
     return (
-        <div className="bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center bg-black" onClick={onClose}>
-            <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg" onClick={(e) => e.stopPropagation()}>
+        <div className="bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center" onClick={onClose}>
+            <div className="w-full max-w-md rounded-lg p-6 shadow-lg dark:bg-green-300/20" onClick={(e) => e.stopPropagation()}>
                 <h3 className="text-xl font-semibold">Create Tag</h3>
                 <form onSubmit={submit} className="mt-4 space-y-4">
                     <div>

@@ -31,6 +31,11 @@ const walletItems: NavItem[] = [
         href: '/walletsubcat',
         icon: FolderOpen,
     },
+    {
+        title: 'Tags',
+        href: '/wallettags',
+        icon: FolderOpen,
+    },
 ];
 
 const footerNavItems: NavItem[] = [

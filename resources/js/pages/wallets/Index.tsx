@@ -236,19 +236,19 @@ export default function Walletcat({ categories }: { categories: Category[] }) {
                                                 <td className="px-6 py-4 whitespace-nowrap">
                                                     <button
                                                         onClick={() => setModal({ isOpen: true, type: 'show', category: cat })}
-                                                        className="mr-2 cursor-pointer rounded bg-blue-500 px-4 py-2"
+                                                        className="mr-2 cursor-pointer rounded bg-blue-500 px-2 py-1 text-white hover:bg-blue-600"
                                                     >
                                                         View
                                                     </button>
                                                     <button
                                                         onClick={() => setModal({ isOpen: true, type: 'edit', category: cat })}
-                                                        className="mr-2 cursor-pointer rounded bg-yellow-500 px-4 py-2"
+                                                        className="mr-2 cursor-pointer rounded bg-yellow-500 px-2 py-1 text-white hover:bg-yellow-600"
                                                     >
                                                         Edit
                                                     </button>
                                                     <button
                                                         onClick={() => handleDelete(cat.id)}
-                                                        className="cursor-pointer rounded bg-red-500 px-4 py-2"
+                                                        className="cursor-pointer rounded bg-red-500 px-2 py-1 text-white hover:bg-red-600"
                                                     >
                                                         Delete
                                                     </button>
