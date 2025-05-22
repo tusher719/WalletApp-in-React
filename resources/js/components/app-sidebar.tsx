@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, FolderOpen, LayoutGrid, Wallet } from 'lucide-react';
+import { BookOpen, Folder, FolderOpen, LayoutGrid, Wallet, ArrowLeftRight, Tag, FolderTree, Palette } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -29,12 +29,22 @@ const walletItems: NavItem[] = [
     {
         title: 'Subcategory',
         href: '/walletsubcat',
-        icon: FolderOpen,
+        icon: FolderTree,
     },
     {
         title: 'Tags',
         href: '/wallettags',
-        icon: FolderOpen,
+        icon: Tag,
+    },
+    {
+        title: 'Transection',
+        href: '/wallettransactions',
+        icon: ArrowLeftRight,
+    },
+    {
+        title: 'Colors',
+        href: '/colors',
+        icon: Palette,
     },
 ];
 
