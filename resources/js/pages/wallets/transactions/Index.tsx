@@ -13,6 +13,13 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Transactions', href: '/wallettransactions' },
 ];
 
+interface Color {
+    id: number;
+    color_name?: string;
+    color_code: string;
+    color_slug?: string;
+    user: { id: number; name: string };
+}
 interface Transaction {
     id: number;
     name: string;
@@ -32,6 +39,7 @@ interface Transaction {
 
 interface IndexProps {
     transactions: Transaction[];
+    colors: Color[];
 }
 
 export default function Index({ transactions }: IndexProps) {

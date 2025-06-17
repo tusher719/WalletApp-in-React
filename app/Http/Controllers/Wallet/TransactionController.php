@@ -4,25 +4,25 @@ namespace App\Http\Controllers\Wallet;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
-use App\Models\User;
+use App\Models\Color;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class TransactionController extends Controller
 {
     //
-    public function index()
+    public function TransactionIndex()
     {
-        $user = auth()->user();
-        return Inertia::render('wallets/transactions/Index', [
-            'transactions' => Transaction::where('user_id', $user->id)
-                ->with('user')
-                ->get(),
-        ]);
+        $user = Auth::user();
+        $colors = Color::where('user_id', $user->id)->get();
+        $transactions = Transaction::where('user_id', $user->id)->with('user')->get();
+
+        return Inertia::render('wallets/transactions/Index', compact('transactions', 'colors'));
     }
 
-    public function store(Request $request)
+    public function TransactionStore(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -33,25 +33,38 @@ class TransactionController extends Controller
             'note' => 'nullable|string',
             'icon' => 'nullable|string|max:255',
             'color' => 'nullable|string|max:255',
-            'status' => 'required|in:active,inactive',
         ]);
 
-        $transaction = Transaction::create([
-            'user_id' => auth()->id(),
-            'name' => $validated['name'],
-            'target_amount' => $validated['target_amount'] ?? null,
-            'saved_amount' => $validated['saved_amount'] ?? null,
-            'target_date' => $validated['target_date'] ?? null,
-            'current_date' => $validated['current_date'] ?? null,
-            'note' => $validated['note'] ?? null,
-            'icon' => $validated['icon'] ?? null,
-            'color' => $validated['color'] ?? null,
-            'status' => $validated['status'],
-            'slug' => Str::slug($validated['name']) . '-' . uniqid(),
-        ]);
+        $transaction = new Transaction();
+        $transaction->user_id = auth()->id();
+        $transaction->name = $validated['name'];
+        $transaction->target_amount = $validated['target_amount'] ?? null;
+        $transaction->saved_amount = $validated['saved_amount'] ?? null;
+        $transaction->target_date = $validated['target_date'] ?? null;
+        $transaction->current_date = $validated['current_date'] ?? null;
+        $transaction->note = $validated['note'] ?? null;
+        $transaction->icon = $validated['icon'] ?? null;
+        $transaction->color = $validated['color'] ?? null;
+        $transaction->slug = Str::slug($validated['name']) . '-' . uniqid();
+        // Save the transaction
+        $transaction->save();
+
+        // $transaction = Transaction::create([
+        //     'user_id' => auth()->id(),
+        //     'name' => $validated['name'],
+        //     'target_amount' => $validated['target_amount'] ?? null,
+        //     'saved_amount' => $validated['saved_amount'] ?? null,
+        //     'target_date' => $validated['target_date'] ?? null,
+        //     'current_date' => $validated['current_date'] ?? null,
+        //     'note' => $validated['note'] ?? null,
+        //     'icon' => $validated['icon'] ?? null,
+        //     'color' => $validated['color'] ?? null,
+        //     'status' => $validated['status'],
+        //     'slug' => Str::slug($validated['name']) . '-' . uniqid(),
+        // ]);
 
         // Return the updated transactions list
-        return redirect()->route('wallettransactions.index')->with([
+        return redirect()->route('transactions.index')->with([
             'success' => 'Transaction created successfully',
             'transactions' => Transaction::where('user_id', auth()->id())->with('user')->get(),
         ]);
@@ -101,22 +114,30 @@ class TransactionController extends Controller
         $transaction->status = $validated['status'];
         $transaction->save();
 
-        return redirect()->route('wallettransactions.index')->with([
+        return redirect()->route('transactions.index')->with([
             'success' => 'Transaction updated successfully',
             'transactions' => Transaction::where('user_id', auth()->id())->with('user')->get(),
         ]);
     }
 
 
-    public function destroy(Transaction $transaction)
-    {
-        $this->authorize('delete', $transaction);
-        $transaction->delete(); // Soft delete
+    // public function destroy(Transaction $transaction)
+    // {
+    //     $this->authorize('delete', $transaction);
+    //     $transaction->delete(); // Soft delete
 
-        return redirect()->route('wallettransactions.index')->with([
-            'success' => 'Transaction deleted successfully',
-            'transactions' => Transaction::where('user_id', auth()->id())->with('user')->get(),
-        ]);
+    //     return redirect()->route('wallettransactions.index')->with([
+    //         'success' => 'Transaction deleted successfully',
+    //         'transactions' => Transaction::where('user_id', auth()->id())->with('user')->get(),
+    //     ]);
+    // }
+
+    public function destroy($id)
+    {
+        $tag = Transaction::findOrFail($id);
+        $tag->delete();
+
+        return redirect()->route('transactions.index')->with('success', 'Transaction deleted successfully');
     }
 
     public function markDeleted(Transaction $transaction)

@@ -38,12 +38,12 @@ const walletItems: NavItem[] = [
     },
     {
         title: 'Transection',
-        href: '/wallettransactions',
+        href: '/transactions',
         icon: ArrowLeftRight,
     },
     {
         title: 'Colors',
-        href: '/colors',
+        href: '/colors/all',
         icon: Palette,
     },
 ];

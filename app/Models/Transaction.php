@@ -19,10 +19,17 @@ class Transaction extends Model
         'icon',
         'color',
         'status',
+        'colors_id',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function colors()
+    {
+        // return $this->belongsToMany(Color::class);
+        return $this->belongsTo(Color::class, 'colors_id');
     }
 }

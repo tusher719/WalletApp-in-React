@@ -1,5 +1,6 @@
 // resources/js/Pages/wallets/colors/TableColor.tsx
 import { Inertia } from '@inertiajs/inertia';
+import { Palette } from 'lucide-react';
 
 interface Color {
     id: number;
@@ -27,9 +28,19 @@ export default function TableColor({ Colors, onShow, onEdit }: TableColorProps) 
             <div className="overflow-x-auto sm:rounded-lg">
                 <div className="inline-block min-w-full py-2 sm:px-6 lg:px-8">
                     <div className="overflow-hidden">
-                        <p className="mb-4 inline-block rounded-sm border-l-4 border-indigo-200 border-r-indigo-500 bg-blue-500/50 px-2 py-2 text-blue-600/50 italic dark:bg-green-700/20 dark:text-sky-400/50">
+                        {/* <p className="mb-4 inline-block rounded-sm border-l-4 border-indigo-200 border-r-indigo-500 bg-blue-500/50 px-2 py-2 text-blue-600/50 italic dark:bg-green-700/20 dark:text-sky-400/50">
                             Total Colors: <span className="">{Colors.length}</span>
-                        </p>
+                        </p> */}
+
+                        <button
+                            type="button"
+                            className="relative mt-3 mb-4 inline-flex items-center rounded-lg bg-blue-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 focus:outline-none dark:bg-blue-600/20 border-l-4 border-blue-700 border-r-indigo-500 dark:hover:bg-blue-700 dark:focus:bg-blue-700">
+                            <Palette className="mr-2 h-5 w-5" />
+                            Colors
+                            <div className="absolute -end-2 -top-2 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 text-xs font-bold text-white dark:border-gray-900">
+                                {Colors.length}
+                            </div>
+                        </button>
 
                         <div className="relative overflow-x-auto sm:rounded-lg">
                             <div className="bg-white px-2 py-2 pb-4 dark:bg-gray-900">
