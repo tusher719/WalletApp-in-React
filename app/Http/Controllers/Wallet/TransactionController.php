@@ -15,15 +15,17 @@ class TransactionController extends Controller
     //
     public function TransactionIndex()
     {
-        $user = Auth::user();
-        $colors = Color::where('user_id', $user->id)->get();
-        $transactions = Transaction::where('user_id', $user->id)->with('user')->get();
 
-        return Inertia::render('wallets/transactions/Index', compact('transactions', 'colors'));
+        $user = Auth::user();
+        return Inertia::render('wallets/transactions/Index', [
+            'transactions' => Transaction::where('user_id', $user->id)->with('user')->get(),
+            'colors' => Color::where('user_id', $user->id)->get(),
+        ]);
     }
 
     public function TransactionStore(Request $request)
     {
+        // dd($request->all());
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'target_amount' => 'nullable|string|max:255',
@@ -32,6 +34,7 @@ class TransactionController extends Controller
             'current_date' => 'nullable|date',
             'note' => 'nullable|string',
             'icon' => 'nullable|string|max:255',
+            'colors_id' => 'nullable|exists:colors,id',
             'color' => 'nullable|string|max:255',
         ]);
 
@@ -44,6 +47,7 @@ class TransactionController extends Controller
         $transaction->current_date = $validated['current_date'] ?? null;
         $transaction->note = $validated['note'] ?? null;
         $transaction->icon = $validated['icon'] ?? null;
+        $transaction->colors_id = $validated['colors_id'] ?? null;
         $transaction->color = $validated['color'] ?? null;
         $transaction->slug = Str::slug($validated['name']) . '-' . uniqid();
         // Save the transaction

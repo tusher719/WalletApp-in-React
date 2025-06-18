@@ -29,7 +29,7 @@ class Transaction extends Model
 
     public function colors()
     {
-        // return $this->belongsToMany(Color::class);
-        return $this->belongsTo(Color::class, 'colors_id');
+        return $this->belongsToMany(Color::class);
     }
+
 }
