@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, FolderOpen, LayoutGrid, Wallet, ArrowLeftRight, Tag, FolderTree, Palette } from 'lucide-react';
+import { BookOpen, Folder, FolderOpen, LayoutGrid, Wallet, ArrowLeftRight, Tag, FolderTree, Palette, ClipboardList } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -48,6 +48,19 @@ const walletItems: NavItem[] = [
     },
 ];
 
+const taskItems: NavItem[] = [
+    {
+        title: 'Task List',
+        href: '/tasklists',
+        icon: ClipboardList,
+    },
+    {
+        title: 'Tasks',
+        href: '/tasks',
+        icon: LayoutGrid,
+    }
+];
+
 const footerNavItems: NavItem[] = [
     {
         title: 'Repository',
@@ -79,6 +92,7 @@ export function AppSidebar() {
             <SidebarContent>
                 <NavMain items={mainNavItems} />
                 <NavMain items={walletItems} title="Wallets" />
+                <NavMain items={taskItems} title="Todos" />
             </SidebarContent>
 
             <SidebarFooter>

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\Wallet\CategoryController;
 use App\Http\Controllers\Wallet\ColorController;
 use App\Http\Controllers\Wallet\SubCatController;
@@ -43,6 +45,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/transactions/{id}/update', [TransactionController::class, 'TransactionUpdate'])->name('transactions.update');
     Route::get('/transactions/{id}', [TransactionController::class, 'TransactionShow'])->name('transactions.show');
     Route::delete('/transactions/{id}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
+
+
+    // Task & List Routes
+    Route::get('/tasklists', [TaskListController::class, 'index'])->name('tasklists.index');
+    Route::post('/tasklists/store', [TaskListController::class, 'store'])->name('tasklists.store');
+    Route::get('/tasklists/{id}/edit', [TaskListController::class, 'edit'])->name('tasklists.edit');
+    Route::put('/tasklists/{id}/update', [TaskListController::class, 'update'])->name('tasklists.update');
+    Route::get('/tasklists/{id}', [TaskListController::class, 'show'])->name('tasklists.show');
+    Route::delete('/tasklists/{id}', [TaskListController::class, 'destroy'])->name('tasklists.destroy');
+
+    // Task Routes
+    Route::get('/tasks', [TaskController::class, 'TasksIndex'])->name('tasks.index');
+    Route::post('/tasks/store', [TaskController::class, 'TasksStore'])->name('tasks.store');
+    Route::get('/tasks/{id}/edit', [TaskController::class, 'TasksEdit'])->name('tasks.edit');
+    Route::put('/tasks/{id}/update', [TaskController::class, 'TasksUpdate'])->name('tasks.update');
+    Route::get('/tasks/{id}', [TaskController::class, 'TasksShow'])->name('tasks.show');
+    Route::delete('/tasks/{id}', [TaskController::class, 'TasksDestroy'])->name('tasks.destroy');
 });
 
 
