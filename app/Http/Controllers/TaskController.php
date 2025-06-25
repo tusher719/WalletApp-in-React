@@ -36,9 +36,14 @@ class TaskController extends Controller
         }
 
         $tasks = $query->paginate(10);
+        // Fix: Calculate taskCount correctly as an integer
+        $taskCount = Task::whereHas('taskList', function ($query) {
+            $query->where('user_id', auth()->id());
+        })->paginate(10);
         $lists = TaskList::where('user_id', auth()->id())->get();
         return Inertia::render('Task & List/Tasks/Index', [
             'tasks' => TaskResource::collection($tasks),
+            'taskCount' => $taskCount, // Send the actual count
             'lists' => $lists,
             'filters' => [
                 'search' => request('search', ''),

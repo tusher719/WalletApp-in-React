@@ -15,6 +15,7 @@ class TaskListController extends Controller
     {
         $lists = TaskList::where('user_id', auth()->id())
             ->with('tasks')
+            ->withCount('tasks')
             ->get();
 
         return Inertia::render('Task & List/Lists/Index', [

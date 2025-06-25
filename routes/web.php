@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\Wallet\CategoryController;
@@ -19,6 +20,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
+
+    // Dashboard Route
+    // Route::get('dashboard', [DashboardController::class, 'dashboardIndex'])->name('dashboard');
 
 
     Route::resource('walletcat', CategoryController::class)->middleware('auth');

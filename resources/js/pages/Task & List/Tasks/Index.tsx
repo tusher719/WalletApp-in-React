@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Calendar, CheckCircle, ChevronLeft, ChevronRight, List, Loader, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Calendar, CheckCircle, ChevronLeft, ChevronRight, Cross, Grid, Layout, LayoutList, List, ListCheck, ListChecks, Loader, MoveRight, OctagonX, Pencil, Plus, Search, Trash2, Variable } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 
@@ -49,9 +49,22 @@ interface Props {
         last_page: number;
         per_page: number;
         total: number;
+        // taskCount: number;
+        // completedCount: number;
+        // pendingCount: number;
         from: number;
         to: number;
     };
+    taskCount: {
+        data: Task[];
+        current_page: number;
+        last_page: number;
+        per_page: number;
+        total: number;
+        is_completed: true | false;
+        from: number;
+        to: number;
+    }; // Fix: Use singular taskCount
     lists: List[];
     filters: {
         search: string;
@@ -70,12 +83,12 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function TasksIndex({ tasks, lists, filters, flash }: Props) {
+export default function TasksIndex({ tasks, taskCount, lists, filters, flash }: Props) {
     const [isOpen, setIsOpen] = useState(false);
     const [editingTask, setEditingTask] = useState<Task | null>(null);
     const [searchTerm, setSearchTerm] = useState(filters.search);
     const [completionFilter, setCompletionFilter] = useState<'all' | 'completed' | 'pending'>(
-        filters.filter === 'completed' || filters.filter === 'pending' ? filters.filter : 'all'
+        filters.filter === 'completed' || filters.filter === 'pending' ? filters.filter : 'all',
     );
 
     useEffect(() => {
@@ -214,13 +227,50 @@ export default function TasksIndex({ tasks, lists, filters, flash }: Props) {
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-3xl font-bold tracking-tight">Tasks</h1>
-                        <h3 className="text-muted-foreground">
-                            Total Tasks: <span className="">{tasks.total}</span>
-                        </h3>
-                        <h3 className="text-muted-foreground">
-                        Total Lists: <span className=" text-blue-400">{lists.length}</span>
-                        </h3>
-                        <p className="text-muted-foreground mt-1">Manage your tasks and stay organized</p>
+
+                        <div className="mb-2 grid grid-cols-4 gap-3 mt-2 ">
+
+                            <dl className="flex h-[60px] w-[230px] d-flex items-center py-1 rounded-lg px-3 bg-yellow-50 dark:bg-yellow-600">
+                                <dt className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow-600 text-sm font-medium text-yellow-600 dark:bg-white dark:text-yellow-600">
+                                    <ListChecks className="h-4 w-4" />
+                                </dt>
+                                <div className='flex flex-col ml-3'>
+                                    <dt className="text-2xl font-medium text-text-white dark:text-white ml-3 mt-0">{lists.length}</dt>
+                                    <dd className="text-sm font-medium text-text-white dark:text-white ml-3">Total Tasks Lists</dd>
+                                </div>
+                            </dl>
+                            <dl className="flex h-[60px] w-[230px] d-flex items-center py-1 rounded-lg px-3 bg-yellow-50 dark:bg-blue-600">
+                                <dt className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow-600 text-sm font-medium text-yellow-600 dark:bg-white dark:text-yellow-600">
+                                    <LayoutList className="h-4 w-4" />
+                                </dt>
+                                <div  className="flex flex-col ml-3">
+                                    <dt className="text-2xl font-medium text-text-white dark:text-text-white">{taskCount.total}</dt>
+                                    <dd className="text-sm font-medium text-text-white dark:text-text-white">Total Tasks</dd>
+                                </div>
+                            </dl>
+                            <dl className="flex h-[60px] w-[230px] d-flex items-center py-1 rounded-lg px-3 bg-yellow-50 dark:bg-green-600">
+                                <dt className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-sm font-medium text-green-600 dark:bg-white dark:text-green-300">
+                                    <CheckCircle className="h-4 w-4" />
+                                </dt>
+                                <div  className="flex flex-col ml-3">
+                                    <dt className="text-2xl font-medium text-white dark:text-white">
+                                        {taskCount.data ? taskCount.data.filter((task) => task.is_completed).length : 'N/A'}
+                                    </dt>
+                                    <dd className="text-sm font-medium text-white dark:text-white">Total Completed</dd>
+                                </div>
+                            </dl>
+                            <dl className="flex h-[60px] w-[230px] d-flex items-center py-1 rounded-lg px-3 bg-yellow-50 dark:bg-red-600">
+                                <dt className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-sm font-medium text-red-600 dark:bg-white dark:text-red-300">
+                                    <OctagonX className="h-4 w-4" />
+                                </dt>
+                                <div  className="flex flex-col ml-3">
+                                    <dt className="text-2xl font-medium text-white dark:text-white">
+                                        {taskCount.data ? taskCount.data.filter((task) => !task.is_completed).length : 'N/A'}
+                                        </dt>
+                                    <dd className="text-sm font-medium text-white dark:text-white">Total Pending</dd>
+                                </div>
+                            </dl>
+                        </div>
                     </div>
                     <Dialog open={isOpen} onOpenChange={setIsOpen}>
                         <DialogTrigger>
@@ -351,43 +401,43 @@ export default function TasksIndex({ tasks, lists, filters, flash }: Props) {
                                                 <span className="text-muted-foreground">No due date</span>
                                             )}
 
-                                            {task.due_date && (() => {
-                                                const today = new Date();
-                                                const due = new Date(task.due_date as string);
-                                                // Zero out the time for accurate day difference
-                                                today.setHours(0, 0, 0, 0);
-                                                due.setHours(0, 0, 0, 0);
-                                                const diffTime = due.getTime() - today.getTime();
-                                                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                                                if (diffDays > 0) {
-                                                    return (
-                                                        <span className="ml-6 text-xs text-green-600">
-                                                            {diffDays} day{diffDays !== 1 ? 's' : ''} left
-                                                        </span>
-                                                    );
-                                                } else if (diffDays === 0) {
-                                                    // If the task is completed, show green, else yellow for due today
-                                                    if (task.is_completed) {
+                                            {task.due_date &&
+                                                (() => {
+                                                    const today = new Date();
+                                                    const due = new Date(task.due_date as string);
+                                                    // Zero out the time for accurate day difference
+                                                    today.setHours(0, 0, 0, 0);
+                                                    due.setHours(0, 0, 0, 0);
+                                                    const diffTime = due.getTime() - today.getTime();
+                                                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                                                    if (diffDays > 0) {
                                                         return (
                                                             <span className="ml-6 text-xs text-green-600">
-                                                                Done
+                                                                {diffDays} day{diffDays !== 1 ? 's' : ''} left
                                                             </span>
                                                         );
+                                                    } else if (diffDays === 0) {
+                                                        // If the task is completed, show green, else yellow for due today
+                                                        if (task.is_completed) {
+                                                            return <span className="ml-6 text-xs text-green-600">Done</span>;
+                                                        } else {
+                                                            return <span className="ml-6 text-xs text-yellow-600">Due today</span>;
+                                                        }
                                                     } else {
-                                                        return (
-                                                            <span className="ml-6 text-xs text-yellow-600">
-                                                                Due today
-                                                            </span>
-                                                        );
+                                                        if (task.is_completed) {
+                                                            return <span className="ml-6 text-xs text-green-600">
+                                                                {Math.abs(diffDays)} day{Math.abs(diffDays) !== 1 ? 's' : ''} completed
+                                                            </span>;
+                                                        } else {
+                                                            return (
+                                                                <span className="ml-6 text-xs text-red-600">
+                                                                    {Math.abs(diffDays)} day{Math.abs(diffDays) !== 1 ? 's' : ''} overdue
+                                                                </span>
+                                                            );
+                                                        }
                                                     }
-                                                } else {
-                                                    return (
-                                                        <span className="ml-6 text-xs text-red-600">
-                                                            {Math.abs(diffDays)} day{Math.abs(diffDays) !== 1 ? 's' : ''} overdue
-                                                        </span>
-                                                    );
-                                                }
-                                            })()}
+                                                })()
+                                            }
                                         </td>
                                         <td className="p-4 align-middle">
                                             {task.is_completed ? (
@@ -437,22 +487,22 @@ export default function TasksIndex({ tasks, lists, filters, flash }: Props) {
                 </div>
                 <div className="flex items-center justify-between px-2">
                     <div className="text-muted-foreground text-sm">
-                        Showing {tasks.from} to {tasks.to} of {tasks.total} results
+                        Showing {taskCount.from} to {taskCount.to} of {taskCount.total} results
                     </div>
                     <div className="flex items-center space-x-2">
                         <Button
                             variant="outline"
                             size="icon"
-                            onClick={() => handlePageChange(tasks.current_page - 1)}
-                            disabled={tasks.current_page === 1}
+                            onClick={() => handlePageChange(taskCount.current_page - 1)}
+                            disabled={taskCount.current_page === 1}
                         >
                             <ChevronLeft className="h-4 w-4" />
                         </Button>
                         <div className="flex items-center space-x-1">
-                            {Array.from({ length: tasks.last_page }, (_, i) => i + 1).map((page) => (
+                            {Array.from({ length: taskCount.last_page }, (_, i) => i + 1).map((page) => (
                                 <Button
                                     key={page}
-                                    variant={page === tasks.current_page ? 'default' : 'outline'}
+                                    variant={page === taskCount.current_page ? 'default' : 'outline'}
                                     size="icon"
                                     onClick={() => handlePageChange(page)}
                                 >
@@ -463,8 +513,8 @@ export default function TasksIndex({ tasks, lists, filters, flash }: Props) {
                         <Button
                             variant="outline"
                             size="icon"
-                            onClick={() => handlePageChange(tasks.current_page + 1)}
-                            disabled={tasks.current_page === tasks.last_page}
+                            onClick={() => handlePageChange(taskCount.current_page + 1)}
+                            disabled={taskCount.current_page === taskCount.last_page}
                         >
                             <ChevronRight className="h-4 w-4" />
                         </Button>
