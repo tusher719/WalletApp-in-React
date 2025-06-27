@@ -46,7 +46,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/transactions', [TransactionController::class, 'TransactionIndex'])->name('transactions.index');
     Route::post('/transactions/store', [TransactionController::class, 'TransactionStore'])->name('transactions.store');
     Route::get('/transactions/{id}/edit', [TransactionController::class, 'TransactionEdit'])->name('transactions.edit');
-    Route::post('/transactions/{id}/update', [TransactionController::class, 'TransactionUpdate'])->name('transactions.update');
+    Route::put('/transactions/{id}/update', [TransactionController::class, 'TransactionUpdate'])->name('transactions.update');
     Route::get('/transactions/{id}', [TransactionController::class, 'TransactionShow'])->name('transactions.show');
     Route::delete('/transactions/{id}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
 

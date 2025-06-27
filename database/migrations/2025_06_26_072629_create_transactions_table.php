@@ -22,10 +22,9 @@ return new class extends Migration
             $table->string('note')->nullable();
             $table->string('slug')->nullable();
             $table->string('icon')->nullable();
-            $table->string('color')->nullable();
+            $table->string('color_id')->nullable();
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
-            $table->softDeletes();
         });
     }
 

@@ -20,4 +20,14 @@ class WalletCat extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function walletSubCats()
+    {
+        return $this->hasMany(WalletSubCat::class, 'category_id');
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class, 'wallet_cat_id');
+    }
 }

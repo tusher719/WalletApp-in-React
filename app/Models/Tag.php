@@ -19,4 +19,9 @@ class Tag extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function transactions()
+    {
+        return $this->belongsToMany(Transaction::class, 'transaction_tag', 'tag_id', 'transaction_id');
+    }
 }

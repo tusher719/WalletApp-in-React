@@ -3,23 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Transaction extends Model
 {
-    //
     protected $fillable = [
-        'user_id',
         'name',
+        'icon',
+        'color_id',
+        'status',
         'target_amount',
         'saved_amount',
         'target_date',
         'current_date',
         'note',
-        'slug',
-        'icon',
-        'color',
-        'status',
-        'colors_id',
+        'user_id',
     ];
 
     public function user()
@@ -27,9 +25,8 @@ class Transaction extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function colors()
+    public function color(): BelongsTo
     {
-        return $this->belongsToMany(Color::class);
+        return $this->belongsTo(Color::class, 'color_id');
     }
-
 }
