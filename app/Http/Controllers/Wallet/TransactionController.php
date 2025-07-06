@@ -7,6 +7,7 @@ use App\Http\Resources\TransactionResource;
 use App\Http\Resources\TransactionResourceCollection;
 use App\Models\Transaction;
 use App\Models\Color;
+use App\Models\TransactionHistory;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
@@ -17,43 +18,43 @@ class TransactionController extends Controller
 {
     //
     public function TransactionIndex()
-    {
-        $user = Auth::user();
-        $query = Transaction::where('user_id', $user->id)
-            ->with(['color'])
-            ->orderBy('created_at', 'desc');
+{
+    $user = Auth::user();
+    $query = Transaction::where('user_id', $user->id)
+        ->with(['color', 'histories']) // Add 'histories' to with()
+        ->orderBy('created_at', 'desc');
 
-        if (request()->has('search')) {
-            $search = request('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                ->orWhere('note', 'like', "%{$search}%");
-            });
-        }
-
-        $filter = request('filter', 'all');
-        if ($filter === 'active') {
-            $query->where('status', 'active');
-        } elseif ($filter === 'inactive') {
-            $query->where('status', 'inactive');
-        }
-
-        $transactions = $query->paginate(10);
-        $colors = Color::where('user_id', $user->id)->orderBy('color_name', 'asc')->get();
-
-        return Inertia::render('wallets/transactions/Index', [
-            'transactions' => new TransactionResourceCollection($transactions),
-            'colors' => $colors,
-            'filters' => [
-                'search' => request('search', ''),
-                'filter' => request('filter', 'all'),
-            ],
-            'flash' => [
-                'success' => session('success'),
-                'error' => session('error')
-            ]
-        ]);
+    if (request()->has('search')) {
+        $search = request('search');
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%")
+            ->orWhere('note', 'like', "%{$search}%");
+        });
     }
+
+    $filter = request('filter', 'all');
+    if ($filter === 'active') {
+        $query->where('status', 'active');
+    } elseif ($filter === 'inactive') {
+        $query->where('status', 'inactive');
+    }
+
+    $transactions = $query->paginate(10);
+    $colors = Color::where('user_id', $user->id)->orderBy('color_name', 'asc')->get();
+
+    return Inertia::render('wallets/transactions/Index', [
+        'transactions' => new TransactionResourceCollection($transactions),
+        'colors' => $colors,
+        'filters' => [
+            'search' => request('search', ''),
+            'filter' => request('filter', 'all'),
+        ],
+        'flash' => [
+            'success' => session('success'),
+            'error' => session('error')
+        ]
+    ]);
+}
 
     public function TransactionStore(Request $request)
     {
@@ -122,6 +123,106 @@ class TransactionController extends Controller
     public function bulkDelete(Request $request)
     {
         //
+    }
+
+
+
+
+
+    // Display transaction history for a specific transaction
+    public function TransactionHistory($id)
+    {
+        $user = Auth::user();
+        $transaction = Transaction::where('user_id', $user->id)->findOrFail($id);
+        $histories = TransactionHistory::where('transaction_id', $id)
+            ->orderBy('date', 'desc')
+            ->get();
+
+        return Inertia::render('wallets/transactions/History', [
+            'transaction' => new TransactionResource($transaction),
+            'histories' => $histories->map(function ($history) {
+                return [
+                    'id' => $history->id,
+                    'transaction_id' => $history->transaction_id,
+                    'amount' => $history->amount,
+                    'payment_method' => $history->payment_method,
+                    'date' => $history->date ? $history->date->toDateString() : null,
+                    'attachment' => $history->attachment,
+                    'created_at' => $history->created_at->toDateTimeString(),
+                ];
+            }),
+            'flash' => [
+                'success' => session('success'),
+                'error' => session('error'),
+            ],
+        ]);
+    }
+
+    // Store a new transaction history entry
+    public function TransactionHistoryStore(Request $request)
+{
+    $validated = $request->validate([
+        'transaction_id' => 'required|exists:transactions,id',
+        'amount' => 'required|numeric|min:0',
+        'payment_method' => 'required|in:cash,bkash,Nagad,Rocket,Bank,other',
+        'date' => 'nullable|date',
+        'attachment' => 'nullable|file|mimes:jpg,png,pdf|max:2048',
+    ]);
+
+    if ($request->hasFile('attachment')) {
+        $validated['attachment'] = $request->file('attachment')->store('attachments', 'public');
+    }
+
+    $user = Auth::user();
+    $transaction = Transaction::where('user_id', $user->id)->findOrFail($validated['transaction_id']);
+    TransactionHistory::create($validated);
+
+    $totalSaved = TransactionHistory::where('transaction_id', $validated['transaction_id'])->sum('amount');
+    $transaction->update(['saved_amount' => $totalSaved]);
+
+    return redirect()->back()->with('success', 'Transaction history created successfully');
+}
+
+    // Update an existing transaction history entry
+    public function TransactionHistoryUpdate(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'amount' => 'required|numeric|min:0',
+            'payment_method' => 'required|in:cash,bkash,Nagad,Rocket,Bank,other',
+            'date' => 'nullable|date',
+            'attachment' => 'nullable|string|max:255',
+        ]);
+
+        $user = Auth::user();
+        $history = TransactionHistory::whereHas('transaction', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
+        })->findOrFail($id);
+
+        $history->update($validated);
+        $totalSaved = TransactionHistory::where('transaction_id', $history->transaction_id)->sum('amount');
+        $history->transaction->update(['saved_amount' => $totalSaved]);
+
+        return redirect()->back()->with('success', 'Transaction history updated successfully');
+    }
+
+    // Delete a transaction history entry
+    public function TransactionHistoryDestroy($id)
+    {
+        $user = Auth::user();
+        $history = TransactionHistory::whereHas('transaction', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
+        })->findOrFail($id);
+
+        $transactionId = $history->transaction_id;
+        $history->delete();
+
+        $totalSaved = TransactionHistory::where('transaction_id', $transactionId)->sum('amount');
+        $transaction = Transaction::find($transactionId);
+        if ($transaction) {
+            $transaction->update(['saved_amount' => $totalSaved]);
+        }
+
+        return redirect()->back()->with('success', 'Transaction history deleted successfully');
     }
 
 

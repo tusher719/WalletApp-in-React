@@ -7,11 +7,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class TransactionResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray($request)
     {
         return [
@@ -31,6 +26,17 @@ class TransactionResource extends JsonResource
                 'color_name' => $this->color->color_name,
                 'color_code' => $this->color->color_code,
             ] : null,
+            'histories' => $this->histories->map(function ($history) {
+                return [
+                    'id' => $history->id,
+                    'transaction_id' => $history->transaction_id,
+                    'amount' => $history->amount,
+                    'payment_method' => $history->payment_method,
+                    'date' => $history->date ? $history->date->toDateString() : null,
+                    'attachment' => $history->attachment,
+                    'created_at' => $history->created_at->toDateTimeString(),
+                ];
+            }),
         ];
     }
 }
