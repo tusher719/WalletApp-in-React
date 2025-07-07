@@ -13,6 +13,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 
 class TransactionController extends Controller
 {
@@ -187,16 +188,28 @@ class TransactionController extends Controller
     public function TransactionHistoryUpdate(Request $request, $id)
     {
         $validated = $request->validate([
+            'transaction_id' => 'required|exists:transactions,id',
             'amount' => 'required|numeric|min:0',
             'payment_method' => 'required|in:cash,bkash,Nagad,Rocket,Bank,other',
             'date' => 'nullable|date',
-            'attachment' => 'nullable|string|max:255',
+            'attachment' => 'nullable|file|mimes:jpg,png,pdf|max:2048',
         ]);
 
         $user = Auth::user();
         $history = TransactionHistory::whereHas('transaction', function ($query) use ($user) {
             $query->where('user_id', $user->id);
         })->findOrFail($id);
+
+        if ($request->hasFile('attachment')) {
+            // Delete old attachment if exists
+            if ($history->attachment) {
+                Storage::disk('public')->delete($history->attachment);
+            }
+            $validated['attachment'] = $request->file('attachment')->store('attachments', 'public');
+        } else {
+            // Preserve existing attachment
+            unset($validated['attachment']);
+        }
 
         $history->update($validated);
         $totalSaved = TransactionHistory::where('transaction_id', $history->transaction_id)->sum('amount');
@@ -205,7 +218,6 @@ class TransactionController extends Controller
         return redirect()->back()->with('success', 'Transaction history updated successfully');
     }
 
-    // Delete a transaction history entry
     public function TransactionHistoryDestroy($id)
     {
         $user = Auth::user();
@@ -214,6 +226,9 @@ class TransactionController extends Controller
         })->findOrFail($id);
 
         $transactionId = $history->transaction_id;
+        if ($history->attachment) {
+            Storage::disk('public')->delete($history->attachment);
+        }
         $history->delete();
 
         $totalSaved = TransactionHistory::where('transaction_id', $transactionId)->sum('amount');

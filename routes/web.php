@@ -51,8 +51,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/transactions/{id}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
     Route::get('/transactions/history/{id}', [TransactionController::class, 'TransactionHistory'])->name('transactions.history');
     Route::post('/transactions/history/store', [TransactionController::class, 'TransactionHistoryStore'])->name('transactions.history.store');
-    Route::put('/transactions/history/{id}/update', [TransactionController::class, 'TransactionHistoryUpdate'])->name('transactions.history.update');
+    Route::put('/transactions/history/{id}', [TransactionController::class, 'TransactionHistoryUpdate'])->name('transactions.history.update');
     Route::delete('/transactions/history/{id}', [TransactionController::class, 'TransactionHistoryDestroy'])->name('transactions.history.destroy');
+
 
 
     // Task & List Routes
