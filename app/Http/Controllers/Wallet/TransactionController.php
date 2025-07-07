@@ -19,43 +19,71 @@ class TransactionController extends Controller
 {
     //
     public function TransactionIndex()
-{
-    $user = Auth::user();
-    $query = Transaction::where('user_id', $user->id)
-        ->with(['color', 'histories']) // Add 'histories' to with()
-        ->orderBy('created_at', 'desc');
+    {
+        $user = Auth::user();
+        $query = Transaction::where('user_id', $user->id)
+            ->with(['color', 'histories'])
+            ->orderBy('created_at', 'desc');
 
-    if (request()->has('search')) {
-        $search = request('search');
-        $query->where(function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-            ->orWhere('note', 'like', "%{$search}%");
-        });
+        $dateFilter = request('date_filter', 'all');
+        if ($dateFilter === 'today') {
+            $query->whereDate('created_at', today());
+        } elseif ($dateFilter === 'yesterday') {
+            $query->whereDate('created_at', today()->subDay());
+        } elseif ($dateFilter === 'tomorrow') {
+            $query->whereDate('created_at', today()->addDay());
+        } elseif ($dateFilter === 'this_week') {
+            $query->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
+        } elseif ($dateFilter === 'last_week') {
+            $query->whereBetween('created_at', [now()->subWeek()->startOfWeek(), now()->subWeek()->endOfWeek()]);
+        } elseif ($dateFilter === 'this_month') {
+            $query->whereMonth('created_at', now()->month)
+                ->whereYear('created_at', now()->year);
+        } elseif ($dateFilter === 'last_month') {
+            $query->whereMonth('created_at', now()->subMonth()->month)
+                ->whereYear('created_at', now()->subMonth()->year);
+        } elseif ($dateFilter === 'this_year') {
+            $query->whereYear('created_at', now()->year);
+        } elseif ($dateFilter === 'last_year') {
+            $query->whereYear('created_at', now()->subYear()->year);
+        } elseif ($dateFilter === 'all') {
+            // No additional filter needed
+        } else {
+            return Redirect::back()->with('error', 'Invalid date filter provided.');
+        }
+
+        if (request()->has('search')) {
+            $search = request('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('note', 'like', "%{$search}%");
+            });
+        }
+
+        $filter = request('filter', 'all');
+        if ($filter === 'active') {
+            $query->where('status', 'active');
+        } elseif ($filter === 'inactive') {
+            $query->where('status', 'inactive');
+        }
+
+        $transactions = $query->paginate(10);
+        $colors = Color::where('user_id', $user->id)->orderBy('color_name', 'asc')->get();
+
+        return Inertia::render('wallets/transactions/Index', [
+            'dateFilter' => request('date_filter', 'all'),
+            'transactions' => new TransactionResourceCollection($transactions),
+            'colors' => $colors,
+            'filters' => [
+                'search' => request('search', ''),
+                'filter' => request('filter', 'all'),
+            ],
+            'flash' => [
+                'success' => session('success'),
+                'error' => session('error')
+            ]
+        ]);
     }
-
-    $filter = request('filter', 'all');
-    if ($filter === 'active') {
-        $query->where('status', 'active');
-    } elseif ($filter === 'inactive') {
-        $query->where('status', 'inactive');
-    }
-
-    $transactions = $query->paginate(10);
-    $colors = Color::where('user_id', $user->id)->orderBy('color_name', 'asc')->get();
-
-    return Inertia::render('wallets/transactions/Index', [
-        'transactions' => new TransactionResourceCollection($transactions),
-        'colors' => $colors,
-        'filters' => [
-            'search' => request('search', ''),
-            'filter' => request('filter', 'all'),
-        ],
-        'flash' => [
-            'success' => session('success'),
-            'error' => session('error')
-        ]
-    ]);
-}
 
     public function TransactionStore(Request $request)
     {

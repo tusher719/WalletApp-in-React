@@ -38,7 +38,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/colors/{id}', [ColorController::class, 'ColorShow'])->name('colors.show');
     Route::post('/colors/{id}/update', [ColorController::class, 'ColorUpdate'])->name('colors.update');
     Route::delete('/colors/{id}', [ColorController::class, 'destroy'])->name('colors.destroy');
-    Route::get('/colors/search', [ColorController::class, 'search'])->name('colors.search');
 
 
 

@@ -9,6 +9,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -94,6 +95,7 @@ interface Props {
     filters?: {
         search?: string;
         filter?: 'all' | 'active' | 'inactive';
+        dateFilter?: 'today' | 'yesterday' | 'tomorrow' | 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'all';
     };
     flash?: {
         success?: string | null;
@@ -109,23 +111,7 @@ const breadcrumbs = [
 ];
 
 export default function TransactionIndex({ transactions = {}, colors = [], filters = { search: '', filter: 'all' }, flash }: Props) {
-    const formatDate = (dateString: string | null | undefined): string => {
-        if (!dateString) {
-            return 'No date';
-        }
-        // The date from the backend is 'YYYY-MM-DD'.
-        // Appending 'T00:00:00Z' ensures it's parsed as UTC.
-        const date = new Date(`${dateString}T00:00:00Z`);
-        if (isNaN(date.getTime())) {
-            return 'Invalid Date';
-        }
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            timeZone: 'UTC', // Explicitly use UTC for formatting
-        });
-    };
+
     const [isOpen, setIsOpen] = useState(false);
     const [historyOpen, setHistoryOpen] = useState(false);
     const [showOpen, setShowOpen] = useState(false);
@@ -135,6 +121,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
     const [editingHistory, setEditingHistory] = useState<TransactionHistory | null>(null);
     const [searchTerm, setSearchTerm] = useState(filters.search || '');
     const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>(filters.filter || 'all');
+    const [dateFilter, setDateFilter] = useState<'today' | 'yesterday' | 'tomorrow' | 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'all'>(filters.dateFilter || 'all');
 
     const {
         data: transactionData,
@@ -257,8 +244,8 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
             status: transaction.status || 'active',
             target_amount: transaction.target_amount || '',
             saved_amount: transaction.saved_amount || '',
-            target_date: transaction.target_date || '',
-            current_date: transaction.current_date || '',
+            target_date: transaction.target_date ? transaction.target_date.substring(0, 10) : '',
+            current_date: transaction.current_date ? transaction.current_date.substring(0, 10) : '',
             note: transaction.note || '',
         });
         setIsOpen(true);
@@ -300,10 +287,11 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
     };
 
     const handleHistoryDelete = (history: TransactionHistory) => {
+        const transaction = transactions.data?.find((t) => t.id === history.transaction_id);
         Swal.fire({
             icon: 'warning',
             title: `Are you sure?`,
-            html: `<span style="font-size: 20px; font-weight: bold">Delete</span> <span style="font-size: 18px; color: red">History Entry (ID: ${history.id})?</span><br>Amount: ${history.amount}, Payment Method: ${history.payment_method}`,
+            html: `<span style="font-size: 20px; font-weight: bold">Delete</span> <span style="font-size: 18px; color: red">History Entry for "${transaction?.name ?? 'Unknown'}"?</span><br>Amount: ${history.amount}, Payment Method: ${history.payment_method}`,
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
@@ -341,7 +329,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
             transaction_id: history.transaction_id,
             amount: history.amount || '',
             payment_method: history.payment_method || 'cash',
-            date: history.date || '',
+            date: history.date ? history.date.substring(0, 10) : '',
             attachment: '',
         });
         setShowOpen(true);
@@ -400,34 +388,52 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
     };
 
     const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        router.get(
-            route('transactions.index'),
-            {
-                search: searchTerm,
-                filter: statusFilter,
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-            },
-        );
-    };
+    e.preventDefault();
+    router.get(
+        route('transactions.index'),
+        {
+            search: searchTerm,
+            filter: statusFilter,
+            date_filter: dateFilter,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        }
+    );
+};
 
-    const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
-        setStatusFilter(value);
-        router.get(
-            route('transactions.index'),
-            {
-                search: searchTerm,
-                filter: value,
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-            },
-        );
-    };
+const handleDateFilterChange = (value: 'today' | 'yesterday' | 'tomorrow' | 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'all') => {
+    setDateFilter(value);
+    router.get(
+        route('transactions.index'),
+        {
+            search: searchTerm,
+            filter: statusFilter,
+            date_filter: value,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        }
+    );
+};
+
+const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
+    setStatusFilter(value);
+    router.get(
+        route('transactions.index'),
+        {
+            search: searchTerm,
+            filter: value,
+            date_filter: dateFilter,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        }
+    );
+};
 
     const handlePageChange = (page: number) => {
         router.get(
@@ -436,11 +442,12 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                 page,
                 search: searchTerm,
                 filter: statusFilter,
+                date_filter: dateFilter,
             },
             {
                 preserveState: true,
                 preserveScroll: true,
-            },
+            }
         );
     };
 
@@ -503,11 +510,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                 onChange={(e) => setTransactionData('name', e.target.value)}
                                                 placeholder=" "
                                                 className="peer border-gray-600 bg-gray-700 text-white"
+                                                aria-invalid={transactionErrors.name ? 'true' : 'false'}
+                                                aria-describedby="name-error"
                                             />
                                             <Label htmlFor="name" className="text-gray-300">
                                                 Name
                                             </Label>
-                                            {transactionErrors.name && <p className="text-sm text-red-500">{transactionErrors.name}</p>}
+                                            <InputError message={transactionErrors.name} id="name-error" />
                                         </div>
                                         <div className="group relative z-0 mb-5 w-full">
                                             <Input
@@ -517,11 +526,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                 onChange={(e) => setTransactionData('icon', e.target.value)}
                                                 placeholder=" "
                                                 className="peer border-gray-600 bg-gray-700 text-white"
+                                                aria-invalid={transactionErrors.icon ? 'true' : 'false'}
+                                                aria-describedby="icon-error"
                                             />
                                             <Label htmlFor="icon" className="text-gray-300">
                                                 Icon
                                             </Label>
-                                            {transactionErrors.icon && <p className="text-sm text-red-500">{transactionErrors.icon}</p>}
+                                            <InputError message={transactionErrors.icon} id="icon-error" />
                                         </div>
                                         <div className="group relative z-0 mb-5 w-full">
                                             <Label htmlFor="color_id" className="text-gray-300">
@@ -552,7 +563,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            {transactionErrors.color_id && <p className="text-sm text-red-500">{transactionErrors.color_id}</p>}
+                                            <InputError message={transactionErrors.color_id} />
                                         </div>
                                         <div className="group relative z-0 mb-5 w-full">
                                             <Input
@@ -563,13 +574,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                 onChange={(e) => setTransactionData('target_amount', e.target.value)}
                                                 placeholder=" "
                                                 className="peer border-gray-600 bg-gray-700 text-white"
+                                                aria-invalid={transactionErrors.target_amount ? 'true' : 'false'}
+                                                aria-describedby="target_amount-error"
                                             />
                                             <Label htmlFor="target_amount" className="text-gray-300">
                                                 Target Amount
                                             </Label>
-                                            {transactionErrors.target_amount && (
-                                                <p className="text-sm text-red-500">{transactionErrors.target_amount}</p>
-                                            )}
+                                            <InputError message={transactionErrors.target_amount} id="target_amount-error" />
                                         </div>
                                         <div className="group relative z-0 mb-5 w-full">
                                             <Input
@@ -580,13 +591,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                 onChange={(e) => setTransactionData('saved_amount', e.target.value)}
                                                 placeholder=" "
                                                 className="peer border-gray-600 bg-gray-700 text-white"
+                                                aria-invalid={transactionErrors.saved_amount ? 'true' : 'false'}
+                                                aria-describedby="saved_amount-error"
                                             />
                                             <Label htmlFor="saved_amount" className="text-gray-300">
                                                 Saved Amount
                                             </Label>
-                                            {transactionErrors.saved_amount && (
-                                                <p className="text-sm text-red-500">{transactionErrors.saved_amount}</p>
-                                            )}
+                                            <InputError message={transactionErrors.saved_amount} id="saved_amount-error" />
                                         </div>
                                         <div className="group relative z-0 mb-5 w-full">
                                             <Input
@@ -597,11 +608,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                 onChange={(e) => setTransactionData('target_date', e.target.value)}
                                                 placeholder=" "
                                                 className="peer border-gray-600 bg-gray-700 text-white"
+                                                aria-invalid={transactionErrors.target_date ? 'true' : 'false'}
+                                                aria-describedby="target_date-error"
                                             />
                                             <Label htmlFor="target_date" className="text-gray-300">
                                                 Target Date
                                             </Label>
-                                            {transactionErrors.target_date && <p className="text-sm text-red-500">{transactionErrors.target_date}</p>}
+                                            <InputError message={transactionErrors.target_date} id="target_date-error" />
                                         </div>
                                         <div className="group relative z-0 mb-5 w-full">
                                             <Input
@@ -612,13 +625,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                 onChange={(e) => setTransactionData('current_date', e.target.value)}
                                                 placeholder=" "
                                                 className="peer border-gray-600 bg-gray-700 text-white"
+                                                aria-invalid={transactionErrors.current_date ? 'true' : 'false'}
+                                                aria-describedby="current_date-error"
                                             />
                                             <Label htmlFor="current_date" className="text-gray-300">
                                                 Current Date
                                             </Label>
-                                            {transactionErrors.current_date && (
-                                                <p className="text-sm text-red-500">{transactionErrors.current_date}</p>
-                                            )}
+                                            <InputError message={transactionErrors.current_date} id="current_date-error" />
                                         </div>
                                         <div className="group relative z-0 mb-5 w-full">
                                             <Textarea
@@ -627,11 +640,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                 onChange={(e) => setTransactionData('note', e.target.value)}
                                                 placeholder=" "
                                                 className="peer border-gray-600 bg-gray-700 text-white"
+                                                aria-invalid={transactionErrors.note ? 'true' : 'false'}
+                                                aria-describedby="note-error"
                                             />
                                             <Label htmlFor="note" className="text-gray-300">
                                                 Note
                                             </Label>
-                                            {transactionErrors.note && <p className="text-sm text-red-500">{transactionErrors.note}</p>}
+                                            <InputError message={transactionErrors.note} id="note-error" />
                                         </div>
                                         <div className="group relative z-0 mb-5 w-full">
                                             <Label htmlFor="status" className="text-gray-300">
@@ -660,7 +675,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                             />
                                             <Label htmlFor="is_completed">Completed</Label>
                                         </div> */}
-                                            {transactionErrors.status && <p className="text-sm text-red-500">{transactionErrors.status}</p>}
+                                            <InputError message={transactionErrors.status} />
                                         </div>
                                     </div>
                                     <DialogFooter>
@@ -702,7 +717,8 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                     <DialogContent className="bg-gray-800 text-white sm:max-w-[600px]">
                         <DialogHeader>
                             <DialogTitle>
-                                {editingHistory ? 'Edit Transaction History' : 'Add Transaction History'}
+                                {/* {editingHistory ? 'Edit Transaction History' : 'Add Transaction History'} */}
+                                View Transaction History
                                 {selectedTransaction && (
                                     <span className="text-gray-400 text-sm ml-2">
                                         for <span className="font-bold">{selectedTransaction.name}</span>
@@ -713,7 +729,8 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                 <Button
                                         variant="ghost"
                                         size="icon"
-                                        onClick={() => handleEdit(selectedTransaction?.name ? selectedTransaction : {} as Transaction)}
+                                        onClick={() => selectedTransaction && handleEdit(selectedTransaction)}
+                                        disabled={!selectedTransaction}
                                         className="hover:bg-blue-100/20 hover:text-blue-400 cursor-pointer ml-2"
                                     >
                                         <EditIcon className="h-4 w-4 text-gray-400" />
@@ -750,7 +767,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                 <th className="p-1 text-gray-400">Target Date:</th>
                                                 <td className="p-1">
                                                     <span className="font-bold">
-                                                        {formatDate(selectedTransaction.target_date)}
+                                                        {selectedTransaction.target_date
+                                                        ? new Date(selectedTransaction.target_date).toLocaleDateString('en-US', {
+                                                            year: 'numeric',
+                                                            month: 'short',
+                                                            day: 'numeric',
+                                                        })
+                                                        : 'No date'}
                                                     </span>
                                                 </td>
                                             </tr>
@@ -821,8 +844,10 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                     value={historyData.amount}
                                                     onChange={(e) => setHistoryData('amount', e.target.value)}
                                                     className="border-gray-600 bg-gray-700 text-white"
+                                                    aria-invalid={historyErrors.amount ? 'true' : 'false'}
+                                                    aria-describedby="amount-error"
                                                 />
-                                                {historyErrors.amount && <p className="text-sm text-red-500">{historyErrors.amount}</p>}
+                                                <InputError message={historyErrors.amount} id="amount-error" />
                                             </div>
                                             <div>
                                                 <Label htmlFor="payment_method" className="text-gray-300">
@@ -844,9 +869,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                         <SelectItem value="other">Other</SelectItem>
                                                     </SelectContent>
                                                 </Select>
-                                                {historyErrors.payment_method && (
-                                                    <p className="text-sm text-red-500">{historyErrors.payment_method}</p>
-                                                )}
+                                                <InputError message={historyErrors.payment_method} />
                                             </div>
                                             <div>
                                                 <Label htmlFor="date" className="text-gray-300">
@@ -858,8 +881,10 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                     value={historyData.date}
                                                     onChange={(e) => setHistoryData('date', e.target.value)}
                                                     className="border-gray-600 bg-gray-700 text-white"
+                                                    aria-invalid={historyErrors.date ? 'true' : 'false'}
+                                                    aria-describedby="date-error"
                                                 />
-                                                {historyErrors.date && <p className="text-sm text-red-500">{historyErrors.date}</p>}
+                                                <InputError message={historyErrors.date} id="date-error" />
                                             </div>
                                             <div>
                                                 <Label htmlFor="attachment" className="text-gray-300">
@@ -870,8 +895,10 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                     type="file"
                                                     onChange={(e) => setHistoryData('attachment', e.target.files ? e.target.files[0] : '')}
                                                     className="border-gray-600 bg-gray-700 text-white"
+                                                    aria-invalid={historyErrors.attachment ? 'true' : 'false'}
+                                                    aria-describedby="attachment-error"
                                                 />
-                                                {historyErrors.attachment && <p className="text-sm text-red-500">{historyErrors.attachment}</p>}
+                                                <InputError message={historyErrors.attachment} id="attachment-error" />
                                                 {editingHistory?.attachment && (
                                                     <p className="text-sm text-gray-400">Current: {editingHistory.attachment}</p>
                                                 )}
@@ -920,7 +947,14 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                     <tr key={history.id} className="border-b border-gray-600">
                                                         <td className="p-2">
                                                             <span className="font-bold">
-                                                                {formatDate(history.date)}
+                                                                {history.date
+                                                                ? new Date(history.date).toLocaleDateString('en-US', {
+                                                                    year: 'numeric',
+                                                                    month: 'short',
+                                                                    day: 'numeric',
+                                                                })
+                                                                : 'No date'}
+
                                                             </span>
                                                         </td>
                                                         <td className="p-2">
@@ -1031,10 +1065,18 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                         {transaction.saved_amount ? ' - ' + Number(transaction.saved_amount).toLocaleString() : ''}
                                                     </span>
                                                     { transaction.target_amount && transaction.saved_amount ? ' = ' : ''}
-                                                    {transaction.target_amount ? (parseFloat(transaction.target_amount || '0') - parseFloat(transaction.saved_amount || '0')).toLocaleString() : 'N/A'}
+                                                    <span className='text-red-500 font-bold'>
+                                                        {transaction.target_amount ? (parseFloat(transaction.target_amount || '0') - parseFloat(transaction.saved_amount || '0')).toLocaleString() : 'N/A'}
+                                                    </span>
                                                 </span>,{' '}
                                                 <span className="text-gray-400">
-                                                    {transaction.target_date ? formatDate(transaction.target_date) : 'No date'} {' '}
+                                                    {transaction.target_date
+                                                    ? new Date(transaction.target_date).toLocaleDateString('en-US', {
+                                                        year: 'numeric',
+                                                        month: 'short',
+                                                        day: 'numeric',
+                                                    })
+                                                    : 'No date'}
                                                 </span>
                                                 <span className="text-gray-500">
                                                     {' '}({transaction.histories?.length || 0} histories)
@@ -1088,7 +1130,14 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                                 <td className="p-1">
                                                                     {/* {selectedTransaction.target_date ? new Date(selectedTransaction.target_date).toLocaleDateString() : 'No date'} */}
                                                                     <span className="font-bold">
-                                                                        {formatDate(transaction.target_date)}
+                                                                        {transaction.target_date
+                                                                        ? new Date(transaction.target_date).toLocaleDateString('en-US', {
+                                                                            year: 'numeric',
+                                                                            month: 'short',
+                                                                            day: 'numeric',
+                                                                        })
+                                                                        : 'No date'}
+
                                                                     </span>
                                                                 </td>
                                                             </tr>
@@ -1164,7 +1213,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                                 <tr key={history.id} className="border-b border-gray-600">
                                                                     <td className="p-2">
                                                                         <span className="font-bold">
-                                                                            {formatDate(history.date)}
+                                                                            {history.date
+                                                                                ? new Date(history.date).toLocaleDateString('en-US', {
+                                                                                    year: 'numeric',
+                                                                                    month: 'short',
+                                                                                    day: 'numeric',
+                                                                                })
+                                                                                : 'No date'}
                                                                         </span>
                                                             </td>
                                                                     <td className="p-2">
@@ -1265,6 +1320,23 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                             <SelectItem value="inactive">Inactive</SelectItem>
                         </SelectContent>
                     </Select>
+                    <Select value={dateFilter} onValueChange={handleDateFilterChange}>
+                        <SelectTrigger className="w-[180px] border-gray-600 bg-gray-700 text-white">
+                            <SelectValue placeholder="Filter by date" />
+                        </SelectTrigger>
+                        <SelectContent className="border-gray-600 bg-gray-800 text-white">
+                            <SelectItem value="all">All Time</SelectItem>
+                            <SelectItem value="today">Today</SelectItem>
+                            <SelectItem value="yesterday">Yesterday</SelectItem>
+                            <SelectItem value="tomorrow">Tomorrow</SelectItem>
+                            <SelectItem value="this_week">This Week</SelectItem>
+                            <SelectItem value="last_week">Last Week</SelectItem>
+                            <SelectItem value="this_month">This Month</SelectItem>
+                            <SelectItem value="last_month">Last Month</SelectItem>
+                            <SelectItem value="this_year">This Year</SelectItem>
+                            <SelectItem value="last_year">Last Year</SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                     {transactions.data.map((transaction) => (
@@ -1324,15 +1396,22 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                 <h5 className="mb-1 text-xl font-medium text-white">{transaction.name}</h5>
                                 <div className="flex w-full items-center justify-between">
                                     <span className="text-sm text-gray-400">{transaction.note || 'No note'}</span>
-                                    <div
-                                        className="flex items-center gap-2 rounded-md px-2 py-1"
-                                        style={{
-                                            backgroundColor: transaction.color?.color_code ? `${transaction.color.color_code}20` : '#374151',
-                                        }}
-                                    >
-                                        <Calendar className="h-4 w-4 text-gray-400" />
-                                        <span className="text-[12px] font-bold text-gray-400">
-                                            {formatDate(transaction.target_date)}
+                                    <div className="flex items-center gap-0 rounded-md px-2 py-1">
+                                        <span className="text-[12px] font-bold text-gray-300 px-1.5 py-[5px] rounded-l-sm" style={{
+                                            backgroundColor: transaction.color?.color_code ? `${transaction.color.color_code}70` : '#374151',
+                                        }}>
+                                            <Calendar className="h-4 w-4" />
+                                        </span>
+                                        <span className="text-[12px] font-bold text-gray-300 px-1.5 py-[4px] rounded-r-sm" style={{
+                                            backgroundColor: transaction.color?.color_code ? `${transaction.color.color_code}40` : '#374151',
+                                        }}>
+                                            {transaction.target_date
+                                                ? new Date(transaction.target_date).toLocaleDateString('en-US', {
+                                                    year: 'numeric',
+                                                    month: 'short',
+                                                    day: 'numeric',
+                                                })
+                                                : 'No date'}
                                         </span>
                                     </div>
                                 </div>
@@ -1358,6 +1437,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                     <p className="text-sm text-green-400">
                                         Saved Amount:{' '}
                                         <span className="text-sm text-gray-400">
+                                        <DollarSign className="inline h-4 w-4" />
                                             {transaction.saved_amount && !isNaN(Number(transaction.saved_amount))
                                                 ? Number(transaction.saved_amount).toLocaleString()
                                                 : 'N/A'}
@@ -1365,6 +1445,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                     </p>
                                     <p className="text-sm text-gray-400">
                                         Target Amount:{' '}
+                                        <DollarSign className="inline h-4 w-4" />
                                         <span className="text-sm text-gray-400">
                                             {transaction.target_amount && !isNaN(Number(transaction.target_amount))
                                                 ? Number(transaction.target_amount).toLocaleString()
