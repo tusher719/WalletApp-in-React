@@ -192,8 +192,8 @@ class TransactionController extends Controller
 {
     $validated = $request->validate([
         'transaction_id' => 'required|exists:transactions,id',
-        'amount' => 'required|numeric|min:0',
-        'payment_method' => 'required|in:cash,bkash,Nagad,Rocket,Bank,other',
+        'amount' => 'numeric|min:0',
+        'payment_method' => 'in:cash,bkash,Nagad,Rocket,Bank,other',
         'date' => 'nullable|date',
         'attachment' => 'nullable|file|mimes:jpg,png,pdf|max:2048',
     ]);
@@ -217,8 +217,8 @@ class TransactionController extends Controller
     {
         $validated = $request->validate([
             'transaction_id' => 'required|exists:transactions,id',
-            'amount' => 'required|numeric|min:0',
-            'payment_method' => 'required|in:cash,bkash,Nagad,Rocket,Bank,other',
+            'amount' => 'numeric|min:0',
+            'payment_method' => 'in:cash,bkash,Nagad,Rocket,Bank,other',
             'date' => 'nullable|date',
             'attachment' => 'nullable|file|mimes:jpg,png,pdf|max:2048',
         ]);

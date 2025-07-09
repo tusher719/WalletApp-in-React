@@ -1,7 +1,7 @@
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
-    DialogClose,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -9,7 +9,6 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -18,13 +17,13 @@ import AppLayout from '@/layouts/app-layout';
 import { Head, router, useForm } from '@inertiajs/react';
 import {
     Calendar,
-    Check,
     CheckCircle,
     ChevronLeft,
     ChevronRight,
     DollarSign,
     EditIcon,
     EyeIcon,
+    History,
     OctagonX,
     Pencil,
     Plus,
@@ -111,7 +110,6 @@ const breadcrumbs = [
 ];
 
 export default function TransactionIndex({ transactions = {}, colors = [], filters = { search: '', filter: 'all' }, flash }: Props) {
-
     const [isOpen, setIsOpen] = useState(false);
     const [historyOpen, setHistoryOpen] = useState(false);
     const [showOpen, setShowOpen] = useState(false);
@@ -121,7 +119,9 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
     const [editingHistory, setEditingHistory] = useState<TransactionHistory | null>(null);
     const [searchTerm, setSearchTerm] = useState(filters.search || '');
     const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>(filters.filter || 'all');
-    const [dateFilter, setDateFilter] = useState<'today' | 'yesterday' | 'tomorrow' | 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'all'>(filters.dateFilter || 'all');
+    const [dateFilter, setDateFilter] = useState<
+        'today' | 'yesterday' | 'tomorrow' | 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'all'
+    >(filters.dateFilter || 'all');
 
     const {
         data: transactionData,
@@ -182,10 +182,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
     }, [flash]);
 
     useEffect(() => {
-        console.log('Selected Transaction ID:', selectedTransactionId);
         if (selectedTransactionId) {
             const transaction = transactions.data?.find((t) => t.id.toString() === selectedTransactionId);
-            console.log('Selected Transaction:', transaction);
+            setSelectedTransaction(transaction || null);
+            setHistoryData('transaction_id', transaction?.id || 0);
+        } else {
+            setSelectedTransaction(null);
+            setHistoryData('transaction_id', 0);
         }
     }, [selectedTransactionId, transactions.data]);
 
@@ -197,6 +200,11 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                     setIsOpen(false);
                     transactionReset();
                     setEditingTransaction(null);
+                    router.get(
+                        route('transactions.index'),
+                        { search: searchTerm, filter: statusFilter, date_filter: dateFilter },
+                        { only: ['transactions'], preserveScroll: true, preserveState: true }
+                    );
                     toastMixin.fire({
                         icon: 'success',
                         title: 'Transaction updated successfully',
@@ -217,6 +225,11 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                 onSuccess: () => {
                     setIsOpen(false);
                     transactionReset();
+                    router.get(
+                        route('transactions.index'),
+                        { search: searchTerm, filter: statusFilter, date_filter: dateFilter },
+                        { only: ['transactions'], preserveScroll: true, preserveState: true }
+                    );
                     toastMixin.fire({
                         icon: 'success',
                         title: 'Transaction created successfully',
@@ -265,6 +278,11 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
             if (result.isConfirmed) {
                 router.delete(route('transactions.destroy', transaction.id), {
                     onSuccess: () => {
+                        router.get(
+                            route('transactions.index'),
+                            { search: searchTerm, filter: statusFilter, date_filter: dateFilter },
+                            { only: ['transactions'], preserveScroll: true, preserveState: true }
+                        );
                         toastMixin.fire({
                             icon: 'success',
                             title: 'Transaction deleted successfully',
@@ -300,7 +318,20 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
             if (result.isConfirmed) {
                 router.delete(route('transactions.history.destroy', history.id), {
                     onSuccess: () => {
-                        router.get(window.location.href, {}, { only: ['transactions'], preserveScroll: true, preserveState: true });
+                        router.get(
+                            route('transactions.index'),
+                            { search: searchTerm, filter: statusFilter, date_filter: dateFilter },
+                            {
+                                only: ['transactions'],
+                                preserveScroll: true,
+                                preserveState: true,
+                                onSuccess: () => {
+                                    const updatedTransaction = transactions.data?.find((t) => t.id === history.transaction_id);
+                                    setSelectedTransaction(updatedTransaction || null);
+                                    setHistoryData('transaction_id', updatedTransaction?.id || 0);
+                                },
+                            }
+                        );
                         toastMixin.fire({
                             icon: 'success',
                             title: 'Transaction history deleted successfully',
@@ -337,13 +368,36 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
 
     const handleHistorySubmit = (e: React.FormEvent<HTMLFormElement>, transactionId: number) => {
         e.preventDefault();
+        if (!historyData.amount || parseFloat(historyData.amount) <= 0) {
+            toastMixin.fire({
+                icon: 'error',
+                title: 'Invalid amount',
+                text: 'Amount must be a positive number.',
+                animation: false,
+            });
+            return;
+        }
         if (editingHistory) {
             historyPut(route('transactions.history.update', editingHistory.id), {
+                data: { ...historyData, transaction_id: transactionId },
                 onSuccess: () => {
-                    setShowOpen(false);
                     historyReset();
                     setEditingHistory(null);
-                    router.get(window.location.href, {}, { only: ['transactions'], preserveScroll: true, preserveState: true });
+                    router.get(
+                        route('transactions.index'),
+                        { search: searchTerm, filter: statusFilter, date_filter: dateFilter },
+                        {
+                            only: ['transactions'],
+                            preserveScroll: true,
+                            preserveState: true,
+                            onSuccess: () => {
+                                const updatedTransaction = transactions.data?.find((t) => t.id === transactionId);
+                                setSelectedTransaction(updatedTransaction || null);
+                                setSelectedTransactionId(transactionId.toString());
+                                setHistoryData('transaction_id', updatedTransaction?.id || 0);
+                            },
+                        }
+                    );
                     toastMixin.fire({
                         icon: 'success',
                         title: 'Transaction history updated successfully',
@@ -363,10 +417,25 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
             });
         } else {
             historyPost(route('transactions.history.store'), {
+                data: { ...historyData, transaction_id: transactionId },
                 onSuccess: () => {
-                    setShowOpen(false);
                     historyReset();
-                    router.get(window.location.href, {}, { only: ['transactions'], preserveScroll: true, preserveState: true });
+                    setEditingHistory(null);
+                    router.get(
+                        route('transactions.index'),
+                        { search: searchTerm, filter: statusFilter, date_filter: dateFilter },
+                        {
+                            only: ['transactions'],
+                            preserveScroll: true,
+                            preserveState: true,
+                            onSuccess: () => {
+                                const updatedTransaction = transactions.data?.find((t) => t.id === transactionId);
+                                setSelectedTransaction(updatedTransaction || null);
+                                setSelectedTransactionId(transactionId.toString());
+                                setHistoryData('transaction_id', updatedTransaction?.id || 0);
+                            },
+                        }
+                    );
                     toastMixin.fire({
                         icon: 'success',
                         title: 'Transaction history added successfully',
@@ -388,52 +457,54 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
     };
 
     const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    router.get(
-        route('transactions.index'),
-        {
-            search: searchTerm,
-            filter: statusFilter,
-            date_filter: dateFilter,
-        },
-        {
-            preserveState: true,
-            preserveScroll: true,
-        }
-    );
-};
+        e.preventDefault();
+        router.get(
+            route('transactions.index'),
+            {
+                search: searchTerm,
+                filter: statusFilter,
+                date_filter: dateFilter,
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
+    };
 
-const handleDateFilterChange = (value: 'today' | 'yesterday' | 'tomorrow' | 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'all') => {
-    setDateFilter(value);
-    router.get(
-        route('transactions.index'),
-        {
-            search: searchTerm,
-            filter: statusFilter,
-            date_filter: value,
-        },
-        {
-            preserveState: true,
-            preserveScroll: true,
-        }
-    );
-};
+    const handleDateFilterChange = (
+        value: 'today' | 'yesterday' | 'tomorrow' | 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'all',
+    ) => {
+        setDateFilter(value);
+        router.get(
+            route('transactions.index'),
+            {
+                search: searchTerm,
+                filter: statusFilter,
+                date_filter: value,
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
+    };
 
-const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
-    setStatusFilter(value);
-    router.get(
-        route('transactions.index'),
-        {
-            search: searchTerm,
-            filter: value,
-            date_filter: dateFilter,
-        },
-        {
-            preserveState: true,
-            preserveScroll: true,
-        }
-    );
-};
+    const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
+        setStatusFilter(value);
+        router.get(
+            route('transactions.index'),
+            {
+                search: searchTerm,
+                filter: value,
+                date_filter: dateFilter,
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
+    };
 
     const handlePageChange = (page: number) => {
         router.get(
@@ -447,19 +518,22 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
             {
                 preserveState: true,
                 preserveScroll: true,
-            }
+            },
         );
     };
 
     const handleShow = (transaction: Transaction) => {
         setSelectedTransaction(transaction);
+        setSelectedTransactionId(transaction.id.toString());
         setHistoryData('transaction_id', transaction.id);
         setShowOpen(true);
     };
 
-    const handleHistory = () => {
+    const handleHistory = (transactionId?: string) => {
+        if (transactionId) {
+            setSelectedTransactionId(transactionId);
+        }
         setHistoryOpen(true);
-        setSelectedTransactionId(null);
     };
 
     if (!transactions || !transactions.data) {
@@ -478,229 +552,254 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Transactions" />
             <div className="flex flex-col gap-6 bg-gray-900 p-6 text-white">
-                <div className="flex items-center justify-between">
-                    <div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-center">
+                    <div className='p-4 rounded-sm'>
                         <h1 className="text-3xl font-bold tracking-tight">Transactions</h1>
                         <h3 className="text-gray-400">
                             Total Transactions: <span className="text-blue-400">{transactions.total ?? 0}</span>
                         </h3>
+                        <p className="text-gray-400">
+                            Showing {transactions.from ?? 0} to {transactions.to ?? 0} of {transactions.total ?? 0} transactions
+                        </p>
+                        <p className="text-gray-400">
+                            Page {transactions.current_page ?? 1} of {transactions.last_page ?? 1}
+                        </p>
                         <p className="mt-1 text-gray-400">Manage your transactions</p>
                     </div>
-                    <div className="flex gap-2">
-                        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                            <DialogTrigger asChild>
-                                <Button className="bg-blue-600 hover:bg-blue-700">
-                                    <Plus className="mr-2 h-4 w-4" />
-                                    New Transaction
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent className="bg-gray-800 text-white sm:max-w-[600px]">
-                                <DialogHeader>
-                                    <DialogTitle className="text-xl">
-                                        {editingTransaction ? 'Edit Transaction' : 'Create New Transaction'}
-                                    </DialogTitle>
-                                </DialogHeader>
-                                <form onSubmit={handleSubmitTransaction} className="space-y-4">
-                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                        <div className="group relative z-0 mb-5 w-full">
-                                            <Input
-                                                id="name"
-                                                name="name"
-                                                value={transactionData.name}
-                                                onChange={(e) => setTransactionData('name', e.target.value)}
-                                                placeholder=" "
-                                                className="peer border-gray-600 bg-gray-700 text-white"
-                                                aria-invalid={transactionErrors.name ? 'true' : 'false'}
-                                                aria-describedby="name-error"
-                                            />
-                                            <Label htmlFor="name" className="text-gray-300">
-                                                Name
-                                            </Label>
-                                            <InputError message={transactionErrors.name} id="name-error" />
-                                        </div>
-                                        <div className="group relative z-0 mb-5 w-full">
-                                            <Input
-                                                id="icon"
-                                                name="icon"
-                                                value={transactionData.icon}
-                                                onChange={(e) => setTransactionData('icon', e.target.value)}
-                                                placeholder=" "
-                                                className="peer border-gray-600 bg-gray-700 text-white"
-                                                aria-invalid={transactionErrors.icon ? 'true' : 'false'}
-                                                aria-describedby="icon-error"
-                                            />
-                                            <Label htmlFor="icon" className="text-gray-300">
-                                                Icon
-                                            </Label>
-                                            <InputError message={transactionErrors.icon} id="icon-error" />
-                                        </div>
-                                        <div className="group relative z-0 mb-5 w-full">
-                                            <Label htmlFor="color_id" className="text-gray-300">
-                                                Color
-                                            </Label>
-                                            <Select
-                                                value={transactionData.color_id ? transactionData.color_id.toString() : ''}
-                                                onValueChange={(value) => setTransactionData('color_id', value)}
-                                            >
-                                                <SelectTrigger
-                                                    className="peer border-gray-600 bg-gray-700 text-white"
-                                                    style={{
-                                                        backgroundColor:
-                                                            colors.find((c) => c.id.toString() === transactionData.color_id)?.color_code || undefined,
-                                                    }}
+                    <div className="grid grid-cols-1 items-center gap-4 p-4">
+                        <div>
+                            <form onSubmit={handleSearch} className="relative flex-1">
+                            <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-gray-400" />
+                            <Input
+                                placeholder="Search transactions..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="border-gray-600 bg-gray-700 pl-10 text-white"
+                            />
+                        </form>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                            <div>
+                                <Select value={statusFilter} onValueChange={handleFilterChange}>
+                                <SelectTrigger className="w-[180px] border-gray-600 bg-gray-700 text-white">
+                                    <SelectValue placeholder="Filter by status" />
+                                </SelectTrigger>
+                                <SelectContent className="border-gray-600 text-white">
+                                    <SelectItem value="all">All Transactions</SelectItem>
+                                    <SelectItem value="active">Active</SelectItem>
+                                    <SelectItem value="inactive">Inactive</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            </div>
+                            <div>
+                                <Select value={dateFilter} onValueChange={handleDateFilterChange}>
+                                <SelectTrigger className="w-[180px] border-gray-600 bg-gray-700 text-white">
+                                    <SelectValue placeholder="Filter by date" />
+                                </SelectTrigger>
+                                <SelectContent className="border-gray-600 text-white">
+                                    <SelectItem value="all">All Time</SelectItem>
+                                    <SelectItem value="today">Today</SelectItem>
+                                    <SelectItem value="yesterday">Yesterday</SelectItem>
+                                    <SelectItem value="tomorrow">Tomorrow</SelectItem>
+                                    <SelectItem value="this_week">This Week</SelectItem>
+                                    <SelectItem value="last_week">Last Week</SelectItem>
+                                    <SelectItem value="this_month">This Month</SelectItem>
+                                    <SelectItem value="last_month">Last Month</SelectItem>
+                                    <SelectItem value="this_year">This Year</SelectItem>
+                                    <SelectItem value="last_year">Last Year</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="flex flex-col items-center p-4 rounded-sm gap-2">
+                        <div>
+                            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                                <DialogTrigger asChild>
+                                    <Button className="bg-blue-600 text-white hover:bg-blue-700">
+                                        <Plus className="h-4 w-4" />
+                                        New Transaction
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="bg-gray-800 text-white sm:max-w-[600px]">
+                                    <DialogHeader>
+                                        <DialogTitle className="text-xl">
+                                            {editingTransaction ? 'Edit Transaction' : 'Create New Transaction'}
+                                        </DialogTitle>
+                                    </DialogHeader>
+                                    <form onSubmit={handleSubmitTransaction} className="space-y-4">
+                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                            <div>
+                                                <Label htmlFor="name" className="text-gray-300">Name</Label>
+                                                <Input
+                                                    id="name"
+                                                    value={transactionData.name}
+                                                    onChange={(e) => setTransactionData('name', e.target.value)}
+                                                    className="border-gray-600 bg-gray-700 text-white"
+                                                    aria-invalid={transactionErrors.name ? 'true' : 'false'}
+                                                    aria-describedby="name-error"
+                                                />
+                                                <InputError message={transactionErrors.name} id="name-error" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="icon" className="text-gray-300">Icon</Label>
+                                                <Input
+                                                    id="icon"
+                                                    value={transactionData.icon}
+                                                    onChange={(e) => setTransactionData('icon', e.target.value)}
+                                                    className="border-gray-600 bg-gray-700 text-white"
+                                                    aria-invalid={transactionErrors.icon ? 'true' : 'false'}
+                                                    aria-describedby="icon-error"
+                                                />
+                                                <InputError message={transactionErrors.icon} id="icon-error" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="color_id" className="text-gray-300">Color</Label>
+                                                <Select
+                                                    value={transactionData.color_id ? transactionData.color_id.toString() : ''}
+                                                    onValueChange={(value) => setTransactionData('color_id', value)}
                                                 >
-                                                    <SelectValue placeholder="Select a color" />
-                                                </SelectTrigger>
-                                                <SelectContent className="border-gray-600 bg-gray-800 text-white">
-                                                    {colors.map((color) => (
-                                                        <SelectItem
-                                                            key={color.id}
-                                                            value={color.id.toString()}
-                                                            style={{ backgroundColor: color.color_code }}
-                                                        >
-                                                            {color.color_name || color.color_code}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <InputError message={transactionErrors.color_id} />
+                                                    <SelectTrigger
+                                                        className="border-gray-600 bg-gray-700 text-white"
+                                                        style={{
+                                                            backgroundColor:
+                                                                colors.find((c) => c.id.toString() === transactionData.color_id)?.color_code || undefined,
+                                                        }}
+                                                    >
+                                                        <SelectValue placeholder="Select a color" />
+                                                    </SelectTrigger>
+                                                    <SelectContent className="border-gray-600 bg-gray-800 text-white">
+                                                        {colors.map((color) => (
+                                                            <SelectItem
+                                                                key={color.id}
+                                                                value={color.id.toString()}
+                                                                style={{ backgroundColor: color.color_code }}
+                                                            >
+                                                                {color.color_name || color.color_code}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <InputError message={transactionErrors.color_id} />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="target_amount" className="text-gray-300">Target Amount</Label>
+                                                <Input
+                                                    id="target_amount"
+                                                    type="number"
+                                                    step="0.01"
+                                                    min="0"
+                                                    value={transactionData.target_amount}
+                                                    onChange={(e) => setTransactionData('target_amount', e.target.value)}
+                                                    className="border-gray-600 bg-gray-700 text-white"
+                                                    aria-invalid={transactionErrors.target_amount ? 'true' : 'false'}
+                                                    aria-describedby="target_amount-error"
+                                                />
+                                                <InputError message={transactionErrors.target_amount} id="target_amount-error" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="saved_amount" className="text-gray-300">Saved Amount</Label>
+                                                <Input
+                                                    id="saved_amount"
+                                                    type="number"
+                                                    step="0.01"
+                                                    min="0"
+                                                    value={transactionData.saved_amount}
+                                                    onChange={(e) => setTransactionData('saved_amount', e.target.value)}
+                                                    className="border-gray-600 bg-gray-700 text-white"
+                                                    aria-invalid={transactionErrors.saved_amount ? 'true' : 'false'}
+                                                    aria-describedby="saved_amount-error"
+                                                />
+                                                <InputError message={transactionErrors.saved_amount} id="saved_amount-error" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="target_date" className="text-gray-300">Target Date</Label>
+                                                <Input
+                                                    id="target_date"
+                                                    type="date"
+                                                    value={transactionData.target_date}
+                                                    onChange={(e) => setTransactionData('target_date', e.target.value)}
+                                                    className="border-gray-600 bg-gray-700 text-white"
+                                                    aria-invalid={transactionErrors.target_date ? 'true' : 'false'}
+                                                    aria-describedby="target_date-error"
+                                                />
+                                                <InputError message={transactionErrors.target_date} id="target_date-error" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="current_date" className="text-gray-300">Current Date</Label>
+                                                <Input
+                                                    id="current_date"
+                                                    type="date"
+                                                    value={transactionData.current_date}
+                                                    onChange={(e) => setTransactionData('current_date', e.target.value)}
+                                                    className="border-gray-600 bg-gray-700 text-white"
+                                                    aria-invalid={transactionErrors.current_date ? 'true' : 'false'}
+                                                    aria-describedby="current_date-error"
+                                                />
+                                                <InputError message={transactionErrors.current_date} id="current_date-error" />
+                                            </div>
+                                            <div className="md:col-span-2">
+                                                <Label htmlFor="note" className="text-gray-300">Note</Label>
+                                                <Textarea
+                                                    id="note"
+                                                    value={transactionData.note}
+                                                    onChange={(e) => setTransactionData('note', e.target.value)}
+                                                    className="border-gray-600 bg-gray-700 text-white"
+                                                    aria-invalid={transactionErrors.note ? 'true' : 'false'}
+                                                    aria-describedby="note-error"
+                                                />
+                                                <InputError message={transactionErrors.note} id="note-error" />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="status" className="text-gray-300">Status</Label>
+                                                <Select
+                                                    value={transactionData.status}
+                                                    onValueChange={(value) => setTransactionData('status', value as 'active' | 'inactive')}
+                                                >
+                                                    <SelectTrigger className="border-gray-600 bg-gray-700 text-white">
+                                                        <SelectValue placeholder="Select status" />
+                                                    </SelectTrigger>
+                                                    <SelectContent className="border-gray-600 bg-gray-800 text-white">
+                                                        <SelectItem value="active">Active</SelectItem>
+                                                        <SelectItem value="inactive">Inactive</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                                <InputError message={transactionErrors.status} />
+                                            </div>
                                         </div>
-                                        <div className="group relative z-0 mb-5 w-full">
-                                            <Input
-                                                id="target_amount"
-                                                type="number"
-                                                name="target_amount"
-                                                value={transactionData.target_amount}
-                                                onChange={(e) => setTransactionData('target_amount', e.target.value)}
-                                                placeholder=" "
-                                                className="peer border-gray-600 bg-gray-700 text-white"
-                                                aria-invalid={transactionErrors.target_amount ? 'true' : 'false'}
-                                                aria-describedby="target_amount-error"
-                                            />
-                                            <Label htmlFor="target_amount" className="text-gray-300">
-                                                Target Amount
-                                            </Label>
-                                            <InputError message={transactionErrors.target_amount} id="target_amount-error" />
-                                        </div>
-                                        <div className="group relative z-0 mb-5 w-full">
-                                            <Input
-                                                id="saved_amount"
-                                                type="number"
-                                                name="saved_amount"
-                                                value={transactionData.saved_amount}
-                                                onChange={(e) => setTransactionData('saved_amount', e.target.value)}
-                                                placeholder=" "
-                                                className="peer border-gray-600 bg-gray-700 text-white"
-                                                aria-invalid={transactionErrors.saved_amount ? 'true' : 'false'}
-                                                aria-describedby="saved_amount-error"
-                                            />
-                                            <Label htmlFor="saved_amount" className="text-gray-300">
-                                                Saved Amount
-                                            </Label>
-                                            <InputError message={transactionErrors.saved_amount} id="saved_amount-error" />
-                                        </div>
-                                        <div className="group relative z-0 mb-5 w-full">
-                                            <Input
-                                                id="target_date"
-                                                type="date"
-                                                name="target_date"
-                                                value={transactionData.target_date}
-                                                onChange={(e) => setTransactionData('target_date', e.target.value)}
-                                                placeholder=" "
-                                                className="peer border-gray-600 bg-gray-700 text-white"
-                                                aria-invalid={transactionErrors.target_date ? 'true' : 'false'}
-                                                aria-describedby="target_date-error"
-                                            />
-                                            <Label htmlFor="target_date" className="text-gray-300">
-                                                Target Date
-                                            </Label>
-                                            <InputError message={transactionErrors.target_date} id="target_date-error" />
-                                        </div>
-                                        <div className="group relative z-0 mb-5 w-full">
-                                            <Input
-                                                id="current_date"
-                                                type="date"
-                                                name="current_date"
-                                                value={transactionData.current_date}
-                                                onChange={(e) => setTransactionData('current_date', e.target.value)}
-                                                placeholder=" "
-                                                className="peer border-gray-600 bg-gray-700 text-white"
-                                                aria-invalid={transactionErrors.current_date ? 'true' : 'false'}
-                                                aria-describedby="current_date-error"
-                                            />
-                                            <Label htmlFor="current_date" className="text-gray-300">
-                                                Current Date
-                                            </Label>
-                                            <InputError message={transactionErrors.current_date} id="current_date-error" />
-                                        </div>
-                                        <div className="group relative z-0 mb-5 w-full">
-                                            <Textarea
-                                                id="note"
-                                                value={transactionData.note}
-                                                onChange={(e) => setTransactionData('note', e.target.value)}
-                                                placeholder=" "
-                                                className="peer border-gray-600 bg-gray-700 text-white"
-                                                aria-invalid={transactionErrors.note ? 'true' : 'false'}
-                                                aria-describedby="note-error"
-                                            />
-                                            <Label htmlFor="note" className="text-gray-300">
-                                                Note
-                                            </Label>
-                                            <InputError message={transactionErrors.note} id="note-error" />
-                                        </div>
-                                        <div className="group relative z-0 mb-5 w-full">
-                                            <Label htmlFor="status" className="text-gray-300">
-                                                Status
-                                            </Label>
-                                            <Select
-                                                value={transactionData.status}
-                                                onValueChange={(value) => setTransactionData('status', value as 'active' | 'inactive')}
+                                        <DialogFooter>
+                                            <Button
+                                                variant="outline"
+                                                type="button"
+                                                onClick={() => {
+                                                    transactionReset();
+                                                    setEditingTransaction(null);
+                                                    setIsOpen(false);
+                                                }}
+                                                className="border-gray-600 text-gray-300 hover:bg-gray-700"
                                             >
-                                                <SelectTrigger className="peer border-gray-600 bg-gray-700 text-white">
-                                                    <SelectValue placeholder="Select status" />
-                                                </SelectTrigger>
-                                                <SelectContent className="border-gray-600 bg-gray-800 text-white">
-                                                    <SelectItem value="active">Active</SelectItem>
-                                                    <SelectItem value="inactive">Inactive</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-
-                                            {/* <div className="flex items-center space-x-2">
-                                            <input
-                                                type="checkbox"
-                                                id="is_completed"
-                                                checked={transactionData.status}
-                                                onChange={(e) => setData('is_completed', e.target.checked)}
-                                                className="focus:ring-primary h-4 w-4 rounded border-gray-300 focus:ring-2"
-                                            />
-                                            <Label htmlFor="is_completed">Completed</Label>
-                                        </div> */}
-                                            <InputError message={transactionErrors.status} />
-                                        </div>
-                                    </div>
-                                    <DialogFooter>
-                                        <DialogClose asChild>
-                                            <Button variant="outline" type="button" className="border-gray-600 text-gray-300 hover:bg-gray-700">
                                                 Cancel
                                             </Button>
-                                        </DialogClose>
-                                        <Button type="submit" disabled={transactionProcessing} className="bg-blue-600 text-white hover:bg-blue-700">
-                                            {transactionProcessing
-                                                ? editingTransaction
-                                                    ? 'Updating...'
-                                                    : 'Creating...'
-                                                : editingTransaction
-                                                  ? 'Update'
-                                                  : 'Create'}
-                                        </Button>
-                                    </DialogFooter>
-                                </form>
-                            </DialogContent>
-                        </Dialog>
-                        <Button onClick={handleHistory} className="bg-blue-600 hover:bg-blue-700">
-                            <TreePine className="mr-2 h-4 w-4" />
-                            View Transaction History
-                        </Button>
+                                            <Button type="submit" disabled={transactionProcessing} className="bg-blue-600 hover:bg-blue-700">
+                                                {transactionProcessing
+                                                    ? editingTransaction
+                                                        ? 'Updating...'
+                                                        : 'Creating...'
+                                                    : editingTransaction
+                                                    ? 'Update'
+                                                    : 'Create'}
+                                            </Button>
+                                        </DialogFooter>
+                                    </form>
+                                </DialogContent>
+                            </Dialog>
+                        </div>
+                        <div>
+                            <Button onClick={() => handleHistory()} className="bg-gray-600 text-white hover:bg-gray-700">
+                                <History className="h-4 w-4" />
+                                Transaction History
+                            </Button>
+                        </div>
                     </div>
                 </div>
                 <Dialog
@@ -709,6 +808,7 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                         setShowOpen(open);
                         if (!open) {
                             setSelectedTransaction(null);
+                            setSelectedTransactionId(null);
                             setEditingHistory(null);
                             historyReset();
                         }
@@ -717,26 +817,23 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                     <DialogContent className="bg-gray-800 text-white sm:max-w-[600px]">
                         <DialogHeader>
                             <DialogTitle>
-                                {/* {editingHistory ? 'Edit Transaction History' : 'Add Transaction History'} */}
-                                View Transaction History
+                                {editingHistory ? 'Edit Transaction History' : 'Add Transaction History'}
                                 {selectedTransaction && (
-                                    <span className="text-gray-400 text-sm ml-2">
+                                    <span className="ml-2 text-sm text-gray-400">
                                         for <span className="font-bold">{selectedTransaction.name}</span>
-                                        </span>
+                                    </span>
                                 )}
-                                {/* {selectedTransaction?.name || 'Transaction'} */}
-
                                 <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => selectedTransaction && handleEdit(selectedTransaction)}
-                                        disabled={!selectedTransaction}
-                                        className="hover:bg-blue-100/20 hover:text-blue-400 cursor-pointer ml-2"
-                                    >
-                                        <EditIcon className="h-4 w-4 text-gray-400" />
-                                    </Button>
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => selectedTransaction && handleEdit(selectedTransaction)}
+                                    disabled={!selectedTransaction}
+                                    className="ml-2 cursor-pointer hover:bg-blue-100/20 hover:text-blue-400"
+                                >
+                                    <EditIcon className="h-4 w-4 text-gray-400" />
+                                </Button>
                             </DialogTitle>
-                            <DialogDescription className="text-gray-300">View and manage transaction history</DialogDescription>
+                            <DialogDescription className="text-gray-300">Manage transaction history for the selected transaction</DialogDescription>
                         </DialogHeader>
                         {selectedTransaction ? (
                             <div className="space-y-4">
@@ -768,16 +865,15 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                 <td className="p-1">
                                                     <span className="font-bold">
                                                         {selectedTransaction.target_date
-                                                        ? new Date(selectedTransaction.target_date).toLocaleDateString('en-US', {
-                                                            year: 'numeric',
-                                                            month: 'short',
-                                                            day: 'numeric',
-                                                        })
-                                                        : 'No date'}
+                                                            ? new Date(selectedTransaction.target_date).toLocaleDateString('en-US', {
+                                                                  year: 'numeric',
+                                                                  month: 'short',
+                                                                  day: 'numeric',
+                                                              })
+                                                            : 'No date'}
                                                     </span>
                                                 </td>
                                             </tr>
-
                                             <tr>
                                                 <th className="p-1 text-gray-400">Target Amount:</th>
                                                 <td className="p-1">
@@ -831,16 +927,16 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                     </table>
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-bold">{editingHistory ? 'Edit ' : 'Add '}Transaction History</h3>
+                                    <h3 className="text-lg font-bold">{editingHistory ? 'Edit' : 'Add'} Transaction History</h3>
                                     <form onSubmit={(e) => handleHistorySubmit(e, selectedTransaction.id)} className="space-y-4">
                                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                             <div>
-                                                <Label htmlFor="amount" className="text-gray-300">
-                                                    Amount
-                                                </Label>
+                                                <Label htmlFor="amount" className="text-gray-300">Amount</Label>
                                                 <Input
                                                     id="amount"
                                                     type="number"
+                                                    step="0.01"
+                                                    min="0"
                                                     value={historyData.amount}
                                                     onChange={(e) => setHistoryData('amount', e.target.value)}
                                                     className="border-gray-600 bg-gray-700 text-white"
@@ -850,9 +946,7 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                 <InputError message={historyErrors.amount} id="amount-error" />
                                             </div>
                                             <div>
-                                                <Label htmlFor="payment_method" className="text-gray-300">
-                                                    Payment Method
-                                                </Label>
+                                                <Label htmlFor="payment_method" className="text-gray-300">Payment Method</Label>
                                                 <Select
                                                     value={historyData.payment_method}
                                                     onValueChange={(value) => setHistoryData('payment_method', value)}
@@ -872,9 +966,7 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                 <InputError message={historyErrors.payment_method} />
                                             </div>
                                             <div>
-                                                <Label htmlFor="date" className="text-gray-300">
-                                                    Date
-                                                </Label>
+                                                <Label htmlFor="date" className="text-gray-300">Date</Label>
                                                 <Input
                                                     id="date"
                                                     type="date"
@@ -887,9 +979,7 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                 <InputError message={historyErrors.date} id="date-error" />
                                             </div>
                                             <div>
-                                                <Label htmlFor="attachment" className="text-gray-300">
-                                                    Attachment
-                                                </Label>
+                                                <Label htmlFor="attachment" className="text-gray-300">Attachment</Label>
                                                 <Input
                                                     id="attachment"
                                                     type="file"
@@ -911,21 +1001,9 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                         ? 'Updating...'
                                                         : 'Adding...'
                                                     : editingHistory
-                                                        ? 'Update History'
-                                                        : 'Add History'}
+                                                      ? 'Update History'
+                                                      : 'Add History'}
                                             </Button>
-                                            {editingHistory && (
-                                                <Button
-                                                    variant="outline"
-                                                    onClick={() => {
-                                                        setEditingHistory(null);
-                                                        historyReset();
-                                                    }}
-                                                    className="border-gray-600 text-gray-300 hover:bg-gray-700"
-                                                >
-                                                    Cancel
-                                                </Button>
-                                            )}
                                         </div>
                                     </form>
                                 </div>
@@ -948,13 +1026,12 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                         <td className="p-2">
                                                             <span className="font-bold">
                                                                 {history.date
-                                                                ? new Date(history.date).toLocaleDateString('en-US', {
-                                                                    year: 'numeric',
-                                                                    month: 'short',
-                                                                    day: 'numeric',
-                                                                })
-                                                                : 'No date'}
-
+                                                                    ? new Date(history.date).toLocaleDateString('en-US', {
+                                                                          year: 'numeric',
+                                                                          month: 'short',
+                                                                          day: 'numeric',
+                                                                      })
+                                                                    : 'No date'}
                                                             </span>
                                                         </td>
                                                         <td className="p-2">
@@ -973,7 +1050,7 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                                 disabled={editingHistory?.id === history.id}
                                                                 className={`${
                                                                     editingHistory?.id === history.id
-                                                                        ? 'opacity-50 cursor-not-allowed bg-blue-100/50'
+                                                                        ? 'cursor-not-allowed bg-blue-100/50 opacity-50'
                                                                         : 'hover:bg-blue-100/50 hover:text-blue-600'
                                                                 }`}
                                                             >
@@ -998,20 +1075,18 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                             </tbody>
                                             <tfoot>
                                                 <tr>
-                                                    <td colSpan={2} className="p-2 text-gray-400">
-                                                        {/* Actions can be added here if needed */}
-                                                    </td>
+                                                    <td colSpan={2} className="p-2 text-gray-400"></td>
                                                     <td className="p-2 text-gray-400">
-                                                        {/* Total Amount: */}
                                                         <DollarSign className="inline h-4 w-4" />
-                                                        {selectedTransaction.histories.reduce((total, history) => total + (Number(history.amount) || 0), 0).toLocaleString()}
+                                                        {selectedTransaction.histories
+                                                            .reduce((total, history) => total + (Number(history.amount) || 0), 0)
+                                                            .toLocaleString()}
                                                     </td>
                                                     <td colSpan={2} className="p-2 text-right text-gray-400">
-
                                                         Total Histories: {selectedTransaction.histories.length}
                                                     </td>
                                                 </tr>
-                                                </tfoot>
+                                            </tfoot>
                                         </table>
                                     ) : (
                                         <p className="text-gray-400">No transaction history available.</p>
@@ -1022,7 +1097,17 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                             <p className="text-gray-400">No transaction selected.</p>
                         )}
                         <DialogFooter>
-                            <Button variant="outline" onClick={() => setShowOpen(false)} className="border-gray-600 text-gray-300 hover:bg-gray-700">
+                            <Button
+                                variant="outline"
+                                onClick={() => {
+                                    setShowOpen(false);
+                                    setSelectedTransaction(null);
+                                    setSelectedTransactionId(null);
+                                    setEditingHistory(null);
+                                    historyReset();
+                                }}
+                                className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                            >
                                 Close
                             </Button>
                         </DialogFooter>
@@ -1034,6 +1119,7 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                         setHistoryOpen(open);
                         if (!open) {
                             setSelectedTransactionId(null);
+                            setSelectedTransaction(null);
                             setEditingHistory(null);
                             historyReset();
                         }
@@ -1046,42 +1132,49 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                         </DialogHeader>
                         <div className="space-y-4">
                             <div>
-                                <Label htmlFor="transaction_select" className="text-gray-300">
-                                    Select Transaction
-                                </Label>
-                                <Select value={selectedTransactionId || ''} onValueChange={(value) => setSelectedTransactionId(value)}>
+                                <Label htmlFor="transaction_select" className="text-gray-300">Select Transaction</Label>
+                                <Select
+                                    value={selectedTransactionId || ''}
+                                    onValueChange={(value) => {
+                                        setSelectedTransactionId(value);
+                                        setEditingHistory(null);
+                                        historyReset();
+                                    }}
+                                >
                                     <SelectTrigger className="border-gray-600 bg-gray-700 text-white">
                                         <SelectValue placeholder="Select a transaction" />
                                     </SelectTrigger>
                                     <SelectContent className="border-gray-600 bg-gray-800 text-white">
                                         {transactions.data.map((transaction) => (
                                             <SelectItem key={transaction.id} value={transaction.id.toString()}>
-                                                {transaction.name} {' '} -{' '}
-                                                <span className="text-gray-400">
-                                                    <span className='text-green-500 font-bold'>
+                                                {transaction.name}
+                                                {/* <span className="text-gray-400">
+                                                    <span className="font-bold text-green-500">
                                                         {transaction.target_amount ? Number(transaction.target_amount).toLocaleString() : 'N/A'}
                                                     </span>
                                                     <span className="text-yellow-500">
                                                         {transaction.saved_amount ? ' - ' + Number(transaction.saved_amount).toLocaleString() : ''}
                                                     </span>
-                                                    { transaction.target_amount && transaction.saved_amount ? ' = ' : ''}
-                                                    <span className='text-red-500 font-bold'>
-                                                        {transaction.target_amount ? (parseFloat(transaction.target_amount || '0') - parseFloat(transaction.saved_amount || '0')).toLocaleString() : 'N/A'}
+                                                    {transaction.target_amount && transaction.saved_amount ? ' = ' : ''}
+                                                    <span className="font-bold text-red-500">
+                                                        {transaction.target_amount
+                                                            ? (
+                                                                  parseFloat(transaction.target_amount || '0') -
+                                                                  parseFloat(transaction.saved_amount || '0')
+                                                              ).toLocaleString()
+                                                            : 'N/A'}
                                                     </span>
-                                                </span>,{' '}
-                                                <span className="text-gray-400">
+                                                </span> */}
+                                                {/* <span className="text-gray-400">
                                                     {transaction.target_date
-                                                    ? new Date(transaction.target_date).toLocaleDateString('en-US', {
-                                                        year: 'numeric',
-                                                        month: 'short',
-                                                        day: 'numeric',
-                                                    })
-                                                    : 'No date'}
-                                                </span>
-                                                <span className="text-gray-500">
-                                                    {' '}({transaction.histories?.length || 0} histories)
-                                                </span>
-
+                                                        ? new Date(transaction.target_date).toLocaleDateString('en-US', {
+                                                              year: 'numeric',
+                                                              month: 'short',
+                                                              day: 'numeric',
+                                                          })
+                                                        : 'No date'}
+                                                </span> */}
+                                                <span className="text-gray-500"> ({transaction.histories?.length || 0} histories)</span>
                                             </SelectItem>
                                         ))}
                                         {transactions.data.length === 0 && (
@@ -1128,20 +1221,17 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                                 <td className="p-1">{transaction.name}</td>
                                                                 <th className="p-1 text-gray-400">Target Date:</th>
                                                                 <td className="p-1">
-                                                                    {/* {selectedTransaction.target_date ? new Date(selectedTransaction.target_date).toLocaleDateString() : 'No date'} */}
                                                                     <span className="font-bold">
                                                                         {transaction.target_date
-                                                                        ? new Date(transaction.target_date).toLocaleDateString('en-US', {
-                                                                            year: 'numeric',
-                                                                            month: 'short',
-                                                                            day: 'numeric',
-                                                                        })
-                                                                        : 'No date'}
-
+                                                                            ? new Date(transaction.target_date).toLocaleDateString('en-US', {
+                                                                                  year: 'numeric',
+                                                                                  month: 'short',
+                                                                                  day: 'numeric',
+                                                                              })
+                                                                            : 'No date'}
                                                                     </span>
                                                                 </td>
                                                             </tr>
-
                                                             <tr>
                                                                 <th className="p-1 text-gray-400">Target Amount:</th>
                                                                 <td className="p-1">
@@ -1201,9 +1291,9 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                     <table className="w-full border-collapse text-sm">
                                                         <thead>
                                                             <tr className="border-b border-gray-600">
-                                                                <th className="p-2 text-left text-gray-300">Amount</th>
-                                                                <th className="p-2 text-left text-gray-300">Payment Method</th>
                                                                 <th className="p-2 text-left text-gray-300">Date</th>
+                                                                <th className="p-2 text-left text-gray-300">Payment Method</th>
+                                                                <th className="p-2 text-left text-gray-300">Amount</th>
                                                                 <th className="p-2 text-left text-gray-300">Attachment</th>
                                                                 <th className="p-2 text-right text-gray-300">Actions</th>
                                                             </tr>
@@ -1215,16 +1305,15 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                                         <span className="font-bold">
                                                                             {history.date
                                                                                 ? new Date(history.date).toLocaleDateString('en-US', {
-                                                                                    year: 'numeric',
-                                                                                    month: 'short',
-                                                                                    day: 'numeric',
-                                                                                })
+                                                                                      year: 'numeric',
+                                                                                      month: 'short',
+                                                                                      day: 'numeric',
+                                                                                  })
                                                                                 : 'No date'}
                                                                         </span>
-                                                            </td>
+                                                                    </td>
                                                                     <td className="p-2">
-                                                                        {history.payment_method.charAt(0).toUpperCase() +
-                                                                            history.payment_method.slice(1)}
+                                                                        {history.payment_method.charAt(0).toUpperCase() + history.payment_method.slice(1)}
                                                                     </td>
                                                                     <td className="p-2">
                                                                         <DollarSign className="inline h-4 w-4" />
@@ -1263,20 +1352,19 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                                             ))}
                                                         </tbody>
                                                         <tfoot>
-                                                <tr>
-                                                    <td colSpan={2} className="p-2 text-gray-400">
-                                                        {/* Actions can be added here if needed */}
-                                                    </td>
-                                                    <td className="p-2 text-gray-400">
-                                                        {/* Total Amount: */}
-                                                        <DollarSign className="inline h-4 w-4" />
-                                                        {transaction.histories.reduce((total, history) => total + (Number(history.amount) || 0), 0).toLocaleString()}
-                                                    </td>
-                                                    <td colSpan={2} className="p-2 text-right text-gray-400">
-                                                        Total Histories: {transaction.histories.length}
-                                                    </td>
-                                                </tr>
-                                                </tfoot>
+                                                            <tr>
+                                                                <td colSpan={2} className="p-2 text-gray-400"></td>
+                                                                <td className="p-2 text-gray-400">
+                                                                    <DollarSign className="inline h-4 w-4" />
+                                                                    {transaction.histories
+                                                                        .reduce((total, history) => total + (Number(history.amount) || 0), 0)
+                                                                        .toLocaleString()}
+                                                                </td>
+                                                                <td colSpan={2} className="p-2 text-right text-gray-400">
+                                                                    Total Histories: {transaction.histories.length}
+                                                                </td>
+                                                            </tr>
+                                                        </tfoot>
                                                     </table>
                                                 ) : (
                                                     <p className="text-gray-400">No transaction history available.</p>
@@ -1292,7 +1380,13 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                         <DialogFooter>
                             <Button
                                 variant="outline"
-                                onClick={() => setHistoryOpen(false)}
+                                onClick={() => {
+                                    setHistoryOpen(false);
+                                    setSelectedTransactionId(null);
+                                    setSelectedTransaction(null);
+                                    setEditingHistory(null);
+                                    historyReset();
+                                }}
                                 className="border-gray-600 text-gray-300 hover:bg-gray-700"
                             >
                                 Close
@@ -1300,44 +1394,7 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
-                <div className="mb-4 flex gap-4">
-                    <form onSubmit={handleSearch} className="relative flex-1">
-                        <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-gray-400" />
-                        <Input
-                            placeholder="Search transactions..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="border-gray-600 bg-gray-700 pl-10 text-white"
-                        />
-                    </form>
-                    <Select value={statusFilter} onValueChange={handleFilterChange}>
-                        <SelectTrigger className="w-[180px] border-gray-600 bg-gray-700 text-white">
-                            <SelectValue placeholder="Filter by status" />
-                        </SelectTrigger>
-                        <SelectContent className="border-gray-600 bg-gray-800 text-white">
-                            <SelectItem value="all">All Transactions</SelectItem>
-                            <SelectItem value="active">Active</SelectItem>
-                            <SelectItem value="inactive">Inactive</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <Select value={dateFilter} onValueChange={handleDateFilterChange}>
-                        <SelectTrigger className="w-[180px] border-gray-600 bg-gray-700 text-white">
-                            <SelectValue placeholder="Filter by date" />
-                        </SelectTrigger>
-                        <SelectContent className="border-gray-600 bg-gray-800 text-white">
-                            <SelectItem value="all">All Time</SelectItem>
-                            <SelectItem value="today">Today</SelectItem>
-                            <SelectItem value="yesterday">Yesterday</SelectItem>
-                            <SelectItem value="tomorrow">Tomorrow</SelectItem>
-                            <SelectItem value="this_week">This Week</SelectItem>
-                            <SelectItem value="last_week">Last Week</SelectItem>
-                            <SelectItem value="this_month">This Month</SelectItem>
-                            <SelectItem value="last_month">Last Month</SelectItem>
-                            <SelectItem value="this_year">This Year</SelectItem>
-                            <SelectItem value="last_year">Last Year</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
+
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                     {transactions.data.map((transaction) => (
                         <div key={transaction.id} className="w-full max-w-sm rounded-lg border border-gray-600 bg-gray-800 shadow-sm">
@@ -1382,13 +1439,10 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        onClick={() => {
-                                            setSelectedTransactionId(transaction.id.toString());
-                                            handleHistory();
-                                        }}
+                                        onClick={() => handleHistory(transaction.id.toString())}
                                         className="hover:bg-yellow-100/20 hover:text-yellow-400"
                                     >
-                                        <TreePine className="h-4 w-4" />
+                                        <History className="h-4 w-4" />
                                     </Button>
                                 </div>
                             </div>
@@ -1397,20 +1451,26 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                 <div className="flex w-full items-center justify-between">
                                     <span className="text-sm text-gray-400">{transaction.note || 'No note'}</span>
                                     <div className="flex items-center gap-0 rounded-md px-2 py-1">
-                                        <span className="text-[12px] font-bold text-gray-300 px-1.5 py-[5px] rounded-l-sm" style={{
-                                            backgroundColor: transaction.color?.color_code ? `${transaction.color.color_code}70` : '#374151',
-                                        }}>
+                                        <span
+                                            className="rounded-l-sm px-1.5 py-[5px] text-[12px] font-bold text-gray-300"
+                                            style={{
+                                                backgroundColor: transaction.color?.color_code ? `${transaction.color.color_code}70` : '#374151',
+                                            }}
+                                        >
                                             <Calendar className="h-4 w-4" />
                                         </span>
-                                        <span className="text-[12px] font-bold text-gray-300 px-1.5 py-[4px] rounded-r-sm" style={{
-                                            backgroundColor: transaction.color?.color_code ? `${transaction.color.color_code}40` : '#374151',
-                                        }}>
+                                        <span
+                                            className="rounded-r-sm px-1.5 py-[4px] text-[12px] font-bold text-gray-300"
+                                            style={{
+                                                backgroundColor: transaction.color?.color_code ? `${transaction.color.color_code}40` : '#374151',
+                                            }}
+                                        >
                                             {transaction.target_date
                                                 ? new Date(transaction.target_date).toLocaleDateString('en-US', {
-                                                    year: 'numeric',
-                                                    month: 'short',
-                                                    day: 'numeric',
-                                                })
+                                                      year: 'numeric',
+                                                      month: 'short',
+                                                      day: 'numeric',
+                                                  })
                                                 : 'No date'}
                                         </span>
                                     </div>
@@ -1437,15 +1497,14 @@ const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
                                     <p className="text-sm text-green-400">
                                         Saved Amount:{' '}
                                         <span className="text-sm text-gray-400">
-                                        <DollarSign className="inline h-4 w-4" />
+                                            <DollarSign className="inline h-4 w-4" />
                                             {transaction.saved_amount && !isNaN(Number(transaction.saved_amount))
                                                 ? Number(transaction.saved_amount).toLocaleString()
                                                 : 'N/A'}
                                         </span>
                                     </p>
                                     <p className="text-sm text-gray-400">
-                                        Target Amount:{' '}
-                                        <DollarSign className="inline h-4 w-4" />
+                                        Target Amount: <DollarSign className="inline h-4 w-4" />
                                         <span className="text-sm text-gray-400">
                                             {transaction.target_amount && !isNaN(Number(transaction.target_amount))
                                                 ? Number(transaction.target_amount).toLocaleString()
