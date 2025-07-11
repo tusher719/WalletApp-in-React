@@ -355,6 +355,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
     };
 
     const handleHistoryEdit = (history: TransactionHistory) => {
+        historyReset();
         setEditingHistory(history);
         setHistoryData({
             transaction_id: history.transaction_id,
@@ -383,6 +384,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                 onSuccess: () => {
                     historyReset();
                     setEditingHistory(null);
+                    setHistoryData({
+                        transaction_id: transactionId,
+                        amount: '',
+                        payment_method: 'cash',
+                        date: '',
+                        attachment: '',
+                    });
                     router.get(
                         route('transactions.index'),
                         { search: searchTerm, filter: statusFilter, date_filter: dateFilter },
@@ -394,7 +402,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                 const updatedTransaction = transactions.data?.find((t) => t.id === transactionId);
                                 setSelectedTransaction(updatedTransaction || null);
                                 setSelectedTransactionId(transactionId.toString());
-                                setHistoryData('transaction_id', updatedTransaction?.id || 0);
+                                setHistoryData('transaction_id', updatedTransaction?.id || '');
                             },
                         }
                     );
@@ -404,6 +412,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                         animation: false,
                     });
                 },
+                // ... other options unchanged
                 onError: (errors) => {
                     toastMixin.fire({
                         icon: 'error',
@@ -421,6 +430,13 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                 onSuccess: () => {
                     historyReset();
                     setEditingHistory(null);
+                    setHistoryData({
+                        transaction_id: transactionId,
+                        amount: '',
+                        payment_method: 'cash',
+                        date: '',
+                        attachment: '',
+                    });
                     router.get(
                         route('transactions.index'),
                         { search: searchTerm, filter: statusFilter, date_filter: dateFilter },
@@ -432,7 +448,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                 const updatedTransaction = transactions.data?.find((t) => t.id === transactionId);
                                 setSelectedTransaction(updatedTransaction || null);
                                 setSelectedTransactionId(transactionId.toString());
-                                setHistoryData('transaction_id', updatedTransaction?.id || 0);
+                                setHistoryData('transaction_id', updatedTransaction?.id || '');
                             },
                         }
                     );
@@ -442,6 +458,7 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                         animation: false,
                     });
                 },
+                // ... other options unchanged
                 onError: (errors) => {
                     toastMixin.fire({
                         icon: 'error',
@@ -1001,9 +1018,28 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                         ? 'Updating...'
                                                         : 'Adding...'
                                                     : editingHistory
-                                                      ? 'Update History'
-                                                      : 'Add History'}
+                                                        ? 'Update History'
+                                                        : 'Add History'}
                                             </Button>
+                                            {editingHistory && (
+                                                <Button
+                                                    variant="outline"
+                                                    onClick={() => {
+                                                        historyReset();
+                                                        setEditingHistory(null);
+                                                        setHistoryData({
+                                                            transaction_id: selectedTransaction?.id || '',
+                                                            amount: '',
+                                                            payment_method: 'cash',
+                                                            date: '',
+                                                            attachment: '',
+                                                        });
+                                                    }}
+                                                    className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                                                >
+                                                    Cancel
+                                                </Button>
+                                            )}
                                         </div>
                                     </form>
                                 </div>
@@ -1288,72 +1324,58 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                             <div>
                                                 <h3 className="text-lg font-bold">Transaction History</h3>
                                                 {transaction.histories?.length > 0 ? (
-                                                    <table className="w-full border-collapse text-sm">
-                                                        <thead>
-                                                            <tr className="border-b border-gray-600">
-                                                                <th className="p-2 text-left text-gray-300">Date</th>
-                                                                <th className="p-2 text-left text-gray-300">Payment Method</th>
-                                                                <th className="p-2 text-left text-gray-300">Amount</th>
-                                                                <th className="p-2 text-left text-gray-300">Attachment</th>
-                                                                <th className="p-2 text-right text-gray-300">Actions</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
+                                                    <div className="w-full border-collapse text-sm">
                                                             {transaction.histories.map((history) => (
-                                                                <tr key={history.id} className="border-b border-gray-600">
-                                                                    <td className="p-2">
-                                                                        <span className="font-bold">
-                                                                            {history.date
-                                                                                ? new Date(history.date).toLocaleDateString('en-US', {
-                                                                                      year: 'numeric',
-                                                                                      month: 'short',
-                                                                                      day: 'numeric',
-                                                                                  })
-                                                                                : 'No date'}
-                                                                        </span>
-                                                                    </td>
-                                                                    <td className="p-2">
-                                                                        {history.payment_method.charAt(0).toUpperCase() + history.payment_method.slice(1)}
-                                                                    </td>
-                                                                    <td className="p-2">
-                                                                        <DollarSign className="inline h-4 w-4" />
-                                                                        {Number(history.amount).toLocaleString()}
-                                                                    </td>
-                                                                    <td className="p-2">{history.attachment || 'N/A'}</td>
-                                                                    <td className="p-2 text-right">
-                                                                        <Button
-                                                                            variant="ghost"
-                                                                            size="icon"
-                                                                            onClick={() => handleHistoryEdit(history)}
-                                                                            disabled={editingHistory?.id === history.id}
-                                                                            className={`${
-                                                                                editingHistory?.id === history.id
-                                                                                    ? 'cursor-not-allowed bg-blue-100/50 opacity-50'
-                                                                                    : 'hover:bg-blue-100/50 hover:text-blue-600'
-                                                                            }`}
-                                                                        >
-                                                                            <Pencil className="h-4 w-4" />
-                                                                        </Button>
-                                                                        <Button
-                                                                            variant="ghost"
-                                                                            size="icon"
-                                                                            onClick={() => handleHistoryDelete(history)}
-                                                                            disabled={!!editingHistory}
-                                                                            className={`${
-                                                                                editingHistory
-                                                                                    ? 'cursor-not-allowed opacity-50'
-                                                                                    : 'hover:bg-red-100/50 hover:text-red-600'
-                                                                            }`}
-                                                                        >
-                                                                            <Trash2 className="h-4 w-4" />
-                                                                        </Button>
-                                                                    </td>
-                                                                </tr>
+                                                                <div key={history.id} className="bg-gray-800 p-1 rounded-lg">
+                                                                    <div className="flex items-center justify-between px-2 py-2 bg-gray-600 rounded-sm">
+                                                                        <div className="w-[90px] flex items-center">
+                                                                            <span className={`font-bold ${history.date? '' : 'text-gray-400'}`}>
+
+                                                                                {history.date
+                                                                                    ? new Date(history.date).toLocaleDateString('en-US', {
+                                                                                            year: 'numeric',
+                                                                                            month: 'short',
+                                                                                            day: 'numeric',
+                                                                                    })
+                                                                                    : 'No date'}
+                                                                            </span>
+                                                                        </div>
+                                                                        <hr className="w-0.5 h-5 bg-gray-400 border-0 rounded-sm dark:bg-gray-500"></hr>
+                                                                        <div className="w-[80px] flex items-center2">
+                                                                            <span className="ml-2">
+                                                                                {history.payment_method.charAt(0).toUpperCase() + history.payment_method.slice(1)}
+                                                                            </span>
+                                                                        </div>
+                                                                        <hr className="w-0.5 h-5 bg-gray-400 border-0 rounded-sm dark:bg-gray-500"></hr>
+                                                                        <div className="w-[80px] flex items-center">
+                                                                            <span className="ml-2">
+                                                                                <DollarSign className="inline h-4 w-4" />
+                                                                                {Number(history.amount).toLocaleString()}
+                                                                            </span>
+                                                                        </div>
+                                                                        <hr className="w-0.5 h-5 bg-gray-400 border-0 rounded-sm dark:bg-gray-500"></hr>
+                                                                        <div className="flex items-center">
+                                                                            <span className="ml-2">
+                                                                                {history.attachment ? (
+                                                                                    <a
+                                                                                        href={history.attachment}
+                                                                                        target="_blank"
+                                                                                        rel="noopener noreferrer"
+                                                                                        className="text-blue-400 hover:underline"
+                                                                                    >
+                                                                                        View Attachment
+                                                                                    </a>
+                                                                                ) : (
+                                                                                    <span className="text-gray-400">N/A</span>
+                                                                                )}
+                                                                            </span>
+                                                                        </div>
+
+                                                                    </div>
+                                                                </div>
                                                             ))}
-                                                        </tbody>
-                                                        <tfoot>
-                                                            <tr>
-                                                                <td colSpan={2} className="p-2 text-gray-400"></td>
+                                                            <div className="flex justify-between items-center p-2 text-gray-400">
+                                                                {/* <td colSpan={2} className="p-2 text-gray-400"></td>
                                                                 <td className="p-2 text-gray-400">
                                                                     <DollarSign className="inline h-4 w-4" />
                                                                     {transaction.histories
@@ -1362,10 +1384,9 @@ export default function TransactionIndex({ transactions = {}, colors = [], filte
                                                                 </td>
                                                                 <td colSpan={2} className="p-2 text-right text-gray-400">
                                                                     Total Histories: {transaction.histories.length}
-                                                                </td>
-                                                            </tr>
-                                                        </tfoot>
-                                                    </table>
+                                                                </td> */}
+                                                            </div>
+                                                    </div>
                                                 ) : (
                                                     <p className="text-gray-400">No transaction history available.</p>
                                                 )}
