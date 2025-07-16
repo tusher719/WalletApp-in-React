@@ -89,19 +89,19 @@ class TransactionController extends Controller
     {
         // dd($request->all());
         $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'icon' => 'nullable|string|max:255',
-        'color_id' => 'nullable|exists:colors,id',
-        'status' => 'required|in:active,inactive',
-        'target_amount' => 'nullable|numeric',
-        'saved_amount' => 'nullable|numeric',
-        'target_date' => 'nullable|date',
-        'current_date' => 'nullable|date',
-        'note' => 'nullable|string',
-    ]);
-    $validated['user_id'] = Auth::id();
-    Transaction::create($validated);
-    return redirect()->route('transactions.index')->with('success', 'Transaction created successfully');
+            'name' => 'required|string|max:255',
+            'icon' => 'nullable|string|max:255',
+            'color_id' => 'nullable|exists:colors,id',
+            'status' => 'required|in:active,inactive',
+            'target_amount' => 'nullable|numeric',
+            'saved_amount' => 'nullable|numeric',
+            'target_date' => 'nullable|date',
+            'current_date' => 'nullable|date',
+            'note' => 'nullable|string',
+        ]);
+        $validated['user_id'] = Auth::id();
+        Transaction::create($validated);
+        return redirect()->route('transactions.index')->with('success', 'Transaction created successfully');
     }
 
     // Show a single transaction
@@ -121,18 +121,18 @@ class TransactionController extends Controller
     public function TransactionUpdate(Request $request, Transaction $id)
     {
         $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'icon' => 'nullable|string|max:255',
-        'color_id' => 'nullable|exists:colors,id',
-        'status' => 'required|in:active,inactive',
-        'target_amount' => 'nullable|numeric',
-        'saved_amount' => 'nullable|numeric',
-        'target_date' => 'nullable|date',
-        'current_date' => 'nullable|date',
-        'note' => 'nullable|string',
-    ]);
-    $id->update($validated);
-    return redirect()->route('transactions.index')->with('success', 'Transaction updated successfully');
+            'name' => 'required|string|max:255',
+            'icon' => 'nullable|string|max:255',
+            'color_id' => 'nullable|exists:colors,id',
+            'status' => 'required|in:active,inactive',
+            'target_amount' => 'nullable|numeric',
+            'saved_amount' => 'nullable|numeric',
+            'target_date' => 'nullable|date',
+            'current_date' => 'nullable|date',
+            'note' => 'nullable|string',
+        ]);
+        $id->update($validated);
+        return redirect()->route('transactions.index')->with('success', 'Transaction updated successfully');
     }
 
     public function destroy($id)
@@ -189,38 +189,64 @@ class TransactionController extends Controller
 
     // Store a new transaction history entry
     public function TransactionHistoryStore(Request $request)
-{
-    $validated = $request->validate([
-        'transaction_id' => 'required|exists:transactions,id',
-        'amount' => 'numeric|min:0',
-        'payment_method' => 'in:cash,bkash,Nagad,Rocket,Bank,other',
-        'date' => 'nullable|date',
-        'attachment' => 'nullable|file|mimes:jpg,png,pdf|max:2048',
-    ]);
+    {
+        $validated = $request->validate([
+            'transaction_id' => 'required|exists:transactions,id',
+            'type' => 'required|in:income,expense,transfer,refund,withdrawal,gift',
+            'amount' => 'required|numeric|min:0',
+            'payment_method' => 'required|in:cash,bkash,nagad,rocket,bank,other',
+            'charge' => 'nullable|numeric|min:0',
+            'transaction_ref' => 'nullable|string|max:255', // Allow manual transaction_ref
+            'status' => 'required|in:pending,completed,failed',
+            'date' => 'nullable|date',
+            'time' => 'nullable|date_format:H:i',
+            'attachment' => 'nullable|file|mimes:jpg,png,pdf|max:2048',
+            'note' => 'nullable|string',
+        ]);
 
-    if ($request->hasFile('attachment')) {
-        $validated['attachment'] = $request->file('attachment')->store('attachments', 'public');
+        // Generate unique transaction_ref if not provided for specific payment methods
+        if (empty($validated['transaction_ref']) && in_array($validated['payment_method'], ['bkash', 'nagad', 'rocket', 'bank'])) {
+            $validated['transaction_ref'] = 'TXN-' . Str::random(10);
+        } elseif (empty($validated['transaction_ref'])) {
+            $validated['transaction_ref'] = null; // Ensure null if not provided for other payment methods
+        }
+
+        if ($request->hasFile('attachment')) {
+            $validated['attachment'] = $request->file('attachment')->store('attachments', 'public');
+        }
+
+        $user = Auth::user();
+        $transaction = Transaction::where('user_id', $user->id)->findOrFail($validated['transaction_id']);
+
+        TransactionHistory::create($validated);
+
+        // Update saved_amount based on transaction type
+        $totalSaved = TransactionHistory::where('transaction_id', $validated['transaction_id'])
+            ->whereIn('type', ['income', 'refund', 'gift'])
+            ->sum('amount');
+        $totalDeducted = TransactionHistory::where('transaction_id', $validated['transaction_id'])
+            ->whereIn('type', ['expense', 'withdrawal'])
+            ->sum('amount');
+        $transaction->update(['saved_amount' => $totalSaved - $totalDeducted]);
+
+        return redirect()->back()->with('success', 'Transaction history created successfully');
     }
-
-    $user = Auth::user();
-    $transaction = Transaction::where('user_id', $user->id)->findOrFail($validated['transaction_id']);
-    TransactionHistory::create($validated);
-
-    $totalSaved = TransactionHistory::where('transaction_id', $validated['transaction_id'])->sum('amount');
-    $transaction->update(['saved_amount' => $totalSaved]);
-
-    return redirect()->back()->with('success', 'Transaction history created successfully');
-}
 
     // Update an existing transaction history entry
     public function TransactionHistoryUpdate(Request $request, $id)
     {
         $validated = $request->validate([
             'transaction_id' => 'required|exists:transactions,id',
-            'amount' => 'numeric|min:0',
-            'payment_method' => 'in:cash,bkash,Nagad,Rocket,Bank,other',
+            'type' => 'required|in:income,expense,transfer,refund,withdrawal,gift',
+            'amount' => 'required|numeric|min:0',
+            'payment_method' => 'required|in:cash,bkash,nagad,rocket,bank,other',
+            'charge' => 'nullable|numeric|min:0',
+            'transaction_ref' => 'nullable|string|max:255', // Allow manual transaction_ref
+            'status' => 'required|in:pending,completed,failed',
             'date' => 'nullable|date',
+            'time' => 'nullable|date_format:H:i',
             'attachment' => 'nullable|file|mimes:jpg,png,pdf|max:2048',
+            'note' => 'nullable|string',
         ]);
 
         $user = Auth::user();
@@ -228,20 +254,32 @@ class TransactionController extends Controller
             $query->where('user_id', $user->id);
         })->findOrFail($id);
 
+        // Handle transaction_ref: use provided value, generate if empty for specific payment methods, or set to null
+        if (empty($validated['transaction_ref']) && in_array($validated['payment_method'], ['bkash', 'nagad', 'rocket', 'bank'])) {
+            $validated['transaction_ref'] = 'TXN-' . Str::random(10);
+        } elseif (empty($validated['transaction_ref'])) {
+            $validated['transaction_ref'] = null; // Set to null for other payment methods if not provided
+        }
+
         if ($request->hasFile('attachment')) {
-            // Delete old attachment if exists
             if ($history->attachment) {
                 Storage::disk('public')->delete($history->attachment);
             }
             $validated['attachment'] = $request->file('attachment')->store('attachments', 'public');
         } else {
-            // Preserve existing attachment
             unset($validated['attachment']);
         }
 
         $history->update($validated);
-        $totalSaved = TransactionHistory::where('transaction_id', $history->transaction_id)->sum('amount');
-        $history->transaction->update(['saved_amount' => $totalSaved]);
+
+        // Update saved_amount based on transaction type
+        $totalSaved = TransactionHistory::where('transaction_id', $history->transaction_id)
+            ->whereIn('type', ['income', 'refund', 'gift'])
+            ->sum('amount');
+        $totalDeducted = TransactionHistory::where('transaction_id', $history->transaction_id)
+            ->whereIn('type', ['expense', 'withdrawal'])
+            ->sum('amount');
+        $history->transaction->update(['saved_amount' => $totalSaved - $totalDeducted]);
 
         return redirect()->back()->with('success', 'Transaction history updated successfully');
     }
@@ -259,14 +297,18 @@ class TransactionController extends Controller
         }
         $history->delete();
 
-        $totalSaved = TransactionHistory::where('transaction_id', $transactionId)->sum('amount');
+        // Recalculate saved_amount
+        $totalSaved = TransactionHistory::where('transaction_id', $transactionId)
+            ->whereIn('type', ['income', 'refund', 'gift'])
+            ->sum('amount');
+        $totalDeducted = TransactionHistory::where('transaction_id', $transactionId)
+            ->whereIn('type', ['expense', 'withdrawal'])
+            ->sum('amount');
         $transaction = Transaction::find($transactionId);
         if ($transaction) {
-            $transaction->update(['saved_amount' => $totalSaved]);
+            $transaction->update(['saved_amount' => $totalSaved - $totalDeducted]);
         }
 
         return redirect()->back()->with('success', 'Transaction history deleted successfully');
     }
-
-
 }

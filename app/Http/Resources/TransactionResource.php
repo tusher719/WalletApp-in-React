@@ -30,10 +30,16 @@ class TransactionResource extends JsonResource
                 return [
                     'id' => $history->id,
                     'transaction_id' => $history->transaction_id,
+                    'type' => $history->type,
                     'amount' => $history->amount,
                     'payment_method' => $history->payment_method,
+                    'charge' => $history->charge,
+                    'status' => $history->status,
+                    'transaction_ref' => $history->transaction_ref,
                     'date' => $history->date ? $history->date->toDateString() : null,
+                    'time' => $history->time ? $history->time->format('H:i') : null,
                     'attachment' => $history->attachment,
+                    'note' => $history->note,
                     'created_at' => $history->created_at->toDateTimeString(),
                 ];
             }),

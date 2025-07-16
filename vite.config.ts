@@ -4,6 +4,7 @@ import laravel from 'laravel-vite-plugin';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import flowbiteReact from "flowbite-react/plugin/vite";
+import path from 'path';
 
 export default defineConfig({
     plugins: [laravel({
@@ -17,6 +18,7 @@ export default defineConfig({
     resolve: {
         alias: {
             'ziggy-js': resolve(__dirname, 'vendor/tightenco/ziggy'),
+            '@': path.resolve(__dirname, 'resources/js'),
         },
     },
 });

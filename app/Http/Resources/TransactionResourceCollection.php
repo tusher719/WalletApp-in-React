@@ -31,10 +31,16 @@ class TransactionResourceCollection extends ResourceCollection
                         return [
                             'id' => $history->id,
                             'transaction_id' => $history->transaction_id,
+                            'type' => $history->type,
                             'amount' => $history->amount,
                             'payment_method' => $history->payment_method,
+                            'charge' => $history->charge,
+                            'status' => $history->status,
+                            'transaction_ref' => $history->transaction_ref,
                             'date' => $history->date,
+                            'time' => $history->time,
                             'attachment' => $history->attachment,
+                            'note' => $history->note,
                             'created_at' => $history->created_at,
                         ];
                     }),
