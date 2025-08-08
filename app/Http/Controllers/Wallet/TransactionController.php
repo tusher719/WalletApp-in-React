@@ -192,11 +192,11 @@ class TransactionController extends Controller
     {
         $validated = $request->validate([
             'transaction_id' => 'required|exists:transactions,id',
-            'type' => 'required|in:income,expense,transfer,refund,withdrawal,gift',
-            'amount' => 'required|numeric|min:0',
+            'type' => 'required|in:income,expense,gift',
+            'amount' => 'required|numeric|min:0.01',
             'payment_method' => 'required|in:cash,bkash,nagad,rocket,bank,other',
             'charge' => 'nullable|numeric|min:0',
-            'transaction_ref' => 'nullable|string|max:255', // Allow manual transaction_ref
+            'transaction_ref' => 'nullable|string|max:255',
             'status' => 'required|in:pending,completed,failed',
             'date' => 'nullable|date',
             'time' => 'nullable|date_format:H:i',
@@ -208,7 +208,7 @@ class TransactionController extends Controller
         if (empty($validated['transaction_ref']) && in_array($validated['payment_method'], ['bkash', 'nagad', 'rocket', 'bank'])) {
             $validated['transaction_ref'] = 'TXN-' . Str::random(10);
         } elseif (empty($validated['transaction_ref'])) {
-            $validated['transaction_ref'] = null; // Ensure null if not provided for other payment methods
+            $validated['transaction_ref'] = null;
         }
 
         if ($request->hasFile('attachment')) {
@@ -220,28 +220,34 @@ class TransactionController extends Controller
 
         TransactionHistory::create($validated);
 
-        // Update saved_amount based on transaction type
+        // Recalculate transaction amounts
         $totalSaved = TransactionHistory::where('transaction_id', $validated['transaction_id'])
-            ->whereIn('type', ['income', 'refund', 'gift'])
+            ->where('type', 'income')
             ->sum('amount');
-        $totalDeducted = TransactionHistory::where('transaction_id', $validated['transaction_id'])
-            ->whereIn('type', ['expense', 'withdrawal'])
+        $totalGifted = TransactionHistory::where('transaction_id', $validated['transaction_id'])
+            ->where('type', 'gift')
             ->sum('amount');
-        $transaction->update(['saved_amount' => $totalSaved - $totalDeducted]);
+        $totalExpenses = TransactionHistory::where('transaction_id', $validated['transaction_id'])
+            ->where('type', 'expense')
+            ->sum('amount');
+
+        $transaction->update([
+            'saved_amount' => $totalSaved,
+            'target_amount' => $totalExpenses, // Set target_amount to sum of all expense entries
+        ]);
 
         return redirect()->back()->with('success', 'Transaction history created successfully');
     }
 
-    // Update an existing transaction history entry
     public function TransactionHistoryUpdate(Request $request, $id)
     {
         $validated = $request->validate([
             'transaction_id' => 'required|exists:transactions,id',
-            'type' => 'required|in:income,expense,transfer,refund,withdrawal,gift',
-            'amount' => 'required|numeric|min:0',
+            'type' => 'required|in:income,expense,gift',
+            'amount' => 'required|numeric|min:0.01',
             'payment_method' => 'required|in:cash,bkash,nagad,rocket,bank,other',
             'charge' => 'nullable|numeric|min:0',
-            'transaction_ref' => 'nullable|string|max:255', // Allow manual transaction_ref
+            'transaction_ref' => 'nullable|string|max:255',
             'status' => 'required|in:pending,completed,failed',
             'date' => 'nullable|date',
             'time' => 'nullable|date_format:H:i',
@@ -254,11 +260,11 @@ class TransactionController extends Controller
             $query->where('user_id', $user->id);
         })->findOrFail($id);
 
-        // Handle transaction_ref: use provided value, generate if empty for specific payment methods, or set to null
+        // Handle transaction_ref
         if (empty($validated['transaction_ref']) && in_array($validated['payment_method'], ['bkash', 'nagad', 'rocket', 'bank'])) {
             $validated['transaction_ref'] = 'TXN-' . Str::random(10);
         } elseif (empty($validated['transaction_ref'])) {
-            $validated['transaction_ref'] = null; // Set to null for other payment methods if not provided
+            $validated['transaction_ref'] = null;
         }
 
         if ($request->hasFile('attachment')) {
@@ -272,14 +278,21 @@ class TransactionController extends Controller
 
         $history->update($validated);
 
-        // Update saved_amount based on transaction type
+        // Recalculate transaction amounts
         $totalSaved = TransactionHistory::where('transaction_id', $history->transaction_id)
-            ->whereIn('type', ['income', 'refund', 'gift'])
+            ->where('type', 'income')
             ->sum('amount');
-        $totalDeducted = TransactionHistory::where('transaction_id', $history->transaction_id)
-            ->whereIn('type', ['expense', 'withdrawal'])
+        $totalGifted = TransactionHistory::where('transaction_id', $history->transaction_id)
+            ->where('type', 'gift')
             ->sum('amount');
-        $history->transaction->update(['saved_amount' => $totalSaved - $totalDeducted]);
+        $totalExpenses = TransactionHistory::where('transaction_id', $history->transaction_id)
+            ->where('type', 'expense')
+            ->sum('amount');
+
+        $history->transaction->update([
+            'saved_amount' => $totalSaved,
+            'target_amount' => $totalExpenses, // Set target_amount to sum of all expense entries
+        ]);
 
         return redirect()->back()->with('success', 'Transaction history updated successfully');
     }
@@ -291,23 +304,29 @@ class TransactionController extends Controller
             $query->where('user_id', $user->id);
         })->findOrFail($id);
 
-        $transactionId = $history->transaction_id;
         if ($history->attachment) {
             Storage::disk('public')->delete($history->attachment);
         }
+
+        $transactionId = $history->transaction_id;
         $history->delete();
 
-        // Recalculate saved_amount
+        // Recalculate transaction amounts
         $totalSaved = TransactionHistory::where('transaction_id', $transactionId)
-            ->whereIn('type', ['income', 'refund', 'gift'])
+            ->where('type', 'income')
             ->sum('amount');
-        $totalDeducted = TransactionHistory::where('transaction_id', $transactionId)
-            ->whereIn('type', ['expense', 'withdrawal'])
+        $totalGifted = TransactionHistory::where('transaction_id', $transactionId)
+            ->where('type', 'gift')
             ->sum('amount');
-        $transaction = Transaction::find($transactionId);
-        if ($transaction) {
-            $transaction->update(['saved_amount' => $totalSaved - $totalDeducted]);
-        }
+        $totalExpenses = TransactionHistory::where('transaction_id', $transactionId)
+            ->where('type', 'expense')
+            ->sum('amount');
+
+        $transaction = Transaction::findOrFail($transactionId);
+        $transaction->update([
+            'saved_amount' => $totalSaved,
+            'target_amount' => $totalExpenses, // Set target_amount to sum of all remaining expense entries
+        ]);
 
         return redirect()->back()->with('success', 'Transaction history deleted successfully');
     }
