@@ -159,33 +159,33 @@ class TransactionController extends Controller
 
 
     // Display transaction history for a specific transaction
-    public function TransactionHistory($id)
-    {
-        $user = Auth::user();
-        $transaction = Transaction::where('user_id', $user->id)->findOrFail($id);
-        $histories = TransactionHistory::where('transaction_id', $id)
-            ->orderBy('date', 'desc')
-            ->get();
+    // public function TransactionHistory($id)
+    // {
+    //     $user = Auth::user();
+    //     $transaction = Transaction::where('user_id', $user->id)->findOrFail($id);
+    //     $histories = TransactionHistory::where('transaction_id', $id)
+    //         ->orderBy('date', 'ASC')
+    //         ->get();
 
-        return Inertia::render('wallets/transactions/History', [
-            'transaction' => new TransactionResource($transaction),
-            'histories' => $histories->map(function ($history) {
-                return [
-                    'id' => $history->id,
-                    'transaction_id' => $history->transaction_id,
-                    'amount' => $history->amount,
-                    'payment_method' => $history->payment_method,
-                    'date' => $history->date ? $history->date->toDateString() : null,
-                    'attachment' => $history->attachment,
-                    'created_at' => $history->created_at->toDateTimeString(),
-                ];
-            }),
-            'flash' => [
-                'success' => session('success'),
-                'error' => session('error'),
-            ],
-        ]);
-    }
+    //     return Inertia::render('wallets/transactions/History', [
+    //         'transaction' => new TransactionResource($transaction),
+    //         'histories' => $histories->map(function ($history) {
+    //             return [
+    //                 'id' => $history->id,
+    //                 'transaction_id' => $history->transaction_id,
+    //                 'amount' => $history->amount,
+    //                 'payment_method' => $history->payment_method,
+    //                 'date' => $history->date ? $history->date->toDateString() : null,
+    //                 'attachment' => $history->attachment,
+    //                 'created_at' => $history->created_at->toDateTimeString(),
+    //             ];
+    //         }),
+    //         'flash' => [
+    //             'success' => session('success'),
+    //             'error' => session('error'),
+    //         ],
+    //     ]);
+    // }
 
     // Store a new transaction history entry
     public function TransactionHistoryStore(Request $request)

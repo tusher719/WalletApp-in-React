@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskListController;
+use App\Http\Controllers\Wallet\AccountController;
 use App\Http\Controllers\Wallet\CategoryController;
 use App\Http\Controllers\Wallet\ColorController;
 use App\Http\Controllers\Wallet\SubCatController;
@@ -52,6 +53,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/transactions/history/store', [TransactionController::class, 'TransactionHistoryStore'])->name('transactions.history.store');
     Route::put('/transactions/history/{id}', [TransactionController::class, 'TransactionHistoryUpdate'])->name('transactions.history.update');
     Route::delete('/transactions/history/{id}', [TransactionController::class, 'TransactionHistoryDestroy'])->name('transactions.history.destroy');
+
+    // Record Account
+    Route::prefix('account')->group(function () {
+        Route::get('/index', [AccountController::class, 'Index'])->name('account.index');
+        Route::post('/store', [AccountController::class, 'Store'])->name('account.store');
+    });
 
 
 

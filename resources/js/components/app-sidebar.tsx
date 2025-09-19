@@ -20,7 +20,7 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
-const walletItems: NavItem[] = [
+const compoItems: NavItem[] = [
     {
         title: 'Categories',
         href: '/walletcat',
@@ -45,6 +45,14 @@ const walletItems: NavItem[] = [
         title: 'Colors',
         href: '/colors/all',
         icon: Palette,
+    },
+];
+
+const walletItems: NavItem[] = [
+    {
+        title: 'Record',
+        href: '/account/index',
+        icon: Folder,
     },
 ];
 
@@ -91,6 +99,8 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                <NavMain items={compoItems} title="Components" />
+                <hr />
                 <NavMain items={walletItems} title="Wallets" />
                 <NavMain items={taskItems} title="Todos" />
             </SidebarContent>

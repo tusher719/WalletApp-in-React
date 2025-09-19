@@ -984,7 +984,7 @@ export default function TransactionIndex({
                     onInteractOutside={() => setShowOpen(false)}
                 >
                     <DialogContent className="bg-gray-800 text-white sm:max-w-[1000px]">
-                        <DialogHeader>
+                        <DialogHeader className=' bg-gray-900 rounded-lg p-2 shadow-lg'>
                             <DialogTitle>
                                 {editingHistory ? 'Edit Transaction History' : 'Add Transaction History'}
                                 {selectedTransaction && (
@@ -1040,291 +1040,349 @@ export default function TransactionIndex({
                         </DialogHeader>
                         {selectedTransaction ? (
                             <div className="flex gap-4 space-y-4">
-                                <div>
-                                    <div className="space-y-2">
+                                <div className="flex-1">
+                                    <div className="space-y-2 bg-gray-900 rounded-lg p-4 shadow-lg">
                                         <table className="w-full border-collapse text-left text-sm">
-    <tbody>
-        <tr>
-            <th className="p-1 text-gray-400">Name:</th>
-            <td className="p-1">{selectedTransaction.name}</td>
-            <th className="p-1 text-gray-400">Goal Date:</th>
-            <td className="p-1">
-                <span className="font-bold">
-                    {selectedTransaction.target_date
-                        ? new Date(selectedTransaction.target_date).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'short',
-                              day: 'numeric',
-                          })
-                        : 'No date'}
-                </span>
-            </td>
-        </tr>
-        <tr>
-            <th className="p-1 text-gray-400">
-                <Target
-                    className={clsx('inline h-4 w-4 mr-1', {
-                        'text-green-500': (() => {
-                            const saved = parseFloat(selectedTransaction.saved_amount || '0');
-                            const totalGift = selectedTransaction.histories
-                                ? selectedTransaction.histories
-                                      .filter((history) => history.type === 'gift')
-                                      .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
-                                : 0;
-                            const totalSaved = saved + totalGift;
-                            const target = parseFloat(selectedTransaction.target_amount || '0');
-                            return target !== 0 && !isNaN(target) && !isNaN(saved) && (totalSaved / target) * 100 >= 100;
-                        })(),
-                        'text-red-500': (() => {
-                            const saved = parseFloat(selectedTransaction.saved_amount || '0');
-                            const totalGift = selectedTransaction.histories
-                                ? selectedTransaction.histories
-                                      .filter((history) => history.type === 'gift')
-                                      .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
-                                : 0;
-                            const totalSaved = saved + totalGift;
-                            const target = parseFloat(selectedTransaction.target_amount || '0');
-                            return target !== 0 && !isNaN(target) && !isNaN(saved) && (totalSaved / target) * 100 < 100;
-                        })(),
-                        'text-gray-400': (() => {
-                            const saved = parseFloat(selectedTransaction.saved_amount || '0');
-                            const target = parseFloat(selectedTransaction.target_amount || '0');
-                            return target === 0 || isNaN(target) || isNaN(saved);
-                        })(),
-                    })}
-                />Goal:
-            </th>
-            <td className="p-1">
+                                            <tbody>
+                                                <tr>
+                                                    <th className="p-1 text-gray-400">Name:</th>
+                                                    <td className="p-1">{selectedTransaction.name}</td>
+                                                    <th className="p-1 text-gray-400">Goal Date:</th>
+                                                    <td className="p-1">
+                                                            {/* Current date to Target Date count */}
+                                                            <span>
+                                                        <span className="text-gray-400">Current Date:</span>
+                                                        <span className="font-bold">
+                                                            {selectedTransaction.current_date
+                                                                ? new Date(selectedTransaction.current_date).toLocaleDateString('en-US', {
+                                                                    year: 'numeric',
+                                                                    month: 'short',
+                                                                    day: 'numeric',
+                                                                })
+                                                                : 'No date'}
+                                                            </span>
+                                                        </span>
+                                                        <br />
+                                                        <span className="text-gray-400">Target Date:</span>
+                                                        {/* Target Date */}
+                                                        <span className="font-bold">
+                                                            {selectedTransaction.target_date
+                                                                ? new Date(selectedTransaction.target_date).toLocaleDateString('en-US', {
+                                                                    year: 'numeric',
+                                                                    month: 'short',
+                                                                    day: 'numeric',
+                                                                })
+                                                                : 'No date'}
+                                                        </span>
 
-                {selectedTransaction.target_amount
-                    ? Number(selectedTransaction.target_amount).toLocaleString()
-                    : 'N/A'}
-                <span className="ml-2">
-                    {(() => {
-                        const saved = parseFloat(selectedTransaction.saved_amount || '0');
-                        const totalGift = selectedTransaction.histories
-                            ? selectedTransaction.histories
-                                  .filter((history) => history.type === 'gift')
-                                  .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
-                            : 0;
-                        const totalSaved = saved + totalGift;
-                        const target = parseFloat(selectedTransaction.target_amount || '0');
-                        if (target === 0 || isNaN(target) || isNaN(saved)) {
-                            return 'N/A';
-                        }
-                        const percent = (totalSaved / target) * 100;
-                        const isAboveTarget = percent >= 100;
-                        return (
-                            <span
-                                className={clsx('inline-flex items-center', {
-                                    'text-green-500': isAboveTarget,
-                                    'text-red-500': !isAboveTarget,
-                                })}
-                            >
-                                {isAboveTarget ? '+' : '-'}{Math.abs(percent - 100).toFixed(2)}%
-                            </span>
-                        );
-                    })()}
-                </span>
-            </td>
-            <th className="p-1 text-gray-400">
-                <PiggyBank
-                                    className={clsx('inline h-4 w-4 mr-1', {
-                                        'text-red-500':
-                                            parseFloat(selectedTransaction.saved_amount || '0') +
-                                                (selectedTransaction.histories
-                                                    ? selectedTransaction.histories
-                                                          .filter((history) => history.type === 'gift')
-                                                          .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
-                                                    : 0) <
-                                            parseFloat(selectedTransaction.target_amount || '0'),
-                                        'text-green-500':
-                                            parseFloat(selectedTransaction.saved_amount || '0') +
-                                                (selectedTransaction.histories
-                                                    ? selectedTransaction.histories
-                                                          .filter((history) => history.type === 'gift')
-                                                          .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
-                                                    : 0) >
-                                            parseFloat(selectedTransaction.target_amount || '0'),
-                                        'text-gray-400':
-                                            parseFloat(selectedTransaction.saved_amount || '0') +
-                                                (selectedTransaction.histories
-                                                    ? selectedTransaction.histories
-                                                          .filter((history) => history.type === 'gift')
-                                                          .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
-                                                    : 0) ===
-                                                parseFloat(selectedTransaction.target_amount || '0') ||
-                                            isNaN(parseFloat(selectedTransaction.saved_amount || '0')) ||
-                                            isNaN(parseFloat(selectedTransaction.target_amount || '0')),
-                                    })}
-                                />
-                Savings:
-            </th>
-            <td className="p-1">
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <span
-                                className={clsx({
-                                    'text-red-500':
-                                        parseFloat(selectedTransaction.saved_amount || '0') +
-                                            (selectedTransaction.histories
-                                                ? selectedTransaction.histories
-                                                      .filter((history) => history.type === 'gift')
-                                                      .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
-                                                : 0) <
-                                        parseFloat(selectedTransaction.target_amount || '0'),
-                                    'text-green-500':
-                                        parseFloat(selectedTransaction.saved_amount || '0') +
-                                            (selectedTransaction.histories
-                                                ? selectedTransaction.histories
-                                                      .filter((history) => history.type === 'gift')
-                                                      .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
-                                                : 0) >
-                                        parseFloat(selectedTransaction.target_amount || '0'),
-                                    'text-gray-400':
-                                        parseFloat(selectedTransaction.saved_amount || '0') +
-                                            (selectedTransaction.histories
-                                                ? selectedTransaction.histories
-                                                      .filter((history) => history.type === 'gift')
-                                                      .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
-                                                : 0) ===
-                                            parseFloat(selectedTransaction.target_amount || '0') ||
-                                        isNaN(parseFloat(selectedTransaction.saved_amount || '0')) ||
-                                        isNaN(parseFloat(selectedTransaction.target_amount || '0')),
-                                })}
-                            >
-                                {(() => {
-                                    const saved = parseFloat(selectedTransaction.saved_amount || '0');
-                                    const totalGift = selectedTransaction.histories
-                                        ? selectedTransaction.histories
-                                              .filter((history) => history.type === 'gift')
-                                              .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
-                                        : 0;
-                                    return Number(saved + totalGift).toLocaleString();
-                                })()}
-                            </span>
-                        </TooltipTrigger>
-                        <TooltipContent className="bg-gray-700 text-white">
-                            <p>Savings = Original Saved Amount + Total Gift</p>
-                            <p>Shows total savings including gift contributions.</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
-            </td>
-        </tr>
-        <tr>
-            <th className="p-1 text-gray-400">
-                <Gift className="inline h-4 w-4 mr-1 text-gray-400" />
-                Gifts:
-            </th>
-            <td className="p-1">
-                {selectedTransaction.histories
-                    ? selectedTransaction.histories
-                          .filter((history) => history.type === 'gift')
-                          .reduce((total, history) => total + (Number(history.amount) || 0), 0)
-                          .toLocaleString()
-                    : 'N/A'}
-            </td>
-            <th className="p-1 text-gray-400">
-                <Scale
-                className={clsx('inline h-4 w-4 mr-1', {
-                    'text-red-500':
-                    selectedTransaction.saved_amount &&
-                    selectedTransaction.target_amount &&
-                    parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) < 0,
-                    'text-green-500':
-                    selectedTransaction.saved_amount &&
-                    selectedTransaction.target_amount &&
-                    parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) > 0,
-                    'text-gray-400':
-                    !selectedTransaction.saved_amount ||
-                    !selectedTransaction.target_amount ||
-                    (selectedTransaction.saved_amount &&
-                        selectedTransaction.target_amount &&
-                        parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) === 0),
-                    })}
-                />
-                Remaining:
-            </th>
-            <td className="p-1">
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <span
-                                className={clsx({
-                                    'text-red-500':
-                                        selectedTransaction.saved_amount &&
-                                        selectedTransaction.target_amount &&
-                                        parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) < 0,
-                                    'text-green-500':
-                                        selectedTransaction.saved_amount &&
-                                        selectedTransaction.target_amount &&
-                                        parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) > 0,
-                                    'text-gray-400':
-                                        !selectedTransaction.saved_amount ||
-                                        !selectedTransaction.target_amount ||
-                                        (selectedTransaction.saved_amount &&
-                                            selectedTransaction.target_amount &&
-                                            parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) === 0),
-                                })}
-                            >
-                                {selectedTransaction.target_amount && selectedTransaction.saved_amount
-                                    ? Number(
-                                          parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount),
-                                      ).toLocaleString()
-                                    : 'N/A'}
-                            </span>
-                        </TooltipTrigger>
-                        <TooltipContent className="bg-gray-700 text-white">
-                            <p>Remaining = Saved Amount - Goal Amount</p>
-                            <p>Positive if savings exceed goal, negative if below goal.</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
-            </td>
-        </tr>
-        <tr>
-            <th className="p-1 text-gray-400">Note:</th>
-            <td className="p-1">{selectedTransaction.note || 'No note'}</td>
-            <th className="p-1 text-gray-400">Color:</th>
-            <td className="p-1">
-                {selectedTransaction.color ? (
-                    <span
-                        className="rounded-2xl px-2 py-1"
-                        style={{ backgroundColor: selectedTransaction.color.color_code }}
-                    >
-                        {selectedTransaction.color.color_name || selectedTransaction.color.color_code}
-                    </span>
-                ) : (
-                    'No color'
-                )}
-            </td>
-        </tr>
-        <tr>
-            <th className="p-1 text-gray-400">Status:</th>
-            <td className="p-1">
-                {selectedTransaction.status === 'inactive' ? (
-                    <span className="text-red-500">
-                        <XCircle className="mr-1 inline h-4 w-4" />
-                        Inactive
-                    </span>
-                ) : (
-                    <span className="text-green-500">
-                        <CheckCircle className="mr-1 inline h-4 w-4" />
-                        Active
-                    </span>
-                )}
-            </td>
-            <td className="p-1"></td>
-            <td className="p-1"></td>
-        </tr>
-    </tbody>
-</table>
+                                                        <br />
+                                                        {/* current date to target date how manys days due, if days gone and due ture then red, or days due but amount paid then green and show a message, show hou many month date and year */}
+                                                        {selectedTransaction.current_date && selectedTransaction.target_date && (
+                                                            (() => {
+                                                                const currentDate = new Date(selectedTransaction.current_date);
+                                                                const targetDate = new Date(selectedTransaction.target_date);
+                                                                const timeDiff = targetDate.getTime() - currentDate.getTime();
+                                                                const dayDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                                                                const saved = parseFloat(selectedTransaction.saved_amount || '0');
+                                                                const target = parseFloat(selectedTransaction.target_amount || '0');
+                                                                if (dayDiff > 0) {
+                                                                    return (
+                                                                        <span className="text-green-500">
+                                                                            {dayDiff} day{dayDiff !== 1 ? 's' : ''} left
+                                                                        </span>
+                                                                    );
+                                                                } else if (dayDiff < 0) {
+                                                                    if (saved >= target && target !== 0) {
+                                                                        return (
+                                                                            <span className="text-green-500">
+                                                                                Goal met {Math.abs(dayDiff)} day{Math.abs(dayDiff) !== 1 ? 's' : ''} ago
+                                                                            </span>
+                                                                        );
+                                                                    } else {
+                                                                        return (
+                                                                            <span className="text-red-500">
+                                                                                Overdue by {Math.abs(dayDiff)} day{Math.abs(dayDiff) !== 1 ? 's' : ''}!
+                                                                            </span>
+                                                                        );
+                                                                    }
+                                                                } else {
+                                                                    if (saved >= target && target !== 0) {
+                                                                        return <span className="text-green-500">Goal met today!</span>;
+                                                                    } else {
+                                                                        return <span className="text-red-500">Due today!</span>;
+                                                                    }
+                                                                }
+                                                            })()
+                                                        )}
+
+
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th className="p-1 text-gray-400">
+                                                        <Target
+                                                            className={clsx('inline h-4 w-4 mr-1', {
+                                                                'text-green-500': (() => {
+                                                                    const saved = parseFloat(selectedTransaction.saved_amount || '0');
+                                                                    const totalGift = selectedTransaction.histories
+                                                                        ? selectedTransaction.histories
+                                                                            .filter((history) => history.type === 'gift')
+                                                                            .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
+                                                                        : 0;
+                                                                    const totalSaved = saved + totalGift;
+                                                                    const target = parseFloat(selectedTransaction.target_amount || '0');
+                                                                    return target !== 0 && !isNaN(target) && !isNaN(saved) && (totalSaved / target) * 100 >= 100;
+                                                                })(),
+                                                                'text-red-500': (() => {
+                                                                    const saved = parseFloat(selectedTransaction.saved_amount || '0');
+                                                                    const totalGift = selectedTransaction.histories
+                                                                        ? selectedTransaction.histories
+                                                                            .filter((history) => history.type === 'gift')
+                                                                            .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
+                                                                        : 0;
+                                                                    const totalSaved = saved + totalGift;
+                                                                    const target = parseFloat(selectedTransaction.target_amount || '0');
+                                                                    return target !== 0 && !isNaN(target) && !isNaN(saved) && (totalSaved / target) * 100 < 100;
+                                                                })(),
+                                                                'text-gray-400': (() => {
+                                                                    const saved = parseFloat(selectedTransaction.saved_amount || '0');
+                                                                    const target = parseFloat(selectedTransaction.target_amount || '0');
+                                                                    return target === 0 || isNaN(target) || isNaN(saved);
+                                                                })(),
+                                                            })}
+                                                        />Goal:
+                                                    </th>
+                                                    <td className="p-1">
+
+                                                        {selectedTransaction.target_amount
+                                                            ? Number(selectedTransaction.target_amount).toLocaleString()
+                                                            : 'N/A'}
+                                                        <span className="ml-2">
+                                                            {(() => {
+                                                                const saved = parseFloat(selectedTransaction.saved_amount || '0');
+                                                                const totalGift = selectedTransaction.histories
+                                                                    ? selectedTransaction.histories
+                                                                        .filter((history) => history.type === 'gift')
+                                                                        .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
+                                                                    : 0;
+                                                                const totalSaved = saved + totalGift;
+                                                                const target = parseFloat(selectedTransaction.target_amount || '0');
+                                                                if (target === 0 || isNaN(target) || isNaN(saved)) {
+                                                                    return 'N/A';
+                                                                }
+                                                                const percent = (totalSaved / target) * 100;
+                                                                const isAboveTarget = percent >= 100;
+                                                                return (
+                                                                    <span
+                                                                        className={clsx('inline-flex items-center', {
+                                                                            'text-green-500': isAboveTarget,
+                                                                            'text-red-500': !isAboveTarget,
+                                                                        })}
+                                                                    >
+                                                                        {isAboveTarget ? '+' : '-'}{Math.abs(percent - 100).toFixed(2)}%
+                                                                    </span>
+                                                                );
+                                                            })()}
+                                                        </span>
+                                                    </td>
+                                                    <th className="p-1 text-gray-400">
+                                                        <PiggyBank
+                                                                            className={clsx('inline h-4 w-4 mr-1', {
+                                                                                'text-red-500':
+                                                                                    parseFloat(selectedTransaction.saved_amount || '0') +
+                                                                                        (selectedTransaction.histories
+                                                                                            ? selectedTransaction.histories
+                                                                                                .filter((history) => history.type === 'gift')
+                                                                                                .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
+                                                                                            : 0) <
+                                                                                    parseFloat(selectedTransaction.target_amount || '0'),
+                                                                                'text-green-500':
+                                                                                    parseFloat(selectedTransaction.saved_amount || '0') +
+                                                                                        (selectedTransaction.histories
+                                                                                            ? selectedTransaction.histories
+                                                                                                .filter((history) => history.type === 'gift')
+                                                                                                .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
+                                                                                            : 0) >
+                                                                                    parseFloat(selectedTransaction.target_amount || '0'),
+                                                                                'text-gray-400':
+                                                                                    parseFloat(selectedTransaction.saved_amount || '0') +
+                                                                                        (selectedTransaction.histories
+                                                                                            ? selectedTransaction.histories
+                                                                                                .filter((history) => history.type === 'gift')
+                                                                                                .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
+                                                                                            : 0) ===
+                                                                                        parseFloat(selectedTransaction.target_amount || '0') ||
+                                                                                    isNaN(parseFloat(selectedTransaction.saved_amount || '0')) ||
+                                                                                    isNaN(parseFloat(selectedTransaction.target_amount || '0')),
+                                                                            })}
+                                                                        />
+                                                        Savings:
+                                                    </th>
+                                                    <td className="p-1">
+                                                        <TooltipProvider>
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild>
+                                                                    <span
+                                                                        className={clsx({
+                                                                            'text-red-500':
+                                                                                parseFloat(selectedTransaction.saved_amount || '0') +
+                                                                                    (selectedTransaction.histories
+                                                                                        ? selectedTransaction.histories
+                                                                                            .filter((history) => history.type === 'gift')
+                                                                                            .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
+                                                                                        : 0) <
+                                                                                parseFloat(selectedTransaction.target_amount || '0'),
+                                                                            'text-green-500':
+                                                                                parseFloat(selectedTransaction.saved_amount || '0') +
+                                                                                    (selectedTransaction.histories
+                                                                                        ? selectedTransaction.histories
+                                                                                            .filter((history) => history.type === 'gift')
+                                                                                            .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
+                                                                                        : 0) >
+                                                                                parseFloat(selectedTransaction.target_amount || '0'),
+                                                                            'text-gray-400':
+                                                                                parseFloat(selectedTransaction.saved_amount || '0') +
+                                                                                    (selectedTransaction.histories
+                                                                                        ? selectedTransaction.histories
+                                                                                            .filter((history) => history.type === 'gift')
+                                                                                            .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
+                                                                                        : 0) ===
+                                                                                    parseFloat(selectedTransaction.target_amount || '0') ||
+                                                                                isNaN(parseFloat(selectedTransaction.saved_amount || '0')) ||
+                                                                                isNaN(parseFloat(selectedTransaction.target_amount || '0')),
+                                                                        })}
+                                                                    >
+                                                                        {(() => {
+                                                                            const saved = parseFloat(selectedTransaction.saved_amount || '0');
+                                                                            const totalGift = selectedTransaction.histories
+                                                                                ? selectedTransaction.histories
+                                                                                    .filter((history) => history.type === 'gift')
+                                                                                    .reduce((total, history) => total + (parseFloat(history.amount) || 0), 0)
+                                                                                : 0;
+                                                                            return Number(saved + totalGift).toLocaleString();
+                                                                        })()}
+                                                                    </span>
+                                                                </TooltipTrigger>
+                                                                <TooltipContent className="bg-gray-700 text-white">
+                                                                    <p>Savings = Original Saved Amount + Total Gift</p>
+                                                                    <p>Shows total savings including gift contributions.</p>
+                                                                </TooltipContent>
+                                                            </Tooltip>
+                                                        </TooltipProvider>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th className="p-1 text-gray-400">
+                                                        <Gift className="inline h-4 w-4 mr-1 text-gray-400" />
+                                                        Gifts:
+                                                    </th>
+                                                    <td className="p-1">
+                                                        {selectedTransaction.histories
+                                                            ? selectedTransaction.histories
+                                                                .filter((history) => history.type === 'gift')
+                                                                .reduce((total, history) => total + (Number(history.amount) || 0), 0)
+                                                                .toLocaleString()
+                                                            : 'N/A'}
+                                                    </td>
+                                                    <th className="p-1 text-gray-400">
+                                                        <Scale
+                                                        className={clsx('inline h-4 w-4 mr-1', {
+                                                            'text-red-500':
+                                                            selectedTransaction.saved_amount &&
+                                                            selectedTransaction.target_amount &&
+                                                            parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) < 0,
+                                                            'text-green-500':
+                                                            selectedTransaction.saved_amount &&
+                                                            selectedTransaction.target_amount &&
+                                                            parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) > 0,
+                                                            'text-gray-400':
+                                                            !selectedTransaction.saved_amount ||
+                                                            !selectedTransaction.target_amount ||
+                                                            (selectedTransaction.saved_amount &&
+                                                                selectedTransaction.target_amount &&
+                                                                parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) === 0),
+                                                            })}
+                                                        />
+                                                        Remaining:
+                                                    </th>
+                                                    <td className="p-1">
+                                                        <TooltipProvider>
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild>
+                                                                    <span
+                                                                        className={clsx({
+                                                                            'text-red-500':
+                                                                                selectedTransaction.saved_amount &&
+                                                                                selectedTransaction.target_amount &&
+                                                                                parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) < 0,
+                                                                            'text-green-500':
+                                                                                selectedTransaction.saved_amount &&
+                                                                                selectedTransaction.target_amount &&
+                                                                                parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) > 0,
+                                                                            'text-gray-400':
+                                                                                !selectedTransaction.saved_amount ||
+                                                                                !selectedTransaction.target_amount ||
+                                                                                (selectedTransaction.saved_amount &&
+                                                                                    selectedTransaction.target_amount &&
+                                                                                    parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount) === 0),
+                                                                        })}
+                                                                    >
+                                                                        {selectedTransaction.target_amount && selectedTransaction.saved_amount
+                                                                            ? Number(
+                                                                                parseFloat(selectedTransaction.saved_amount) - parseFloat(selectedTransaction.target_amount),
+                                                                            ).toLocaleString()
+                                                                            : 'N/A'}
+                                                                    </span>
+                                                                </TooltipTrigger>
+                                                                <TooltipContent className="bg-gray-700 text-white">
+                                                                    <p>Remaining = Saved Amount - Goal Amount</p>
+                                                                    <p>Positive if savings exceed goal, negative if below goal.</p>
+                                                                </TooltipContent>
+                                                            </Tooltip>
+                                                        </TooltipProvider>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th className="p-1 text-gray-400">Note:</th>
+                                                    <td className="p-1">{selectedTransaction.note || 'No note'}</td>
+                                                    <th className="p-1 text-gray-400">Color:</th>
+                                                    <td className="p-1">
+                                                        {selectedTransaction.color ? (
+                                                            <span
+                                                                className="rounded-2xl px-2 py-1"
+                                                                style={{ backgroundColor: selectedTransaction.color.color_code }}
+                                                            >
+                                                                {selectedTransaction.color.color_name || selectedTransaction.color.color_code}
+                                                            </span>
+                                                        ) : (
+                                                            'No color'
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th className="p-1 text-gray-400">Status:</th>
+                                                    <td className="p-1">
+                                                        {selectedTransaction.status === 'inactive' ? (
+                                                            <span className="text-red-500">
+                                                                <XCircle className="mr-1 inline h-4 w-4" />
+                                                                Inactive
+                                                            </span>
+                                                        ) : (
+                                                            <span className="text-green-500">
+                                                                <CheckCircle className="mr-1 inline h-4 w-4" />
+                                                                Active
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                    <td className="p-1"></td>
+                                                    <td className="p-1"></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
                                     </div>
-                                    <div>
+                                    <div className="mt-4 space-y-4 bg-gray-900 rounded-lg shadow-lg p-4">
                                         <h3 className="text-lg font-bold">{editingHistory ? 'Edit' : 'Add'} Transaction History</h3>
-                                        <form className="rounded-sm p-4 text-sm" onSubmit={(e) => handleHistorySubmit(e, selectedTransaction.id)}>
+                                        <form className="rounded-sm text-sm" onSubmit={(e) => handleHistorySubmit(e, selectedTransaction.id)}>
                                             <Tabs
                                                 value={historyData.type}
                                                 onValueChange={(value) => setHistoryData('type', value as 'income' | 'expense' | 'gift')}
@@ -1514,8 +1572,8 @@ export default function TransactionIndex({
                                                     <InputError message={historyErrors.note} id="note-error" />
                                                 </div>
                                             </div>
-                                            <div className="flex gap-2">
-                                                <Button type="submit" disabled={historyProcessing} className="bg-blue-600 hover:bg-blue-700">
+                                            <div className="flex gap-2 justify-end mt-2">
+                                                <Button type="submit" disabled={historyProcessing} className="bg-blue-600 hover:bg-blue-700 text-white">
                                                     {historyProcessing
                                                         ? editingHistory
                                                             ? 'Updating...'
@@ -1543,7 +1601,7 @@ export default function TransactionIndex({
                                                             note: '',
                                                         });
                                                     }}
-                                                    className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                                                    className="border-none text-gray-300 hover:bg-gray-700"
                                                 >
                                                     Cancel
                                                 </Button>
@@ -1551,104 +1609,90 @@ export default function TransactionIndex({
                                         </form>
                                     </div>
                                 </div>
-                                <div>
-                                    <h3 className="flex justify-between text-sm font-bold">
+                                <div className="mt-4 overflow-x-auto max-h-[630px] rounded-lg shadow-lg bg-gray-900 p-4 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-gray-800 [&::-webkit-scrollbar-thumb]:bg-gray-500 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:rounded-full dark:[&::-webkit-scrollbar-track]:bg-neutral-800 dark:[&::-webkit-scrollbar-thumb]:bg-neutral-500">
+                                    <h3 className=" justify-between text-sm font-bold text-gray-300 mb-3">
                                         Transaction History
-                                        <span>
-                                            <span className="text-sm text-gray-400">Total Histories: {selectedTransaction.histories.length}</span> -{' '}
-                                            <span className="text-sm text-gray-400">
-                                                <DollarSign className="inline h-4 w-4" />
+                                        <span className="text-xs text-gray-400">
+                                            {' '}-{' '}
+                                            <span>Total Histories: {selectedTransaction.histories.length}</span> :{' '}
+                                            <span className="text-yellow-500/70">
+                                                <DollarSign className="inline h-3 w-3" />
                                                 {selectedTransaction.histories
+                                                    .filter((history) => history.type === 'expense')
                                                     .reduce((total, history) => total + (Number(history.amount) || 0), 0)
                                                     .toLocaleString()}
-                                            </span>{' '}
-                                            -{' '}
-                                            <span className="text-sm text-gray-400">
-                                                <DollarSign className="inline h-4 w-4" />
-                                                {selectedTransaction.histories
-                                                    .reduce((total, history) => total + (Number(history.charge) || 0), 0)
+                                            </span>
+                                            {' '} : {' '}
+                                            <span className="text-green-500/70">
+                                                <DollarSign className="inline h-3 w-3" />
+                                                    {selectedTransaction.histories
+                                                    .filter((history) => history.type === 'income')
+                                                    .reduce((total, history) => total + (Number(history.amount) || 0), 0)
                                                     .toLocaleString()}
                                             </span>
                                         </span>
                                     </h3>
                                     {selectedTransaction.histories?.length > 0 ? (
-                                        <table className="w-full border-collapse text-sm">
+                                        <table className="w-full border-collapse">
                                             <tbody>
                                                 {selectedTransaction.histories.map((history) => (
                                                     <div
                                                         key={history.id}
                                                         className={clsx(
-                                                            'mb-2 flex items-center justify-between rounded-lg border-l-4 bg-gray-800 p-2 text-white',
+                                                            'mb-2 flex items-center justify-between rounded-lg border-l-4 bg-gray-800 text-white',
                                                             {
                                                                 'border-green-500/50 text-green-500': history.type === 'income',
                                                                 'border-red-500/50 text-red-500': history.type === 'expense',
                                                                 'border-purple-500/50 text-purple-500': history.type === 'gift',
                                                             },
-                                                            typeColors[history.type],
+                                                            // typeColors[history.type],
                                                         )}
                                                     >
                                                         <div className="flex w-full items-center space-x-4">
-                                                            {/* <div className="relative flex flex-col items-center justify-center rounded-sm bg-white/70 p-2">
-                                                                <span className="text-sm font-bold text-gray-800">
-                                                                    {history.date
-                                                                        ? new Date(history.date).toLocaleDateString('en-US', {
-                                                                              day: 'numeric',
-                                                                          })
-                                                                        : 'N/A'}
-                                                                </span>
-                                                                <span className="flex w-[55px] items-center justify-center text-sm text-gray-600">
-                                                                    {history.date
-                                                                        ? new Date(history.date).toLocaleDateString('en-US', {
-                                                                              year: 'numeric',
-                                                                              month: 'short',
-                                                                          })
-                                                                        : 'No date'}
-                                                                </span>
-                                                                <span className="absolute top-1/2 right-[-40px] -translate-y-1/2 rotate-90 transform text-white">
-                                                                    {history.time && history.time.match(/^\d{2}:\d{2}:\d{2}$/)
-                                                                        ? new Date(`1970-01-01T${history.time}Z`).toLocaleTimeString('en-US', {
-                                                                              hour: 'numeric',
-                                                                              minute: '2-digit',
-                                                                              hour12: true,
-                                                                          })
-                                                                        : 'N/A'}
-                                                                </span>
-                                                            </div> */}
-                                                            <div className="flex items-center justify-between">
-                                                                <span className="flex flex-col pr-3 pl-4">
+
+                                                            <div className="flex items-center justify-between w-full">
+
+                                                                <span className="flex flex-col pl-4">
+                                                                    <span className="flex items-center justify-between text-[14px] font-bold">
+                                                                        {history.date
+                                                                            ? new Date(history.date).toLocaleDateString('en-US', {
+                                                                                  year: 'numeric',
+                                                                                  month: 'short',
+                                                                                  day: 'numeric',
+                                                                              })
+                                                                            : 'N/A'}
+                                                                    </span>
                                                                     <span
                                                                         className={clsx(
-                                                                            'inline-flex items-center rounded-full text-xs font-medium capitalize',
+                                                                            'inline-flex items-center rounded-full text-[14px] font-medium capitalize text-gray-500',
                                                                         )}
                                                                     >
-                                                                        <span
-                                                                            className={clsx(
-                                                                                'flex h-4 w-4 items-center justify-center rounded-full',
-                                                                                statusColors[history.status] || statusColors.default,
-                                                                            )}
-                                                                        >
-                                                                            {history.type === 'income' ? (
-                                                                                <TrendingUp className="h-3 w-3" />
-                                                                            ) : history.type === 'expense' ? (
-                                                                                <TrendingDown className="h-3 w-3" />
-                                                                            ) : (
-                                                                                <Gift className="h-3 w-3" />
-                                                                            )}
-                                                                        </span>
                                                                         {history.type}
                                                                     </span>
-                                                                    {/* <span className="font-bold">
-                                                                        {history.type.charAt(0).toUpperCase() + history.type.slice(1)}
-                                                                    </span> */}
-                                                                    <span
-                                                                        className={clsx(
-                                                                            'rounded-full text-sm',
-                                                                            statusColors[history.status] || statusColors.default,
-                                                                        )}
-                                                                    >
-                                                                        {history.status.charAt(0).toUpperCase() + history.status.slice(1)}
+                                                                    <span className="text-sm text-gray-400">
+                                                                        {history.payment_method.charAt(0).toUpperCase() +
+                                                                        history.payment_method.slice(1)}
                                                                     </span>
+
                                                                     {/* last transaction to latest transaction how many how many amount percentage up or down  */}
+
+                                                                </span>
+                                                                <span className="flex flex-col text-sm text-white/70">
+
+                                                                    <span className='text-white/70'>
+                                                                        <span className="text-[10px]">trxID: {history.transaction_ref || 'N/A'}</span>
+                                                                    </span>
+                                                                    <span
+                                                                        className={clsx('flex items-center justify-end text-[20px] font-bold', {
+                                                                            'text-green-500/70': history.type === 'income',
+                                                                            'text-red-500/70': history.type === 'expense',
+                                                                            'text-purple-500/70': history.type === 'gift',
+                                                                        })}
+                                                                    >
+                                                                        <DollarSign className="inline h-4 w-4" />
+                                                                        {Number(history.amount).toLocaleString()}
+                                                                    </span>
+
                                                                     <span className="text-sm text-gray-400">
                                                                         {(() => {
                                                                             const currentIndex = selectedTransaction.histories.findIndex(
@@ -1673,8 +1717,8 @@ export default function TransactionIndex({
                                                                             return (
                                                                                 <span
                                                                                     className={clsx('inline-flex items-center', {
-                                                                                        'text-green-500': isIncrease,
-                                                                                        'text-red-500': !isIncrease && percentChange !== 0,
+                                                                                        'text-green-500/80': isIncrease,
+                                                                                        'text-red-500/80': !isIncrease && percentChange !== 0,
                                                                                     })}
                                                                                 >
                                                                                     {isIncrease ? (
@@ -1687,41 +1731,6 @@ export default function TransactionIndex({
                                                                                 </span>
                                                                             );
                                                                         })()}
-                                                                    </span>
-                                                                </span>
-                                                                <span className="flex flex-col pr-5 pl-4 text-sm text-white/70">
-                                                                    <span className="flex items-center justify-between text-sm font-bold">
-
-
-                                                                    </span>
-                                                                    <span
-                                                                        className={clsx('flex items-center justify-between text-2xl font-bold', {
-                                                                            'text-green-500/70': history.type === 'income',
-                                                                            'text-red-500/70': history.type === 'expense',
-                                                                            'text-purple-500/70': history.type === 'gift',
-                                                                        })}
-                                                                    >
-                                                                        <DollarSign className="inline h-4 w-4" />
-                                                                        {Number(history.amount).toLocaleString()}
-                                                                    </span>
-
-                                                                    <span className='flex'>
-                                                                        <span className="text-sm text-gray-400">
-                                                                            {history.payment_method.charAt(0).toUpperCase() +
-                                                                            history.payment_method.slice(1)}
-                                                                        </span>
-                                                                        <span className="flex items-center">
-                                                                            {history.charge ? (
-                                                                                <>
-                                                                                    (<DollarSign className="inline h-4 w-4" />
-                                                                                    {Number(history.charge).toLocaleString()})
-                                                                                </>
-                                                                            ) : (
-                                                                                ' '
-                                                                            )}
-                                                                        </span>
-                                                                        {'-'}
-                                                                        <span className="text-sm">{history.transaction_ref || 'N/A'}</span>
                                                                     </span>
                                                                 </span>
                                                                 {/* <span>
