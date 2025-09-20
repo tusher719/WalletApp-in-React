@@ -1,4 +1,3 @@
-// resources/js/Pages/wallets/Account/Sidebar.tsx
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DollarSign, HandCoins, PiggyBank, Plus, Smartphone, TrendingUp, Wallet } from 'lucide-react';
 import { useState } from 'react';
@@ -15,6 +14,18 @@ const accounts = [
     { value: 'Investment', label: 'Investment Account', icon: TrendingUp },
 ];
 
+// Map value to icon name
+const valueToIconMap = {
+    General: 'Wallet',
+    Cash: 'DollarSign',
+    Savings: 'PiggyBank',
+    Loan: 'HandCoins',
+    bKash: 'Smartphone',
+    Nagad: 'Smartphone',
+    Rocket: 'Smartphone',
+    Investment: 'TrendingUp',
+};
+
 export default function Sidebar() {
     const { data, setData, post, processing, errors } = useForm({
         name: '',
@@ -22,16 +33,20 @@ export default function Sidebar() {
         account_type: '',
         amount: '',
         currency: 'BDT',
+        icon: '', // Add icon to form data
     });
 
     const colors = ['#ab47bc', '#42a5f5', '#ffca28', '#ef5350', '#66bb6a', '#415a77', '#ff85a1', '#3e8914', '#6fffe9', '#b6ccfe'];
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        // Set icon based on account_type before submission
+        const icon = data.account_type ? valueToIconMap[data.account_type] : null;
+        setData('icon', icon);
         post(route('account.store'), {
             onSuccess: () => {
                 document.getElementById('crud-modal').classList.add('hidden');
-                setData({ name: '', color: '#ab47bc', account_type: '', amount: '', currency: 'BDT' });
+                setData({ name: '', color: '#ab47bc', account_type: '', amount: '', currency: 'BDT', icon: '' });
             },
             onError: (errors) => {
                 console.log('Validation errors:', errors);

@@ -18,6 +18,9 @@ return new class extends Migration
             $table->string('account_type')->nullable();
             $table->decimal('amount', 15, 2);
             $table->string('currency')->default('BDT');
+            $table->string('icon')->nullable();
+            $table->string('slug')->unique();
+            $table->enum('status', ['active', 'inactive', 'archive'])->default('active');
             $table->timestamps();
         });
     }

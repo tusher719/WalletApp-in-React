@@ -58,6 +58,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('account')->group(function () {
         Route::get('/index', [AccountController::class, 'Index'])->name('account.index');
         Route::post('/store', [AccountController::class, 'Store'])->name('account.store');
+        Route::get('/activity/{slug}', [AccountController::class, 'Show'])->name('account.activity');
     });
 
 
