@@ -26,31 +26,33 @@ class CategoryController extends Controller
             'category_nature' => 'required|in:none,want,must,need',
             'category_icon' => 'nullable|string|max:255',
             'color' => 'nullable|string|max:255',
+            'status' => 'nullable|in:active,inactive',
         ]);
 
         $category = new WalletCat();
         $category->name = $validated['name'];
         $category->category_slug = Str::slug($validated['name']) . '-' . uniqid();
-        // Str::slug($subCat->name) . '-' . uniqid();
         $category->category_nature = $validated['category_nature'];
         $category->category_icon = $validated['category_icon'] ?? null;
         $category->color = $validated['color'] ?? null;
-        $category->status = 'active';
+        $category->status = $validated['status'] ?? 'active';
         $category->user_id = auth()->id();
         $category->save();
 
-        return redirect()->route('walletcat.index')->with('success', 'Category created successfully');
+        return redirect()->route('walletcat.index');
     }
 
     // Update an existing category
     public function update(Request $request, $id)
     {
         $category = WalletCat::findOrFail($id);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'category_nature' => 'required|in:none,want,must,need',
             'category_icon' => 'nullable|string|max:255',
             'color' => 'nullable|string|max:255',
+            'status' => 'nullable|in:active,inactive',
         ]);
 
         $category->name = $validated['name'];
@@ -58,9 +60,10 @@ class CategoryController extends Controller
         $category->category_nature = $validated['category_nature'];
         $category->category_icon = $validated['category_icon'] ?? null;
         $category->color = $validated['color'] ?? null;
+        $category->status = $validated['status'] ?? $category->status;
         $category->save();
 
-        return redirect()->route('walletcat.index')->with('success', 'Category updated successfully');
+        return redirect()->route('walletcat.index');
     }
 
     // Delete a category
@@ -68,6 +71,7 @@ class CategoryController extends Controller
     {
         $category = WalletCat::findOrFail($id);
         $category->delete();
-        return redirect()->route('walletcat.index')->with('success', 'Category deleted successfully');
+
+        return redirect()->route('walletcat.index');
     }
 }
