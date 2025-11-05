@@ -1,4 +1,4 @@
-// resources/js/pages/wallets/types/index.ts
+// resources/js/pages/wallets/subcategory/types/index.ts
 
 export interface User {
     id: number;
@@ -6,35 +6,58 @@ export interface User {
     email: string;
 }
 
-export interface Category {
+export interface ParentCategory {
     id: number;
     name: string;
-    category_slug: string;
-    category_nature: 'none' | 'want' | 'must' | 'need';
     category_icon?: string;
+    color?: string;
+}
+
+export interface SubCategory {
+    id: number;
+    category_id: number;
+    name: string;
+    subcat_slug: string;
+    nature: 'none' | 'want' | 'must' | 'need';
+    subcat_icon?: string;
     color?: string;
     status: string;
     user_id: number;
     user: User;
+    category: ParentCategory;
     created_at: string;
     updated_at: string;
 }
 
-export interface CategoryFormData {
+export interface SubCategoryFormData {
+    category_id: number;
     name: string;
-    category_nature: 'none' | 'want' | 'must' | 'need';
-    category_icon: string;
+    nature: 'none' | 'want' | 'must' | 'need';
+    subcat_icon: string;
     color: string;
+    status: string;
 }
 
-export interface CategoryTableProps {
-    categories: Category[];
-    onView: (category: Category) => void;
-    onEdit: (category: Category) => void;
+export interface SubCategoryTableProps {
+    subcategories: SubCategory[];
+    onView: (subcategory: SubCategory) => void;
+    onEdit: (subcategory: SubCategory) => void;
     onDelete: (id: number) => void;
 }
 
-export interface CategoryModalProps {
-    category: Category | null;
+export interface SubCategoryModalProps {
+    subcategory: SubCategory | null;
     onClose: () => void;
+}
+
+export interface SubCategoryCreateModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    categories: ParentCategory[];
+}
+
+export interface SubCategoryEditModalProps {
+    subcategory: SubCategory | null;
+    onClose: () => void;
+    categories: ParentCategory[];
 }
