@@ -1,10 +1,16 @@
-// tailwind.config.js
-
+/** @type {import('tailwindcss').Config} */
 export default {
-    // ... existing config
+    content: [
+        './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
+        './storage/framework/views/*.php',
+        './resources/views/**/*.blade.php',
+        './resources/js/**/*.tsx',
+        './resources/js/**/*.ts',
+    ],
+    darkMode: 'class',
     theme: {
         extend: {
-            // Add these animations
+            // ✅ Animation add koro
             animation: {
                 blob: 'blob 7s infinite',
             },
@@ -26,5 +32,5 @@ export default {
             },
         },
     },
-    // ... rest of config
+    plugins: [],
 };

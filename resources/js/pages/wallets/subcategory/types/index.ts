@@ -48,5 +48,17 @@ export interface SubCategoryTableProps {
 export interface SubCategoryModalProps {
     subcategory: SubCategory | null;
     onClose: () => void;
-    categories?: ParentCategory[];
+}
+
+export interface SubCategoryCreateModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    categories: ParentCategory[];
+    selectedCategoryId?: number | null; // ✅ Optional selected category
+}
+
+export interface SubCategoryEditModalProps {
+    subcategory: SubCategory | null;
+    onClose: () => void;
+    categories: ParentCategory[];
 }
