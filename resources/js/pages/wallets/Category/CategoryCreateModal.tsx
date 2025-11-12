@@ -1,7 +1,7 @@
 // resources/js/pages/wallets/Category/CategoryCreateModal.tsx
 
 import { useForm } from '@inertiajs/react';
-import { toastMixin } from '../../../../utils/toast';
+import { toastMixin } from '../../../utils/toast';
 import { Check, Sparkles, X } from 'lucide-react';
 import { useMemo } from 'react';
 import IconDisplay from './IconDisplay';

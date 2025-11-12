@@ -1,7 +1,7 @@
 // resources/js/pages/wallets/Category/CategoryEditModal.tsx
 
 import { useForm } from '@inertiajs/react';
-import { toastMixin } from '../../../../utils/toast';
+import { toastMixin } from '../../../utils/toast';
 import { Pencil, Save, X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import type { CategoryModalProps } from '../types';

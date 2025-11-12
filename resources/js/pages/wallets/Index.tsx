@@ -2,7 +2,7 @@
 
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { toastMixin } from '../../../utils/toast';
+import { toastMixin } from '../../utils/toast';
 import { router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
 import { AlertCircle, Plus, TrendingDown, TrendingUp, Wallet, Zap } from 'lucide-react';

@@ -1,4 +1,5 @@
 <?php
+// app/Http/Controllers/Wallet/SubCatController.php - VERSION 1.0
 
 namespace App\Http\Controllers\Wallet;
 
@@ -8,6 +9,7 @@ use App\Models\WalletSubCat;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class SubCatController extends Controller
 {
@@ -16,9 +18,22 @@ class SubCatController extends Controller
      */
     public function index()
     {
+        // ✅ CRITICAL FIX: Load relationships properly
+        $subcategories = WalletSubCat::with(['category', 'user'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $categories = WalletCat::select('id', 'name', 'category_icon', 'color')
+            ->where('status', 'active')
+            ->orderBy('name', 'asc')
+            ->get();
+        // 🔍 DEBUG: Log to Laravel log
+        Log::info('Subcategories count: ' . $subcategories->count());
+        Log::info('Categories count: ' . $categories->count());
+
         return Inertia::render('wallets/SubCategory', [
-            'subcategories' => WalletSubCat::with(['category', 'user'])->get(),
-            'categories' => WalletCat::select('id', 'name', 'category_icon', 'color')->get(),
+            'subcategories' => $subcategories,
+            'categories' => $categories,
         ]);
     }
 
@@ -41,8 +56,8 @@ class SubCatController extends Controller
         $subcategory->name = $validated['name'];
         $subcategory->subcat_slug = Str::slug($validated['name']) . '-' . uniqid();
         $subcategory->nature = $validated['nature'];
-        $subcategory->subcat_icon = $validated['subcat_icon'] ?? null;
-        $subcategory->color = $validated['color'] ?? null;
+        $subcategory->subcat_icon = $validated['subcat_icon'] ?? 'Layers';
+        $subcategory->color = $validated['color'] ?? '#a855f7';
         $subcategory->status = $validated['status'] ?? 'active';
         $subcategory->user_id = auth()->id();
         $subcategory->save();
@@ -70,8 +85,8 @@ class SubCatController extends Controller
         $subcategory->name = $validated['name'];
         $subcategory->subcat_slug = Str::slug($validated['name']) . '-' . uniqid();
         $subcategory->nature = $validated['nature'];
-        $subcategory->subcat_icon = $validated['subcat_icon'] ?? null;
-        $subcategory->color = $validated['color'] ?? null;
+        $subcategory->subcat_icon = $validated['subcat_icon'] ?? $subcategory->subcat_icon;
+        $subcategory->color = $validated['color'] ?? $subcategory->color;
         $subcategory->status = $validated['status'] ?? $subcategory->status;
         $subcategory->save();
 

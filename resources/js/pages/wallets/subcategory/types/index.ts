@@ -1,4 +1,4 @@
-// resources/js/pages/wallets/subcategory/types/index.ts
+// resources/js/pages/wallets/subcategory/types/index.ts - CORRECTED
 
 export interface User {
     id: number;
@@ -45,7 +45,9 @@ export interface SubCategoryTableProps {
     onDelete: (id: number) => void;
 }
 
+// ✅ FIXED: Proper modal props
 export interface SubCategoryModalProps {
+    isOpen: boolean; // ✅ Added
     subcategory: SubCategory | null;
     onClose: () => void;
 }
@@ -54,10 +56,11 @@ export interface SubCategoryCreateModalProps {
     isOpen: boolean;
     onClose: () => void;
     categories: ParentCategory[];
-    selectedCategoryId?: number | null; // ✅ Optional selected category
+    selectedCategoryId?: number | null;
 }
 
 export interface SubCategoryEditModalProps {
+    isOpen: boolean; // ✅ Added
     subcategory: SubCategory | null;
     onClose: () => void;
     categories: ParentCategory[];
