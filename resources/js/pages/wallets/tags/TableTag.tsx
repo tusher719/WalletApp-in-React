@@ -1,5 +1,9 @@
-// resources/js/Pages/Wallets/Tag/TableTag.tsx
-import { Inertia } from '@inertiajs/inertia';
+// resources/js/pages/wallets/tags/TableTag.tsx
+// VERSION: 1.0 - Beautiful tag cards
+// LAST UPDATED: 2025-01-13
+
+import { Eye, Pencil, Trash2 } from 'lucide-react';
+import IconDisplay from '../Category/IconDisplay';
 
 interface Tag {
     id: number;
@@ -13,82 +17,109 @@ interface Tag {
 
 interface TableTagProps {
     tags: Tag[];
-    onShow: (tag: Tag) => void;
+    onView: (tag: Tag) => void;
     onEdit: (tag: Tag) => void;
+    onDelete: (id: number) => void;
 }
 
-export default function TableTag({ tags, onShow, onEdit }: TableTagProps) {
-    const handleDelete = (id: number) => {
-        if (confirm('Are you sure you want to delete this tag?')) {
-            Inertia.delete(`/wallettags/${id}`);
-        }
-    };
-
+export default function TableTag({ tags, onView, onEdit, onDelete }: TableTagProps) {
     return (
-        <div className="mt-6 flex flex-col">
-            <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
-                <div className="inline-block min-w-full py-2 sm:px-6 lg:px-8">
-                    <div className="overflow-hidden">
-                        <p className="mb-4 inline-block rounded-sm border-l-4 border-indigo-200 border-r-indigo-500 bg-blue-500/50 px-2 py-2 text-blue-600/50 italic dark:bg-green-700/20 dark:text-sky-400/50">
-                            Total SubCategory: <span className="">{tags.length}</span>
-                        </p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {tags.map((tag) => (
+                <div
+                    key={tag.id}
+                    className="group relative overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all duration-150 hover:scale-[1.02] hover:shadow-lg dark:border-neutral-700 dark:bg-neutral-900"
+                >
+                    {/* Compact Gradient Header */}
+                    <div
+                        className="relative h-16 overflow-hidden"
+                        style={{
+                            background: `linear-gradient(135deg, ${tag.color || '#ec4899'}dd 0%, ${tag.color || '#ec4899'}99 100%)`,
+                        }}
+                    >
+                        {/* Shine Animation */}
+                        <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/15 to-transparent"></div>
 
-                        <table className="text-surface min-w-full table-auto text-left text-sm font-light dark:bg-gray-800 dark:text-white">
-                            <thead className="border-b-2 border-gray-300/80 bg-gray-100 font-medium dark:border-l-blue-300 dark:bg-gray-700">
-                                <tr>
-                                    <th className="border-r-2 border-gray-300/20 px-4 py-2">#</th>
-                                    <th className="border-r-2 border-gray-300/20 px-4 py-2">Name</th>
-                                    <th className="border-r-2 border-gray-300/20 px-4 py-2">Icon</th>
-                                    <th className="border-r-2 border-gray-300/20 px-4 py-2">Color</th>
-                                    <th className="border-gray-300/20 px-4 py-2">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {tags.map((tag, index) => (
-                                    <tr key={tag.id} className="hover:bg-gray-50/10 dark:hover:bg-gray-100/20">
-                                        <td className="border-b-2 border-gray-300/20 px-4 py-2">{index + 1}</td>
-                                        <td className="border-b-2 border-gray-300/20 px-4 py-2">{tag.name}</td>
-                                        <td className="border-b-2 border-gray-300/20 px-4 py-2">{tag.icon || 'N/A'}</td>
-                                        <td className="border-b-2 border-gray-300/20 px-4 py-2">
-                                            {tag.color || 'N/A'}
-                                            <div
-                                                style={{
-                                                    backgroundColor: tag.color || '#ffffff',
-                                                    width: '20px',
-                                                    height: '20px',
-                                                    display: 'inline-block',
-                                                    marginLeft: '8px',
-                                                    borderRadius: '4px',
-                                                }}
-                                            ></div>
-                                        </td>
-                                        <td className="border-b-2 border-gray-300/20 px-4 py-2">
-                                            <button
-                                                onClick={() => onShow(tag)}
-                                                className="mr-2 rounded bg-blue-500 px-2 py-1 text-white hover:bg-blue-600"
-                                            >
-                                                View
-                                            </button>
-                                            <button
-                                                onClick={() => onEdit(tag)}
-                                                className="mr-2 rounded bg-yellow-500 px-2 py-1 text-white hover:bg-yellow-600"
-                                            >
-                                                Edit
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(tag.id)}
-                                                className="rounded bg-red-500 px-2 py-1 text-white hover:bg-red-600"
-                                            >
-                                                Delete
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                        {/* Decorative Circle */}
+                        <div className="absolute -right-6 -top-6 h-16 w-16 rounded-full bg-white/10"></div>
+
+                        {/* Status Badge */}
+                        <div className="absolute right-2 top-2">
+                            <span
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-sm backdrop-blur-sm ${
+                                    tag.status === 'active'
+                                        ? 'bg-green-500/90 text-white'
+                                        : 'bg-red-500/90 text-white'
+                                }`}
+                            >
+                                <span className="h-1 w-1 animate-pulse rounded-full bg-white"></span>
+                                {tag.status}
+                            </span>
+                        </div>
                     </div>
+
+                    {/* Card Body */}
+                    <div className="p-3">
+                        {/* Icon + Name */}
+                        <div className="mb-3 flex items-center gap-2.5">
+                            {/* Icon Badge */}
+                            <div
+                                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg shadow-md transition-transform duration-150 group-hover:scale-105"
+                                style={{ backgroundColor: tag.color || '#ec4899' }}
+                            >
+                                <IconDisplay
+                                    iconName={tag.icon || 'Tag'}
+                                    size="md"
+                                    className="text-white"
+                                />
+                            </div>
+
+                            {/* Name */}
+                            <div className="flex-1 overflow-hidden">
+                                <h3 className="truncate text-sm font-bold text-neutral-900 dark:text-white">
+                                    {tag.name}
+                                </h3>
+                                <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
+                                    {tag.slug}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-1.5">
+                            <button
+                                onClick={() => onView(tag)}
+                                className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-2 py-1.5 text-xs font-semibold text-blue-700 transition-all duration-150 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50"
+                            >
+                                <Eye className="h-3 w-3" />
+                                View
+                            </button>
+
+                            <button
+                                onClick={() => onEdit(tag)}
+                                className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs font-semibold text-amber-700 transition-all duration-150 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50"
+                            >
+                                <Pencil className="h-3 w-3" />
+                            </button>
+
+                            <button
+                                onClick={() => onDelete(tag.id)}
+                                className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-red-300 bg-red-50 px-2 py-1.5 text-xs font-semibold text-red-700 transition-all duration-150 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50"
+                            >
+                                <Trash2 className="h-3 w-3" />
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Hover Glow */}
+                    <div
+                        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                        style={{
+                            background: `radial-gradient(circle at 50% 0%, ${tag.color || '#ec4899'}10 0%, transparent 70%)`,
+                        }}
+                    />
                 </div>
-            </div>
+            ))}
         </div>
     );
 }

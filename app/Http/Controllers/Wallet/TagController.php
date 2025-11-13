@@ -24,61 +24,40 @@ class TagController extends Controller
             'name' => 'required|string|max:255',
             'icon' => 'nullable|string|max:255',
             'color' => 'nullable|string|max:255',
+            'status' => 'required|in:active,inactive',
         ]);
 
-        $tag = new Tag();
-        $tag->name = $validated['name'];
-        $tag->slug = Str::slug($validated['name']) . '-' . uniqid();
-        $tag->icon = $validated['icon'] ?? null;
-        $tag->color = $validated['color'] ?? null;
-        $tag->status = 'active';
-        $tag->user_id = auth()->id();
-        $tag->save();
+        $validated['slug'] = Str::slug($validated['name']) . '-' . uniqid();
+        $validated['user_id'] = auth()->id();
 
-        return redirect()->route('wallettags.index')->with('success', 'Tag created successfully');
+        Tag::create($validated);
+
+        return redirect()->back()->with('success', 'Tag created successfully');
     }
+
+
     // Update an existing category
-    public function update(Request $request, $id)
+    public function update(Request $request, Tag $wallettag)
     {
-        $tag = Tag::findOrFail($id);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'icon' => 'nullable|string|max:255',
             'color' => 'nullable|string|max:255',
+            'status' => 'required|in:active,inactive',
         ]);
 
-        $tag->name = $validated['name'];
-        $tag->slug = Str::slug($validated['name']) . '-' . uniqid();
-        $tag->icon = $validated['icon'] ?? null;
-        $tag->color = $validated['color'] ?? null;
-        $tag->status = 'active';
-        $tag->user_id = auth()->id();
-        $tag->save();
+        $validated['slug'] = Str::slug($validated['name']) . '-' . uniqid();
 
-        return redirect()->route('wallettags.index')->with('success', 'Tag updated successfully');
+        $wallettag->update($validated);
+
+        return redirect()->back()->with('success', 'Tag updated successfully');
     }
+
+
     // Delete an existing category
-    public function destroy($id)
+    public function destroy(Tag $wallettag)
     {
-        $tag = Tag::findOrFail($id);
-        $tag->delete();
-
-        return redirect()->route('wallettags.index')->with('success', 'Tag deleted successfully');
-    }
-    // Restore a deleted category
-    public function restore($id)
-    {
-        $tag = Tag::withTrashed()->findOrFail($id);
-        $tag->restore();
-
-        return redirect()->route('wallettags.index')->with('success', 'Tag restored successfully');
-    }
-    // Force delete a category
-    public function forceDelete($id)
-    {
-        $tag = Tag::withTrashed()->findOrFail($id);
-        $tag->forceDelete();
-
-        return redirect()->route('wallettags.index')->with('success', 'Tag permanently deleted successfully');
+        $wallettag->delete();
+        return redirect()->back()->with('success', 'Tag deleted successfully');
     }
 }
