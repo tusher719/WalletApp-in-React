@@ -20,5 +20,5 @@ class Task extends Model
     {
         return $this->belongsTo(TaskList::class, 'task_list_id');
     }
-    
+
 }

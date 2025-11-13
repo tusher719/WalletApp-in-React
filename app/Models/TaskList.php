@@ -16,7 +16,14 @@ class TaskList extends Model
         'title',
         'description',
         'user_id',
+        'is_starred',
+        'priority',
     ];
+
+    protected $casts = [
+        'is_starred' => 'boolean',
+    ];
+
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);

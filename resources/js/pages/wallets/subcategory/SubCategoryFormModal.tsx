@@ -5,7 +5,7 @@
 import IconDisplay from '@/pages/wallets/Category/IconDisplay';
 import IconPicker from '@/pages/wallets/Category/IconPicker';
 import ColorPicker from './ColorPicker';
-import { toastMixin } from '../../../../utils/toast';
+import { toastMixin } from '../../../utils/toast';
 import { useForm } from '@inertiajs/react';
 import { Check, Pencil, Plus, RotateCcw, Save, X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';

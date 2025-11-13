@@ -24,4 +24,9 @@ class Tag extends Model
     {
         return $this->belongsToMany(Transaction::class, 'transaction_tag', 'tag_id', 'transaction_id');
     }
+
+    public function tasks()
+    {
+        return $this->belongsToMany(Task::class, 'task_tag')->withTimestamps();
+    }
 }
