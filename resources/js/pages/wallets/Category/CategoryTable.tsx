@@ -1,111 +1,137 @@
-// resources/js/pages/wallets/components/CategoryTable.tsx
+// resources/js/pages/wallets/Category/CategoryTable.tsx
+// VERSION: 10.0 - Faster animations
+// LAST UPDATED: 2025-01-13
 
 import { Eye, Pencil, Trash2 } from 'lucide-react';
-import type { CategoryTableProps } from '../types';
 import IconDisplay from './IconDisplay';
 
+interface Category {
+    id: number;
+    name: string;
+    category_icon: string;
+    color: string;
+    category_nature: string;
+    status: string;
+}
+
+interface CategoryTableProps {
+    categories: Category[];
+    onView: (category: Category) => void;
+    onEdit: (category: Category) => void;
+    onDelete: (id: number) => void;
+}
+
 export default function CategoryTable({ categories, onView, onEdit, onDelete }: CategoryTableProps) {
+    const getNatureBadgeColor = (nature: string) => {
+        switch (nature) {
+            case 'must':
+                return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
+            case 'need':
+                return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300';
+            case 'want':
+                return 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300';
+            default:
+                return 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400';
+        }
+    };
+
     return (
-        <div className="mt-6 overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-700">
-            <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-neutral-200 dark:divide-neutral-700">
-                    <thead className="bg-neutral-50 dark:bg-neutral-800">
-                        <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                                #
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                                Name
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                                Nature
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                                User
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                                Icon
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                                Color
-                            </th>
-                            <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                                Actions
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-neutral-200 bg-white dark:divide-neutral-700 dark:bg-neutral-900">
-                        {categories.map((cat, index) => (
-                            <tr
-                                key={cat.id}
-                                className="transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800"
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {categories.map((category) => (
+                <div
+                    key={category.id}
+                    className="group relative overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all duration-150 hover:scale-[1.02] hover:shadow-lg dark:border-neutral-700 dark:bg-neutral-900"
+                >
+                    {/* Compact Gradient Header */}
+                    <div
+                        className="relative h-16 overflow-hidden"
+                        style={{
+                            background: `linear-gradient(135deg, ${category.color}dd 0%, ${category.color}99 100%)`,
+                        }}
+                    >
+                        {/* Faster Shine */}
+                        <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/15 to-transparent"></div>
+
+                        {/* Decorative Circle */}
+                        <div className="absolute -right-6 -top-6 h-16 w-16 rounded-full bg-white/10"></div>
+
+                        {/* Status Badge */}
+                        <div className="absolute right-2 top-2">
+                            <span
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-sm backdrop-blur-sm ${
+                                    category.status === 'active'
+                                        ? 'bg-green-500/90 text-white'
+                                        : 'bg-red-500/90 text-white'
+                                }`}
                             >
-                                <td className="whitespace-nowrap px-6 py-4 text-sm text-neutral-900 dark:text-neutral-100">
-                                    {index + 1}
-                                </td>
-                                <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-neutral-900 dark:text-neutral-100">
-                                    {cat.name}
-                                </td>
-                                <td className="whitespace-nowrap px-6 py-4 text-sm text-neutral-600 dark:text-neutral-400">
-                                    <span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-                                        cat.category_nature === 'must' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' :
-                                        cat.category_nature === 'need' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' :
-                                        cat.category_nature === 'want' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
-                                        'bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200'
-                                    }`}>
-                                        {cat.category_nature}
-                                    </span>
-                                </td>
-                                <td className="whitespace-nowrap px-6 py-4 text-sm text-neutral-600 dark:text-neutral-400">
-                                    {cat.user.name}
-                                </td>
-                                <td className="whitespace-nowrap px-6 py-4 text-sm text-neutral-600 dark:text-neutral-400">
-                                    <div className="flex items-center gap-2">
-                                        <IconDisplay iconName={cat.category_icon} size="md" className="text-neutral-700 dark:text-neutral-300" />
-                                        <span className="text-xs text-neutral-500">{cat.category_icon || 'None'}</span>
-                                    </div>
-                                </td>
-                                <td className="whitespace-nowrap px-6 py-4 text-sm">
-                                    <div className="flex items-center gap-2">
-                                        <div
-                                            className="h-6 w-12 rounded border border-neutral-300 dark:border-neutral-600"
-                                            style={{ backgroundColor: cat.color || '#e5e7eb' }}
-                                        />
-                                        <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                                            {cat.color || '—'}
-                                        </span>
-                                    </div>
-                                </td>
-                                <td className="whitespace-nowrap px-6 py-4 text-right text-sm">
-                                    <div className="flex justify-end gap-2">
-                                        <button
-                                            onClick={() => onView(cat)}
-                                            className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                                        >
-                                            <Eye className="h-3.5 w-3.5" />
-                                            View
-                                        </button>
-                                        <button
-                                            onClick={() => onEdit(cat)}
-                                            className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                                        >
-                                            <Pencil className="h-3.5 w-3.5" />
-                                            Edit
-                                        </button>
-                                        <button
-                                            onClick={() => onDelete(cat.id)}
-                                            className="inline-flex items-center gap-1 rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                            Delete
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+                                <span className="h-1 w-1 animate-pulse rounded-full bg-white"></span>
+                                {category.status}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Compact Card Body */}
+                    <div className="p-3">
+                        {/* Icon + Name + Nature */}
+                        <div className="mb-3 flex items-center gap-2.5">
+                            {/* Icon Badge */}
+                            <div
+                                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg shadow-md transition-transform duration-150 group-hover:scale-105"
+                                style={{ backgroundColor: category.color }}
+                            >
+                                <IconDisplay
+                                    iconName={category.category_icon}
+                                    size="md"
+                                    className="text-white"
+                                />
+                            </div>
+
+                            {/* Name + Nature */}
+                            <div className="flex-1 overflow-hidden">
+                                <h3 className="truncate text-sm font-bold text-neutral-900 dark:text-white">
+                                    {category.name}
+                                </h3>
+                                <span className={`mt-0.5 inline-flex rounded-full px-1.5 py-0.5 text-xs font-medium ${getNatureBadgeColor(category.category_nature)}`}>
+                                    {category.category_nature.toUpperCase()}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-1.5">
+                            <button
+                                onClick={() => onView(category)}
+                                className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-2 py-1.5 text-xs font-semibold text-blue-700 transition-all duration-150 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50"
+                            >
+                                <Eye className="h-3 w-3" />
+                                View
+                            </button>
+
+                            <button
+                                onClick={() => onEdit(category)}
+                                className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs font-semibold text-amber-700 transition-all duration-150 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50"
+                            >
+                                <Pencil className="h-3 w-3" />
+                            </button>
+
+                            <button
+                                onClick={() => onDelete(category.id)}
+                                className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-red-300 bg-red-50 px-2 py-1.5 text-xs font-semibold text-red-700 transition-all duration-150 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50"
+                            >
+                                <Trash2 className="h-3 w-3" />
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Hover Glow */}
+                    <div
+                        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                        style={{
+                            background: `radial-gradient(circle at 50% 0%, ${category.color}10 0%, transparent 70%)`,
+                        }}
+                    />
+                </div>
+            ))}
         </div>
     );
 }

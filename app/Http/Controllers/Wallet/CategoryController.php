@@ -7,6 +7,7 @@ use App\Models\WalletCat;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class CategoryController extends Controller
 {
@@ -18,60 +19,76 @@ class CategoryController extends Controller
         ]);
     }
 
-    // Store a new category
+    /**
+     * Store a newly created resource in storage.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'category_nature' => 'required|in:none,want,must,need',
-            'category_icon' => 'nullable|string|max:255',
-            'color' => 'nullable|string|max:255',
-            'status' => 'nullable|in:active,inactive',
+            'category_icon' => 'required|string|max:50',
+            'color' => 'required|string|max:7',
+            'category_nature' => 'required|in:none,want,need,must',
+            'status' => 'required|in:active,inactive',
         ]);
 
-        $category = new WalletCat();
-        $category->name = $validated['name'];
-        $category->category_slug = Str::slug($validated['name']) . '-' . uniqid();
-        $category->category_nature = $validated['category_nature'];
-        $category->category_icon = $validated['category_icon'] ?? null;
-        $category->color = $validated['color'] ?? null;
-        $category->status = $validated['status'] ?? 'active';
-        $category->user_id = auth()->id();
-        $category->save();
+        $validated['category_slug'] = Str::slug($validated['name']);
+        $validated['user_id'] = auth()->id();
 
-        return redirect()->route('walletcat.index');
+        WalletCat::create($validated);
+
+        return redirect()->back()->with('success', 'Category created successfully');
     }
 
-    // Update an existing category
-    public function update(Request $request, $id)
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, WalletCat $walletcat)
     {
-        $category = WalletCat::findOrFail($id);
-
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'category_nature' => 'required|in:none,want,must,need',
-            'category_icon' => 'nullable|string|max:255',
-            'color' => 'nullable|string|max:255',
-            'status' => 'nullable|in:active,inactive',
+        // ✅ Debug: Log incoming data
+        Log::info('Category Update Request:', [
+            'id' => $walletcat->id,
+            'current_name' => $walletcat->name,
+            'request_data' => $request->all(),
         ]);
 
-        $category->name = $validated['name'];
-        $category->category_slug = Str::slug($validated['name']) . '-' . uniqid();
-        $category->category_nature = $validated['category_nature'];
-        $category->category_icon = $validated['category_icon'] ?? null;
-        $category->color = $validated['color'] ?? null;
-        $category->status = $validated['status'] ?? $category->status;
-        $category->save();
+        try {
+            $validated = $request->validate([
+                'name' => 'required|string|max:255',
+                'category_icon' => 'required|string|max:50',
+                'color' => 'required|string|max:7',
+                'category_nature' => 'required|in:none,want,need,must',
+                'status' => 'required|in:active,inactive',
+            ]);
 
-        return redirect()->route('walletcat.index');
+            // ✅ Generate slug
+            $validated['category_slug'] = Str::slug($validated['name']);
+
+            // ✅ Debug: Log validated data
+            Log::info('Validated data:', $validated);
+
+            // ✅ Update using mass assignment
+            $walletcat->update($validated);
+
+            // ✅ Debug: Log after update
+            Log::info('After update:', $walletcat->fresh()->toArray());
+
+            return redirect()->back()->with('success', 'Category updated successfully');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Log::error('Validation failed:', $e->errors());
+            return redirect()->back()->withErrors($e->errors());
+        } catch (\Exception $e) {
+            Log::error('Update failed:', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Failed to update category');
+        }
     }
 
-    // Delete a category
-    public function destroy($id)
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(WalletCat $walletcat)
     {
-        $category = WalletCat::findOrFail($id);
-        $category->delete();
-
-        return redirect()->route('walletcat.index');
+        $walletcat->delete();
+        return redirect()->back()->with('success', 'Category deleted successfully');
     }
 }

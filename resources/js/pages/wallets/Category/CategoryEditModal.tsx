@@ -1,14 +1,30 @@
 // resources/js/pages/wallets/Category/CategoryEditModal.tsx
+// VERSION: 3.0 - Added color palette
+// LAST UPDATED: 2025-01-13
 
 import { useForm } from '@inertiajs/react';
 import { toastMixin } from '../../../utils/toast';
 import { Pencil, Save, X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
-import type { CategoryModalProps } from '../types';
 import IconDisplay from './IconDisplay';
 import IconPicker from './IconPicker';
+import ColorPicker from './ColorPicker';
 
-export default function CategoryEditModal({ category, onClose }: CategoryModalProps) {
+interface Category {
+    id: number;
+    name: string;
+    category_nature: string;
+    category_icon: string;
+    color: string;
+    status: string;
+}
+
+interface CategoryEditModalProps {
+    category: Category | null;
+    onClose: () => void;
+}
+
+export default function CategoryEditModal({ category, onClose }: CategoryEditModalProps) {
     const { data, setData, put, processing, errors, reset } = useForm({
         name: '',
         category_nature: 'none' as 'none' | 'want' | 'must' | 'need',
@@ -21,7 +37,7 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
         if (category) {
             setData({
                 name: category.name || '',
-                category_nature: category.category_nature || 'none',
+                category_nature: (category.category_nature as any) || 'none',
                 category_icon: category.category_icon || 'Wallet',
                 color: category.color || '#3b82f6',
                 status: category.status || 'active',
@@ -30,31 +46,47 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
     }, [category]);
 
     const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!category) return;
+    e.preventDefault();
+    if (!category) return;
 
-        put(`/walletcat/${category.id}`, {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                reset();
-                onClose();
-                toastMixin.fire({
-                    icon: 'success',
-                    title: 'Category updated successfully',
-                    animation: false,
-                });
-            },
-            onError: (errors) => {
-                toastMixin.fire({
-                    icon: 'error',
-                    title: 'Failed to update category',
-                    animation: false,
-                    text: Object.values(errors).join(', '),
-                });
-            },
-        });
-    };
+    // ✅ Debug: Log what we're sending
+    console.log('📤 Sending update:', {
+        id: category.id,
+        data: data,
+        url: `/walletcat/${category.id}`,
+    });
+
+    // ✅ IMPORTANT: Use put() method
+    put(`/walletcat/${category.id}`, {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => {
+            console.log('✅ Update successful');
+            reset();
+            onClose();
+            toastMixin.fire({
+                icon: 'success',
+                title: 'Category updated successfully',
+                animation: false,
+            });
+        },
+        onError: (errors) => {
+            console.log('❌ Update failed:', errors);
+            toastMixin.fire({
+                icon: 'error',
+                title: 'Failed to update category',
+                animation: false,
+                text: Object.values(errors).join(', '),
+            });
+        },
+        onBefore: () => {
+            console.log('⏳ Starting update request...');
+        },
+        onFinish: () => {
+            console.log('🏁 Request finished');
+        },
+    });
+};
 
     const previewBadgeColor = useMemo(() => {
         switch (data.category_nature) {
@@ -69,6 +101,13 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
         }
     }, [data.category_nature]);
 
+    // Color Palette
+    const colorPalette = [
+        '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e',
+        '#10b981', '#14b8a6', '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1',
+        '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#64748b',
+    ];
+
     if (!category) return null;
 
     return (
@@ -80,7 +119,7 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
                 className="relative w-full max-w-2xl rounded-xl bg-white shadow-2xl dark:bg-neutral-800"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Edit Header - Orange/Amber Theme */}
+                {/* Edit Header */}
                 <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-br from-amber-500 via-orange-500 to-red-500 p-6">
                     <div className="absolute right-0 top-0 h-40 w-40 translate-x-12 -translate-y-12 rounded-full bg-white/10"></div>
                     <div className="absolute bottom-0 left-0 h-32 w-32 -translate-x-10 translate-y-10 rounded-full bg-white/10"></div>
@@ -98,7 +137,7 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+                            className="cursor-pointer rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
                         >
                             <X className="h-5 w-5" />
                         </button>
@@ -148,7 +187,7 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
                                 type="text"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="block w-full rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:border-amber-500 focus:ring-2 focus:ring-amber-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                className="block w-full cursor-text rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:border-amber-500 focus:ring-2 focus:ring-amber-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                             />
                             {errors.name && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>}
                         </div>
@@ -161,7 +200,7 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
                             <select
                                 value={data.category_nature}
                                 onChange={(e) => setData('category_nature', e.target.value as 'none' | 'want' | 'must' | 'need')}
-                                className="block w-full rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:border-amber-500 focus:ring-2 focus:ring-amber-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                className="block w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:border-amber-500 focus:ring-2 focus:ring-amber-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                             >
                                 <option value="none">None</option>
                                 <option value="want">Want</option>
@@ -179,7 +218,7 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
                             <button
                                 type="button"
                                 onClick={() => setData('status', data.status === 'active' ? 'inactive' : 'active')}
-                                className={`flex w-full items-center justify-between rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
+                                className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
                                     data.status === 'active'
                                         ? 'border-green-300 bg-green-50 text-green-800 dark:border-green-700 dark:bg-green-900 dark:text-green-200'
                                         : 'border-red-300 bg-red-50 text-red-800 dark:border-red-700 dark:bg-red-900 dark:text-red-200'
@@ -200,7 +239,7 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
                         </div>
 
                         {/* Icon Picker */}
-                        <div className="md:col-span-2">
+                        <div>
                             <IconPicker
                                 selectedIcon={data.category_icon}
                                 onSelectIcon={(iconName) => setData('category_icon', iconName)}
@@ -209,24 +248,11 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
                         </div>
 
                         {/* Color Picker */}
-                        <div className="md:col-span-2">
-                            <label className="mb-2 block text-sm font-medium text-neutral-900 dark:text-white">
-                                Color
-                            </label>
-                            <div className="flex items-center gap-3">
-                                <input
-                                    type="color"
-                                    value={data.color}
-                                    onChange={(e) => setData('color', e.target.value)}
-                                    className="h-12 w-24 cursor-pointer rounded-lg border border-neutral-300 dark:border-neutral-600"
-                                />
-                                <input
-                                    type="text"
-                                    value={data.color}
-                                    onChange={(e) => setData('color', e.target.value)}
-                                    className="flex-1 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
-                                />
-                            </div>
+                        <div>
+                            <ColorPicker
+                                value={data.color}
+                                onChange={(color) => setData('color', color)}
+                            />
                             {errors.color && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.color}</p>}
                         </div>
                     </div>
@@ -236,14 +262,14 @@ export default function CategoryEditModal({ category, onClose }: CategoryModalPr
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-neutral-500 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-600"
+                            className="cursor-pointer rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-neutral-500 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-600"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-amber-600 to-orange-600 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-amber-500/30 transition-all hover:from-amber-700 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-amber-600 to-orange-600 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-amber-500/30 transition-all hover:from-amber-700 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {processing ? (
                                 <>
