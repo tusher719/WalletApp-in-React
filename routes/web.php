@@ -9,6 +9,7 @@ use App\Http\Controllers\Wallet\ColorController;
 use App\Http\Controllers\Wallet\SubCatController;
 use App\Http\Controllers\Wallet\TagController;
 use App\Http\Controllers\Wallet\TransactionController;
+use App\Http\Controllers\Wallet\TransactionHistoryController;
 use App\Http\Controllers\WalletsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -43,16 +44,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 
     // Wallet Transactions
-    Route::get('/transactions', [TransactionController::class, 'TransactionIndex'])->name('transactions.index');
-    Route::post('/transactions/store', [TransactionController::class, 'TransactionStore'])->name('transactions.store');
-    Route::get('/transactions/{id}/edit', [TransactionController::class, 'TransactionEdit'])->name('transactions.edit');
-    Route::put('/transactions/{id}/update', [TransactionController::class, 'TransactionUpdate'])->name('transactions.update');
-    Route::get('/transactions/{id}', [TransactionController::class, 'TransactionShow'])->name('transactions.show');
-    Route::delete('/transactions/{id}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
-    Route::get('/transactions/history/{id}', [TransactionController::class, 'TransactionHistory'])->name('transactions.history');
-    Route::post('/transactions/history/store', [TransactionController::class, 'TransactionHistoryStore'])->name('transactions.history.store');
-    Route::put('/transactions/history/{id}', [TransactionController::class, 'TransactionHistoryUpdate'])->name('transactions.history.update');
-    Route::delete('/transactions/history/{id}', [TransactionController::class, 'TransactionHistoryDestroy'])->name('transactions.history.destroy');
+    // Transactions
+    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
+    Route::put('/transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
+    Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
+
+    // Transaction History - CRITICAL: Use TransactionHistoryController
+    Route::post('/transactions/history', [TransactionHistoryController::class, 'store'])->name('transactions.history.store');
+    Route::put('/transactions/history/{history}', [TransactionHistoryController::class, 'update'])->name('transactions.history.update');
+    Route::delete('/transactions/history/{history}', [TransactionHistoryController::class, 'destroy'])->name('transactions.history.destroy');
+    });
 
     // Record Account
     Route::prefix('account')->group(function () {
@@ -63,22 +65,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 
 
-    // Task & List Routes
+    // ============================================
+    // TASK LISTS
+    // ============================================
     Route::get('/tasklists', [TaskListController::class, 'index'])->name('tasklists.index');
-    Route::post('/tasklists/store', [TaskListController::class, 'store'])->name('tasklists.store');
-    Route::get('/tasklists/{id}/edit', [TaskListController::class, 'edit'])->name('tasklists.edit');
-    Route::put('/tasklists/{id}/update', [TaskListController::class, 'update'])->name('tasklists.update');
-    Route::get('/tasklists/{id}', [TaskListController::class, 'show'])->name('tasklists.show');
-    Route::delete('/tasklists/{id}', [TaskListController::class, 'destroy'])->name('tasklists.destroy');
+    Route::post('/tasklists', [TaskListController::class, 'store'])->name('tasklists.store');
+    Route::put('/tasklists/{tasklist}', [TaskListController::class, 'update'])->name('tasklists.update');
+    Route::delete('/tasklists/{tasklist}', [TaskListController::class, 'destroy'])->name('tasklists.destroy');
+    Route::post('/tasklists/{tasklist}/toggle-star', [TaskListController::class, 'toggleStar'])->name('tasklists.toggle-star');
 
-    // Task Routes
-    Route::get('/tasks', [TaskController::class, 'TasksIndex'])->name('tasks.index');
-    Route::post('/tasks/store', [TaskController::class, 'TasksStore'])->name('tasks.store');
-    Route::get('/tasks/{id}/edit', [TaskController::class, 'TasksEdit'])->name('tasks.edit');
-    Route::put('/tasks/{id}/update', [TaskController::class, 'TasksUpdate'])->name('tasks.update');
-    Route::get('/tasks/{id}', [TaskController::class, 'TasksShow'])->name('tasks.show');
-    Route::delete('/tasks/{id}', [TaskController::class, 'TasksDestroy'])->name('tasks.destroy');
-});
+    // ============================================
+    // TASKS
+    // ============================================
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+    Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+    Route::put('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+    Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+
 
 
 // Route::resource('/wallettransactions', TransactionController::class)->middleware('auth');

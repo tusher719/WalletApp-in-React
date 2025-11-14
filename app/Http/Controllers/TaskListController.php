@@ -1,4 +1,5 @@
 <?php
+// app/Http/Controllers/TaskListController.php
 
 namespace App\Http\Controllers;
 
@@ -16,16 +17,16 @@ class TaskListController extends Controller
         $lists = TaskList::where('user_id', auth()->id())
             ->with(['tasks' => function ($query) {
                 $query->select('id', 'title', 'description', 'is_completed', 'is_starred', 'priority', 'task_list_id')
-                ->orderByRaw("CASE
-                WHEN is_starred = 1 THEN 0
-                ELSE 1
-                END")
-                ->orderByRaw("CASE
-                WHEN priority = 'high' THEN 0
-                WHEN priority = 'medium' THEN 1
-                WHEN priority = 'low' THEN 2
-                END")
-                ->orderBy('created_at', 'desc');
+                    ->orderByRaw("CASE
+                        WHEN is_starred = 1 THEN 0
+                        ELSE 1
+                    END")
+                    ->orderByRaw("CASE
+                        WHEN priority = 'high' THEN 0
+                        WHEN priority = 'medium' THEN 1
+                        WHEN priority = 'low' THEN 2
+                    END")
+                    ->orderBy('created_at', 'desc');
             }])
             ->withCount('tasks')
             ->orderBy('is_starred', 'desc')
@@ -111,6 +112,9 @@ class TaskListController extends Controller
         return redirect()->back()->with('success', 'List updated successfully');
     }
 
+    /**
+     * Toggle star status
+     */
     public function toggleStar(TaskList $tasklist)
     {
         if ($tasklist->user_id !== auth()->id()) {
@@ -124,6 +128,9 @@ class TaskListController extends Controller
         return redirect()->back()->with('success', $tasklist->is_starred ? 'List starred' : 'List unstarred');
     }
 
+    /**
+     * Remove the specified task list
+     */
     public function destroy(TaskList $tasklist)
     {
         if ($tasklist->user_id !== auth()->id()) {

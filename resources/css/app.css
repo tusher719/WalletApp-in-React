@@ -234,3 +234,40 @@
         animation-delay: 4s;
     }
 }
+
+
+/* resources/css/app.css - Add at the end */
+
+/* resources/css/app.css */
+
+/* CSS Grid Masonry Layout */
+.masonry-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+
+.masonry-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+/* Responsive breakpoints */
+@media (min-width: 1024px) {
+    .masonry-container {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .masonry-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .masonry-container {
+        grid-template-columns: 1fr;
+    }
+}
