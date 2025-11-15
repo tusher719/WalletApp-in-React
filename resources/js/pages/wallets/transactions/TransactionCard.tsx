@@ -1,15 +1,10 @@
 // resources/js/pages/wallets/transactions/TransactionCard.tsx
-// VERSION: 3.0 - Modern card with color background
-// LAST UPDATED: 2025-01-13
+// VERSION: 4.0 - CRITICAL FIX: color_id now stores hex code directly
+// LAST UPDATED: 2025-01-14
+// CHANGES: Removed Color interface, color_id is now string (hex code)
 
 import { Eye, Gift, History, Pencil, RefreshCw, Scale, Target, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
-
-interface Color {
-    id: number;
-    color_name: string;
-    color_code: string;
-}
 
 interface TransactionHistory {
     id: number;
@@ -21,7 +16,7 @@ interface Transaction {
     id: number;
     name: string;
     icon: string | null;
-    color: Color | null;
+    color_id: string | null; // ✅ Now stores hex code like #6366f1
     status: 'active' | 'inactive';
     target_amount: string | null;
     saved_amount: string | null;
@@ -58,8 +53,8 @@ export default function TransactionCard({
     const target = parseFloat(transaction.target_amount || '0');
     const totalGift = transaction.histories
         ? transaction.histories
-            .filter((h) => h.type === 'gift')
-            .reduce((sum, h) => sum + parseFloat(h.amount || '0'), 0)
+              .filter((h) => h.type === 'gift')
+              .reduce((sum, h) => sum + parseFloat(h.amount || '0'), 0)
         : 0;
     const totalSaved = saved + totalGift;
     const remaining = saved - target;
@@ -68,7 +63,8 @@ export default function TransactionCard({
     const percentChange = target > 0 ? ((saved - target) / target * 100).toFixed(2) : '0.00';
     const isPositive = saved >= target;
 
-    const bgColor = transaction.color?.color_code || '#6366f1';
+    // ✅ CRITICAL FIX: color_id is now hex code string
+    const bgColor = transaction.color_id || '#6366f1';
     const rgbColor = parseHexToRgb(bgColor);
 
     return (

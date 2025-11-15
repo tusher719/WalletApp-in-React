@@ -1,17 +1,15 @@
 // resources/js/pages/wallets/transactions/HistoryListModal.tsx
-// VERSION: 2.0 - Modern Timeline View with Charts & Animations
+// VERSION: 2.2 - Dynamic Icon Timeline + Improved Typography
 // LAST UPDATED: 2025-01-15
 // FILE: HistoryListModal.tsx
 // CHANGES:
-// - Added timeline map view for history
-// - Added animated charts for stats
-// - Added current_date and target_date display
-// - Modern minimal UI with tight spacing
-// - Removed color from select, only name + count
-// - Added smooth animations throughout
+// - Timeline icons instead of dots (dynamic based on type)
+// - Timeline width reduced to medium
+// - Left sidebar fonts increased
+// - Better visual hierarchy
 
 import { useState, useEffect, useMemo } from 'react';
-import { X, TrendingUp, TrendingDown, Gift, Calendar, DollarSign, Filter, Clock, Target, CheckCircle2 } from 'lucide-react';
+import { X, TrendingUp, TrendingDown, Gift, Calendar, DollarSign, Filter, Clock, Target, CheckCircle2, Hash, Zap, ArrowUpCircle, ArrowDownCircle, GiftIcon } from 'lucide-react';
 import clsx from 'clsx';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -22,6 +20,7 @@ interface TransactionHistory {
     type: 'income' | 'expense' | 'gift';
     amount: string;
     payment_method: string;
+    charge: string | null;
     status: 'pending' | 'completed' | 'failed';
     date: string | null;
     time: string | null;
@@ -68,6 +67,20 @@ const AnimatedNumber = ({ value, duration = 1000 }: { value: number; duration?: 
     return <>{count}</>;
 };
 
+// Get icon based on transaction type
+const getTimelineIcon = (type: 'income' | 'expense' | 'gift') => {
+    switch (type) {
+        case 'income':
+            return ArrowUpCircle;
+        case 'expense':
+            return ArrowDownCircle;
+        case 'gift':
+            return GiftIcon;
+        default:
+            return DollarSign;
+    }
+};
+
 export default function HistoryListModal({ isOpen, onClose, transactions, selectedTransactionId }: HistoryModalProps) {
     const [selectedId, setSelectedId] = useState<string>(
         selectedTransactionId ? selectedTransactionId.toString() : ''
@@ -95,11 +108,12 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
 
     // Calculate totals
     const totals = useMemo(() => {
-        if (!filteredHistories) return { income: 0, expense: 0, gift: 0, total: 0 };
+        if (!filteredHistories) return { income: 0, expense: 0, gift: 0, total: 0, balance: 0 };
         const income = filteredHistories.filter((h) => h.type === 'income').reduce((s, h) => s + parseFloat(h.amount || '0'), 0);
         const expense = filteredHistories.filter((h) => h.type === 'expense').reduce((s, h) => s + parseFloat(h.amount || '0'), 0);
         const gift = filteredHistories.filter((h) => h.type === 'gift').reduce((s, h) => s + parseFloat(h.amount || '0'), 0);
-        return { income, expense, gift, total: income + expense + gift };
+        const balance = income - expense;
+        return { income, expense, gift, total: income + expense + gift, balance };
     }, [filteredHistories]);
 
     // Calculate date info
@@ -130,7 +144,7 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-h-[95vh] overflow-hidden border-neutral-700/50 bg-neutral-900 p-0 text-white sm:max-w-[1200px]">
+            <DialogContent className="max-h-[95vh] overflow-hidden border-neutral-700/50 bg-neutral-900 p-0 text-white sm:max-w-[1100px]">
                 {/* Header */}
                 <DialogHeader className="border-b border-neutral-700/50 px-4 py-2">
                     <div className="flex items-center justify-between">
@@ -140,7 +154,7 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
                             </div>
                             <div>
                                 <DialogTitle className="text-base font-bold leading-tight">Transaction History</DialogTitle>
-                                <p className="text-[10px] text-neutral-400">Timeline view</p>
+                                <p className="text-[10px] text-neutral-400">Timeline view with insights</p>
                             </div>
                         </div>
                         <Button
@@ -158,7 +172,6 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
                 <div className="overflow-y-auto p-4" style={{ maxHeight: 'calc(95vh - 60px)' }}>
                     {/* Filters Row */}
                     <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-                        {/* Transaction Selector */}
                         <Select value={selectedId} onValueChange={setSelectedId}>
                             <SelectTrigger className="h-8 flex-1 border-neutral-700 bg-neutral-800/50 text-xs text-white">
                                 <SelectValue placeholder="Select transaction" />
@@ -172,7 +185,6 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
                             </SelectContent>
                         </Select>
 
-                        {/* Type Filters */}
                         <div className="flex gap-1">
                             {[
                                 { value: 'all', label: 'All', icon: Filter },
@@ -202,38 +214,100 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
 
                     {selectedTransaction ? (
                         <div className="grid gap-3 lg:grid-cols-12">
-                            {/* Left Column - Stats & Info */}
-                            <div className="space-y-2 lg:col-span-4">
+                            {/* Left Column - Stats & Info (Increased font sizes) */}
+                            <div className="space-y-2 lg:col-span-5">
+                                {/* Income/Expense/Gift Stats */}
+                                <div className="grid grid-cols-3 gap-1.5">
+                                    {[
+                                        { label: 'Income', value: totals.income, color: 'green', icon: TrendingUp, delay: 0 },
+                                        { label: 'Expense', value: totals.expense, color: 'red', icon: TrendingDown, delay: 100 },
+                                        { label: 'Gift', value: totals.gift, color: 'purple', icon: Gift, delay: 200 },
+                                    ].map((stat) => (
+                                        <div
+                                            key={stat.label}
+                                            className={clsx('rounded-lg border p-2', {
+                                                'border-green-500/30 bg-green-500/10': stat.color === 'green',
+                                                'border-red-500/30 bg-red-500/10': stat.color === 'red',
+                                                'border-purple-500/30 bg-purple-500/10': stat.color === 'purple',
+                                            })}
+                                            style={{
+                                                opacity: mounted ? 1 : 0,
+                                                transform: mounted ? 'translateY(0)' : 'translateY(10px)',
+                                                transition: `all 0.5s ease ${stat.delay}ms`
+                                            }}
+                                        >
+                                            <stat.icon className={clsx('h-4 w-4 mb-1', {
+                                                'text-green-400': stat.color === 'green',
+                                                'text-red-400': stat.color === 'red',
+                                                'text-purple-400': stat.color === 'purple',
+                                            })} />
+                                            <p className="text-[10px] text-neutral-400">{stat.label}</p>
+                                            <p className="text-sm font-bold">
+                                                $<AnimatedNumber value={stat.value} />
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Balance Card */}
+                                <div 
+                                    className={clsx('rounded-lg border p-2.5', {
+                                        'border-green-500/30 bg-green-500/10': totals.balance >= 0,
+                                        'border-red-500/30 bg-red-500/10': totals.balance < 0,
+                                    })}
+                                    style={{
+                                        opacity: mounted ? 1 : 0,
+                                        transform: mounted ? 'translateY(0)' : 'translateY(10px)',
+                                        transition: 'all 0.5s ease 300ms'
+                                    }}
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <p className="text-[11px] font-medium text-neutral-400">Balance (Income - Expense)</p>
+                                            <p className={clsx('text-lg font-bold', {
+                                                'text-green-400': totals.balance >= 0,
+                                                'text-red-400': totals.balance < 0,
+                                            })}>
+                                                ${totals.balance >= 0 ? '+' : ''}<AnimatedNumber value={Math.abs(totals.balance)} />
+                                            </p>
+                                        </div>
+                                        <DollarSign className={clsx('h-7 w-7', {
+                                            'text-green-400/30': totals.balance >= 0,
+                                            'text-red-400/30': totals.balance < 0,
+                                        })} />
+                                    </div>
+                                </div>
+
                                 {/* Date Info Card */}
                                 {dateInfo && (
                                     <div 
-                                        className="rounded-lg border border-neutral-700/50 bg-neutral-800/30 p-2"
+                                        className="rounded-lg border border-neutral-700/50 bg-neutral-800/30 p-2.5"
                                         style={{
                                             opacity: mounted ? 1 : 0,
                                             transform: mounted ? 'translateY(0)' : 'translateY(10px)',
-                                            transition: 'all 0.5s ease'
+                                            transition: 'all 0.5s ease 400ms'
                                         }}
                                     >
                                         <div className="mb-2 flex items-center justify-between">
-                                            <span className="text-[10px] font-semibold text-neutral-400">Timeline</span>
-                                            <span className="text-[9px] text-neutral-500">
+                                            <span className="text-xs font-semibold text-neutral-300">Timeline</span>
+                                            <span className="text-[10px] text-neutral-500">
                                                 {dateInfo.totalDays > 0 && `${dateInfo.totalDays} days`}
                                             </span>
                                         </div>
                                         
                                         {dateInfo.current && (
-                                            <div className="mb-2 flex items-center justify-between text-[10px]">
-                                                <div className="flex items-center gap-1">
-                                                    <CheckCircle2 className="h-3 w-3 text-blue-400" />
+                                            <div className="mb-2 flex items-center justify-between text-xs">
+                                                <div className="flex items-center gap-1.5">
+                                                    <CheckCircle2 className="h-3.5 w-3.5 text-blue-400" />
                                                     <span className="text-neutral-400">Start</span>
                                                 </div>
                                                 <span className="font-medium">{dateInfo.current.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                                             </div>
                                         )}
                                         
-                                        <div className="flex items-center justify-between text-[10px]">
-                                            <div className="flex items-center gap-1">
-                                                <Target className="h-3 w-3 text-red-400" />
+                                        <div className="flex items-center justify-between text-xs">
+                                            <div className="flex items-center gap-1.5">
+                                                <Target className="h-3.5 w-3.5 text-red-400" />
                                                 <span className="text-neutral-400">Target</span>
                                             </div>
                                             <span className="font-medium">{dateInfo.target.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
@@ -241,13 +315,13 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
 
                                         {dateInfo.totalDays > 0 && (
                                             <div className="mt-2">
-                                                <div className="mb-1 flex items-center justify-between text-[9px]">
+                                                <div className="mb-1 flex items-center justify-between text-[10px]">
                                                     <span className="text-neutral-500">Progress</span>
                                                     <span className="font-bold text-neutral-400">
                                                         <AnimatedNumber value={Math.round((dateInfo.daysPassed / dateInfo.totalDays) * 100)} />%
                                                     </span>
                                                 </div>
-                                                <div className="h-1 overflow-hidden rounded-full bg-neutral-700">
+                                                <div className="h-1.5 overflow-hidden rounded-full bg-neutral-700">
                                                     <div
                                                         className="h-full rounded-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-1000"
                                                         style={{ width: `${(dateInfo.daysPassed / dateInfo.totalDays) * 100}%` }}
@@ -256,7 +330,7 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
                                             </div>
                                         )}
 
-                                        <div className={clsx('mt-2 rounded px-2 py-1 text-center text-[10px] font-bold', {
+                                        <div className={clsx('mt-2 rounded px-2 py-1.5 text-center text-xs font-bold', {
                                             'bg-green-500/20 text-green-400': dateInfo.daysRemaining > 7,
                                             'bg-yellow-500/20 text-yellow-400': dateInfo.daysRemaining > 0 && dateInfo.daysRemaining <= 7,
                                             'bg-red-500/20 text-red-400': dateInfo.daysRemaining <= 0,
@@ -270,75 +344,42 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
 
                                 {/* Amount Progress */}
                                 <div 
-                                    className="rounded-lg border border-neutral-700/50 bg-neutral-800/30 p-2"
-                                    style={{
-                                        opacity: mounted ? 1 : 0,
-                                        transform: mounted ? 'translateY(0)' : 'translateY(10px)',
-                                        transition: 'all 0.5s ease 100ms'
-                                    }}
-                                >
-                                    <div className="mb-1 flex items-center justify-between">
-                                        <span className="text-[10px] font-semibold text-neutral-400">Savings Progress</span>
-                                        <span className="text-xs font-bold text-purple-400">
-                                            <AnimatedNumber value={progress} />%
-                                        </span>
-                                    </div>
-                                    <div className="h-1.5 overflow-hidden rounded-full bg-neutral-700">
-                                        <div
-                                            className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-1000"
-                                            style={{ width: `${progress}%` }}
-                                        />
-                                    </div>
-                                    <div className="mt-1 flex items-center justify-between text-[9px] text-neutral-500">
-                                        <span>${parseFloat(selectedTransaction.saved_amount || '0').toLocaleString()}</span>
-                                        <span>${parseFloat(selectedTransaction.target_amount || '0').toLocaleString()}</span>
-                                    </div>
-                                </div>
-
-                                {/* Stats Cards */}
-                                <div className="grid grid-cols-3 gap-1">
-                                    {[
-                                        { label: 'Income', value: totals.income, color: 'green', icon: TrendingUp, delay: 200 },
-                                        { label: 'Expense', value: totals.expense, color: 'red', icon: TrendingDown, delay: 300 },
-                                        { label: 'Gift', value: totals.gift, color: 'purple', icon: Gift, delay: 400 },
-                                    ].map((stat) => (
-                                        <div
-                                            key={stat.label}
-                                            className={clsx('rounded-lg border p-1.5', {
-                                                'border-green-500/30 bg-green-500/10': stat.color === 'green',
-                                                'border-red-500/30 bg-red-500/10': stat.color === 'red',
-                                                'border-purple-500/30 bg-purple-500/10': stat.color === 'purple',
-                                            })}
-                                            style={{
-                                                opacity: mounted ? 1 : 0,
-                                                transform: mounted ? 'translateY(0)' : 'translateY(10px)',
-                                                transition: `all 0.5s ease ${stat.delay}ms`
-                                            }}
-                                        >
-                                            <stat.icon className={clsx('h-3 w-3 mb-0.5', {
-                                                'text-green-400': stat.color === 'green',
-                                                'text-red-400': stat.color === 'red',
-                                                'text-purple-400': stat.color === 'purple',
-                                            })} />
-                                            <p className="text-[9px] text-neutral-400">{stat.label}</p>
-                                            <p className="text-xs font-bold">
-                                                $<AnimatedNumber value={stat.value} />
-                                            </p>
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {/* Mini Chart */}
-                                <div 
-                                    className="rounded-lg border border-neutral-700/50 bg-neutral-800/30 p-2"
+                                    className="rounded-lg border border-neutral-700/50 bg-neutral-800/30 p-2.5"
                                     style={{
                                         opacity: mounted ? 1 : 0,
                                         transform: mounted ? 'translateY(0)' : 'translateY(10px)',
                                         transition: 'all 0.5s ease 500ms'
                                     }}
                                 >
-                                    <p className="mb-1 text-[10px] font-semibold text-neutral-400">Distribution</p>
-                                    <div className="flex h-2 overflow-hidden rounded-full">
+                                    <div className="mb-1.5 flex items-center justify-between">
+                                        <span className="text-xs font-semibold text-neutral-300">Savings Progress</span>
+                                        <span className="text-sm font-bold text-purple-400">
+                                            <AnimatedNumber value={progress} />%
+                                        </span>
+                                    </div>
+                                    <div className="h-2 overflow-hidden rounded-full bg-neutral-700">
+                                        <div
+                                            className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-1000"
+                                            style={{ width: `${progress}%` }}
+                                        />
+                                    </div>
+                                    <div className="mt-1.5 flex items-center justify-between text-[10px] text-neutral-500">
+                                        <span>${parseFloat(selectedTransaction.saved_amount || '0').toLocaleString()}</span>
+                                        <span>${parseFloat(selectedTransaction.target_amount || '0').toLocaleString()}</span>
+                                    </div>
+                                </div>
+
+                                {/* Mini Chart */}
+                                <div 
+                                    className="rounded-lg border border-neutral-700/50 bg-neutral-800/30 p-2.5"
+                                    style={{
+                                        opacity: mounted ? 1 : 0,
+                                        transform: mounted ? 'translateY(0)' : 'translateY(10px)',
+                                        transition: 'all 0.5s ease 600ms'
+                                    }}
+                                >
+                                    <p className="mb-1.5 text-xs font-semibold text-neutral-300">Distribution</p>
+                                    <div className="flex h-2.5 overflow-hidden rounded-full">
                                         {totals.total > 0 && (
                                             <>
                                                 <div 
@@ -359,86 +400,120 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
                                 </div>
                             </div>
 
-                            {/* Right Column - Timeline */}
-                            <div className="lg:col-span-8">
-                                <div className="rounded-lg border border-neutral-700/50 bg-neutral-800/30 p-2">
-                                    <div className="mb-2 flex items-center justify-between">
-                                        <h3 className="text-xs font-semibold">Timeline</h3>
-                                        <span className="rounded-full bg-neutral-700 px-2 py-0.5 text-[9px] font-bold">
+                            {/* Right Column - Timeline (Medium width) */}
+                            <div className="lg:col-span-7">
+                                <div className="rounded-lg border border-neutral-700/50 bg-neutral-800/30 p-3">
+                                    <div className="mb-3 flex items-center justify-between">
+                                        <h3 className="text-sm font-semibold">Timeline</h3>
+                                        <span className="rounded-full bg-neutral-700 px-2.5 py-0.5 text-[10px] font-bold">
                                             {filteredHistories.length} {typeFilter === 'all' ? 'entries' : typeFilter}
                                         </span>
                                     </div>
 
-                                    {/* Timeline List */}
-                                    <div className="space-y-2" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                                    {/* Timeline with Dynamic Icons */}
+                                    <div className="space-y-3" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
                                         {filteredHistories.length > 0 ? (
-                                            filteredHistories.map((history, index) => (
-                                                <div
-                                                    key={history.id}
-                                                    className="group relative flex gap-2 rounded-lg border border-neutral-700/30 bg-neutral-800/50 p-2 transition-all hover:border-neutral-600"
-                                                    style={{
-                                                        opacity: mounted ? 1 : 0,
-                                                        transform: mounted ? 'translateX(0)' : 'translateX(-20px)',
-                                                        transition: `all 0.5s ease ${index * 50}ms`
-                                                    }}
-                                                >
-                                                    {/* Timeline dot */}
-                                                    <div className="flex flex-col items-center">
-                                                        <div className={clsx('h-2 w-2 rounded-full', {
-                                                            'bg-green-400': history.type === 'income',
-                                                            'bg-red-400': history.type === 'expense',
-                                                            'bg-purple-400': history.type === 'gift',
-                                                        })} />
-                                                        {index < filteredHistories.length - 1 && (
-                                                            <div className="h-full w-px bg-neutral-700" />
-                                                        )}
-                                                    </div>
+                                            filteredHistories.map((history, index) => {
+                                                const TimelineIcon = getTimelineIcon(history.type);
+                                                
+                                                return (
+                                                    <div
+                                                        key={history.id}
+                                                        className="group relative flex gap-3"
+                                                        style={{
+                                                            opacity: mounted ? 1 : 0,
+                                                            transform: mounted ? 'translateX(0)' : 'translateX(-20px)',
+                                                            transition: `all 0.5s ease ${index * 50}ms`
+                                                        }}
+                                                    >
+                                                        {/* Dynamic Icon Timeline */}
+                                                        <div className="flex flex-col items-center pt-0.5">
+                                                            <div className={clsx('flex h-7 w-7 items-center justify-center rounded-full', {
+                                                                'bg-green-500/20': history.type === 'income',
+                                                                'bg-red-500/20': history.type === 'expense',
+                                                                'bg-purple-500/20': history.type === 'gift',
+                                                            })}>
+                                                                <TimelineIcon className={clsx('h-4 w-4', {
+                                                                    'text-green-400': history.type === 'income',
+                                                                    'text-red-400': history.type === 'expense',
+                                                                    'text-purple-400': history.type === 'gift',
+                                                                })} />
+                                                            </div>
+                                                            {index < filteredHistories.length - 1 && (
+                                                                <div className="my-1 h-full w-0.5 flex-1 bg-gradient-to-b from-neutral-600 to-neutral-800/50" style={{ minHeight: '16px' }} />
+                                                            )}
+                                                        </div>
 
-                                                    {/* Content */}
-                                                    <div className="flex-1">
-                                                        <div className="flex items-start justify-between">
-                                                            <div className="flex-1">
-                                                                <div className="flex flex-wrap items-center gap-1">
-                                                                    <span className={clsx('text-[10px] font-bold uppercase', {
+                                                        {/* Content Card */}
+                                                        <div className="flex-1 rounded-lg border border-neutral-700/30 bg-neutral-800/50 p-2.5 transition-all hover:border-neutral-600 hover:bg-neutral-800/70">
+                                                            <div className="flex items-start justify-between">
+                                                                <div className="flex-1">
+                                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                                        <span className={clsx('text-xs font-bold uppercase', {
+                                                                            'text-green-400': history.type === 'income',
+                                                                            'text-red-400': history.type === 'expense',
+                                                                            'text-purple-400': history.type === 'gift',
+                                                                        })}>
+                                                                            {history.type}
+                                                                        </span>
+                                                                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-neutral-400">
+                                                                            {history.payment_method}
+                                                                        </span>
+                                                                        <span className={clsx('rounded-full px-2 py-0.5 text-[10px] font-semibold', {
+                                                                            'bg-green-500/20 text-green-400': history.status === 'completed',
+                                                                            'bg-yellow-500/20 text-yellow-400': history.status === 'pending',
+                                                                            'bg-red-500/20 text-red-400': history.status === 'failed',
+                                                                        })}>
+                                                                            {history.status}
+                                                                        </span>
+                                                                    </div>
+                                                                    
+                                                                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-neutral-500">
+                                                                        <Calendar className="h-3 w-3" />
+                                                                        {history.date && new Date(history.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                                                        {history.time && (
+                                                                            <>
+                                                                                <span>•</span>
+                                                                                <Clock className="h-3 w-3" />
+                                                                                {history.time.substring(0, 5)}
+                                                                            </>
+                                                                        )}
+                                                                    </div>
+
+                                                                    {history.transaction_ref && (
+                                                                        <div className="mt-1 flex items-center gap-1 text-[10px] text-neutral-500">
+                                                                            <Hash className="h-3 w-3" />
+                                                                            <span className="font-mono">{history.transaction_ref}</span>
+                                                                        </div>
+                                                                    )}
+
+                                                                    {history.charge && parseFloat(history.charge) > 0 && (
+                                                                        <div className="mt-1 flex items-center gap-1 text-[10px] text-red-400">
+                                                                            <Zap className="h-3 w-3" />
+                                                                            <span>Fee: ${parseFloat(history.charge).toLocaleString()}</span>
+                                                                        </div>
+                                                                    )}
+
+                                                                    {history.note && (
+                                                                        <p className="mt-1 text-[10px] italic text-neutral-500">"{history.note}"</p>
+                                                                    )}
+                                                                </div>
+
+                                                                <div className="text-right">
+                                                                    <p className={clsx('flex items-center gap-1 text-base font-bold', {
                                                                         'text-green-400': history.type === 'income',
                                                                         'text-red-400': history.type === 'expense',
                                                                         'text-purple-400': history.type === 'gift',
                                                                     })}>
-                                                                        {history.type}
-                                                                    </span>
-                                                                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] text-neutral-400">
-                                                                        {history.payment_method}
-                                                                    </span>
-                                                                    <span className={clsx('rounded-full px-1.5 py-0.5 text-[9px] font-semibold', {
-                                                                        'bg-green-500/20 text-green-400': history.status === 'completed',
-                                                                        'bg-yellow-500/20 text-yellow-400': history.status === 'pending',
-                                                                        'bg-red-500/20 text-red-400': history.status === 'failed',
-                                                                    })}>
-                                                                        {history.status}
-                                                                    </span>
+                                                                        <DollarSign className="h-4 w-4" />
+                                                                        {parseFloat(history.amount).toLocaleString()}
+                                                                    </p>
                                                                 </div>
-                                                                
-                                                                <div className="mt-0.5 flex items-center gap-1 text-[9px] text-neutral-500">
-                                                                    <Calendar className="h-2.5 w-2.5" />
-                                                                    {history.date && new Date(history.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                                                                    {history.time && <><span>•</span><Clock className="h-2.5 w-2.5" />{history.time.substring(0, 5)}</>}
-                                                                </div>
-
-                                                                {history.note && (
-                                                                    <p className="mt-0.5 text-[9px] italic text-neutral-500">"{history.note}"</p>
-                                                                )}
-                                                            </div>
-
-                                                            <div className="text-right">
-                                                                <p className="text-sm font-bold">
-                                                                    <DollarSign className="inline h-3 w-3" />
-                                                                    {parseFloat(history.amount).toLocaleString()}
-                                                                </p>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            ))
+                                                );
+                                            })
                                         ) : (
                                             <div className="flex flex-col items-center py-8 text-center">
                                                 <Calendar className="h-12 w-12 text-neutral-700" />
@@ -464,3 +539,4 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
         </Dialog>
     );
 }
+    
