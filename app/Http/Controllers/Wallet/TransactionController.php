@@ -126,7 +126,7 @@ public function store(Request $request)
     $validated = $request->validate([
         'name' => 'required|string|max:255',
         'icon' => 'nullable|string|max:255',
-        'color_id' => 'nullable|exists:colors,id',
+        'color_id' => 'nullable|string|max:9',
         'status' => 'required|in:active,inactive',
         'target_amount' => 'nullable|numeric|min:0',
         'saved_amount' => 'nullable|numeric|min:0',
@@ -135,18 +135,6 @@ public function store(Request $request)
         'note' => 'nullable|string',
     ]);
 
-    // Verify color belongs to user if provided
-    if (isset($validated['color_id'])) {
-        $color = Color::where('id', $validated['color_id'])
-            ->where('user_id', auth()->id())
-            ->first();
-
-        if (!$color) {
-            return redirect()->back()
-                ->withErrors(['color_id' => 'Invalid color selected'])
-                ->withInput();
-        }
-    }
 
     Transaction::create(array_merge($validated, [
         'user_id' => auth()->id(),
@@ -160,13 +148,12 @@ public function store(Request $request)
  */
 public function update(Request $request, $id)
 {
-    $transaction = Transaction::where('user_id', auth()->id())
-        ->findOrFail($id);
+    $transaction = Transaction::where('user_id', auth()->id())->findOrFail($id);
 
     $validated = $request->validate([
         'name' => 'required|string|max:255',
         'icon' => 'nullable|string|max:255',
-        'color_id' => 'nullable|exists:colors,id',
+        'color_id' => 'nullable|string|max:9',
         'status' => 'required|in:active,inactive',
         'target_amount' => 'nullable|numeric|min:0',
         'saved_amount' => 'nullable|numeric|min:0',
@@ -175,17 +162,8 @@ public function update(Request $request, $id)
         'note' => 'nullable|string',
     ]);
 
-    // Verify color belongs to user if provided
-    if (isset($validated['color_id'])) {
-        $color = Color::where('id', $validated['color_id'])
-            ->where('user_id', auth()->id())
-            ->first();
-
-        if (!$color) {
-            return redirect()->back()
-                ->withErrors(['color_id' => 'Invalid color selected'])
-                ->withInput();
-        }
+    if (!empty($validated['color_id'])) {
+        $validated['color_id'] = '#' . ltrim($validated['color_id'], '#');
     }
 
     $transaction->update($validated);

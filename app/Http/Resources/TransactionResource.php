@@ -21,11 +21,7 @@ class TransactionResource extends JsonResource
             'current_date' => $this->current_date,
             'note' => $this->note,
             'user_id' => $this->user_id,
-            'color' => $this->color ? [
-                'id' => $this->color->id,
-                'color_name' => $this->color->color_name,
-                'color_code' => $this->color->color_code,
-            ] : null,
+            
             'histories' => $this->histories->map(function ($history) {
                 return [
                     'id' => $history->id,

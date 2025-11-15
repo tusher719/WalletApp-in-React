@@ -44,7 +44,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 
     // Wallet Transactions
-    // Transactions
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
     Route::put('/transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');

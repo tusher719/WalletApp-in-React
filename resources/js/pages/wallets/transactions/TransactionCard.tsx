@@ -58,8 +58,8 @@ export default function TransactionCard({
     const target = parseFloat(transaction.target_amount || '0');
     const totalGift = transaction.histories
         ? transaction.histories
-              .filter((h) => h.type === 'gift')
-              .reduce((sum, h) => sum + parseFloat(h.amount || '0'), 0)
+            .filter((h) => h.type === 'gift')
+            .reduce((sum, h) => sum + parseFloat(h.amount || '0'), 0)
         : 0;
     const totalSaved = saved + totalGift;
     const remaining = saved - target;

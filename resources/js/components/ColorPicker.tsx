@@ -82,7 +82,7 @@ export default function ColorPicker({ value, onChange, recentColors = [] }: Colo
                         onClick={() => setShowPicker(false)}
                     />
 
-                    <div className="animate-slideUp relative z-10 w-full max-w-md rounded-xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-800">
+                    <div className="animate-slideUp relative z-10 w-full max-w-md rounded-xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-800 mt-40">
                         <div className="flex items-center justify-between border-b border-neutral-200 p-4 dark:border-neutral-700">
                             <div className="flex items-center gap-2">
                                 <div className="rounded-lg bg-purple-100 p-2 dark:bg-purple-900">

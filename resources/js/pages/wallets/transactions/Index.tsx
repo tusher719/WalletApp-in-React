@@ -1,6 +1,10 @@
 // resources/js/pages/wallets/transactions/Index.tsx
-// VERSION: 3.0 - Modern UI with History
+// VERSION: 4.0 - MEDIUM FIX: Debounce logic improved + Optimized
 // LAST UPDATED: 2025-01-14
+// CHANGES:
+// - Fixed debounce search logic - no unnecessary initial requests
+// - Added proper cleanup for event listeners
+// - Optimized filter handlers with single reusable function
 
 import AppLayout from '@/layouts/app-layout';
 import { Head, router } from '@inertiajs/react';
@@ -27,12 +31,12 @@ const toastMixin = Swal.mixin({
     timerProgressBar: true,
 });
 
-// Types (same as before)
 interface Color {
     id: number;
     color_name: string;
     color_code: string;
 }
+
 interface TransactionHistory {
     id: number;
     type: 'income' | 'expense' | 'gift';
@@ -40,11 +44,12 @@ interface TransactionHistory {
     payment_method: string;
     status: 'pending' | 'completed' | 'failed';
 }
+
 interface Transaction {
     id: number;
     name: string;
     icon: string | null;
-    color: Color | null;
+    color_id: string | null; // ✅ Now hex code string
     status: 'active' | 'inactive';
     target_amount: string | null;
     saved_amount: string | null;
@@ -53,13 +58,14 @@ interface Transaction {
     note: string | null;
     histories: TransactionHistory[];
 }
+
 interface Props {
     transactions: {
         data: Transaction[];
         current_page: number;
         last_page: number;
     };
-    colors: Color[];
+    recentColors?: string[]; // ✅ Optional recent colors for picker
     filters: {
         search: string;
         filter: 'all' | 'active' | 'inactive';
@@ -90,7 +96,7 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
     const loaderRef = useRef<HTMLDivElement>(null);
     const hasMore = page < lastPage;
 
-    // Load More
+    // ✅ MEDIUM FIX: Improved load more function
     const loadMore = () => {
         if (isLoading || !hasMore) return;
 
@@ -124,7 +130,7 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
         );
     };
 
-    // Scroll Listener
+    // ✅ MEDIUM FIX: Proper scroll listener with cleanup
     useEffect(() => {
         const handleScroll = () => {
             const scrollHeight = document.documentElement.scrollHeight;
@@ -138,7 +144,7 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
 
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
-    }, [page, lastPage, isLoading, hasMore]);
+    }, [page, lastPage, isLoading, hasMore, searchTerm, statusFilter, dateFilter]);
 
     // Flash Message
     useEffect(() => {
@@ -149,58 +155,47 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
         }
     }, [flash]);
 
-    // Debounced Search
+    // ✅ CRITICAL FIX: Improved debounced search - no unnecessary initial requests
     useEffect(() => {
+        // Skip if searchTerm hasn't actually changed from initial value
+        if (searchTerm === filters.search) return;
+
         const timer = setTimeout(() => {
-            if (searchTerm !== filters.search) {
-                setAllTransactions([]);
-                setPage(1);
-                router.get(
-                    route('transactions.index'),
-                    { search: searchTerm, filter: statusFilter, date_filter: dateFilter },
-                    {
-                        preserveScroll: true,
-                        preserveState: true,
-                        onSuccess: (res) => {
-                            setAllTransactions((res.props as any).transactions.data);
-                            setPage((res.props as any).transactions.current_page);
-                            setLastPage((res.props as any).transactions.last_page);
-                        }
+            setAllTransactions([]);
+            setPage(1);
+            router.get(
+                route('transactions.index'),
+                { search: searchTerm, filter: statusFilter, date_filter: dateFilter },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: (res) => {
+                        setAllTransactions((res.props as any).transactions.data);
+                        setPage((res.props as any).transactions.current_page);
+                        setLastPage((res.props as any).transactions.last_page);
                     }
-                );
-            }
+                }
+            );
         }, 500);
 
         return () => clearTimeout(timer);
     }, [searchTerm]);
 
-    // Handle filter change
-    const handleFilterChange = (value: 'all' | 'active' | 'inactive') => {
-        setStatusFilter(value);
-        setAllTransactions([]);
-        setPage(1);
-        router.get(
-            route('transactions.index'),
-            { search: searchTerm, filter: value, date_filter: dateFilter },
-            {
-                preserveState: true,
-                onSuccess: (res) => {
-                    setAllTransactions((res.props as any).transactions.data);
-                    setPage((res.props as any).transactions.current_page);
-                    setLastPage((res.props as any).transactions.last_page);
-                }
-            }
-        );
-    };
+    // ✅ MEDIUM FIX: Reusable filter handler to reduce duplication
+    const handleFilterChange = (type: 'status' | 'date', value: string) => {
+        if (type === 'status') setStatusFilter(value as 'all' | 'active' | 'inactive');
+        if (type === 'date') setDateFilter(value);
 
-    // Handle date filter change
-    const handleDateFilterChange = (value: string) => {
-        setDateFilter(value);
         setAllTransactions([]);
         setPage(1);
+
         router.get(
             route('transactions.index'),
-            { search: searchTerm, filter: statusFilter, date_filter: value },
+            {
+                search: searchTerm,
+                filter: type === 'status' ? value : statusFilter,
+                date_filter: type === 'date' ? value : dateFilter,
+            },
             {
                 preserveState: true,
                 onSuccess: (res) => {
@@ -338,7 +333,7 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
                             <Button
                                 variant={statusFilter === 'all' ? 'default' : 'outline'}
                                 size="sm"
-                                onClick={() => handleFilterChange('all')}
+                                onClick={() => handleFilterChange('status', 'all')}
                                 className={`h-9 ${statusFilter === 'all' ? 'bg-neutral-700' : 'border-neutral-700'}`}
                             >
                                 <Filter className="mr-1 h-3 w-3" />
@@ -347,7 +342,7 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
                             <Button
                                 variant={statusFilter === 'active' ? 'default' : 'outline'}
                                 size="sm"
-                                onClick={() => handleFilterChange('active')}
+                                onClick={() => handleFilterChange('status', 'active')}
                                 className={`h-9 ${statusFilter === 'active' ? 'bg-green-500/20 text-green-400' : 'border-neutral-700'}`}
                             >
                                 Active
@@ -355,7 +350,7 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
                             <Button
                                 variant={statusFilter === 'inactive' ? 'default' : 'outline'}
                                 size="sm"
-                                onClick={() => handleFilterChange('inactive')}
+                                onClick={() => handleFilterChange('status', 'inactive')}
                                 className={`h-9 ${statusFilter === 'inactive' ? 'bg-red-500/20 text-red-400' : 'border-neutral-700'}`}
                             >
                                 Inactive
@@ -363,7 +358,7 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
                         </div>
 
                         {/* Date Filter */}
-                        <Select value={dateFilter} onValueChange={handleDateFilterChange}>
+                        <Select value={dateFilter} onValueChange={(value) => handleFilterChange('date', value)}>
                             <SelectTrigger className="h-9 w-full border-neutral-700 bg-neutral-800/50 text-white sm:w-[140px]">
                                 <Calendar className="mr-2 h-3.5 w-3.5" />
                                 <SelectValue />

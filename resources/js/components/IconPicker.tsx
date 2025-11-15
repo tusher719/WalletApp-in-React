@@ -235,7 +235,7 @@ export default function IconPicker({ selectedIcon, onSelectIcon }: IconPickerPro
                         onClick={() => setShowPicker(false)}
                     />
 
-                    <div className="animate-slideUp relative z-10 flex h-[85vh] w-full max-w-5xl flex-col rounded-xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-800">
+                    <div className="animate-slideUp relative z-10 flex h-[85vh] w-full max-w-5xl flex-col rounded-xl border border-neutral-200 bg-white mt-80 shadow-2xl dark:border-neutral-700 dark:bg-neutral-800">
                         {/* Header */}
                         <div className="flex-shrink-0 border-b border-neutral-200 p-4 dark:border-neutral-700">
                             <div className="mb-3 flex items-center justify-between">
@@ -301,11 +301,11 @@ export default function IconPicker({ selectedIcon, onSelectIcon }: IconPickerPro
                             {filteredIcons.length > 0 ? (
                                 <>
                                     {!searchTerm && (
-                                        <h4 className="mb-3 text-sm font-semibold text-neutral-900 dark:text-white">
+                                        <h4 className="mb-2 text-sm font-semibold text-neutral-900 dark:text-white">
                                             {activeCategory} <span className="text-xs font-normal text-neutral-500">({filteredIcons.length})</span>
                                         </h4>
                                     )}
-                                    <div className="grid grid-cols-8 gap-2 sm:grid-cols-10 md:grid-cols-12 lg:grid-cols-14">
+                                    <div className="grid grid-cols-8 gap-1 sm:grid-cols-10 md:grid-cols-12 lg:grid-cols-10">
                                         {filteredIcons.map((iconName) => {
                                             const IconComponent = Icons[iconName as keyof typeof Icons] as React.ComponentType<{ className?: string }>;
                                             const isSelected = selectedIcon === iconName;
@@ -315,15 +315,15 @@ export default function IconPicker({ selectedIcon, onSelectIcon }: IconPickerPro
                                                     key={iconName}
                                                     type="button"
                                                     onClick={() => handleIconSelect(iconName)}
-                                                    className={`group relative flex flex-col items-center gap-1 rounded-lg p-2 transition-all hover:scale-105 ${
+                                                    className={`group relative flex flex-col items-center gap-1 rounded-sm p-1.5 transition-all hover:scale-105 ${
                                                         isSelected
-                                                            ? 'bg-purple-600 text-white shadow-lg ring-2 ring-purple-400 ring-offset-2'
+                                                            ? 'bg-purple-600 text-white shadow-sm ring-2 ring-purple-400 ring-offset-1'
                                                             : 'bg-neutral-100 text-neutral-700 hover:bg-purple-50 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-600'
                                                     }`}
                                                     title={iconName}
                                                 >
-                                                    {IconComponent && <IconComponent className="h-5 w-5" />}
-                                                    <span className="text-[9px] font-medium leading-tight text-center break-all line-clamp-1">
+                                                    {IconComponent && <IconComponent className="h-4 w-4"/>}
+                                                    <span className="text-[8px] font-medium leading-tight text-center break-all line-clamp-1">
                                                         {iconName}
                                                     </span>
 

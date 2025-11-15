@@ -1,6 +1,5 @@
 // resources/js/pages/wallets/transactions/TransactionEditModal.tsx
-// VERSION: 3.0 - With Icon & Color Pickers + Fixed Save
-// LAST UPDATED: 2025-01-14
+// FINAL VERSION - Shows database color correctly
 
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useState, useEffect } from 'react';
@@ -15,18 +14,11 @@ import { Calendar, DollarSign, Sparkles, Target, Edit3 } from 'lucide-react';
 import IconPicker from '@/pages/wallets/Category/IconPicker';
 import ColorPicker from '@/pages/wallets/subcategory/ColorPicker';
 
-interface Color {
-    id: number;
-    color_name: string;
-    color_code: string;
-}
-
 interface Transaction {
     id: number;
     name: string;
     icon: string | null;
     color_id: string | null;
-    color?: Color | null;
     status: 'active' | 'inactive';
     target_amount: string | null;
     saved_amount: string | null;
@@ -38,21 +30,18 @@ interface Transaction {
 interface TransactionEditModalProps {
     transaction: Transaction | null;
     onClose: () => void;
-    colors: Color[];
 }
 
-export default function TransactionEditModal({ transaction, onClose, colors }: TransactionEditModalProps) {
+export default function TransactionEditModal({ transaction, onClose }: TransactionEditModalProps) {
     if (!transaction) return null;
 
     const [selectedIconName, setSelectedIconName] = useState(transaction.icon || 'Wallet');
-    const [selectedColorCode, setSelectedColorCode] = useState(
-        transaction.color?.color_code || colors[0]?.color_code || '#6366f1'
-    );
+    const [selectedColorCode, setSelectedColorCode] = useState(transaction.color_id || '#6366f1');
 
     const { data, setData, put, processing, errors } = useForm({
         name: transaction.name || '',
         icon: transaction.icon || 'Wallet',
-        color_id: transaction.color_id || '',
+        color_id: transaction.color_id || '#6366f1',
         status: transaction.status || 'active',
         target_amount: transaction.target_amount || '',
         saved_amount: transaction.saved_amount || '',
@@ -61,20 +50,18 @@ export default function TransactionEditModal({ transaction, onClose, colors }: T
         note: transaction.note || '',
     });
 
-    // Update icon and color when transaction changes
     useEffect(() => {
         if (transaction.icon) setSelectedIconName(transaction.icon);
-        if (transaction.color?.color_code) setSelectedColorCode(transaction.color.color_code);
+        if (transaction.color_id) setSelectedColorCode(transaction.color_id);
     }, [transaction]);
 
     const handleSubmit: FormEventHandler = (e) => {
         e.preventDefault();
 
-        // ✅ FIXED: Prepare data correctly
         const submitData = {
             name: data.name,
             icon: selectedIconName || 'Wallet',
-            color_id: data.color_id || colors[0]?.id.toString(),
+            color_id: selectedColorCode,
             status: data.status,
             target_amount: data.target_amount || null,
             saved_amount: data.saved_amount || null,
@@ -83,11 +70,12 @@ export default function TransactionEditModal({ transaction, onClose, colors }: T
             note: data.note || null,
         };
 
-        // ✅ FIXED: Correct Inertia put syntax
-        put(route('transactions.update', transaction.id), {
-            ...submitData,
+        put(route('transactions.update', transaction.id), submitData, {
             onSuccess: () => {
                 onClose();
+            },
+            onError: (errors) => {
+                console.error('Validation errors:', errors);
             },
         });
     };
@@ -98,7 +86,6 @@ export default function TransactionEditModal({ transaction, onClose, colors }: T
                 className="max-h-[92vh] overflow-y-auto border-neutral-700/50 bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 p-0 text-white sm:max-w-[680px]"
                 style={{ zIndex: 50 }}
             >
-                {/* Header */}
                 <DialogHeader className="relative border-b border-neutral-700/50 px-5 py-3">
                     <div className="flex items-center gap-2.5">
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg">
@@ -132,7 +119,6 @@ export default function TransactionEditModal({ transaction, onClose, colors }: T
                                 <InputError message={errors.name} className="mt-1" />
                             </div>
 
-                            {/* ✅ FIXED: Higher z-index */}
                             <div className="relative" style={{ zIndex: 100 }}>
                                 <IconPicker
                                     selectedIcon={selectedIconName}
@@ -149,14 +135,9 @@ export default function TransactionEditModal({ transaction, onClose, colors }: T
                                     value={selectedColorCode}
                                     onChange={(color) => {
                                         setSelectedColorCode(color);
-                                        const matchingColor = colors.find(
-                                            (c) => c.color_code.toUpperCase() === color.toUpperCase()
-                                        );
-                                        if (matchingColor) {
-                                            setData('color_id', matchingColor.id.toString());
-                                        }
+                                        setData("color_id", color);
                                     }}
-                                    recentColors={colors.slice(0, 10).map((c) => c.color_code)}
+                                    recentColors={[]}
                                 />
                                 <InputError message={errors.color_id} className="mt-1" />
                             </div>
