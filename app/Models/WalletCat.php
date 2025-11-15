@@ -1,47 +1,43 @@
 <?php
+// app/Models/WalletCat.php
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class WalletCat extends Model
 {
-    use HasFactory;
-// ✅ Table name
-protected $table = 'wallet_cats';
+    protected $fillable = [
+        'user_id',
+        'name',
+        'category_slug',
+        'type',
+        'category_nature',
+        'category_icon',
+        'color',
+        'status',
+    ];
 
-// ✅ CRITICAL: Add all fields to fillable
-protected $fillable = [
-    'name',
-    'category_slug',
-    'category_icon',
-    'color',
-    'category_nature',
-    'status',
-    'user_id',
-];
+    protected $casts = [
+        'type' => 'string',
+        'category_nature' => 'string',
+        'status' => 'string',
+    ];
 
-// ✅ Remove $guarded if it exists
-// protected $guarded = [];
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
-// ✅ Casts
-protected $casts = [
-    'user_id' => 'integer',
-];
+    public function subcategories(): HasMany
+    {
+        return $this->hasMany(WalletSubCat::class, 'category_id');
+    }
 
-/**
- * Relationships
- */
-public function user(): BelongsTo
-{
-    return $this->belongsTo(User::class);
-}
-
-public function subcategories(): HasMany
-{
-    return $this->hasMany(WalletSubCat::class, 'category_id');
-}
+    public function records(): HasMany
+    {
+        return $this->hasMany(Record::class, 'category_id');
+    }
 }

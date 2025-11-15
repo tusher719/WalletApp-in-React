@@ -8,16 +8,16 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Make sure you have a user first
+        // You can create one manually or add UserSeeder here
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            WalletCatSeeder::class,
+            WalletSubCatSeeder::class,
+            AccountSeeder::class,
+            TagSeeder::class,
         ]);
     }
 }

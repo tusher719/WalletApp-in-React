@@ -1,4 +1,5 @@
-// resources/js/pages/wallets/subcategory/types/index.ts - CORRECTED
+// resources/js/pages/wallets/subcategory/types/index.ts
+// VERSION: 2.0 - Added archive status
 
 export interface User {
     id: number;
@@ -16,13 +17,13 @@ export interface ParentCategory {
 export interface SubCategory {
     id: number;
     category_id: number;
+    user_id: number;
     name: string;
     subcat_slug: string;
     nature: 'none' | 'want' | 'must' | 'need';
-    subcat_icon?: string;
-    color?: string;
-    status: string;
-    user_id: number;
+    subcat_icon: string;
+    color: string;
+    status: 'active' | 'inactive' | 'archive';
     user: User;
     category: ParentCategory;
     created_at: string;
@@ -35,7 +36,7 @@ export interface SubCategoryFormData {
     nature: 'none' | 'want' | 'must' | 'need';
     subcat_icon: string;
     color: string;
-    status: string;
+    status: 'active' | 'inactive' | 'archive';
 }
 
 export interface SubCategoryTableProps {
@@ -43,11 +44,11 @@ export interface SubCategoryTableProps {
     onView: (subcategory: SubCategory) => void;
     onEdit: (subcategory: SubCategory) => void;
     onDelete: (id: number) => void;
+    onCreate: (categoryId: number) => void;
 }
 
-// ✅ FIXED: Proper modal props
 export interface SubCategoryModalProps {
-    isOpen: boolean; // ✅ Added
+    isOpen: boolean;
     subcategory: SubCategory | null;
     onClose: () => void;
 }
@@ -57,11 +58,13 @@ export interface SubCategoryCreateModalProps {
     onClose: () => void;
     categories: ParentCategory[];
     selectedCategoryId?: number | null;
+    recentColors?: string[];
 }
 
 export interface SubCategoryEditModalProps {
-    isOpen: boolean; // ✅ Added
+    isOpen: boolean;
     subcategory: SubCategory | null;
     onClose: () => void;
     categories: ParentCategory[];
+    recentColors?: string[];
 }

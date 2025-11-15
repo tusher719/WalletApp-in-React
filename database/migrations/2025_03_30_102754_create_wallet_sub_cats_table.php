@@ -14,20 +14,18 @@ return new class extends Migration
         Schema::create('wallet_sub_cats', function (Blueprint $table) {
             $table->id();
             $table->foreignId('category_id')->constrained('wallet_cats')->onDelete('cascade');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('name');
             $table->string('subcat_slug')->unique();
             $table->enum('nature', ['none', 'want', 'must', 'need'])->default('none');
-            $table->string('subcat_icon')->nullable()->default('Layers');
-            $table->string('color')->nullable()->default('#a855f7');
-
-            // ✅ FIXED: Proper default
-            $table->string('status')->default('active');
-
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('subcat_icon')->nullable();
+            $table->string('color')->nullable();
+            $table->enum('status', ['active', 'inactive', 'archive'])->default('active');
             $table->timestamps();
 
             // Indexes
             $table->index('category_id');
+            $table->index('user_id');
             $table->index('status');
             $table->index('nature');
         });

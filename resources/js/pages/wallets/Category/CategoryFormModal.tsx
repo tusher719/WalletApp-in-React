@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Category/CategoryFormModal.tsx
-// VERSION: 2.0 - Added Nature field
+// VERSION: 3.0 - Added Type field (income/expense/transfer)
 // LAST UPDATED: 2025-01-13
 
 import IconPicker from './IconPicker';
@@ -13,9 +13,10 @@ import IconDisplay from './IconDisplay';
 interface Category {
     id: number;
     name: string;
+    type: string;
     category_icon: string;
     color: string;
-    nature: string;
+    category_nature: string;
     status: string;
 }
 
@@ -36,20 +37,22 @@ export default function CategoryFormModal({
 
     const { data, setData, errors, post, put, reset, processing } = useForm({
         name: '',
+        type: 'expense' as 'income' | 'expense' | 'transfer',
+        category_nature: 'none' as 'none' | 'want' | 'must' | 'need',
         category_icon: 'Layers',
         color: '#a855f7',
-        nature: 'none' as 'none' | 'want' | 'must' | 'need',
-        status: 'active',
+        status: 'active' as 'active' | 'inactive' | 'archive',
     });
 
     useEffect(() => {
         if (category) {
             setData({
                 name: category.name || '',
+                type: (category.type as any) || 'expense',
+                category_nature: (category.category_nature as any) || 'none',
                 category_icon: category.category_icon || 'Layers',
                 color: category.color || '#a855f7',
-                nature: (category.nature as any) || 'none',
-                status: category.status || 'active',
+                status: (category.status as any) || 'active',
             });
         }
     }, [category]);
@@ -117,8 +120,21 @@ export default function CategoryFormModal({
         reset();
     };
 
+    const previewTypeBadge = useMemo(() => {
+        switch (data.type) {
+            case 'income':
+                return 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200';
+            case 'expense':
+                return 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200';
+            case 'transfer':
+                return 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200';
+            default:
+                return 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200';
+        }
+    }, [data.type]);
+
     const previewNatureBadge = useMemo(() => {
-        switch (data.nature) {
+        switch (data.category_nature) {
             case 'must':
                 return 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200';
             case 'need':
@@ -128,11 +144,13 @@ export default function CategoryFormModal({
             default:
                 return 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200';
         }
-    }, [data.nature]);
+    }, [data.category_nature]);
 
     const previewStatusBadge = useMemo(() => {
         return data.status === 'active'
             ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200'
+            : data.status === 'archive'
+            ? 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200'
             : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200';
     }, [data.status]);
 
@@ -187,8 +205,11 @@ export default function CategoryFormModal({
                                 <div className="flex-1">
                                     <p className="text-sm font-semibold text-white">{data.name}</p>
                                     <div className="mt-0.5 flex items-center gap-1.5">
+                                        <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-semibold ${previewTypeBadge}`}>
+                                            {data.type.toUpperCase()}
+                                        </span>
                                         <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-semibold ${previewNatureBadge}`}>
-                                            {data.nature.toUpperCase()}
+                                            {data.category_nature.toUpperCase()}
                                         </span>
                                         <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-semibold ${previewStatusBadge}`}>
                                             <span className="h-1 w-1 rounded-full bg-current" />
@@ -213,22 +234,39 @@ export default function CategoryFormModal({
                                 type="text"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                placeholder="e.g., Food & Dining, Transportation"
+                                placeholder="e.g., Food & Dining, Salary, Investment"
                                 className="w-full cursor-text rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                             />
                             {errors.name && <p className="mt-0.5 text-xs text-red-600">{errors.name}</p>}
                         </div>
 
-                        {/* Nature + Status */}
+                        {/* Type + Nature */}
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {/* Type */}
+                            <div>
+                                <label className="mb-1 block text-xs font-medium text-neutral-900 dark:text-white">
+                                    Type <span className="text-red-500">*</span>
+                                </label>
+                                <select
+                                    value={data.type}
+                                    onChange={(e) => setData('type', e.target.value as any)}
+                                    className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                >
+                                    <option value="income">Income</option>
+                                    <option value="expense">Expense</option>
+                                    <option value="transfer">Transfer</option>
+                                </select>
+                                {errors.type && <p className="mt-0.5 text-xs text-red-600">{errors.type}</p>}
+                            </div>
+
                             {/* Nature */}
                             <div>
                                 <label className="mb-1 block text-xs font-medium text-neutral-900 dark:text-white">
                                     Nature <span className="text-red-500">*</span>
                                 </label>
                                 <select
-                                    value={data.nature}
-                                    onChange={(e) => setData('nature', e.target.value as any)}
+                                    value={data.category_nature}
+                                    onChange={(e) => setData('category_nature', e.target.value as any)}
                                     className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                                 >
                                     <option value="none">None</option>
@@ -236,33 +274,32 @@ export default function CategoryFormModal({
                                     <option value="need">Need</option>
                                     <option value="must">Must</option>
                                 </select>
-                                {errors.nature && <p className="mt-0.5 text-xs text-red-600">{errors.nature}</p>}
+                                {errors.category_nature && <p className="mt-0.5 text-xs text-red-600">{errors.category_nature}</p>}
                             </div>
+                        </div>
 
-                            {/* Status Toggle */}
-                            <div>
-                                <label className="mb-1 block text-xs font-medium text-neutral-900 dark:text-white">Status</label>
-                                <button
-                                    type="button"
-                                    onClick={() => setData('status', data.status === 'active' ? 'inactive' : 'active')}
-                                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-2.5 py-2 text-sm font-medium transition-all ${
-                                        data.status === 'active'
-                                            ? 'border-green-300 bg-green-50 text-green-800 dark:border-green-700 dark:bg-green-900/30 dark:text-green-200'
-                                            : 'border-red-300 bg-red-50 text-red-800 dark:border-red-700 dark:bg-red-900/30 dark:text-red-200'
-                                    }`}
-                                >
-                                    <span className="flex items-center gap-1.5">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                                        {data.status === 'active' ? 'Active' : 'Inactive'}
-                                    </span>
-                                    <div className={`relative h-5 w-9 rounded-full transition-colors ${data.status === 'active' ? 'bg-green-600' : 'bg-red-600'}`}>
-                                        <div
-                                            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
-                                                data.status === 'active' ? 'translate-x-4' : 'translate-x-0.5'
-                                            }`}
-                                        />
-                                    </div>
-                                </button>
+                        {/* Status */}
+                        <div>
+                            <label className="mb-1 block text-xs font-medium text-neutral-900 dark:text-white">Status</label>
+                            <div className="flex gap-2">
+                                {(['active', 'inactive', 'archive'] as const).map((statusOption) => (
+                                    <button
+                                        key={statusOption}
+                                        type="button"
+                                        onClick={() => setData('status', statusOption)}
+                                        className={`flex-1 cursor-pointer rounded-lg border px-2.5 py-2 text-xs font-medium transition-all ${
+                                            data.status === statusOption
+                                                ? statusOption === 'active'
+                                                    ? 'border-green-300 bg-green-50 text-green-800 dark:border-green-700 dark:bg-green-900/30 dark:text-green-200'
+                                                    : statusOption === 'archive'
+                                                    ? 'border-neutral-300 bg-neutral-50 text-neutral-800 dark:border-neutral-700 dark:bg-neutral-900/30 dark:text-neutral-200'
+                                                    : 'border-red-300 bg-red-50 text-red-800 dark:border-red-700 dark:bg-red-900/30 dark:text-red-200'
+                                                : 'border-neutral-300 bg-white text-neutral-700 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-300'
+                                        }`}
+                                    >
+                                        {statusOption}
+                                    </button>
+                                ))}
                             </div>
                         </div>
 

@@ -1,10 +1,10 @@
 // resources/js/pages/wallets/tags/CreateTag.tsx
-// VERSION: 1.0 - Beautiful tag creation
-// LAST UPDATED: 2025-01-13
+// VERSION: 2.0 - User-specific tag creation
+// LAST UPDATED: 2025-01-16
 
 import { useForm } from '@inertiajs/react';
 import { toastMixin } from '../../../utils/toast';
-import { Check, Sparkles, Tag as TagIcon, X } from 'lucide-react';
+import { Check, Sparkles, X } from 'lucide-react';
 import ColorPicker from '../../../components/ColorPicker';
 import IconPicker from '../Category/IconPicker';
 import IconDisplay from '../Category/IconDisplay';
@@ -38,11 +38,13 @@ export default function CreateTag({ isOpen, onClose }: CreateTagProps) {
                 });
             },
             onError: (errors) => {
+                // ✅ Better error handling
+                const errorMessage = errors.name || Object.values(errors).join(', ');
                 toastMixin.fire({
                     icon: 'error',
                     title: 'Failed to create tag',
                     animation: false,
-                    text: Object.values(errors).join(', '),
+                    text: errorMessage,
                 });
             },
         });
@@ -127,8 +129,12 @@ export default function CreateTag({ isOpen, onClose }: CreateTagProps) {
                                 onChange={(e) => setData('name', e.target.value)}
                                 className="block w-full cursor-text rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:border-pink-500 focus:ring-2 focus:ring-pink-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                                 placeholder="e.g., Groceries, Entertainment"
+                                autoFocus
                             />
                             {errors.name && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>}
+                            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                                Each tag name must be unique in your account
+                            </p>
                         </div>
 
                         {/* Status Toggle */}

@@ -13,14 +13,20 @@ return new class extends Migration
     {
         Schema::create('wallet_cats', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('name');
-            $table->string('category_slug');
+            $table->string('category_slug')->unique();
+            $table->enum('type', ['income', 'expense', 'transfer'])->default('expense');
             $table->enum('category_nature', ['none', 'want', 'must', 'need'])->default('none');
             $table->string('category_icon')->nullable();
             $table->string('color')->nullable();
-            $table->string('status')->default(0);
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->enum('status', ['active', 'inactive', 'archive'])->default('active');
             $table->timestamps();
+
+            // Indexes
+            $table->index('user_id');
+            $table->index('status');
+            $table->index('type');
         });
     }
 

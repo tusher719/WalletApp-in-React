@@ -1,4 +1,6 @@
-// resources/js/pages/wallets/types/index.ts
+// resources/js/pages/wallets/types.ts
+// VERSION: 2.0 - Added Type field
+// LAST UPDATED: 2025-01-13
 
 export interface User {
     id: number;
@@ -9,22 +11,27 @@ export interface User {
 export interface Category {
     id: number;
     name: string;
+    type: string; // 'income' | 'expense' | 'transfer'
     category_slug: string;
-    category_nature: 'none' | 'want' | 'must' | 'need';
-    category_icon?: string;
-    color?: string;
-    status: string;
-    user_id: number;
-    user: User;
-    created_at: string;
-    updated_at: string;
-}
-
-export interface CategoryFormData {
-    name: string;
-    category_nature: 'none' | 'want' | 'must' | 'need';
+    category_nature: string; // 'none' | 'want' | 'must' | 'need'
     category_icon: string;
     color: string;
+    status: string; // 'active' | 'inactive' | 'archive'
+    created_at: string;
+    updated_at: string;
+    user: User;
+}
+
+export interface CategoryModalProps {
+    category: Category | null;
+    onClose: () => void;
+}
+
+export interface CategoryFormModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    category?: Category | null;
+    recentColors?: string[];
 }
 
 export interface CategoryTableProps {
@@ -32,9 +39,4 @@ export interface CategoryTableProps {
     onView: (category: Category) => void;
     onEdit: (category: Category) => void;
     onDelete: (id: number) => void;
-}
-
-export interface CategoryModalProps {
-    category: Category | null;
-    onClose: () => void;
 }

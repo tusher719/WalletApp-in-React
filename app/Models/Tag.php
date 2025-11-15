@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Tag extends Model
 {
@@ -15,18 +17,64 @@ class Tag extends Model
         'user_id',
     ];
 
-    public function user()
+    protected $casts = [
+        'status' => 'string',
+    ];
+
+    // ✅ Relationship: Tag belongs to User
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function transactions()
+    // ✅ Relationship: Tag belongs to many Transactions
+    public function transactions(): BelongsToMany
     {
-        return $this->belongsToMany(Transaction::class, 'transaction_tag', 'tag_id', 'transaction_id');
+        return $this->belongsToMany(
+            Transaction::class,
+            'transaction_tag',
+            'tag_id',
+            'transaction_id'
+        )->withTimestamps();
     }
 
-    public function tasks()
+    // ✅ Relationship: Tag belongs to many Tasks
+    public function tasks(): BelongsToMany
     {
-        return $this->belongsToMany(Task::class, 'task_tag')->withTimestamps();
+        return $this->belongsToMany(
+            Task::class,
+            'task_tag',
+            'tag_id',
+            'task_id'
+        )->withTimestamps();
+    }
+
+    // ✅ Relationship: Tag belongs to many Records
+    public function records(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Record::class,
+            'record_tag',
+            'tag_id',
+            'record_id'
+        )->withTimestamps();
+    }
+
+    // ✅ Scope: Only active tags
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
+
+    // ✅ Scope: Only user's tags
+    public function scopeForUser($query, $userId)
+    {
+        return $query->where('user_id', $userId);
+    }
+
+    // ✅ Check if tag belongs to user
+    public function belongsToUser($userId): bool
+    {
+        return $this->user_id == $userId;
     }
 }

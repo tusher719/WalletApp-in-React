@@ -1,11 +1,26 @@
 // resources/js/pages/wallets/Category/CategoryShowModal.tsx
+// VERSION: 2.0 - Added Type field display
+// LAST UPDATED: 2025-01-13
 
-import { Calendar, Hash, Palette, Sparkles, Tag, User, X } from 'lucide-react';
+import { Calendar, Hash, Layers, Palette, Sparkles, Tag, User, X } from 'lucide-react';
 import type { CategoryModalProps } from '../types';
 import IconDisplay from './IconDisplay';
 
 export default function CategoryShowModal({ category, onClose }: CategoryModalProps) {
     if (!category) return null;
+
+    const getTypeBadgeColor = (type: string) => {
+        switch (type) {
+            case 'income':
+                return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 border-green-300 dark:border-green-700';
+            case 'expense':
+                return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 border-red-300 dark:border-red-700';
+            case 'transfer':
+                return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 border-blue-300 dark:border-blue-700';
+            default:
+                return 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200 border-neutral-300 dark:border-neutral-600';
+        }
+    };
 
     const getNatureBadgeColor = (nature: string) => {
         switch (nature) {
@@ -60,6 +75,18 @@ export default function CategoryShowModal({ category, onClose }: CategoryModalPr
                 <div className="space-y-6 p-6">
                     {/* Main Info Grid */}
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        {/* Category Type */}
+                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
+                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                                <Layers className="h-4 w-4" />
+                                Category Type
+                            </div>
+                            <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold ${getTypeBadgeColor(category.type)}`}>
+                                <span className="h-2 w-2 rounded-full bg-current"></span>
+                                {category.type.toUpperCase()}
+                            </span>
+                        </div>
+
                         {/* Category Nature */}
                         <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
                             <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
@@ -109,20 +136,19 @@ export default function CategoryShowModal({ category, onClose }: CategoryModalPr
                                 </div>
                             </div>
                         </div>
-
-                        {/* Created By */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <User className="h-4 w-4" />
-                                Created By
-                            </div>
-                            <p className="font-medium text-neutral-900 dark:text-white">{category.user.name}</p>
-                            <p className="text-xs text-neutral-500 dark:text-neutral-400">{category.user.email}</p>
-                        </div>
                     </div>
 
                     {/* Additional Info */}
                     <div className="space-y-3 rounded-lg border border-neutral-200 bg-gradient-to-br from-neutral-50 to-neutral-100 p-4 dark:border-neutral-700 dark:from-neutral-900 dark:to-neutral-800">
+                        <div className="flex items-start gap-3">
+                            <User className="mt-1 h-4 w-4 text-neutral-500" />
+                            <div className="flex-1">
+                                <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Created By</p>
+                                <p className="mt-0.5 font-medium text-neutral-900 dark:text-white">{category.user.name}</p>
+                                <p className="text-xs text-neutral-500 dark:text-neutral-400">{category.user.email}</p>
+                            </div>
+                        </div>
+
                         <div className="flex items-start gap-3">
                             <Hash className="mt-1 h-4 w-4 text-neutral-500" />
                             <div className="flex-1">
@@ -155,6 +181,8 @@ export default function CategoryShowModal({ category, onClose }: CategoryModalPr
                                 <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
                                     category.status === 'active'
                                         ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                        : category.status === 'archive'
+                                        ? 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200'
                                         : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
                                 }`}>
                                     <span className="h-1.5 w-1.5 rounded-full bg-current"></span>

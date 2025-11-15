@@ -13,15 +13,21 @@ return new class extends Migration
     {
         Schema::create('accounts', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('name');
-            $table->string('color')->nullable();
-            $table->string('account_type')->nullable();
-            $table->decimal('amount', 15, 2);
-            $table->string('currency')->default('BDT');
-            $table->string('icon')->nullable();
             $table->string('slug')->unique();
+            $table->enum('account_type', ['cash', 'bank', 'card', 'mobile', 'investment', 'other'])->default('cash');
+            $table->decimal('amount', 15, 2)->default(0);
+            $table->string('currency', 10)->default('BDT');
+            $table->string('color')->nullable();
+            $table->string('icon')->nullable();
             $table->enum('status', ['active', 'inactive', 'archive'])->default('active');
             $table->timestamps();
+
+            // Indexes
+            $table->index('user_id');
+            $table->index('status');
+            $table->index('account_type');
         });
     }
 

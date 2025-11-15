@@ -1,40 +1,48 @@
 // resources/js/pages/wallets/Account/Sidebar.tsx
-// MODERN UI + ColorPicker Component + Toggle Button
+// VERSION: 3.0 - Added Archive Toggle
+// LAST UPDATED: 2025-01-16
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DollarSign, HandCoins, PiggyBank, Plus, Smartphone, TrendingUp, Wallet, X } from 'lucide-react';
+import { DollarSign, HandCoins, PiggyBank, Plus, Smartphone, TrendingUp, Wallet, X, Archive } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, router } from '@inertiajs/react';
 import ColorPicker from '@/pages/wallets/subcategory/ColorPicker';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
+// ✅ Updated account types to match database enum
 const accounts = [
-    { value: 'General', label: 'General', icon: Wallet },
-    { value: 'Cash', label: 'Cash', icon: DollarSign },
-    { value: 'Savings', label: 'Savings Account', icon: PiggyBank },
-    { value: 'Loan', label: 'Loan', icon: HandCoins },
+    { value: 'cash', label: 'Cash', icon: DollarSign },
+    { value: 'bank', label: 'Bank Account', icon: PiggyBank },
+    { value: 'card', label: 'Credit/Debit Card', icon: Wallet },
+    { value: 'mobile', label: 'Mobile Banking', icon: Smartphone },
+    { value: 'investment', label: 'Investment Account', icon: TrendingUp },
+    { value: 'other', label: 'Other', icon: Wallet },
+];
+
+// ✅ Mobile banking sub-options
+const mobileAccounts = [
     { value: 'bKash', label: 'bKash', icon: Smartphone },
     { value: 'Nagad', label: 'Nagad', icon: Smartphone },
     { value: 'Rocket', label: 'Rocket', icon: Smartphone },
-    { value: 'Investment', label: 'Investment Account', icon: TrendingUp },
 ];
 
 const valueToIconMap = {
-    General: 'Wallet',
-    Cash: 'DollarSign',
-    Savings: 'PiggyBank',
-    Loan: 'HandCoins',
+    cash: 'DollarSign',
+    bank: 'PiggyBank',
+    card: 'Wallet',
+    mobile: 'Smartphone',
+    investment: 'TrendingUp',
+    other: 'Wallet',
     bKash: 'Smartphone',
     Nagad: 'Smartphone',
     Rocket: 'Smartphone',
-    Investment: 'TrendingUp',
 };
 
-export default function Sidebar() {
+export default function Sidebar({ showArchived }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isActive, setIsActive] = useState(true);
+    const [showMobileOptions, setShowMobileOptions] = useState(false);
 
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
@@ -46,26 +54,58 @@ export default function Sidebar() {
         status: 'active',
     });
 
+    const handleAccountTypeChange = (value) => {
+        setData('account_type', value);
+        setShowMobileOptions(value === 'mobile');
+
+        // Set default icon based on account type
+        if (value !== 'mobile') {
+            setData('icon', valueToIconMap[value] || 'Wallet');
+        }
+    };
+
+    const handleMobileAccountSelect = (value) => {
+        setData('name', value); // Auto-fill name with mobile provider
+        setData('icon', valueToIconMap[value]);
+    };
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        
-        const icon = data.account_type ? valueToIconMap[data.account_type] : 'Wallet';
-        
+
+        const icon = data.icon || valueToIconMap[data.account_type] || 'Wallet';
+
         post(route('account.store'), {
             ...data,
             icon,
-            status: isActive ? 'active' : 'inactive',
             onSuccess: () => {
                 setIsModalOpen(false);
-                setIsActive(true);
+                setShowMobileOptions(false);
                 reset();
             },
+            onError: (errors) => {
+                console.error('Validation errors:', errors);
+            }
+        });
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        setShowMobileOptions(false);
+        reset();
+    };
+
+    const handleToggleArchive = () => {
+        router.get(route('account.index'), {
+            show_archived: !showArchived,
+        }, {
+            preserveState: true,
+            preserveScroll: true,
         });
     };
 
     return (
         <>
-            <div className="h-auto rounded-lg bg-gradient-to-br from-gray-800 to-gray-900 p-4 shadow-xl">
+            <div className="h-auto space-y-3 rounded-lg bg-gradient-to-br from-gray-800 to-gray-900 p-4 shadow-xl">
                 <button
                     onClick={() => setIsModalOpen(true)}
                     className="group relative w-full overflow-hidden rounded-lg bg-gradient-to-r from-green-600 to-green-700 px-5 py-3 text-sm font-semibold text-white shadow-lg transition-all hover:shadow-green-500/50"
@@ -74,6 +114,26 @@ export default function Sidebar() {
                     <div className="relative flex items-center justify-center gap-2">
                         <Plus className="h-5 w-5" />
                         <span>New Account</span>
+                    </div>
+                </button>
+
+                {/* Archive Toggle Button */}
+                <button
+                    onClick={handleToggleArchive}
+                    className={`group relative w-full overflow-hidden rounded-lg px-5 py-3 text-sm font-semibold shadow-lg transition-all ${
+                        showArchived
+                            ? 'bg-gradient-to-r from-purple-600 to-indigo-700 text-white hover:shadow-purple-500/50'
+                            : 'bg-gradient-to-r from-gray-600 to-gray-700 text-white hover:shadow-gray-500/50'
+                    }`}
+                >
+                    <div className={`absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100 ${
+                        showArchived
+                            ? 'bg-gradient-to-r from-purple-500 to-indigo-600'
+                            : 'bg-gradient-to-r from-gray-500 to-gray-600'
+                    }`} />
+                    <div className="relative flex items-center justify-center gap-2">
+                        <Archive className="h-5 w-5" />
+                        <span>{showArchived ? 'Hide Archive' : 'Show Archive'}</span>
                     </div>
                 </button>
             </div>
@@ -97,7 +157,7 @@ export default function Sidebar() {
                                         </div>
                                     </div>
                                     <button
-                                        onClick={() => setIsModalOpen(false)}
+                                        onClick={handleCloseModal}
                                         className="rounded-lg p-2 text-gray-400 transition-all hover:bg-gray-700 hover:text-white"
                                     >
                                         <X className="h-5 w-5" />
@@ -107,41 +167,12 @@ export default function Sidebar() {
 
                             {/* Form */}
                             <form onSubmit={handleSubmit} className="space-y-4 p-5">
-                                {/* Name */}
-                                <div>
-                                    <Label htmlFor="name" className="text-xs text-gray-300">
-                                        Account Name <span className="text-red-400">*</span>
-                                    </Label>
-                                    <Input
-                                        id="name"
-                                        type="text"
-                                        value={data.name}
-                                        onChange={(e) => setData('name', e.target.value)}
-                                        className="mt-1 h-10 border-gray-700 bg-gray-700/50 text-white placeholder:text-gray-500"
-                                        placeholder="e.g., Personal Savings"
-                                        required
-                                    />
-                                    {errors.name && <span className="text-xs text-red-400">{errors.name}</span>}
-                                </div>
-
-                                {/* Color Picker */}
-                                <div>
-                                    <ColorPicker
-                                        label="Account Color"
-                                        className="bg-gray-700/50 text-red"
-                                        value={data.color}
-                                        onChange={(color) => setData('color', color)}
-                                        recentColors={[]}
-                                    />
-                                    {errors.color && <span className="text-xs text-red-400">{errors.color}</span>}
-                                </div>
-
                                 {/* Account Type */}
                                 <div>
                                     <Label htmlFor="account_type" className="text-xs text-gray-300">
-                                        Account Type
+                                        Account Type <span className="text-red-400">*</span>
                                     </Label>
-                                    <Select value={data.account_type} onValueChange={(value) => setData('account_type', value)}>
+                                    <Select value={data.account_type} onValueChange={handleAccountTypeChange}>
                                         <SelectTrigger className="mt-1 h-10 border-gray-700 bg-gray-700/50 text-white">
                                             <SelectValue placeholder="Select account type" />
                                         </SelectTrigger>
@@ -160,6 +191,65 @@ export default function Sidebar() {
                                         </SelectContent>
                                     </Select>
                                     {errors.account_type && <span className="text-xs text-red-400">{errors.account_type}</span>}
+                                </div>
+
+                                {/* Mobile Banking Options */}
+                                {showMobileOptions && (
+                                    <div>
+                                        <Label className="text-xs text-gray-300">
+                                            Select Provider <span className="text-red-400">*</span>
+                                        </Label>
+                                        <div className="mt-2 grid grid-cols-3 gap-2">
+                                            {mobileAccounts.map((mobile) => {
+                                                const Icon = mobile.icon;
+                                                return (
+                                                    <button
+                                                        key={mobile.value}
+                                                        type="button"
+                                                        onClick={() => handleMobileAccountSelect(mobile.value)}
+                                                        className={`flex flex-col items-center gap-2 rounded-lg border p-3 transition-all ${
+                                                            data.name === mobile.value
+                                                                ? 'border-green-500 bg-green-500/20 text-white'
+                                                                : 'border-gray-700 bg-gray-700/30 text-gray-400 hover:border-gray-600'
+                                                        }`}
+                                                    >
+                                                        <Icon className="h-5 w-5" />
+                                                        <span className="text-xs font-medium">{mobile.label}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Name */}
+                                <div>
+                                    <Label htmlFor="name" className="text-xs text-gray-300">
+                                        Account Name <span className="text-red-400">*</span>
+                                    </Label>
+                                    <Input
+                                        id="name"
+                                        type="text"
+                                        value={data.name}
+                                        onChange={(e) => setData('name', e.target.value)}
+                                        className="mt-1 h-10 border-gray-700 bg-gray-700/50 text-white placeholder:text-gray-500"
+                                        placeholder="e.g., Personal Savings"
+                                        required
+                                    />
+                                    {errors.name && <span className="text-xs text-red-400">{errors.name}</span>}
+                                    <p className="mt-1 text-xs text-gray-400">Must be unique in your account</p>
+                                </div>
+
+                                {/* Color Picker */}
+                                <div>
+                                    <ColorPicker
+                                        label="Account Color"
+                                        className="bg-gray-700/50"
+                                        value={data.color}
+                                        onChange={(color) => setData('color', color)}
+                                        recentColors={[]}
+                                    />
+                                    {errors.color && <span className="text-xs text-red-400">{errors.color}</span>}
                                 </div>
 
                                 {/* Amount & Currency */}
@@ -202,19 +292,19 @@ export default function Sidebar() {
                                     <div>
                                         <p className="text-sm font-semibold text-white">Account Status</p>
                                         <p className="text-xs text-gray-400">
-                                            {isActive ? 'Active and ready to use' : 'Inactive, not visible'}
+                                            {data.status === 'active' ? 'Active and ready to use' : 'Inactive, not visible'}
                                         </p>
                                     </div>
                                     <button
                                         type="button"
-                                        onClick={() => setIsActive(!isActive)}
+                                        onClick={() => setData('status', data.status === 'active' ? 'inactive' : 'active')}
                                         className={`relative h-7 w-12 rounded-full transition-all ${
-                                            isActive ? 'bg-green-500' : 'bg-gray-600'
+                                            data.status === 'active' ? 'bg-green-500' : 'bg-gray-600'
                                         }`}
                                     >
                                         <div
                                             className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-md transition-transform ${
-                                                isActive ? 'translate-x-6' : 'translate-x-1'
+                                                data.status === 'active' ? 'translate-x-6' : 'translate-x-1'
                                             }`}
                                         />
                                     </button>

@@ -1,247 +1,158 @@
-// resources/js/pages/wallets/Category/CategoryCreateModal.tsx
-// VERSION: 5.0 - Using ColorPicker component
+// resources/js/pages/wallets/Category/CategoryTable.tsx
+// VERSION: 11.0 - Added Type field support
 // LAST UPDATED: 2025-01-13
 
-import { useForm } from '@inertiajs/react';
-import { toastMixin } from '../../../utils/toast';
-import { Check, Sparkles, X } from 'lucide-react';
-import { useMemo } from 'react';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
 import IconDisplay from './IconDisplay';
-import IconPicker from './IconPicker';
-import ColorPicker from './ColorPicker';
 
-interface CategoryCreateModalProps {
-    isOpen: boolean;
-    onClose: () => void;
+interface Category {
+    id: number;
+    name: string;
+    type: string;
+    category_icon: string;
+    color: string;
+    category_nature: string;
+    status: string;
 }
 
-export default function CategoryCreateModal({ isOpen, onClose }: CategoryCreateModalProps) {
-    const { data, setData, errors, post, reset, processing } = useForm({
-        name: '',
-        category_nature: 'none' as 'none' | 'want' | 'must' | 'need',
-        category_icon: 'Wallet',
-        color: '#a855f7',
-        status: 'active',
-    });
+interface CategoryTableProps {
+    categories: Category[];
+    onView: (category: Category) => void;
+    onEdit: (category: Category) => void;
+    onDelete: (id: number) => void;
+}
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        post('/walletcat', {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                reset();
-                onClose();
-                toastMixin.fire({
-                    icon: 'success',
-                    title: 'Category created successfully',
-                    animation: false,
-                });
-            },
-            onError: (errors) => {
-                toastMixin.fire({
-                    icon: 'error',
-                    title: 'Failed to create category',
-                    animation: false,
-                    text: Object.values(errors).join(', '),
-                });
-            },
-        });
+export default function CategoryTable({ categories, onView, onEdit, onDelete }: CategoryTableProps) {
+    const getTypeBadgeColor = (type: string) => {
+        switch (type) {
+            case 'income':
+                return 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300';
+            case 'expense':
+                return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
+            case 'transfer':
+                return 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
+            default:
+                return 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400';
+        }
     };
 
-    const previewBadgeColor = useMemo(() => {
-        switch (data.category_nature) {
+    const getNatureBadgeColor = (nature: string) => {
+        switch (nature) {
             case 'must':
-                return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+                return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
             case 'need':
-                return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
+                return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300';
             case 'want':
-                return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+                return 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300';
             default:
-                return 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200';
+                return 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400';
         }
-    }, [data.category_nature]);
-
-    if (!isOpen) return null;
+    };
 
     return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-            onClick={onClose}
-        >
-            <div
-                className="relative w-full max-w-2xl rounded-xl bg-white shadow-2xl dark:bg-neutral-800"
-                onClick={(e) => e.stopPropagation()}
-            >
-                {/* Header */}
-                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 p-6">
-                    <div className="absolute right-0 top-0 h-40 w-40 translate-x-12 -translate-y-12 rounded-full bg-white/10"></div>
-                    <div className="absolute bottom-0 left-0 h-32 w-32 -translate-x-10 translate-y-10 rounded-full bg-white/10"></div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {categories.map((category) => (
+                <div
+                    key={category.id}
+                    className="group relative overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all duration-150 hover:scale-[1.02] hover:shadow-lg dark:border-neutral-700 dark:bg-neutral-900"
+                >
+                    {/* Compact Gradient Header */}
+                    <div
+                        className="relative h-16 overflow-hidden"
+                        style={{
+                            background: `linear-gradient(135deg, ${category.color}dd 0%, ${category.color}99 100%)`,
+                        }}
+                    >
+                        {/* Faster Shine */}
+                        <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/15 to-transparent"></div>
 
-                    <div className="relative flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm">
-                                <Sparkles className="h-7 w-7 text-white" />
-                            </div>
-                            <div>
-                                <h3 className="text-2xl font-bold text-white">Create New Category</h3>
-                                <p className="mt-1 text-sm text-emerald-100">Design your custom category</p>
-                            </div>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="cursor-pointer rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
-                        >
-                            <X className="h-5 w-5" />
-                        </button>
-                    </div>
+                        {/* Decorative Circle */}
+                        <div className="absolute -right-6 -top-6 h-16 w-16 rounded-full bg-white/10"></div>
 
-                    {/* Live Preview */}
-                    {data.name && (
-                        <div className="relative mt-4 rounded-lg border border-white/30 bg-white/10 p-4 backdrop-blur-sm">
-                            <div className="flex items-center gap-3">
-                                <div
-                                    className="flex h-12 w-12 items-center justify-center rounded-lg shadow-lg"
-                                    style={{ backgroundColor: data.color }}
-                                >
-                                    <IconDisplay iconName={data.category_icon} size="md" className="text-white" />
-                                </div>
-                                <div className="flex-1">
-                                    <p className="font-semibold text-white">{data.name}</p>
-                                    <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${previewBadgeColor}`}>
-                                        {data.category_nature.toUpperCase()}
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xs text-white/80">Status:</span>
-                                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold ${
-                                        data.status === 'active'
-                                            ? 'bg-green-100 text-green-800'
-                                            : 'bg-red-100 text-red-800'
-                                    }`}>
-                                        <span className="h-1.5 w-1.5 rounded-full bg-current"></span>
-                                        {data.status}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                {/* Form Body */}
-                <form onSubmit={handleSubmit} className="space-y-5 p-6">
-                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                        {/* Category Name */}
-                        <div className="md:col-span-2">
-                            <label className="mb-2 block text-sm font-medium text-neutral-900 dark:text-white">
-                                Category Name <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                value={data.name}
-                                onChange={(e) => setData('name', e.target.value)}
-                                className="block w-full cursor-text rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
-                                placeholder="e.g., Food & Dining"
-                            />
-                            {errors.name && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>}
-                        </div>
-
-                        {/* Category Nature */}
-                        <div>
-                            <label className="mb-2 block text-sm font-medium text-neutral-900 dark:text-white">
-                                Category Nature <span className="text-red-500">*</span>
-                            </label>
-                            <select
-                                value={data.category_nature}
-                                onChange={(e) => setData('category_nature', e.target.value as any)}
-                                className="block w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
-                            >
-                                <option value="none">None</option>
-                                <option value="want">Want</option>
-                                <option value="need">Need</option>
-                                <option value="must">Must</option>
-                            </select>
-                            {errors.category_nature && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.category_nature}</p>}
-                        </div>
-
-                        {/* Status Toggle */}
-                        <div>
-                            <label className="mb-2 block text-sm font-medium text-neutral-900 dark:text-white">
-                                Status
-                            </label>
-                            <button
-                                type="button"
-                                onClick={() => setData('status', data.status === 'active' ? 'inactive' : 'active')}
-                                className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
-                                    data.status === 'active'
-                                        ? 'border-green-300 bg-green-50 text-green-800 dark:border-green-700 dark:bg-green-900 dark:text-green-200'
-                                        : 'border-red-300 bg-red-50 text-red-800 dark:border-red-700 dark:bg-red-900 dark:text-red-200'
+                        {/* Status Badge */}
+                        <div className="absolute right-2 top-2">
+                            <span
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold shadow-sm backdrop-blur-sm ${
+                                    category.status === 'active'
+                                        ? 'bg-green-500/90 text-white'
+                                        : category.status === 'archive'
+                                        ? 'bg-neutral-500/90 text-white'
+                                        : 'bg-red-500/90 text-white'
                                 }`}
                             >
-                                <span className="flex items-center gap-2">
-                                    <span className="h-2 w-2 rounded-full bg-current"></span>
-                                    {data.status === 'active' ? 'Active' : 'Inactive'}
-                                </span>
-                                <div className={`relative h-6 w-11 rounded-full transition-colors ${
-                                    data.status === 'active' ? 'bg-green-600' : 'bg-red-600'
-                                }`}>
-                                    <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-md transition-transform ${
-                                        data.status === 'active' ? 'translate-x-5' : 'translate-x-0.5'
-                                    }`}></div>
+                                <span className="h-1 w-1 animate-pulse rounded-full bg-white"></span>
+                                {category.status}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Compact Card Body */}
+                    <div className="p-3">
+                        {/* Icon + Name + Badges */}
+                        <div className="mb-3 flex items-center gap-2.5">
+                            {/* Icon Badge */}
+                            <div
+                                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg shadow-md transition-transform duration-150 group-hover:scale-105"
+                                style={{ backgroundColor: category.color }}
+                            >
+                                <IconDisplay
+                                    iconName={category.category_icon}
+                                    size="md"
+                                    className="text-white"
+                                />
+                            </div>
+
+                            {/* Name + Badges */}
+                            <div className="flex-1 overflow-hidden">
+                                <h3 className="truncate text-sm font-bold text-neutral-900 dark:text-white">
+                                    {category.name}
+                                </h3>
+                                <div className="mt-0.5 flex flex-wrap gap-1">
+                                    <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-medium ${getTypeBadgeColor(category.type)}`}>
+                                        {category.type.toUpperCase()}
+                                    </span>
+                                    <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-medium ${getNatureBadgeColor(category.category_nature)}`}>
+                                        {category.category_nature.toUpperCase()}
+                                    </span>
                                 </div>
+                            </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-1.5">
+                            <button
+                                onClick={() => onView(category)}
+                                className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-2 py-1.5 text-xs font-semibold text-blue-700 transition-all duration-150 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50"
+                            >
+                                <Eye className="h-3 w-3" />
+                                View
+                            </button>
+
+                            <button
+                                onClick={() => onEdit(category)}
+                                className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs font-semibold text-amber-700 transition-all duration-150 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50"
+                            >
+                                <Pencil className="h-3 w-3" />
+                            </button>
+
+                            <button
+                                onClick={() => onDelete(category.id)}
+                                className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-red-300 bg-red-50 px-2 py-1.5 text-xs font-semibold text-red-700 transition-all duration-150 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50"
+                            >
+                                <Trash2 className="h-3 w-3" />
                             </button>
                         </div>
-
-                        {/* Icon Picker */}
-                        <div>
-                            <IconPicker
-                                selectedIcon={data.category_icon}
-                                onSelectIcon={(iconName) => setData('category_icon', iconName)}
-                            />
-                            {errors.category_icon && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.category_icon}</p>}
-                        </div>
-
-                        {/* Color Picker */}
-                        <div>
-                            <ColorPicker
-                                value={data.color}
-                                onChange={(color) => setData('color', color)}
-                            />
-                            {errors.color && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.color}</p>}
-                        </div>
                     </div>
 
-                    {/* Footer Buttons */}
-                    <div className="flex justify-end gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-700">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="cursor-pointer rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-neutral-500 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-600"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-emerald-500/30 transition-all hover:from-emerald-700 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {processing ? (
-                                <>
-                                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                                    Creating...
-                                </>
-                            ) : (
-                                <>
-                                    <Check className="h-4 w-4" />
-                                    Create Category
-                                </>
-                            )}
-                        </button>
-                    </div>
-                </form>
-            </div>
+                    {/* Hover Glow */}
+                    <div
+                        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                        style={{
+                            background: `radial-gradient(circle at 50% 0%, ${category.color}10 0%, transparent 70%)`,
+                        }}
+                    />
+                </div>
+            ))}
         </div>
     );
 }

@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/subcategory/ShowSubCategoryModal.tsx
-// VERSION: 2.0 - Fixed black screen issue
+// VERSION: 3.0 - Added archive status support
 // LAST UPDATED: 2025-01-13
 
 import IconDisplay from '@/pages/wallets/Category/IconDisplay';
@@ -34,8 +34,20 @@ export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: S
         }
     };
 
-    const toggleStatus = () => {
-        const newStatus = status === 'active' ? 'inactive' : 'active';
+    const getStatusBadge = (status: string) => {
+        switch (status) {
+            case 'active':
+                return 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900/30 dark:text-green-400';
+            case 'archive':
+                return 'bg-neutral-100 text-neutral-800 border-neutral-300 dark:bg-neutral-700 dark:text-neutral-300';
+            default:
+                return 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900/30 dark:text-red-400';
+        }
+    };
+
+    const cycleStatus = () => {
+        const statusCycle = { active: 'inactive', inactive: 'archive', archive: 'active' };
+        const newStatus = statusCycle[status as keyof typeof statusCycle] as 'active' | 'inactive' | 'archive';
         setIsUpdating(true);
 
         router.put(
@@ -56,7 +68,7 @@ export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: S
                     setIsUpdating(false);
                     toastMixin.fire({
                         icon: 'success',
-                        title: `Subcategory ${newStatus === 'active' ? 'activated' : 'deactivated'}`,
+                        title: `Status changed to ${newStatus}`,
                         animation: false,
                     });
                 },
@@ -143,7 +155,7 @@ export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: S
                             </span>
                         </div>
 
-                        {/* Status */}
+                        {/* Status - Clickable Cycle */}
                         <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
                             <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
                                 <Tag className="h-4 w-4" />
@@ -151,26 +163,16 @@ export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: S
                             </div>
                             <button
                                 type="button"
-                                onClick={toggleStatus}
+                                onClick={cycleStatus}
                                 disabled={isUpdating}
-                                className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-sm font-medium transition-all hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${
-                                    status === 'active'
-                                        ? 'border-green-300 bg-green-50 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                                        : 'border-red-300 bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-400'
-                                }`}
+                                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold transition-all hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50 ${getStatusBadge(status)}`}
                             >
-                                <span className="flex items-center gap-2">
-                                    <span className="h-2 w-2 rounded-full bg-current"></span>
-                                    {isUpdating ? 'Updating...' : status === 'active' ? 'Active' : 'Inactive'}
-                                </span>
-                                <div className={`relative h-6 w-11 rounded-full transition-colors ${status === 'active' ? 'bg-green-600' : 'bg-red-600'}`}>
-                                    <div
-                                        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-md transition-transform ${
-                                            status === 'active' ? 'translate-x-5' : 'translate-x-0.5'
-                                        }`}
-                                    ></div>
-                                </div>
+                                <span className="h-2 w-2 rounded-full bg-current"></span>
+                                {isUpdating ? 'Updating...' : status.toUpperCase()}
                             </button>
+                            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                                Click to cycle: Active → Inactive → Archive
+                            </p>
                         </div>
 
                         {/* Color */}

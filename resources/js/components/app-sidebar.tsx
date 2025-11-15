@@ -50,8 +50,13 @@ const compoItems: NavItem[] = [
 
 const walletItems: NavItem[] = [
     {
-        title: 'Record',
+        title: 'Accounts',
         href: '/account/index',
+        icon: Folder,
+    },
+    {
+        title: 'Records',
+        href: '/wallets/records',
         icon: Folder,
     },
 ];

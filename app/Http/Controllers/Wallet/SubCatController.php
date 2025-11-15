@@ -1,5 +1,6 @@
 <?php
-// app/Http/Controllers/Wallet/SubCatController.php - VERSION 1.0
+// app/Http/Controllers/Wallet/SubCatController.php
+// VERSION: 2.0 - Added archive status support
 
 namespace App\Http\Controllers\Wallet;
 
@@ -18,8 +19,20 @@ class SubCatController extends Controller
      */
     public function index()
     {
-        // ✅ CRITICAL FIX: Load relationships properly
         $subcategories = WalletSubCat::with(['category', 'user'])
+            ->select([
+                'id',
+                'category_id',
+                'user_id',
+                'name',
+                'subcat_slug',
+                'nature',
+                'subcat_icon',
+                'color',
+                'status',
+                'created_at',
+                'updated_at'
+            ])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -27,7 +40,7 @@ class SubCatController extends Controller
             ->where('status', 'active')
             ->orderBy('name', 'asc')
             ->get();
-        // 🔍 DEBUG: Log to Laravel log
+
         Log::info('Subcategories count: ' . $subcategories->count());
         Log::info('Categories count: ' . $categories->count());
 
@@ -46,61 +59,67 @@ class SubCatController extends Controller
             'category_id' => 'required|exists:wallet_cats,id',
             'name' => 'required|string|max:255',
             'nature' => 'required|in:none,want,must,need',
-            'subcat_icon' => 'nullable|string|max:255',
-            'color' => 'nullable|string|max:255',
-            'status' => 'nullable|in:active,inactive',
+            'subcat_icon' => 'required|string|max:255',
+            'color' => 'required|string|max:7',
+            'status' => 'required|in:active,inactive,archive',
         ]);
 
-        $subcategory = new WalletSubCat();
-        $subcategory->category_id = $validated['category_id'];
-        $subcategory->name = $validated['name'];
-        $subcategory->subcat_slug = Str::slug($validated['name']) . '-' . uniqid();
-        $subcategory->nature = $validated['nature'];
-        $subcategory->subcat_icon = $validated['subcat_icon'] ?? 'Layers';
-        $subcategory->color = $validated['color'] ?? '#a855f7';
-        $subcategory->status = $validated['status'] ?? 'active';
-        $subcategory->user_id = auth()->id();
-        $subcategory->save();
+        $validated['subcat_slug'] = Str::slug($validated['name']) . '-' . uniqid();
+        $validated['user_id'] = auth()->id();
 
-        return redirect()->route('walletsubcat.index');
+        WalletSubCat::create($validated);
+
+        return redirect()->back()->with('success', 'Subcategory created successfully');
     }
 
     /**
      * Update an existing subcategory
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, WalletSubCat $walletsubcat)
     {
-        $subcategory = WalletSubCat::findOrFail($id);
-
-        $validated = $request->validate([
-            'category_id' => 'required|exists:wallet_cats,id',
-            'name' => 'required|string|max:255',
-            'nature' => 'required|in:none,want,must,need',
-            'subcat_icon' => 'nullable|string|max:255',
-            'color' => 'nullable|string|max:255',
-            'status' => 'nullable|in:active,inactive',
+        Log::info('Subcategory Update Request:', [
+            'id' => $walletsubcat->id,
+            'current_name' => $walletsubcat->name,
+            'request_data' => $request->all(),
         ]);
 
-        $subcategory->category_id = $validated['category_id'];
-        $subcategory->name = $validated['name'];
-        $subcategory->subcat_slug = Str::slug($validated['name']) . '-' . uniqid();
-        $subcategory->nature = $validated['nature'];
-        $subcategory->subcat_icon = $validated['subcat_icon'] ?? $subcategory->subcat_icon;
-        $subcategory->color = $validated['color'] ?? $subcategory->color;
-        $subcategory->status = $validated['status'] ?? $subcategory->status;
-        $subcategory->save();
+        try {
+            $validated = $request->validate([
+                'category_id' => 'required|exists:wallet_cats,id',
+                'name' => 'required|string|max:255',
+                'nature' => 'required|in:none,want,must,need',
+                'subcat_icon' => 'required|string|max:255',
+                'color' => 'required|string|max:7',
+                'status' => 'required|in:active,inactive,archive',
+            ]);
 
-        return redirect()->route('walletsubcat.index');
+            // Generate slug only if name changed
+            if ($walletsubcat->name !== $validated['name']) {
+                $validated['subcat_slug'] = Str::slug($validated['name']) . '-' . uniqid();
+            }
+
+            Log::info('Validated data:', $validated);
+
+            $walletsubcat->update($validated);
+
+            Log::info('After update:', $walletsubcat->fresh()->toArray());
+
+            return redirect()->back()->with('success', 'Subcategory updated successfully');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Log::error('Validation failed:', $e->errors());
+            return redirect()->back()->withErrors($e->errors());
+        } catch (\Exception $e) {
+            Log::error('Update failed:', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Failed to update subcategory');
+        }
     }
 
     /**
      * Delete a subcategory
      */
-    public function destroy($id)
+    public function destroy(WalletSubCat $walletsubcat)
     {
-        $subcategory = WalletSubCat::findOrFail($id);
-        $subcategory->delete();
-
-        return redirect()->route('walletsubcat.index');
+        $walletsubcat->delete();
+        return redirect()->back()->with('success', 'Subcategory deleted successfully');
     }
 }

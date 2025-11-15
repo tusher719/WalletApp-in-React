@@ -14,8 +14,24 @@ class CategoryController extends Controller
     // Display all categories
     public function index()
     {
+        $categories = WalletCat::with('user')
+            ->select([
+                'id',
+                'name',
+                'type',
+                'category_slug',
+                'category_nature',
+                'category_icon',
+                'color',
+                'status',
+                'user_id',
+                'created_at',
+                'updated_at'
+            ])
+            ->get();
+
         return Inertia::render('wallets/Index', [
-            'categories' => WalletCat::with('user')->get(),
+            'categories' => $categories,
         ]);
     }
 
@@ -26,13 +42,14 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'type' => 'required|in:income,expense,transfer',
+            'category_nature' => 'required|in:none,want,need,must',
             'category_icon' => 'required|string|max:50',
             'color' => 'required|string|max:7',
-            'category_nature' => 'required|in:none,want,need,must',
-            'status' => 'required|in:active,inactive',
+            'status' => 'required|in:active,inactive,archive',
         ]);
 
-        $validated['category_slug'] = Str::slug($validated['name']);
+        $validated['category_slug'] = Str::slug($validated['name']) . '-' . uniqid();
         $validated['user_id'] = auth()->id();
 
         WalletCat::create($validated);
@@ -55,14 +72,17 @@ class CategoryController extends Controller
         try {
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
+                'type' => 'required|in:income,expense,transfer',
+                'category_nature' => 'required|in:none,want,need,must',
                 'category_icon' => 'required|string|max:50',
                 'color' => 'required|string|max:7',
-                'category_nature' => 'required|in:none,want,need,must',
-                'status' => 'required|in:active,inactive',
+                'status' => 'required|in:active,inactive,archive',
             ]);
 
-            // ✅ Generate slug
-            $validated['category_slug'] = Str::slug($validated['name']);
+            // ✅ Generate slug only if name changed
+            if ($walletcat->name !== $validated['name']) {
+                $validated['category_slug'] = Str::slug($validated['name']) . '-' . uniqid();
+            }
 
             // ✅ Debug: Log validated data
             Log::info('Validated data:', $validated);

@@ -14,12 +14,17 @@ return new class extends Migration
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('name')->unique();
-            $table->string('slug');
+            $table->string('name'); // Not unique - multiple users can have same tag name
+            $table->string('slug')->unique();
             $table->string('color')->nullable();
             $table->string('icon')->nullable();
-            $table->string('status')->default(0);
+            $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
+
+            // Indexes
+            $table->index('user_id');
+            $table->index('status');
+            $table->unique(['user_id', 'name']); // User-specific unique tag names
         });
     }
 
