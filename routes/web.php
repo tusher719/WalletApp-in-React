@@ -55,11 +55,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/transactions/history/{history}', [TransactionHistoryController::class, 'destroy'])->name('transactions.history.destroy');
     });
 
-    // Record Account
+    // Account
     Route::prefix('account')->group(function () {
         Route::get('/index', [AccountController::class, 'Index'])->name('account.index');
         Route::post('/store', [AccountController::class, 'Store'])->name('account.store');
         Route::get('/activity/{slug}', [AccountController::class, 'Show'])->name('account.activity');
+        Route::post('/update/{slug}', [AccountController::class, 'Update'])->name('account.update');
+        Route::delete('/destroy/{slug}', [AccountController::class, 'Destroy'])->name('account.destroy');
     });
 
 
