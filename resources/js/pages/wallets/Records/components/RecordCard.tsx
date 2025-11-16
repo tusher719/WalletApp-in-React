@@ -111,8 +111,24 @@ export default function RecordCard({ record, onEdit, onShow, isSelected, onToggl
     const CategoryIcon = Icon[record.category.category_icon as keyof typeof Icon] as any || Icon.Circle;
 
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 hover:shadow-md transition-shadow">
+        <div className={`bg-white dark:bg-gray-800 rounded-lg border transition-all ${
+            isSelected
+                ? 'border-blue-500 shadow-md'
+                : 'border-gray-200 dark:border-gray-700 hover:shadow-md'
+        } p-3`}>
             <div className="flex items-start gap-3">
+                {/* Checkbox for selection */}
+                {onToggleSelect && (
+                    <div className="flex-shrink-0 pt-1">
+                        <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => onToggleSelect(record.id)}
+                            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+                        />
+                    </div>
+                )}
+
                 {/* Category Icon */}
                 <div
                     className="flex-shrink-0 p-2 rounded-lg"
@@ -188,23 +204,32 @@ export default function RecordCard({ record, onEdit, onShow, isSelected, onToggl
                                 </span>
                             )}
 
-                            {/* Tags */}
-                            {record.tags.slice(0, 2).map(tag => (
-                                <span
-                                    key={tag.id}
-                                    className="px-2 py-0.5 rounded text-xs"
-                                    style={{
-                                        backgroundColor: tag.color + '20',
-                                        color: tag.color
-                                    }}
-                                >
-                                    {tag.name}
-                                </span>
-                            ))}
-                            {record.tags.length > 2 && (
-                                <span className="text-xs text-gray-500">
-                                    +{record.tags.length - 2}
-                                </span>
+                            {/* Tags - Improved UI */}
+                            {record.tags.length > 0 && (
+                                <div className="flex items-center gap-1">
+                                    {record.tags.slice(0, 2).map(tag => {
+                                        const TagIcon = Icon[tag.icon as keyof typeof Icon] as any || Icon.Tag;
+                                        return (
+                                            <span
+                                                key={tag.id}
+                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border"
+                                                style={{
+                                                    backgroundColor: tag.color + '15',
+                                                    borderColor: tag.color + '40',
+                                                    color: tag.color
+                                                }}
+                                            >
+                                                <TagIcon className="w-3 h-3" />
+                                                <span>{tag.name}</span>
+                                            </span>
+                                        );
+                                    })}
+                                    {record.tags.length > 2 && (
+                                        <span className="text-xs text-gray-500 font-medium px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded-full">
+                                            +{record.tags.length - 2}
+                                        </span>
+                                    )}
+                                </div>
                             )}
                         </div>
 

@@ -68,17 +68,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Records Routes
     Route::prefix('wallets')->middleware('auth')->group(function () {
+        // ⚠️ IMPORTANT: Specific routes BEFORE dynamic routes
+        Route::get('/records/export/{format}', [RecordsController::class, 'export'])->name('record.export');
+        Route::post('/records/bulk-delete', [RecordsController::class, 'bulkDelete'])->name('record.bulk-delete');
+
+        // Main CRUD routes (এখন সব 'record' singular)
         Route::get('/records', [RecordsController::class, 'index'])->name('record.index');
         Route::post('/records', [RecordsController::class, 'store'])->name('record.store');
         Route::get('/records/{record}', [RecordsController::class, 'show'])->name('record.show');
         Route::put('/records/{record}', [RecordsController::class, 'update'])->name('record.update');
         Route::delete('/records/{record}', [RecordsController::class, 'destroy'])->name('record.destroy');
-
-        // Bulk actions
-        Route::post('/records/bulk-delete', [RecordsController::class, 'bulkDelete'])->name('record.bulk-delete');
-        Route::get('/records/export/{format}', [RecordsController::class, 'export'])->name('record.export');
     });
-
 
 
 
