@@ -66,9 +66,11 @@ interface Props {
     records: PaginatedRecords;
     onEdit: (record: Record) => void;
     onShow: (record: Record) => void;
+    selectedIds?: number[];
+    onToggleSelect?: (id: number) => void;
 }
 
-export default function RecordsList({ records, onEdit, onShow }: Props) {
+export default function RecordsList({ records, onEdit, onShow, selectedIds = [], onToggleSelect }: Props) {
     const handlePageChange = (url: string) => {
         if (!url) return;
         router.get(url, {}, {

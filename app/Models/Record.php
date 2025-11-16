@@ -1,19 +1,16 @@
 <?php
-// app/Models/Record.php
 
 namespace App\Models;
 
-use App\Models\Account; // ✅ FIX: Add full namespace
-use App\Models\WalletCat;
-use App\Models\WalletSubCat;
-use App\Models\Tag;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Record extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'user_id',
         'type',
@@ -22,26 +19,22 @@ class Record extends Model
         'to_account_id',
         'category_id',
         'subcategory_id',
-        'payment_type',
-        'payment_status',
-        'date',
-        'time',
+        'transaction_date',  // ✅ CRITICAL!
         'note',
-        'attachment',
+        'payment_method',
         'reference_number',
+        'transfer_fee',
         'is_recurring',
         'recurring_frequency',
-        'recurring_end_date',
+        'status',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
-        'date' => 'date',
+        'transfer_fee' => 'decimal:2',
+        'transaction_date' => 'date',
         'is_recurring' => 'boolean',
     ];
-
-    // ✅ Remove this - we'll eager load in controller instead
-    // protected $with = ['account', 'category', 'subcategory', 'tags'];
 
     // Relationships
     public function user(): BelongsTo
@@ -71,7 +64,8 @@ class Record extends Model
 
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(Tag::class, 'record_tag', 'record_id', 'tag_id');
+        return $this->belongsToMany(Tag::class, 'record_tag', 'record_id', 'tag_id')
+            ->withTimestamps();
     }
 
     // Scopes
@@ -87,16 +81,11 @@ class Record extends Model
 
     public function scopeTransfer($query)
     {
-        return $this->where('type', 'transfer');
+        return $query->where('type', 'transfer');
     }
 
     public function scopeDateRange($query, $start, $end)
     {
-        return $query->whereBetween('date', [$start, $end]);
+        return $query->whereBetween('transaction_date', [$start, $end]);
     }
 }
-
-
-
-
-

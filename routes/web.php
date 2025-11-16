@@ -57,7 +57,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Account
-    // web.php
     Route::prefix('account')->group(function () {
         Route::get('/index', [AccountController::class, 'Index'])->name('account.index');
         Route::post('/store', [AccountController::class, 'Store'])->name('account.store');
@@ -66,13 +65,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/destroy/{slug}', [AccountController::class, 'Destroy'])->name('account.destroy');
     });
 
+
     // Records Routes
-    Route::prefix('wallets')->group(function () {
+    Route::prefix('wallets')->middleware('auth')->group(function () {
         Route::get('/records', [RecordsController::class, 'index'])->name('record.index');
-        Route::get('/records/create', [RecordsController::class, 'create'])->name('record.create');
         Route::post('/records', [RecordsController::class, 'store'])->name('record.store');
         Route::get('/records/{record}', [RecordsController::class, 'show'])->name('record.show');
-        Route::get('/records/{record}/edit', [RecordsController::class, 'edit'])->name('record.edit');
         Route::put('/records/{record}', [RecordsController::class, 'update'])->name('record.update');
         Route::delete('/records/{record}', [RecordsController::class, 'destroy'])->name('record.destroy');
 

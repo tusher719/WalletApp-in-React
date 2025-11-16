@@ -61,9 +61,11 @@ interface Props {
     record: Record;
     onEdit: (record: Record) => void;
     onShow: (record: Record) => void;
+    isSelected?: boolean;
+    onToggleSelect?: (id: number) => void;
 }
 
-export default function RecordCard({ record, onEdit, onShow }: Props) {
+export default function RecordCard({ record, onEdit, onShow, isSelected, onToggleSelect }: Props) {
     const [showMenu, setShowMenu] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 

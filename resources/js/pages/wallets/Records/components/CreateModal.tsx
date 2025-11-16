@@ -39,6 +39,11 @@ interface Props {
 }
 
 export default function CreateModal({ isOpen, onClose, accounts, categories, tags }: Props) {
+    // Debug
+    console.log('CreateModal - Accounts:', accounts?.length || 0);
+    console.log('CreateModal - Categories:', categories?.length || 0);
+    console.log('CreateModal - Tags:', tags?.length || 0);
+
     return (
         <Transition appear show={isOpen} as={Fragment}>
             <Dialog as="div" className="relative z-50" onClose={onClose}>

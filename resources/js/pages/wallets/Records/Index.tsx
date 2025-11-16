@@ -12,6 +12,8 @@ import ShowModal from './components/ShowModal';
 import { Toaster } from 'react-hot-toast';
 import { Plus } from 'lucide-react';
 
+import BulkActionsBar from './components/BulkActionsBar';
+
 interface Account {
     id: number;
     name: string;
@@ -109,22 +111,7 @@ export default function Index({ records, accounts = [], categories = [], tags = 
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200">
-                        Transactions
-                    </h2>
-                    <button
-                        onClick={() => setIsCreateModalOpen(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                    >
-                        <Plus className="w-4 h-4" />
-                        <span className="hidden sm:inline">Add Transaction</span>
-                    </button>
-                </div>
-            }
-        >
+        <AuthenticatedLayout>
             <Head title="Transactions" />
 
             {/* Toast Notifications */}
@@ -138,6 +125,28 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                     },
                 }}
             />
+
+            {/* Page Header with Action Button */}
+            <div className="mb-6">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                            Transactions
+                        </h1>
+                        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                            Track your income, expenses and transfers
+                        </p>
+                    </div>
+                    <button
+                        onClick={() => setIsCreateModalOpen(true)}
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+                    >
+                        <Plus className="w-5 h-5" />
+                        <span className="hidden sm:inline">Add Transaction</span>
+                        <span className="sm:hidden">Add</span>
+                    </button>
+                </div>
+            </div>
 
             <div className="py-6">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">

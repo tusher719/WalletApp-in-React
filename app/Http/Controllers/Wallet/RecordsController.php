@@ -61,7 +61,7 @@ class RecordsController extends Controller
         if ($request->has('search')) {
             $query->where(function($q) use ($request) {
                 $q->where('note', 'like', '%' . $request->search . '%')
-                    ->orWhere('reference_number', 'like', '%' . $request->search . '%');
+                  ->orWhere('reference_number', 'like', '%' . $request->search . '%');
             });
         }
 
@@ -69,18 +69,7 @@ class RecordsController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(50);
 
-        return Inertia::render('wallets/Records/Index', [
-            'records' => $records,
-            'filters' => $request->only(['type', 'account_id', 'category_id', 'start_date', 'end_date', 'status', 'search'])
-        ]);
-    }
-
-    /**
-     * Show the form for creating a new record
-     */
-    public function create()
-    {
-        // Get filter options
+        // Get options for filters and modals
         $accounts = Account::where('user_id', auth()->id())
             ->where('status', 'active')
             ->select('id', 'name', 'icon', 'color', 'account_type', 'amount')
@@ -98,10 +87,12 @@ class RecordsController extends Controller
             ->orderBy('name')
             ->get();
 
-        return Inertia::render('wallets/Records/Create', [
+        return Inertia::render('wallets/Records/Index', [
+            'records' => $records,
             'accounts' => $accounts,
             'categories' => $categories,
             'tags' => $tags,
+            'filters' => $request->only(['type', 'account_id', 'category_id', 'start_date', 'end_date', 'status', 'search'])
         ]);
     }
 
@@ -216,44 +207,6 @@ class RecordsController extends Controller
 
         return Inertia::render('wallets/Records/Show', [
             'record' => $record
-        ]);
-    }
-
-    /**
-     * Show the form for editing a record
-     */
-    public function edit(Record $record)
-    {
-        // Verify ownership
-        if ($record->user_id !== auth()->id()) {
-            abort(403, 'Unauthorized');
-        }
-
-        $record->load('tags:id');
-
-        // Get filter options
-        $accounts = Account::where('user_id', auth()->id())
-            ->where('status', 'active')
-            ->select('id', 'name', 'icon', 'color', 'account_type', 'amount')
-            ->get();
-
-        $categories = WalletCat::where('user_id', auth()->id())
-            ->where('status', 'active')
-            ->with('subcategories:id,category_id,name,subcat_icon,color,nature')
-            ->select('id', 'name', 'type', 'category_icon', 'color', 'category_nature')
-            ->get();
-
-        $tags = Tag::where('user_id', auth()->id())
-            ->where('status', 'active')
-            ->select('id', 'name', 'color', 'icon')
-            ->orderBy('name')
-            ->get();
-
-        return Inertia::render('wallets/Records/Edit', [
-            'record' => $record,
-            'accounts' => $accounts,
-            'categories' => $categories,
-            'tags' => $tags,
         ]);
     }
 
