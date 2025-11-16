@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Carbon\Carbon; // ✅ ADD THIS LINE
 
 class RecordsController extends Controller
 {
@@ -21,78 +22,78 @@ class RecordsController extends Controller
     public function index(Request $request)
     {
         // Query builder start
-    $query = Record::with([
-        'account:id,name,icon,color,account_type,amount',
-        'toAccount:id,name,icon,color,account_type',
-        'category:id,name,category_icon,color,type',
-        'subcategory:id,name,subcat_icon,color',
-        'tags:id,name,color,icon'
-    ])
-    ->where('user_id', auth()->id());
+        $query = Record::with([
+            'account:id,name,icon,color,account_type,amount',
+            'toAccount:id,name,icon,color,account_type',
+            'category:id,name,category_icon,color,type',
+            'subcategory:id,name,subcat_icon,color',
+            'tags:id,name,color,icon'
+        ])
+        ->where('user_id', auth()->id());
 
-    // ✅ ADVANCED SEARCH: Note, Reference, Amount, Category, Subcategory, Account
-    if ($request->filled('search')) {
-        $search = $request->search;
+        // ✅ ADVANCED SEARCH: Note, Reference, Amount, Category, Subcategory, Account
+        if ($request->filled('search')) {
+            $search = $request->search;
 
-        $query->where(function($q) use ($search) {
-            // Search in record fields
-            $q->where('note', 'like', "%{$search}%")
-              ->orWhere('reference_number', 'like', "%{$search}%")
-              ->orWhere('amount', 'like', "%{$search}%")
+            $query->where(function($q) use ($search) {
+                // Search in record fields
+                $q->where('note', 'like', "%{$search}%")
+                  ->orWhere('reference_number', 'like', "%{$search}%")
+                  ->orWhere('amount', 'like', "%{$search}%")
 
-              // ⭐ Search in Category name
-              ->orWhereHas('category', function($subQ) use ($search) {
-                  $subQ->where('name', 'like', "%{$search}%");
-              })
+                  // ⭐ Search in Category name
+                  ->orWhereHas('category', function($subQ) use ($search) {
+                      $subQ->where('name', 'like', "%{$search}%");
+                  })
 
-              // ⭐ Search in Subcategory name
-              ->orWhereHas('subcategory', function($subQ) use ($search) {
-                  $subQ->where('name', 'like', "%{$search}%");
-              })
+                  // ⭐ Search in Subcategory name
+                  ->orWhereHas('subcategory', function($subQ) use ($search) {
+                      $subQ->where('name', 'like', "%{$search}%");
+                  })
 
-              // ⭐ Search in Account name (from account)
-              ->orWhereHas('account', function($subQ) use ($search) {
-                  $subQ->where('name', 'like', "%{$search}%");
-              })
+                  // ⭐ Search in Account name (from account)
+                  ->orWhereHas('account', function($subQ) use ($search) {
+                      $subQ->where('name', 'like', "%{$search}%");
+                  })
 
-              // ⭐ Search in To Account name (for transfers)
-              ->orWhereHas('toAccount', function($subQ) use ($search) {
-                  $subQ->where('name', 'like', "%{$search}%");
-              });
-        });
-    }
+                  // ⭐ Search in To Account name (for transfers)
+                  ->orWhereHas('toAccount', function($subQ) use ($search) {
+                      $subQ->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
 
         // Filter by type
-    if ($request->has('type') && $request->type !== 'all') {
-        $query->where('type', $request->type);
-    }
+        if ($request->has('type') && $request->type !== 'all') {
+            $query->where('type', $request->type);
+        }
 
-    // Filter by account
-    if ($request->has('account_id')) {
-        $query->where('account_id', $request->account_id);
-    }
+        // Filter by account
+        if ($request->has('account_id')) {
+            $query->where('account_id', $request->account_id);
+        }
 
-    // Filter by category
-    if ($request->has('category_id')) {
-        $query->where('category_id', $request->category_id);
-    }
+        // Filter by category
+        if ($request->has('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
 
-    // Filter by date range
-    if ($request->has('start_date') && $request->has('end_date')) {
-        $query->whereBetween('transaction_date', [
-            $request->start_date,
-            $request->end_date
-        ]);
-    }
+        // Filter by date range
+        if ($request->has('start_date') && $request->has('end_date')) {
+            $query->whereBetween('transaction_date', [
+                $request->start_date,
+                $request->end_date
+            ]);
+        }
 
-    // Filter by status
-    if ($request->has('status')) {
-        $query->where('status', $request->status);
-    }
+        // Filter by status
+        if ($request->has('status')) {
+            $query->where('status', $request->status);
+        }
 
-    $records = $query->orderBy('transaction_date', 'desc')
-        ->orderBy('created_at', 'desc')
-        ->paginate(50);
+        $records = $query->orderBy('transaction_date', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->paginate(50);
 
         // Get options for filters and modals
         $accounts = Account::where('user_id', auth()->id())
@@ -151,6 +152,9 @@ class RecordsController extends Controller
 
         try {
             DB::beginTransaction();
+
+            // ✅ FIX: Format date to avoid timezone issues
+            $validated['transaction_date'] = Carbon::parse($validated['transaction_date'])->format('Y-m-d');
 
             // Verify account ownership
             $account = Account::where('id', $validated['account_id'])
@@ -270,6 +274,9 @@ class RecordsController extends Controller
 
         try {
             DB::beginTransaction();
+
+            // ✅ FIX: Format date to avoid timezone issues
+            $validated['transaction_date'] = Carbon::parse($validated['transaction_date'])->format('Y-m-d');
 
             // Revert old balance changes
             $this->revertAccountBalances($record);

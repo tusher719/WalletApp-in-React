@@ -30,9 +30,10 @@ class Record extends Model
     ];
 
     protected $casts = [
+        'transaction_date' => 'date:Y-m-d',
         'amount' => 'decimal:2',
         'transfer_fee' => 'decimal:2',
-        'transaction_date' => 'date',
+        // 'transaction_date' => 'date',
         'is_recurring' => 'boolean',
     ];
 

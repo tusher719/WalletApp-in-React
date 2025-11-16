@@ -1,13 +1,14 @@
 // resources/js/pages/wallets/Records/Components/RecordForm.tsx
-// VERSION: 5.0 - ALL BUGS FIXED
+// VERSION: 6.0 - DATE BUG FIXED
 // LAST UPDATED: 2025-01-16
+// FIX: Date -1 issue resolved using parseISO from date-fns
 
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns'; // ✅ Added parseISO
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,7 +17,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CalendarIcon, Check, TrendingUp, TrendingDown, ArrowRightLeft } from 'lucide-react';
 import * as Icon from 'lucide-react';
-import { cn } from '@/lib/utils'; // ✅ Added
+import { cn } from '@/lib/utils';
 
 interface Account {
     id: number;
@@ -75,9 +76,15 @@ export default function RecordForm({
     const [errors, setErrors] = useState<any>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [subcategories, setSubcategories] = useState<any[]>([]);
-    const [date, setDate] = useState<Date | undefined>(
-        initialData?.transaction_date ? new Date(initialData.transaction_date) : new Date()
-    );
+    
+    // ✅ FIX: Use parseISO to properly handle date string
+    const [date, setDate] = useState<Date | undefined>(() => {
+        if (initialData?.transaction_date) {
+            // parseISO handles 'YYYY-MM-DD' format correctly without timezone issues
+            return parseISO(initialData.transaction_date);
+        }
+        return new Date();
+    });
 
     const filteredCategories = categories.filter(cat => {
         if (formData.type === 'transfer') return true;
@@ -324,6 +331,7 @@ export default function RecordForm({
                         <Popover>
                             <PopoverTrigger asChild>
                                 <Button
+                                    type="button"
                                     variant="outline"
                                     className={cn(
                                         "h-10 w-full justify-start text-left font-normal",
@@ -347,6 +355,7 @@ export default function RecordForm({
                                     onSelect={(d) => {
                                         setDate(d);
                                         if (d) {
+                                            // ✅ FIX: Format date correctly for database
                                             handleChange('transaction_date', format(d, 'yyyy-MM-dd'));
                                         }
                                     }}
