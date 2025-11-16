@@ -1,5 +1,5 @@
-// resources/js/pages/wallets/Records/Components/StatsCards.tsx
-// VERSION: 2.0 - Ultra Modern Stats with Animations
+// resources/js/pages/wallets/Records/Components/Stats/StatsCards.tsx
+// VERSION: 2.1 - FIXED: NaN calculation issue
 // LAST UPDATED: 2025-01-16
 
 import React, { useMemo } from 'react';
@@ -17,19 +17,30 @@ interface Props {
 
 export default function StatsCards({ records }: Props) {
     const stats = useMemo(() => {
-        const completed = records.filter(r => r.status === 'completed');
+        // ✅ Safety check for records
+        if (!records || !Array.isArray(records) || records.length === 0) {
+            return {
+                income: 0,
+                expense: 0,
+                transfers: 0,
+                net: 0
+            };
+        }
 
+        const completed = records.filter(r => r?.status === 'completed');
+
+        // ✅ FIX: Convert to number and handle invalid values
         const income = completed
-            .filter(r => r.type === 'income')
-            .reduce((sum, r) => sum + r.amount, 0);
+            .filter(r => r?.type === 'income')
+            .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
 
         const expense = completed
-            .filter(r => r.type === 'expense')
-            .reduce((sum, r) => sum + r.amount, 0);
+            .filter(r => r?.type === 'expense')
+            .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
 
         const transfers = completed
-            .filter(r => r.type === 'transfer')
-            .reduce((sum, r) => sum + r.amount, 0);
+            .filter(r => r?.type === 'transfer')
+            .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
 
         return {
             income,

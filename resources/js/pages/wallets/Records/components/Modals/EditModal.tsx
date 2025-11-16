@@ -3,7 +3,7 @@
 import React, { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { X } from 'lucide-react';
-import RecordForm from './RecordForm';
+import RecordForm from '../Form/RecordForm';
 
 interface Account {
     id: number;
