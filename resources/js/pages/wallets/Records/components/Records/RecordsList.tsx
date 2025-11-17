@@ -51,9 +51,11 @@ interface PaginatedRecords {
 interface Props {
     records: PaginatedRecords;
     isLoading: boolean;
-    onEdit: (record: Record) => void;
-    onShow: (record: Record) => void;
-    onDelete: (id: number) => void;
+    onEdit?: (record: Record) => void;
+    onShow?: (record: Record) => void;
+    onDelete?: (id: number) => void;
+    accountFilter?: number; // ✅ Optional: Filter by account ID
+    showAccountName?: boolean; // ✅ Optional: Show/hide account name in cards
 }
 
 // Skeleton Loader
@@ -111,7 +113,15 @@ const PercentageBadge = ({ current, previous, type }: { current: number; previou
     );
 };
 
-export default function RecordsList({ records, isLoading, onEdit, onShow, onDelete }: Props) {
+export default function RecordsList({
+    records,
+    isLoading,
+    onEdit = () => {},
+    onShow = () => {},
+    onDelete = () => {},
+    accountFilter,
+    showAccountName = true
+}: Props) {
     // Loading state
     if (isLoading) {
         return (
