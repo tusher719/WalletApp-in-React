@@ -1,14 +1,14 @@
-// resources/js/pages/wallets/Records/Components/RecordForm.tsx
-// VERSION: 6.0 - DATE BUG FIXED
-// LAST UPDATED: 2025-01-16
-// FIX: Date -1 issue resolved using parseISO from date-fns
+// resources/js/pages/wallets/Records/Form/RecordForm.tsx
+// VERSION: 7.0 - INTEGRATED CALENDAR (NO SEPARATE COMPONENT)
+// LAST UPDATED: 2025-01-17
+// FIX: Direct calendar integration with dynamic date handling
 
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { format, parseISO } from 'date-fns'; // ✅ Added parseISO
+import { format, parseISO, subDays, isAfter, isBefore, isSameDay } from 'date-fns';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -50,6 +50,14 @@ interface Props {
     onCancel?: () => void;
 }
 
+// ✅ Quick Date Selection Options
+const QUICK_DATES = [
+    { label: 'Today', days: 0, icon: '📅' },
+    { label: 'Yesterday', days: -1, icon: '⏮️' },
+    { label: '7 days ago', days: -7, icon: '📆' },
+    { label: '30 days ago', days: -30, icon: '🗓️' },
+];
+
 export default function RecordForm({
     initialData,
     accounts = [],
@@ -76,21 +84,25 @@ export default function RecordForm({
     const [errors, setErrors] = useState<any>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [subcategories, setSubcategories] = useState<any[]>([]);
-    
-    // ✅ FIX: Use parseISO to properly handle date string
+
+    // ✅ Date state - properly initialized
     const [date, setDate] = useState<Date | undefined>(() => {
         if (initialData?.transaction_date) {
-            // parseISO handles 'YYYY-MM-DD' format correctly without timezone issues
             return parseISO(initialData.transaction_date);
         }
         return new Date();
     });
 
+    // ✅ Calendar open state
+    const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
+    // Filter categories based on type
     const filteredCategories = categories.filter(cat => {
         if (formData.type === 'transfer') return true;
         return cat.type === formData.type;
     });
 
+    // Update subcategories when category changes
     useEffect(() => {
         if (formData.category_id) {
             const category = categories.find(c => c.id === Number(formData.category_id));
@@ -124,6 +136,36 @@ export default function RecordForm({
                 ? prev.tags.filter((id: number) => id !== tagId)
                 : [...prev.tags, tagId]
         }));
+    };
+
+    // ✅ Quick Date Selection Handler
+    const handleQuickDate = (days: number) => {
+        const selectedDate = subDays(new Date(), Math.abs(days));
+        const minDate = new Date('1900-01-01');
+        const maxDate = new Date();
+
+        if (isBefore(selectedDate, minDate) || isAfter(selectedDate, maxDate)) {
+            return;
+        }
+
+        setDate(selectedDate);
+        handleChange('transaction_date', format(selectedDate, 'yyyy-MM-dd'));
+    };
+
+    // ✅ Calendar Date Selection Handler
+    const handleDateSelect = (selectedDate: Date | undefined) => {
+        if (!selectedDate) return;
+
+        const minDate = new Date('1900-01-01');
+        const maxDate = new Date();
+
+        if (isAfter(selectedDate, maxDate) || isBefore(selectedDate, minDate)) {
+            return;
+        }
+
+        setDate(selectedDate);
+        handleChange('transaction_date', format(selectedDate, 'yyyy-MM-dd'));
+        setIsCalendarOpen(false);
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -201,7 +243,7 @@ export default function RecordForm({
 
     return (
         <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Type Selector - Full Width */}
+            {/* Type Selector */}
             <div className="grid grid-cols-3 gap-2">
                 {(['income', 'expense', 'transfer'] as const).map(type => {
                     const config = typeConfig[type];
@@ -325,45 +367,85 @@ export default function RecordForm({
 
                 {/* Right Column */}
                 <div className="space-y-3">
-                    {/* Date */}
+                    {/* ✅ Date Picker with Quick Select */}
                     <div className="space-y-1.5">
-                        <Label className="text-xs">Date *</Label>
-                        <Popover>
+                        <Label className="text-xs">Transaction Date *</Label>
+                        <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                             <PopoverTrigger asChild>
                                 <Button
                                     type="button"
                                     variant="outline"
                                     className={cn(
-                                        "h-10 w-full justify-start text-left font-normal",
+                                        "h-12 w-full justify-start text-left font-normal",
                                         !date && "text-muted-foreground"
                                     )}
                                 >
                                     <CalendarIcon className="mr-2 h-4 w-4" />
                                     {date ? (
-                                        <span className="font-medium">
-                                            {format(date, 'MMM dd, yyyy')}
-                                        </span>
+                                        <div className="flex flex-col">
+                                            <span className="font-semibold">
+                                                {format(date, 'MMMM dd, yyyy')}
+                                            </span>
+                                            <span className="text-xs text-muted-foreground">
+                                                {format(date, 'EEEE')}
+                                            </span>
+                                        </div>
                                     ) : (
                                         <span>Pick a date</span>
                                     )}
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start" side="bottom">
-                                <Calendar
-                                    mode="single"
-                                    selected={date}
-                                    onSelect={(d) => {
-                                        setDate(d);
-                                        if (d) {
-                                            // ✅ FIX: Format date correctly for database
-                                            handleChange('transaction_date', format(d, 'yyyy-MM-dd'));
-                                        }
-                                    }}
-                                    disabled={(date) =>
-                                        date > new Date() || date < new Date('1900-01-01')
-                                    }
-                                    initialFocus
-                                />
+                            <PopoverContent className="w-auto p-0" align="start">
+                                <div className="space-y-3 p-3">
+                                    {/* Quick Select Buttons */}
+                                    <div className="space-y-2">
+                                        <div className="text-xs font-semibold text-muted-foreground">
+                                            Quick Select
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            {QUICK_DATES.map((option) => {
+                                                const targetDate = subDays(new Date(), Math.abs(option.days));
+                                                const isSelected = date && isSameDay(date, targetDate);
+
+                                                return (
+                                                    <Button
+                                                        key={option.label}
+                                                        type="button"
+                                                        variant={isSelected ? "default" : "outline"}
+                                                        size="sm"
+                                                        onClick={() => handleQuickDate(option.days)}
+                                                        className="h-9 text-xs font-medium"
+                                                    >
+                                                        <span className="mr-1.5">{option.icon}</span>
+                                                        {option.label}
+                                                    </Button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    <div className="border-t pt-3">
+                                        {/* Calendar Component */}
+                                        <Calendar
+                                            mode="single"
+                                            selected={date}
+                                            onSelect={handleDateSelect}
+                                            disabled={(date) =>
+                                                isAfter(date, new Date()) || isBefore(date, new Date('1900-01-01'))
+                                            }
+                                            fromDate={new Date('1900-01-01')}
+                                            toDate={new Date()}
+                                            initialFocus
+                                        />
+                                    </div>
+
+                                    {/* Warning Footer */}
+                                    <div className="border-t pt-3 text-center">
+                                        <p className="text-xs text-muted-foreground">
+                                            ⚠️ Future dates are not allowed
+                                        </p>
+                                    </div>
+                                </div>
                             </PopoverContent>
                         </Popover>
                     </div>
@@ -397,7 +479,7 @@ export default function RecordForm({
                 </div>
             </div>
 
-            {/* Tags - Full Width */}
+            {/* Tags */}
             {tags.length > 0 && (
                 <div className="space-y-2">
                     <Label className="text-xs">Tags ({formData.tags.length} selected)</Label>
