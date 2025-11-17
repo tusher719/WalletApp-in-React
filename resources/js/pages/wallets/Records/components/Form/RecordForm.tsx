@@ -1,7 +1,7 @@
 // resources/js/pages/wallets/Records/Form/RecordForm.tsx
-// VERSION: 7.0 - INTEGRATED CALENDAR (NO SEPARATE COMPONENT)
+// VERSION: 10.0 - MOBILE RESPONSIVE + ORIGINAL DESIGN
 // LAST UPDATED: 2025-01-17
-// FIX: Direct calendar integration with dynamic date handling
+// FEATURES: Mobile-first responsive design
 
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
@@ -50,12 +50,12 @@ interface Props {
     onCancel?: () => void;
 }
 
-// ✅ Quick Date Selection Options
+// ✅ Quick Date Options - Easy to customize
 const QUICK_DATES = [
-    { label: 'Today', days: 0, icon: '📅' },
-    { label: 'Yesterday', days: -1, icon: '⏮️' },
-    { label: '7 days ago', days: -7, icon: '📆' },
-    { label: '30 days ago', days: -30, icon: '🗓️' },
+    { label: 'Today', days: 0, icon: '📅', color: 'bg-blue-500' },
+    { label: 'Yesterday', days: -1, icon: '⏮️', color: 'bg-purple-500' },
+    { label: '7 days ago', days: -7, icon: '📆', color: 'bg-orange-500' },
+    { label: '30 days ago', days: -30, icon: '🗓️', color: 'bg-pink-500' },
 ];
 
 export default function RecordForm({
@@ -85,24 +85,27 @@ export default function RecordForm({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [subcategories, setSubcategories] = useState<any[]>([]);
 
-    // ✅ Date state - properly initialized
     const [date, setDate] = useState<Date | undefined>(() => {
         if (initialData?.transaction_date) {
-            return parseISO(initialData.transaction_date);
+            try {
+                const parsedDate = parseISO(initialData.transaction_date);
+                if (!isNaN(parsedDate.getTime())) {
+                    return parsedDate;
+                }
+            } catch (error) {
+                console.error('Invalid date format:', initialData.transaction_date);
+            }
         }
         return new Date();
     });
 
-    // ✅ Calendar open state
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
-    // Filter categories based on type
     const filteredCategories = categories.filter(cat => {
         if (formData.type === 'transfer') return true;
         return cat.type === formData.type;
     });
 
-    // Update subcategories when category changes
     useEffect(() => {
         if (formData.category_id) {
             const category = categories.find(c => c.id === Number(formData.category_id));
@@ -138,7 +141,6 @@ export default function RecordForm({
         }));
     };
 
-    // ✅ Quick Date Selection Handler
     const handleQuickDate = (days: number) => {
         const selectedDate = subDays(new Date(), Math.abs(days));
         const minDate = new Date('1900-01-01');
@@ -152,7 +154,6 @@ export default function RecordForm({
         handleChange('transaction_date', format(selectedDate, 'yyyy-MM-dd'));
     };
 
-    // ✅ Calendar Date Selection Handler
     const handleDateSelect = (selectedDate: Date | undefined) => {
         if (!selectedDate) return;
 
@@ -367,7 +368,7 @@ export default function RecordForm({
 
                 {/* Right Column */}
                 <div className="space-y-3">
-                    {/* ✅ Date Picker with Quick Select */}
+                    {/* ✅ MOBILE RESPONSIVE Date Picker */}
                     <div className="space-y-1.5">
                         <Label className="text-xs">Transaction Date *</Label>
                         <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
@@ -395,13 +396,28 @@ export default function RecordForm({
                                     )}
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
+                            {/* ✅ Mobile Responsive Popover */}
+                            <PopoverContent
+                                className="w-auto p-0 max-w-[calc(100vw-2rem)]"
+                                align="start"
+                                side="bottom"
+                                sideOffset={8}
+                            >
                                 <div className="space-y-3 p-3">
-                                    {/* Quick Select Buttons */}
+                                    {/* Quick Select Section */}
                                     <div className="space-y-2">
-                                        <div className="text-xs font-semibold text-muted-foreground">
-                                            Quick Select
+                                        <div className="flex items-center justify-between">
+                                            <div className="text-xs font-semibold text-muted-foreground">
+                                                Quick Select
+                                            </div>
+                                            {date && (
+                                                <Badge variant="secondary" className="text-[10px]">
+                                                    {format(date, 'MMM dd')}
+                                                </Badge>
+                                            )}
                                         </div>
+
+                                        {/* ✅ Responsive Grid: 2 cols mobile, 2 cols desktop */}
                                         <div className="grid grid-cols-2 gap-2">
                                             {QUICK_DATES.map((option) => {
                                                 const targetDate = subDays(new Date(), Math.abs(option.days));
@@ -414,7 +430,10 @@ export default function RecordForm({
                                                         variant={isSelected ? "default" : "outline"}
                                                         size="sm"
                                                         onClick={() => handleQuickDate(option.days)}
-                                                        className="h-9 text-xs font-medium"
+                                                        className={cn(
+                                                            "h-9 text-xs font-medium",
+                                                            isSelected && option.color
+                                                        )}
                                                     >
                                                         <span className="mr-1.5">{option.icon}</span>
                                                         {option.label}
@@ -425,18 +444,20 @@ export default function RecordForm({
                                     </div>
 
                                     <div className="border-t pt-3">
-                                        {/* Calendar Component */}
-                                        <Calendar
-                                            mode="single"
-                                            selected={date}
-                                            onSelect={handleDateSelect}
-                                            disabled={(date) =>
-                                                isAfter(date, new Date()) || isBefore(date, new Date('1900-01-01'))
-                                            }
-                                            fromDate={new Date('1900-01-01')}
-                                            toDate={new Date()}
-                                            initialFocus
-                                        />
+                                        {/* ✅ Calendar - Scales on mobile */}
+                                        <div className="overflow-x-auto">
+                                            <Calendar
+                                                mode="single"
+                                                selected={date}
+                                                onSelect={handleDateSelect}
+                                                disabled={(date) =>
+                                                    isAfter(date, new Date()) || isBefore(date, new Date('1900-01-01'))
+                                                }
+                                                fromDate={new Date('1900-01-01')}
+                                                toDate={new Date()}
+                                                initialFocus
+                                            />
+                                        </div>
                                     </div>
 
                                     {/* Warning Footer */}
@@ -526,3 +547,27 @@ export default function RecordForm({
         </form>
     );
 }
+
+/*
+========================================
+📚 QUICK REFERENCE: Add Custom Dates
+========================================
+
+STEP 1: Find QUICK_DATES array (line ~57)
+
+STEP 2: Add your custom entry:
+{
+    label: 'Your Button Text',
+    days: -X,  // X days ago (negative number)
+    icon: '🎯', // Your emoji
+    color: 'bg-yourcolor-500' // Tailwind color
+}
+
+EXAMPLE - Add "15 days ago":
+{ label: '15 days ago', days: -15, icon: '📅', color: 'bg-indigo-500' }
+
+EXAMPLE - Add "2 months ago":
+{ label: '2 months ago', days: -60, icon: '🗓️', color: 'bg-red-500' }
+
+That's it! No other code changes needed! ✨
+*/
