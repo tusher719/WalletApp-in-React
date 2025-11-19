@@ -1,7 +1,7 @@
 // resources/js/pages/wallets/Records/Index.tsx
-// VERSION: 9.0 - CLEAN MODULAR STRUCTURE
-// LAST UPDATED: 2025-01-16
-// PURPOSE: Main transactions page using modular components
+// VERSION: 11.0 - DateRangePicker in PageHeader with LocalStorage
+// LAST UPDATED: 2025-01-17
+// PURPOSE: Main transactions page with date range filtering in header
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Head, router } from '@inertiajs/react';
@@ -102,40 +102,39 @@ export default function Index({ records, accounts = [], categories = [], tags = 
 
     // ✅ Calculate Stats with Memoization
     const stats = useMemo(() => {
-    // Safety check
-    if (!records?.data || !Array.isArray(records.data)) {
-        return {
-            completed: { income: 0, expense: 0, net: 0 },
-            pending: { income: 0, expense: 0, net: 0 },
-            cancelled: { income: 0, expense: 0, net: 0 },
-            total: { income: 0, expense: 0, net: 0 },
+        // Safety check
+        if (!records?.data || !Array.isArray(records.data)) {
+            return {
+                completed: { income: 0, expense: 0, net: 0 },
+                pending: { income: 0, expense: 0, net: 0 },
+                cancelled: { income: 0, expense: 0, net: 0 },
+                total: { income: 0, expense: 0, net: 0 },
+            };
+        }
+
+        const completed = records.data.filter(r => r?.status === 'completed');
+        const pending = records.data.filter(r => r?.status === 'pending');
+        const cancelled = records.data.filter(r => r?.status === 'cancelled');
+
+        const calculate = (items: Record[]) => {
+            const income = items
+                .filter(r => r?.type === 'income')
+                .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
+
+            const expense = items
+                .filter(r => r?.type === 'expense')
+                .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
+
+            return { income, expense, net: income - expense };
         };
-    }
 
-    const completed = records.data.filter(r => r?.status === 'completed');
-    const pending = records.data.filter(r => r?.status === 'pending');
-    const cancelled = records.data.filter(r => r?.status === 'cancelled');
-
-        // ✅ FIX: Added Number() conversion to prevent NaN
-    const calculate = (items: Record[]) => {
-        const income = items
-            .filter(r => r?.type === 'income')
-            .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
-        
-        const expense = items
-            .filter(r => r?.type === 'expense')
-            .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
-        
-        return { income, expense, net: income - expense };
-    };
-
-    return {
-        completed: calculate(completed),
-        pending: calculate(pending),
-        cancelled: calculate(cancelled),
-        total: calculate(records.data),
-    };
-}, [records]);
+        return {
+            completed: calculate(completed),
+            pending: calculate(pending),
+            cancelled: calculate(cancelled),
+            total: calculate(records.data),
+        };
+    }, [records]);
 
     // ✅ Filter Handlers
     const handleSearchChange = (value: string) => {
@@ -167,6 +166,23 @@ export default function Index({ records, accounts = [], categories = [], tags = 
         applyFilters(newFilters);
     };
 
+    // ✅ Date Range Handler (now passed to PageHeader)
+    const handleDateRangeChange = (range: {
+        from: Date | undefined;
+        to: Date | undefined;
+        start_date: string;
+        end_date: string;
+        preset?: string;
+    }) => {
+        const newFilters = {
+            ...localFilters,
+            start_date: range.start_date,
+            end_date: range.end_date,
+        };
+        setLocalFilters(newFilters);
+        applyFilters(newFilters);
+    };
+
     const clearFilters = () => {
         const emptyFilters = {
             search: '',
@@ -178,6 +194,10 @@ export default function Index({ records, accounts = [], categories = [], tags = 
             end_date: '',
         };
         setLocalFilters(emptyFilters);
+
+        // ✅ Also clear localStorage
+        localStorage.removeItem('records_date_range');
+
         setIsLoading(true);
 
         router.get(route('record.index'), {}, {
@@ -260,11 +280,16 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                 </div>
 
                 <div className="relative space-y-4 p-4 md:p-6">
-                    {/* ✅ Page Header Component */}
+                    {/* ✅ Page Header with DateRangePicker */}
                     <PageHeader
                         title="Transactions"
                         totalRecords={records?.total || 0}
                         onAddClick={() => setIsCreateOpen(true)}
+                        dateRange={{
+                            from: localFilters.start_date ? new Date(localFilters.start_date) : undefined,
+                            to: localFilters.end_date ? new Date(localFilters.end_date) : undefined,
+                        }}
+                        onDateRangeChange={handleDateRangeChange}
                     />
 
                     {/* ✅ Stats Cards Component */}

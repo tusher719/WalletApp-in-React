@@ -1,5 +1,5 @@
-// resources/js/pages/wallets/Account/Activity/Body.jsx
-// VERSION: 3.0 - Two Tabs: Balance Chart & Records
+// resources/js/pages/wallets/Account/Activity/Body.tsx
+// VERSION: 4.0 - Dynamic Daily/Monthly Grouping
 // LAST UPDATED: 2025-01-17
 
 import { useState } from 'react';
@@ -7,7 +7,7 @@ import { TrendingUp, Receipt } from 'lucide-react';
 import BalanceChart from './BalanceChart';
 import RecordsList from '@/pages/wallets/Records/components/Records/RecordsList';
 
-export default function Body({ account, records, stats, monthlyTrend }) {
+export default function Body({ account, records, stats, dailyTrend, monthlyTrend, groupBy = 'monthly', isRefreshing }) {
     const [activeTab, setActiveTab] = useState('balance');
 
     return (
@@ -24,7 +24,10 @@ export default function Body({ account, records, stats, monthlyTrend }) {
                         }`}
                     >
                         <TrendingUp className="h-4 w-4" />
-                        Balance
+                        Balance Chart
+                        {isRefreshing && (
+                            <div className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                        )}
                     </button>
                     <button
                         onClick={() => setActiveTab('records')}
@@ -46,7 +49,9 @@ export default function Body({ account, records, stats, monthlyTrend }) {
                     <BalanceChart
                         account={account}
                         stats={stats}
-                        monthlyTrend={monthlyTrend}
+                        dailyTrend={dailyTrend || []}
+                        monthlyTrend={monthlyTrend || []}
+                        groupBy={groupBy}
                     />
                 ) : (
                     <RecordsList

@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Record;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -79,17 +80,37 @@ class AccountController extends Controller
     /**
      * Display the specified account with records and statistics
      */
-    public function Show($slug)
+    public function Show($slug, Request $request)
     {
         $userId = auth()->id();
 
-        // ✅ Find by slug and ensure user owns it
+        // ✅ Validate and get date range from request
+        $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date'
+        ]);
+
+        // ✅ Default: Last 6 months if no dates provided
+        $startDate = $request->get('start_date', Carbon::now()->subMonths(6)->toDateString());
+        $endDate = $request->get('end_date', Carbon::now()->toDateString());
+
+        // ✅ Ensure dates are valid
+        try {
+            $startDate = Carbon::parse($startDate)->toDateString();
+            $endDate = Carbon::parse($endDate)->toDateString();
+        } catch (\Exception $e) {
+            // Fallback to default
+            $startDate = Carbon::now()->subMonths(6)->toDateString();
+            $endDate = Carbon::now()->toDateString();
+        }
+
+        // ✅ Find account
         $account = Account::where('slug', $slug)
             ->where('user_id', $userId)
             ->notArchived()
             ->firstOrFail();
 
-        // ✅ Get records for this account (both as source and destination)
+        // ✅ Get records with date filter
         $records = Record::with([
             'account:id,name,icon,color',
             'toAccount:id,name,icon,color',
@@ -103,34 +124,39 @@ class AccountController extends Controller
                     ->orWhere('to_account_id', $account->id);
             })
             ->where('status', 'completed')
+            ->whereBetween('transaction_date', [$startDate, $endDate])
             ->orderBy('transaction_date', 'desc')
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
-        // ✅ Calculate statistics
+        // ✅ Calculate statistics with date filter
         $stats = [
             'total_income' => Record::where('user_id', $userId)
                 ->where('account_id', $account->id)
                 ->where('type', 'income')
                 ->where('status', 'completed')
+                ->whereBetween('transaction_date', [$startDate, $endDate])
                 ->sum('amount'),
 
             'total_expense' => Record::where('user_id', $userId)
                 ->where('account_id', $account->id)
                 ->where('type', 'expense')
                 ->where('status', 'completed')
+                ->whereBetween('transaction_date', [$startDate, $endDate])
                 ->sum('amount'),
 
             'total_transfers_out' => Record::where('user_id', $userId)
                 ->where('account_id', $account->id)
                 ->where('type', 'transfer')
                 ->where('status', 'completed')
+                ->whereBetween('transaction_date', [$startDate, $endDate])
                 ->sum('amount'),
 
             'total_transfers_in' => Record::where('user_id', $userId)
                 ->where('to_account_id', $account->id)
                 ->where('type', 'transfer')
                 ->where('status', 'completed')
+                ->whereBetween('transaction_date', [$startDate, $endDate])
                 ->sum('amount'),
 
             'transaction_count' => Record::where('user_id', $userId)
@@ -138,14 +164,62 @@ class AccountController extends Controller
                     $query->where('account_id', $account->id)
                         ->orWhere('to_account_id', $account->id);
                 })
+                ->whereBetween('transaction_date', [$startDate, $endDate])
                 ->count(),
         ];
 
-        // ✅ Monthly trend (last 6 months)
-        $monthlyTrend = Record::where('user_id', $userId)
+        // ✅ Determine grouping: daily if range <= 31 days, otherwise monthly
+        $startCarbon = Carbon::parse($startDate);
+        $endCarbon = Carbon::parse($endDate);
+        $daysDiff = $startCarbon->diffInDays($endCarbon);
+        $groupBy = $daysDiff <= 31 ? 'daily' : 'monthly';
+
+        // ✅ Generate daily trend (for short ranges)
+        $dailyTrend = [];
+        if ($groupBy === 'daily') {
+            $dailyData = Record::where('user_id', $userId)
+                ->where('account_id', $account->id)
+                ->where('status', 'completed')
+                ->whereBetween('transaction_date', [$startDate, $endDate])
+                ->select(
+                    DB::raw('DATE(transaction_date) as date'),
+                    'type',
+                    DB::raw('SUM(amount) as total')
+                )
+                ->groupBy('date', 'type')
+                ->orderBy('date')
+                ->get()
+                ->groupBy('date');
+
+            // Fill in missing dates with zero values
+            $current = $startCarbon->copy();
+            while ($current->lte($endCarbon)) {
+                $dateKey = $current->format('Y-m-d');
+                $data = $dailyData->get($dateKey, collect());
+
+                $income = $data->where('type', 'income')->sum('total');
+                $expense = $data->where('type', 'expense')->sum('total');
+                $balance = $income - $expense;
+
+                $dailyTrend[] = [
+                    'date' => $dateKey,
+                    'displayLabel' => $current->format('d M'), // ✅ "17 Jan" format
+                    'label' => $current->format('l, F d, Y'), // ✅ "Wednesday, January 17, 2025"
+                    'income' => (float)$income,
+                    'expense' => (float)$expense,
+                    'balance' => (float)$balance,
+                ];
+
+                $current->addDay();
+            }
+        }
+
+        // ✅ Generate monthly trend (for longer ranges or as fallback)
+        $monthlyTrend = [];
+        $monthlyData = Record::where('user_id', $userId)
             ->where('account_id', $account->id)
             ->where('status', 'completed')
-            ->where('transaction_date', '>=', now()->subMonths(6))
+            ->whereBetween('transaction_date', [$startDate, $endDate])
             ->select(
                 DB::raw('DATE_FORMAT(transaction_date, "%Y-%m") as month'),
                 'type',
@@ -156,11 +230,39 @@ class AccountController extends Controller
             ->get()
             ->groupBy('month');
 
+        // Fill in missing months with zero values
+        $currentMonth = $startCarbon->copy()->startOfMonth();
+        while ($currentMonth->lte($endCarbon)) {
+            $monthKey = $currentMonth->format('Y-m');
+            $data = $monthlyData->get($monthKey, collect());
+
+            $income = $data->where('type', 'income')->sum('total');
+            $expense = $data->where('type', 'expense')->sum('total');
+            $balance = $income - $expense;
+
+            $monthlyTrend[] = [
+                'month' => $monthKey,
+                'displayLabel' => $currentMonth->format('M Y'), // ✅ "Jan 2025"
+                'label' => $currentMonth->format('F Y'), // ✅ "January 2025"
+                'income' => (float)$income,
+                'expense' => (float)$expense,
+                'balance' => (float)$balance,
+            ];
+
+            $currentMonth->addMonth();
+        }
+
         return Inertia::render('wallets/Account/Activity', [
             'account' => $account,
             'records' => $records,
             'stats' => $stats,
+            'dailyTrend' => $dailyTrend,
             'monthlyTrend' => $monthlyTrend,
+            'groupBy' => $groupBy,
+            'dateRange' => [
+                'start_date' => $startDate,
+                'end_date' => $endDate
+            ]
         ]);
     }
 
