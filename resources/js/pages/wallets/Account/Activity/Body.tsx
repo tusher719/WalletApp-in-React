@@ -1,18 +1,65 @@
 // resources/js/pages/wallets/Account/Activity/Body.tsx
-// VERSION: 4.0 - Dynamic Daily/Monthly Grouping
-// LAST UPDATED: 2025-01-17
+/*
+========================================
+📝 FILE MEMORY & AI WORKFLOW
+========================================
+File: Activity/Body.tsx
+Version: v4.1.0
+Last Updated: 2025-01-17
+
+✅ Completed Features:
+- Tab navigation (Balance Chart / Records)
+- Pass previousPeriod to BalanceChart
+- Dynamic grouping support (daily/monthly)
+- Loading state indicator
+- Clean tab switching
+
+❌ Pending Tasks:
+- None
+
+🛠 AI Workflow Rules:
+DO:
+- Pass all required props to BalanceChart
+- Keep tab state management simple
+- Show loading indicator when refreshing
+
+DON'T:
+- Remove previousPeriod prop
+- Change tab structure
+- Modify only: ['records', 'stats', 'dailyTrend', 'monthlyTrend'] in router calls
+
+📊 Version Bump Rules:
+- Patch (x.x.1): Style tweaks
+- Minor (x.1.0): New prop passed
+- Major (5.0.0): Complete restructure
+
+📜 Updates Log:
+- v4.1.0 (2025-01-17): Added previousPeriod prop to BalanceChart
+- v4.0.0 (2025-01-17): Dynamic Daily/Monthly Grouping
+- v3.0.0 (Initial): Two tabs with Balance Chart & Records
+========================================
+*/
 
 import { useState } from 'react';
 import { TrendingUp, Receipt } from 'lucide-react';
 import BalanceChart from './BalanceChart';
 import RecordsList from '@/pages/wallets/Records/components/Records/RecordsList';
 
-export default function Body({ account, records, stats, dailyTrend, monthlyTrend, groupBy = 'monthly', isRefreshing }) {
+export default function Body({
+    account,
+    records,
+    stats,
+    dailyTrend,
+    monthlyTrend,
+    groupBy = 'monthly',
+    previousPeriod, // ✅ Added
+    isRefreshing
+}) {
     const [activeTab, setActiveTab] = useState('balance');
 
     return (
         <div className="bg-white dark:bg-gray-800">
-            {/* ✅ Tab Navigation */}
+            {/* Tab Navigation */}
             <div className="border-b border-gray-200 dark:border-gray-700">
                 <div className="flex">
                     <button
@@ -43,7 +90,7 @@ export default function Body({ account, records, stats, dailyTrend, monthlyTrend
                 </div>
             </div>
 
-            {/* ✅ Tab Content */}
+            {/* Tab Content */}
             <div className="p-4">
                 {activeTab === 'balance' ? (
                     <BalanceChart
@@ -52,6 +99,7 @@ export default function Body({ account, records, stats, dailyTrend, monthlyTrend
                         dailyTrend={dailyTrend || []}
                         monthlyTrend={monthlyTrend || []}
                         groupBy={groupBy}
+                        previousPeriod={previousPeriod} // ✅ Pass to chart
                     />
                 ) : (
                     <RecordsList

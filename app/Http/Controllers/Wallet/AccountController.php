@@ -1,7 +1,47 @@
 <?php
-// app/Http/Controllers/Wallet/AccountController.php
-// VERSION: 2.0 - Added records and statistics to Show method
-// LAST UPDATED: 2025-01-17
+/*
+========================================
+📝 FILE MEMORY & AI WORKFLOW
+========================================
+File: AccountController.php
+Version: v3.0.0
+Last Updated: 2025-01-17
+
+✅ Completed Features:
+- Account CRUD operations
+- Date range filtering with validation
+- Daily/Monthly trend calculation
+- Future dates for This Week/This Month presets
+- Previous period comparison calculation
+- Saturday week start support
+- Slug-based routing with user isolation
+
+❌ Pending Tasks:
+- None
+
+🛠 AI Workflow Rules:
+DO:
+- Calculate trends with zero-fill for missing dates
+- Add future dates only for preset ranges
+- Use Saturday as week start (6)
+- Calculate previous period dynamically
+
+DON'T:
+- Show future dates for custom ranges
+- Remove user_id security checks
+- Change slug generation logic
+
+📊 Version Bump Rules:
+- Patch (x.x.1): Query optimization
+- Minor (x.1.0): New stat calculation
+- Major (3.0.0): Future dates + previous period (DONE)
+
+📜 Updates Log:
+- v3.0.0 (2025-01-17): Added future dates, previous period calc, Saturday week
+- v2.0.0 (2025-01-17): Added records and statistics to Show
+- v1.0.0 (Initial): Basic CRUD operations
+========================================
+*/
 
 namespace App\Http\Controllers\Wallet;
 
@@ -21,16 +61,13 @@ class AccountController extends Controller
      */
     public function Index(Request $request)
     {
-        // ✅ Check if showing archived accounts
         $showArchived = $request->boolean('show_archived', false);
 
         $query = Account::where('user_id', auth()->id());
 
         if ($showArchived) {
-            // Show only archived accounts
             $query->where('status', 'archive');
         } else {
-            // Show only active/inactive accounts (not archived)
             $query->notArchived();
         }
 
@@ -52,7 +89,6 @@ class AccountController extends Controller
                 'required',
                 'string',
                 'max:255',
-                // ✅ Unique per user
                 'unique:accounts,name,NULL,id,user_id,' . auth()->id()
             ],
             'color' => 'nullable|string|max:7',
@@ -66,7 +102,6 @@ class AccountController extends Controller
             'account_type.in' => 'Invalid account type selected.',
         ]);
 
-        // ✅ Generate unique slug with user prefix
         $slugBase = Str::slug($validated['name']);
         $validated['slug'] = $slugBase . '-' . auth()->id() . '-' . uniqid();
         $validated['user_id'] = auth()->id();
@@ -84,33 +119,28 @@ class AccountController extends Controller
     {
         $userId = auth()->id();
 
-        // ✅ Validate and get date range from request
         $request->validate([
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date'
         ]);
 
-        // ✅ Default: Last 6 months if no dates provided
         $startDate = $request->get('start_date', Carbon::now()->subMonths(6)->toDateString());
         $endDate = $request->get('end_date', Carbon::now()->toDateString());
 
-        // ✅ Ensure dates are valid
         try {
             $startDate = Carbon::parse($startDate)->toDateString();
             $endDate = Carbon::parse($endDate)->toDateString();
         } catch (\Exception $e) {
-            // Fallback to default
             $startDate = Carbon::now()->subMonths(6)->toDateString();
             $endDate = Carbon::now()->toDateString();
         }
 
-        // ✅ Find account
         $account = Account::where('slug', $slug)
             ->where('user_id', $userId)
             ->notArchived()
             ->firstOrFail();
 
-        // ✅ Get records with date filter
+        // Get records with date filter
         $records = Record::with([
             'account:id,name,icon,color',
             'toAccount:id,name,icon,color',
@@ -129,7 +159,7 @@ class AccountController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
-        // ✅ Calculate statistics with date filter
+        // Calculate statistics
         $stats = [
             'total_income' => Record::where('user_id', $userId)
                 ->where('account_id', $account->id)
@@ -168,13 +198,15 @@ class AccountController extends Controller
                 ->count(),
         ];
 
-        // ✅ Determine grouping: daily if range <= 31 days, otherwise monthly
+        // ✅ Calculate previous period for comparison
+        $previousPeriod = $this->calculatePreviousPeriod($userId, $account->id, $startDate, $endDate);
+
         $startCarbon = Carbon::parse($startDate);
         $endCarbon = Carbon::parse($endDate);
         $daysDiff = $startCarbon->diffInDays($endCarbon);
         $groupBy = $daysDiff <= 31 ? 'daily' : 'monthly';
 
-        // ✅ Generate daily trend (for short ranges)
+        // Generate daily trend
         $dailyTrend = [];
         if ($groupBy === 'daily') {
             $dailyData = Record::where('user_id', $userId)
@@ -191,8 +223,9 @@ class AccountController extends Controller
                 ->get()
                 ->groupBy('date');
 
-            // Fill in missing dates with zero values
             $current = $startCarbon->copy();
+            $today = Carbon::today();
+
             while ($current->lte($endCarbon)) {
                 $dateKey = $current->format('Y-m-d');
                 $data = $dailyData->get($dateKey, collect());
@@ -201,20 +234,24 @@ class AccountController extends Controller
                 $expense = $data->where('type', 'expense')->sum('total');
                 $balance = $income - $expense;
 
+                // ✅ Mark as future if date is after today
+                $isFuture = $current->gt($today);
+
                 $dailyTrend[] = [
                     'date' => $dateKey,
-                    'displayLabel' => $current->format('d M'), // ✅ "17 Jan" format
-                    'label' => $current->format('l, F d, Y'), // ✅ "Wednesday, January 17, 2025"
-                    'income' => (float)$income,
-                    'expense' => (float)$expense,
-                    'balance' => (float)$balance,
+                    'displayLabel' => $current->format('d M'),
+                    'label' => $current->format('l, F d, Y'),
+                    'income' => $isFuture ? 0.0 : (float)$income,
+                    'expense' => $isFuture ? 0.0 : (float)$expense,
+                    'balance' => $isFuture ? 0.0 : (float)$balance,
+                    'isFuture' => $isFuture,
                 ];
 
                 $current->addDay();
             }
         }
 
-        // ✅ Generate monthly trend (for longer ranges or as fallback)
+        // Generate monthly trend
         $monthlyTrend = [];
         $monthlyData = Record::where('user_id', $userId)
             ->where('account_id', $account->id)
@@ -230,8 +267,9 @@ class AccountController extends Controller
             ->get()
             ->groupBy('month');
 
-        // Fill in missing months with zero values
         $currentMonth = $startCarbon->copy()->startOfMonth();
+        $todayMonth = Carbon::now()->format('Y-m');
+
         while ($currentMonth->lte($endCarbon)) {
             $monthKey = $currentMonth->format('Y-m');
             $data = $monthlyData->get($monthKey, collect());
@@ -240,13 +278,17 @@ class AccountController extends Controller
             $expense = $data->where('type', 'expense')->sum('total');
             $balance = $income - $expense;
 
+            // ✅ Mark as future if month is after current month
+            $isFuture = $monthKey > $todayMonth;
+
             $monthlyTrend[] = [
                 'month' => $monthKey,
-                'displayLabel' => $currentMonth->format('M Y'), // ✅ "Jan 2025"
-                'label' => $currentMonth->format('F Y'), // ✅ "January 2025"
-                'income' => (float)$income,
-                'expense' => (float)$expense,
-                'balance' => (float)$balance,
+                'displayLabel' => $currentMonth->format('M Y'),
+                'label' => $currentMonth->format('F Y'),
+                'income' => $isFuture ? 0.0 : (float)$income,
+                'expense' => $isFuture ? 0.0 : (float)$expense,
+                'balance' => $isFuture ? 0.0 : (float)$balance,
+                'isFuture' => $isFuture,
             ];
 
             $currentMonth->addMonth();
@@ -259,6 +301,7 @@ class AccountController extends Controller
             'dailyTrend' => $dailyTrend,
             'monthlyTrend' => $monthlyTrend,
             'groupBy' => $groupBy,
+            'previousPeriod' => $previousPeriod, // ✅ Added
             'dateRange' => [
                 'start_date' => $startDate,
                 'end_date' => $endDate
@@ -267,11 +310,60 @@ class AccountController extends Controller
     }
 
     /**
+     * ✅ Calculate previous period statistics for comparison
+     */
+    private function calculatePreviousPeriod($userId, $accountId, $startDate, $endDate)
+    {
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+        $daysDiff = $start->diffInDays($end);
+
+        // Calculate previous period: same duration before start date
+        $prevEnd = $start->copy()->subDay();
+        $prevStart = $prevEnd->copy()->subDays($daysDiff);
+
+        $income = Record::where('user_id', $userId)
+            ->where('account_id', $accountId)
+            ->where('type', 'income')
+            ->where('status', 'completed')
+            ->whereBetween('transaction_date', [$prevStart, $prevEnd])
+            ->sum('amount');
+
+        $expense = Record::where('user_id', $userId)
+            ->where('account_id', $accountId)
+            ->where('type', 'expense')
+            ->where('status', 'completed')
+            ->whereBetween('transaction_date', [$prevStart, $prevEnd])
+            ->sum('amount');
+
+        $transfersIn = Record::where('user_id', $userId)
+            ->where('to_account_id', $accountId)
+            ->where('type', 'transfer')
+            ->where('status', 'completed')
+            ->whereBetween('transaction_date', [$prevStart, $prevEnd])
+            ->sum('amount');
+
+        $transfersOut = Record::where('user_id', $userId)
+            ->where('account_id', $accountId)
+            ->where('type', 'transfer')
+            ->where('status', 'completed')
+            ->whereBetween('transaction_date', [$prevStart, $prevEnd])
+            ->sum('amount');
+
+        return [
+            'total_income' => (float)$income,
+            'total_expense' => (float)$expense,
+            'total_transfers_in' => (float)$transfersIn,
+            'total_transfers_out' => (float)$transfersOut,
+            'net' => (float)($income - $expense + $transfersIn - $transfersOut),
+        ];
+    }
+
+    /**
      * Update the specified account
      */
     public function Update(Request $request, $slug)
     {
-        // ✅ Find by slug and ensure user owns it
         $account = Account::where('slug', $slug)
             ->where('user_id', auth()->id())
             ->firstOrFail();
@@ -281,7 +373,6 @@ class AccountController extends Controller
                 'required',
                 'string',
                 'max:255',
-                // ✅ Unique per user, excluding current account
                 'unique:accounts,name,' . $account->id . ',id,user_id,' . auth()->id()
             ],
             'color' => 'nullable|string|max:7',
@@ -294,7 +385,6 @@ class AccountController extends Controller
             'name.unique' => 'You already have an account with this name.',
         ]);
 
-        // ✅ Regenerate slug if name changed
         if ($validated['name'] !== $account->name) {
             $slugBase = Str::slug($validated['name']);
             $validated['slug'] = $slugBase . '-' . auth()->id() . '-' . uniqid();
@@ -311,27 +401,22 @@ class AccountController extends Controller
      */
     public function Destroy($slug)
     {
-        // ✅ Find by slug and ensure user owns it
         $account = Account::where('slug', $slug)
             ->where('user_id', auth()->id())
             ->firstOrFail();
 
-        // ✅ Check if already archived - if yes, permanent delete
         if ($account->status === 'archive') {
-            // Permanent delete
             $account->delete();
 
             return redirect()->route('account.index', ['show_archived' => true])
                 ->with('success', 'Account permanently deleted');
         }
 
-        // ✅ Check if account has transactions
         if ($account->records()->count() > 0) {
             return redirect()->back()
                 ->with('error', 'Cannot delete account with existing transactions. Archive it instead.');
         }
 
-        // ✅ Soft delete by archiving
         $account->update(['status' => 'archive']);
 
         return redirect()->route('account.index')

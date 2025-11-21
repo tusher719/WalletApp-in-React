@@ -1,6 +1,45 @@
 // resources/js/components/DateRangePicker/QuickFilters.tsx
-// VERSION: 1.0 - Quick Filter Preset Buttons
-// LAST UPDATED: 2025-01-17
+/*
+========================================
+📝 FILE MEMORY & AI WORKFLOW
+========================================
+File: QuickFilters.tsx
+Version: v1.2.0
+Last Updated: 2025-01-17
+
+✅ Completed Features:
+- Quick filter preset buttons
+- Added Yesterday preset
+- Added Previous Month preset
+- Added Previous Week preset
+- Changed week start to Saturday (weekStartsOn: 6)
+- Grid layout for responsive display
+
+❌ Pending Tasks:
+- None
+
+🛠 AI Workflow Rules:
+DO:
+- Only modify preset logic or add new presets
+- Keep button styling consistent
+- Update version on changes
+
+DON'T:
+- Remove existing presets
+- Change grid layout without reason
+- Modify parent callback signature
+
+📊 Version Bump Rules:
+- Patch (x.x.1): Button style tweaks
+- Minor (x.2.0): New preset added
+- Major (2.0.0): Complete preset system redesign
+
+📜 Updates Log:
+- v1.2.0 (2025-01-17): Added Previous Week preset
+- v1.1.0 (2025-01-17): Added Yesterday, Previous Month, Saturday week start
+- v1.0.0 (2025-01-17): Initial quick filters component
+========================================
+*/
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
@@ -15,6 +54,7 @@ import {
     startOfYear,
     endOfYear,
     subDays,
+    subWeeks,
     subMonths
 } from 'date-fns';
 
@@ -41,12 +81,31 @@ export default function QuickFilters({ onSelectRange }: QuickFiltersProps) {
             })
         },
         {
+            label: 'Yesterday',
+            value: 'yesterday',
+            getRange: () => ({
+                from: subDays(startOfToday(), 1),
+                to: subDays(endOfToday(), 1)
+            })
+        },
+        {
             label: 'This week',
             value: 'week',
             getRange: () => ({
-                from: startOfWeek(today, { weekStartsOn: 1 }),
-                to: endOfWeek(today, { weekStartsOn: 1 })
+                from: startOfWeek(today, { weekStartsOn: 6 }), // Saturday
+                to: endOfWeek(today, { weekStartsOn: 6 })
             })
+        },
+        {
+            label: 'Previous week',
+            value: 'prevweek',
+            getRange: () => {
+                const lastWeek = subWeeks(today, 1);
+                return {
+                    from: startOfWeek(lastWeek, { weekStartsOn: 6 }),
+                    to: endOfWeek(lastWeek, { weekStartsOn: 6 })
+                };
+            }
         },
         {
             label: 'This month',
@@ -55,6 +114,17 @@ export default function QuickFilters({ onSelectRange }: QuickFiltersProps) {
                 from: startOfMonth(today),
                 to: endOfMonth(today)
             })
+        },
+        {
+            label: 'Previous month',
+            value: 'prevmonth',
+            getRange: () => {
+                const lastMonth = subMonths(today, 1);
+                return {
+                    from: startOfMonth(lastMonth),
+                    to: endOfMonth(lastMonth)
+                };
+            }
         },
         {
             label: 'This year',
