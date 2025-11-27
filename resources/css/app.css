@@ -758,3 +758,532 @@ h1, h2, h3, h4, h5, h6 {
     background-color: #16a34a !important;
     color: white !important;
 }
+
+
+
+/* ========================================
+   SIMPLIFIED DATE RANGE PICKER STYLES
+   Version: v4.2.0 - Black Screen Fix
+   ======================================== */
+
+/* ========================================
+   MAIN WRAPPER
+   ======================================== */
+
+.custom-date-range-picker-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+/* ========================================
+   INPUT WITH NAVIGATION ARROWS
+   ======================================== */
+
+.picker-input-with-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.picker-input-nav-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: white;
+    border: 1px solid rgb(229 231 235);
+    border-radius: 0.5rem;
+    color: rgb(107 114 128);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.picker-input-nav-btn:hover:not(:disabled) {
+    background-color: rgb(240 253 244);
+    border-color: #16a34a;
+    color: #16a34a;
+}
+
+.picker-input-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.picker-input-nav-btn:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+/* ========================================
+   INPUT (CLOSED STATE)
+   ======================================== */
+
+.picker-input-custom {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.625rem 1rem;
+    background-color: white;
+    border: 1px solid rgb(229 231 235);
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    color: rgb(17 24 39);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.picker-input-custom:hover {
+    border-color: #16a34a;
+}
+
+.picker-input-custom.picker-input-open {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+}
+
+.picker-icon-left {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: rgb(107 114 128);
+    flex-shrink: 0;
+}
+
+.picker-display-text {
+    flex: 1;
+    text-align: left;
+    color: rgb(17 24 39);
+}
+
+.picker-icon-right {
+    width: 1rem;
+    height: 1rem;
+    color: rgb(107 114 128);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.picker-icon-rotate {
+    transform: rotate(180deg);
+}
+
+/* Record Count */
+.picker-record-count {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: rgb(75 85 99);
+}
+
+/* ========================================
+   DROPDOWN WRAPPER
+   ======================================== */
+
+.picker-dropdown-wrapper {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: auto;
+    min-width: 650px;
+    max-width: 800px;
+    z-index: 9999;
+    background-color: white;
+    border: 1px solid rgb(229 231 235);
+    border-radius: 0.75rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   TABS INSIDE DROPDOWN
+   ======================================== */
+
+.picker-tabs-container {
+    display: flex;
+    gap: 0.25rem;
+    padding: 1rem;
+    background-color: rgb(249 250 251);
+    border-bottom: 1px solid rgb(229 231 235);
+}
+
+.picker-tab-btn {
+    flex: 1;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgb(75 85 99);
+    background-color: white;
+    border: 1px solid rgb(229 231 235);
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.picker-tab-btn:hover {
+    color: #16a34a;
+    background-color: rgb(240 253 244);
+    border-color: #16a34a;
+}
+
+.picker-tab-btn.picker-tab-active {
+    color: white;
+    background-color: #16a34a;
+    border-color: #16a34a;
+    font-weight: 600;
+}
+
+/* ========================================
+   CONTENT AREA (CALENDAR + PRESETS)
+   ======================================== */
+
+.picker-content-area {
+    display: flex;
+    min-height: 350px;
+    position: relative;
+    width: 100%;
+}
+
+/* ========================================
+   NAVIGATION ARROWS (Inside Calendar)
+   ======================================== */
+
+.picker-nav-container {
+    position: absolute;
+    top: 1rem;
+    left: 200px;
+    right: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 0.5rem;
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* Adjust for non-date modes (no presets sidebar) */
+.picker-content-area:not(:has(.picker-presets-sidebar)) .picker-nav-container {
+    left: 0.5rem;
+}
+
+.picker-nav-btn {
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: white;
+    border: 1px solid rgb(229 231 235);
+    border-radius: 0.5rem;
+    color: rgb(75 85 99);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    pointer-events: auto;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.picker-nav-btn:hover {
+    background-color: rgb(240 253 244);
+    border-color: #16a34a;
+    color: #16a34a;
+}
+
+.picker-nav-btn:active {
+    transform: scale(0.95);
+}
+
+/* Dark mode navigation */
+.dark .picker-nav-btn {
+    background-color: rgb(31 41 55);
+    border-color: rgb(75 85 99);
+    color: rgb(156 163 175);
+}
+
+.dark .picker-nav-btn:hover {
+    background-color: rgb(20 83 45);
+    border-color: #22c55e;
+    color: #4ade80;
+}
+
+/* ========================================
+   PRESETS SIDEBAR
+   ======================================== */
+
+.picker-presets-sidebar {
+    width: 200px;
+    padding: 1rem;
+    border-right: 1px solid rgb(229 231 235);
+    background-color: rgb(249 250 251);
+    flex-shrink: 0;
+}
+
+.picker-presets-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgb(107 114 128);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+}
+
+.picker-presets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.picker-preset-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: rgb(55 65 81);
+    background-color: white;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.picker-preset-btn:hover {
+    color: #16a34a;
+    background-color: rgb(240 253 244);
+    border-color: #16a34a;
+}
+
+.picker-preset-btn.picker-preset-active {
+    color: white;
+    background-color: #16a34a;
+    border-color: #16a34a;
+    font-weight: 600;
+}
+
+/* ========================================
+   CALENDAR AREA
+   ======================================== */
+
+.picker-calendar-area {
+    flex: 1;
+    padding: 0.5rem;
+    position: relative;
+    min-width: 400px;
+}
+
+.picker-range-input-hidden {
+    opacity: 0 !important;
+    position: absolute !important;
+    pointer-events: none !important;
+    width: 1px !important;
+    height: 1px !important;
+    left: -9999px !important;
+}
+
+/* Show the AntD calendar dropdown inline */
+.picker-calendar-area .ant-picker-dropdown {
+    position: static !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: transparent !important;
+    width: 100% !important;
+}
+
+.picker-calendar-area .ant-picker-panel-container {
+    box-shadow: none !important;
+    border: none !important;
+    background: transparent !important;
+    width: 100% !important;
+}
+
+.picker-calendar-area .ant-picker-panels {
+    display: flex !important;
+    width: 100% !important;
+}
+
+.picker-calendar-area .ant-picker-panel {
+    width: 100% !important;
+}
+
+/* Force single panel */
+.picker-calendar-area .ant-picker-panel:last-child {
+    display: none !important;
+}
+
+.picker-calendar-area .ant-picker-date-panel,
+.picker-calendar-area .ant-picker-week-panel,
+.picker-calendar-area .ant-picker-month-panel,
+.picker-calendar-area .ant-picker-year-panel {
+    width: 100% !important;
+}
+
+/* Hide AntD's default navigation arrows - we have custom ones */
+.picker-calendar-area .ant-picker-header-prev-btn,
+.picker-calendar-area .ant-picker-header-next-btn,
+.picker-calendar-area .ant-picker-header-super-prev-btn,
+.picker-calendar-area .ant-picker-header-super-next-btn {
+    visibility: hidden !important;
+    pointer-events: all !important;
+    width: 0 !important;
+    height: 0 !important;
+    opacity: 0 !important;
+}
+
+/* Dark mode input navigation */
+.dark .picker-input-nav-btn {
+    background-color: rgb(31 41 55);
+    border-color: rgb(75 85 99);
+    color: rgb(156 163 175);
+}
+
+.dark .picker-input-nav-btn:hover:not(:disabled) {
+    background-color: rgb(20 83 45);
+    border-color: #22c55e;
+    color: #4ade80;
+}
+
+.dark .picker-input-nav-btn:disabled {
+    opacity: 0.3;
+}
+    background-color: rgb(17 24 39);
+    border-right-color: rgb(75 85 99);
+}
+
+.dark .picker-presets-title {
+    color: rgb(156 163 175);
+}
+
+.dark .picker-preset-btn {
+    color: rgb(209 213 219);
+    background-color: rgb(31 41 55);
+}
+
+.dark .picker-preset-btn:hover {
+    color: #4ade80;
+    background-color: rgb(20 83 45);
+    border-color: #22c55e;
+}
+
+.dark .picker-preset-btn.picker-preset-active {
+    color: white;
+    background-color: #16a34a;
+    border-color: #16a34a;
+    font-weight: 600;
+}
+
+/* ========================================
+   DARK MODE
+   ======================================== */
+
+.dark .picker-input-custom {
+    background-color: rgb(31 41 55);
+    border-color: rgb(75 85 99);
+    color: white;
+}
+
+.dark .picker-input-custom:hover {
+    border-color: #22c55e;
+}
+
+.dark .picker-input-custom.picker-input-open {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+}
+
+.dark .picker-icon-left,
+.dark .picker-icon-right {
+    color: rgb(156 163 175);
+}
+
+.dark .picker-display-text {
+    color: white;
+}
+
+.dark .picker-record-count {
+    color: rgb(156 163 175);
+}
+
+.dark .picker-dropdown-wrapper {
+    background-color: rgb(31 41 55);
+    border-color: rgb(75 85 99);
+}
+
+.dark .picker-tabs-container {
+    background-color: rgb(17 24 39);
+    border-bottom-color: rgb(75 85 99);
+}
+
+.dark .picker-tab-btn {
+    background-color: rgb(31 41 55);
+    border-color: rgb(75 85 99);
+    color: rgb(209 213 219);
+}
+
+.dark .picker-tab-btn:hover {
+    color: #4ade80;
+    background-color: rgb(20 83 45);
+    border-color: #22c55e;
+}
+
+.dark .picker-tab-btn.picker-tab-active {
+    color: white;
+    background-color: #16a34a;
+    border-color: #16a34a;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 768px) {
+    .picker-dropdown-wrapper {
+        left: -1rem;
+        right: -1rem;
+        min-width: auto;
+        max-width: none;
+    }
+
+    .picker-tabs-container {
+        flex-wrap: wrap;
+    }
+
+    .picker-tab-btn {
+        flex: 1 1 calc(50% - 0.125rem);
+        min-width: 0;
+    }
+
+    .picker-content-area {
+        flex-direction: column;
+    }
+
+    .picker-presets-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid rgb(229 231 235);
+    }
+
+    .picker-presets-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+    }
+
+    .picker-calendar-area {
+        min-width: auto;
+    }
+}
+
+@media (min-width: 769px) {
+    .picker-dropdown-wrapper {
+        width: max-content;
+    }
+}
