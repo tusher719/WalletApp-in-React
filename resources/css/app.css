@@ -1,21 +1,33 @@
+/* ========================================
+   Tailwind CSS 4 + AntD Integration
+   LAST UPDATED: 2025-01-17
+   VERSION: 2.3.0 - Complete Single Calendar + Dark Mode
+   ======================================== */
+
+/* Tailwind CSS 4 Base Import */
 @import 'tailwindcss';
+
+/* Flowbite Plugin */
 @plugin 'flowbite-react/plugin/tailwindcss';
 @source '../../.flowbite-react/class-list.json';
 @import "flowbite/src/themes/default";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* ⚠️ IMPORTANT: AntD styles BEFORE Tailwind utilities */
+@import 'antd/dist/reset.css';
 
+/* Tailwind Plugins */
 @plugin 'tailwindcss-animate';
 @plugin "flowbite/plugin";
 
+/* Source Directories */
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source "../../node_modules/flowbite";
 
+/* Dark Mode Variant */
 @custom-variant dark (&:is(.dark *));
 
+/* Theme Variables */
 @theme {
     --font-sans:
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -26,38 +38,28 @@
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
-
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
-
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
-
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
-
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
-
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
-
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
-
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
-
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
     --color-chart-3: var(--chart-3);
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
-
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -68,14 +70,7 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
+/* Border Color Compatibility for Tailwind CSS v4 */
 @layer base {
     *,
     ::after,
@@ -86,6 +81,7 @@
     }
 }
 
+/* Light Mode Variables */
 :root {
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
@@ -122,6 +118,7 @@
     --sidebar-ring: oklch(0.87 0 0);
 }
 
+/* Dark Mode Variables */
 .dark {
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
@@ -157,6 +154,7 @@
     --sidebar-ring: oklch(0.439 0 0);
 }
 
+/* Global Base Styles */
 @layer base {
     * {
         @apply border-border;
@@ -166,9 +164,26 @@
         @apply bg-background text-foreground;
     }
 }
-/* resources/css/app.css */
 
-/* Blob Animation Delays */
+/* ========================================
+   Reset Spacing
+   ======================================== */
+
+p {
+    margin-top: 0;
+    margin-bottom: 0 !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin-top: 0;
+    margin-bottom: 0 !important;
+    font-weight: 500;
+}
+
+/* ========================================
+   Custom Animations
+   ======================================== */
+
 .animation-delay-2000 {
     animation-delay: 2s;
 }
@@ -177,8 +192,6 @@
     animation-delay: 4s;
 }
 
-
-/* Animation Keyframes - Works in both Light & Dark Mode */
 @layer utilities {
     @keyframes fadeIn {
         0% {
@@ -225,22 +238,12 @@
     .animate-blob {
         animation: blob 7s infinite;
     }
-
-    .animation-delay-2000 {
-        animation-delay: 2s;
-    }
-
-    .animation-delay-4000 {
-        animation-delay: 4s;
-    }
 }
 
+/* ========================================
+   Masonry Grid Layout
+   ======================================== */
 
-/* resources/css/app.css - Add at the end */
-
-/* resources/css/app.css */
-
-/* CSS Grid Masonry Layout */
 .masonry-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -253,7 +256,6 @@
     page-break-inside: avoid;
 }
 
-/* Responsive breakpoints */
 @media (min-width: 1024px) {
     .masonry-container {
         grid-template-columns: repeat(3, 1fr);
@@ -270,4 +272,489 @@
     .masonry-container {
         grid-template-columns: 1fr;
     }
+}
+
+/* ========================================
+   SINGLE CALENDAR PANEL - CRITICAL
+   ======================================== */
+
+/* ✅ Force single calendar view */
+.ant-picker-panels {
+    display: flex !important;
+}
+
+.ant-picker-panel:last-child {
+    display: none !important;
+}
+
+/* ✅ Adjust panel width for single calendar */
+.ant-picker-dropdown .ant-picker-panel-container {
+    max-width: 100% !important;
+}
+
+.single-calendar-panel {
+    width: 100%;
+}
+
+.ant-picker-dropdown {
+    min-width: auto !important;
+}
+
+/* ========================================
+   AntD DatePicker - Light Mode
+   ======================================== */
+
+.ant-picker {
+    border-radius: 0.5rem;
+    border: 1px solid rgb(229 231 235);
+    transition: all 0.2s;
+    padding: 0.5rem 0.75rem;
+    background-color: white;
+}
+
+.ant-picker:hover {
+    border-color: #16a34a;
+}
+
+.ant-picker-focused {
+    border-color: #16a34a !important;
+    box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+}
+
+.ant-picker-input > input {
+    font-size: 0.875rem;
+    color: rgb(17 24 39);
+}
+
+.ant-picker-input > input::placeholder {
+    color: rgb(156 163 175);
+}
+
+.ant-picker-dropdown {
+    background-color: white;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgb(229 231 235);
+    padding: 0.5rem;
+}
+
+.ant-picker-panel-container {
+    background-color: white;
+    border-radius: 0.5rem;
+}
+
+.ant-picker-panel {
+    background-color: white;
+}
+
+.ant-picker-header {
+    border-bottom: 1px solid rgb(229 231 235);
+    padding: 0.75rem;
+    background-color: white;
+}
+
+.ant-picker-header-view button {
+    color: rgb(17 24 39);
+    font-weight: 600;
+}
+
+.ant-picker-header-view button:hover {
+    color: #16a34a;
+}
+
+.ant-picker-body {
+    padding: 0.75rem;
+    background-color: white;
+}
+
+.ant-picker-content {
+    background-color: white;
+}
+
+.ant-picker-content th {
+    color: rgb(107 114 128);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.ant-picker-cell {
+    color: rgb(17 24 39);
+    transition: all 0.2s;
+}
+
+.ant-picker-cell:hover:not(.ant-picker-cell-disabled):not(.ant-picker-cell-selected) .ant-picker-cell-inner {
+    background-color: rgb(240 253 244);
+    color: #16a34a;
+}
+
+.ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner {
+    background-color: #16a34a !important;
+    color: white !important;
+    font-weight: 600;
+}
+
+.ant-picker-cell-in-view.ant-picker-cell-range-start .ant-picker-cell-inner,
+.ant-picker-cell-in-view.ant-picker-cell-range-end .ant-picker-cell-inner {
+    background-color: #16a34a !important;
+    color: white !important;
+    font-weight: 600;
+}
+
+.ant-picker-cell-in-view.ant-picker-cell-in-range:not(.ant-picker-cell-range-start):not(.ant-picker-cell-range-end) .ant-picker-cell-inner {
+    background-color: rgb(220 252 231) !important;
+    color: #15803d !important;
+    font-weight: 400;
+}
+
+.ant-picker-cell-in-view.ant-picker-cell-in-range:not(.ant-picker-cell-range-start):not(.ant-picker-cell-range-end):hover .ant-picker-cell-inner {
+    background-color: rgb(187 247 208) !important;
+    color: #15803d !important;
+}
+
+.ant-picker-cell-disabled {
+    color: rgb(209 213 219) !important;
+    cursor: not-allowed;
+}
+
+.ant-picker-cell-disabled .ant-picker-cell-inner {
+    background-color: transparent !important;
+}
+
+.ant-picker-cell-today .ant-picker-cell-inner::before {
+    border: 2px solid #16a34a;
+    border-radius: 0.375rem;
+}
+
+.ant-picker-footer {
+    border-top: 1px solid rgb(229 231 235);
+    padding: 0.75rem;
+    background-color: white;
+}
+
+.ant-picker-ranges {
+    padding: 0.5rem;
+}
+
+.ant-picker-presets {
+    max-width: 180px;
+    border-right: 1px solid rgb(229 231 235);
+    padding: 0.5rem;
+    background-color: white;
+}
+
+.ant-picker-presets > ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ant-picker-presets > ul > li {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.875rem;
+    color: rgb(55 65 81);
+    margin-bottom: 0.25rem;
+}
+
+.ant-picker-presets > ul > li:hover {
+    background-color: rgb(240 253 244) !important;
+    color: #16a34a !important;
+    font-weight: 500;
+}
+
+.ant-picker-presets > ul > li.ant-picker-preset-active,
+.ant-picker-presets > ul > li:active {
+    background-color: #16a34a !important;
+    color: white !important;
+    font-weight: 600;
+}
+
+.ant-picker-clear {
+    background-color: white;
+    color: rgb(156 163 175);
+    transition: all 0.2s;
+}
+
+.ant-picker-clear:hover {
+    color: #dc2626;
+}
+
+.ant-picker-header button {
+    color: rgb(107 114 128);
+    transition: all 0.2s;
+}
+
+.ant-picker-header button:hover {
+    color: #16a34a;
+}
+
+.ant-picker-header button:disabled {
+    color: rgb(209 213 219);
+    cursor: not-allowed;
+}
+
+.ant-picker-range-separator {
+    color: rgb(107 114 128);
+}
+
+.ant-picker-suffix {
+    color: rgb(107 114 128);
+}
+
+/* ========================================
+   AntD DatePicker - DARK MODE COMPLETE
+   ======================================== */
+
+.dark .ant-picker {
+    background-color: rgb(31 41 55) !important;
+    border-color: rgb(75 85 99) !important;
+    color: white !important;
+}
+
+.dark .ant-picker:hover {
+    border-color: #22c55e !important;
+}
+
+.dark .ant-picker-focused {
+    border-color: #22c55e !important;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2) !important;
+}
+
+.dark .ant-picker-input > input {
+    color: white !important;
+    background-color: transparent !important;
+}
+
+.dark .ant-picker-input > input::placeholder {
+    color: rgb(156 163 175) !important;
+}
+
+.dark .ant-picker-clear {
+    background-color: rgb(31 41 55) !important;
+    color: rgb(156 163 175) !important;
+}
+
+.dark .ant-picker-clear:hover {
+    color: #ef4444 !important;
+}
+
+.dark .ant-picker-suffix {
+    color: rgb(156 163 175) !important;
+}
+
+.dark .ant-picker-dropdown {
+    background-color: rgb(31 41 55) !important;
+    border-color: rgb(75 85 99) !important;
+}
+
+.dark .ant-picker-panel-container {
+    background-color: rgb(31 41 55) !important;
+    border-color: rgb(75 85 99) !important;
+}
+
+.dark .ant-picker-panel {
+    background-color: rgb(31 41 55) !important;
+    border: none !important;
+}
+
+.dark .ant-picker-header {
+    border-bottom-color: rgb(75 85 99) !important;
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-header-view button {
+    color: rgb(229 231 235) !important;
+    background-color: transparent !important;
+}
+
+.dark .ant-picker-header-view button:hover {
+    color: #22c55e !important;
+    background-color: rgb(55 65 81) !important;
+}
+
+.dark .ant-picker-header button {
+    color: rgb(156 163 175) !important;
+    background-color: transparent !important;
+}
+
+.dark .ant-picker-header button:hover {
+    color: #22c55e !important;
+    background-color: rgb(55 65 81) !important;
+}
+
+.dark .ant-picker-header button:disabled {
+    color: rgb(75 85 99) !important;
+    cursor: not-allowed !important;
+}
+
+.dark .ant-picker-body {
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-content {
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-content th {
+    color: rgb(156 163 175) !important;
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-cell {
+    color: rgb(229 231 235) !important;
+}
+
+.dark .ant-picker-cell-inner {
+    color: rgb(229 231 235) !important;
+    background-color: transparent !important;
+}
+
+.dark .ant-picker-cell:hover:not(.ant-picker-cell-disabled):not(.ant-picker-cell-selected) .ant-picker-cell-inner {
+    background-color: rgb(55 65 81) !important;
+    color: #4ade80 !important;
+}
+
+.dark .ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner {
+    background-color: #16a34a !important;
+    color: white !important;
+    font-weight: 600;
+}
+
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-start .ant-picker-cell-inner,
+.dark .ant-picker-cell-in-view.ant-picker-cell-range-end .ant-picker-cell-inner {
+    background-color: #16a34a !important;
+    color: white !important;
+    font-weight: 600;
+}
+
+.dark .ant-picker-cell-in-view.ant-picker-cell-in-range:not(.ant-picker-cell-range-start):not(.ant-picker-cell-range-end) .ant-picker-cell-inner {
+    background-color: rgb(20 83 45) !important;
+    color: #4ade80 !important;
+    font-weight: 400;
+}
+
+.dark .ant-picker-cell-in-view.ant-picker-cell-in-range:not(.ant-picker-cell-range-start):not(.ant-picker-cell-range-end):hover .ant-picker-cell-inner {
+    background-color: rgb(22 101 52) !important;
+    color: #4ade80 !important;
+}
+
+.dark .ant-picker-cell-disabled {
+    color: rgb(75 85 99) !important;
+    background-color: transparent !important;
+}
+
+.dark .ant-picker-cell-disabled .ant-picker-cell-inner {
+    background-color: transparent !important;
+    color: rgb(75 85 99) !important;
+}
+
+.dark .ant-picker-cell-today .ant-picker-cell-inner::before {
+    border-color: #22c55e !important;
+}
+
+.dark .ant-picker-cell-today:not(.ant-picker-cell-selected) .ant-picker-cell-inner {
+    color: #4ade80 !important;
+}
+
+.dark .ant-picker-footer {
+    border-top-color: rgb(75 85 99) !important;
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-footer-extra {
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-presets {
+    border-right-color: rgb(75 85 99) !important;
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-presets > ul {
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-presets > ul > li {
+    color: rgb(229 231 235) !important;
+    background-color: transparent !important;
+}
+
+.dark .ant-picker-presets > ul > li:hover {
+    background-color: rgb(20 83 45) !important;
+    color: #4ade80 !important;
+}
+
+.dark .ant-picker-presets > ul > li.ant-picker-preset-active,
+.dark .ant-picker-presets > ul > li:active {
+    background-color: #16a34a !important;
+    color: white !important;
+    font-weight: 600;
+}
+
+.dark .ant-picker-range-separator {
+    color: rgb(156 163 175) !important;
+}
+
+.dark .ant-picker-range-separator .anticon {
+    color: rgb(156 163 175) !important;
+}
+
+/* Month/Year Panels - Dark Mode */
+.dark .ant-picker-month-panel,
+.dark .ant-picker-year-panel,
+.dark .ant-picker-decade-panel {
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-cell-in-view.ant-picker-cell-in-panel {
+    color: rgb(229 231 235) !important;
+}
+
+.dark .ant-picker-cell-in-view.ant-picker-cell-in-panel:hover .ant-picker-cell-inner {
+    background-color: rgb(55 65 81) !important;
+    color: #4ade80 !important;
+}
+
+.dark .ant-picker-cell-in-view.ant-picker-cell-selected.ant-picker-cell-in-panel .ant-picker-cell-inner {
+    background-color: #16a34a !important;
+    color: white !important;
+}
+
+/* Week Panel - Dark Mode */
+.dark .ant-picker-week-panel-row:hover td {
+    background-color: rgb(55 65 81) !important;
+}
+
+.dark .ant-picker-week-panel-row-selected td {
+    background-color: rgb(20 83 45) !important;
+}
+
+.dark .ant-picker-week-panel-row-selected .ant-picker-cell-week {
+    color: #4ade80 !important;
+}
+
+/* Time Panel - Dark Mode */
+.dark .ant-picker-time-panel {
+    border-left-color: rgb(75 85 99) !important;
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-time-panel-column {
+    color: rgb(229 231 235) !important;
+    background-color: rgb(31 41 55) !important;
+}
+
+.dark .ant-picker-time-panel-cell {
+    color: rgb(229 231 235) !important;
+}
+
+.dark .ant-picker-time-panel-cell:hover {
+    background-color: rgb(55 65 81) !important;
+}
+
+.dark .ant-picker-time-panel-cell-selected .ant-picker-time-panel-cell-inner {
+    background-color: #16a34a !important;
+    color: white !important;
 }

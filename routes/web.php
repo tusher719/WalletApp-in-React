@@ -15,64 +15,70 @@ use App\Http\Controllers\WalletsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+// ============================================
+// PUBLIC ROUTES
+// ============================================
 Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
 
+// ============================================
+// AUTHENTICATED ROUTES
+// ============================================
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Dashboard
     Route::get('dashboard', function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
 
-    // Dashboard Route
-    // Route::get('dashboard', [DashboardController::class, 'dashboardIndex'])->name('dashboard');
-
-
-    Route::resource('walletcat', CategoryController::class)->middleware('auth');
-    Route::resource('walletsubcat', SubCatController::class)->middleware('auth');
-    Route::resource('/wallettags', TagController::class)->middleware('auth');
-
+    // Wallet Categories, Subcategories, Tags
+    Route::resource('walletcat', CategoryController::class);
+    Route::resource('walletsubcat', SubCatController::class);
+    Route::resource('/wallettags', TagController::class);
 
     // Color Routes
-    Route::get('/colors/all', [ColorController::class, 'ColorIndex'])->name('colors.index');
-    Route::get('/colors/create', [ColorController::class, 'ColorCreate'])->name('colors.create');
-    Route::post('/colors/store', [ColorController::class, 'ColorStore'])->name('colors.store');
-    Route::get('/colors/{id}/edit', [ColorController::class, 'ColorEdit'])->name('colors.edit');
-    Route::get('/colors/{id}', [ColorController::class, 'ColorShow'])->name('colors.show');
-    Route::post('/colors/{id}/update', [ColorController::class, 'ColorUpdate'])->name('colors.update');
-    Route::delete('/colors/{id}', [ColorController::class, 'destroy'])->name('colors.destroy');
-
-
+    Route::prefix('colors')->name('colors.')->group(function () {
+        Route::get('/all', [ColorController::class, 'ColorIndex'])->name('index');
+        Route::get('/create', [ColorController::class, 'ColorCreate'])->name('create');
+        Route::post('/store', [ColorController::class, 'ColorStore'])->name('store');
+        Route::get('/{id}/edit', [ColorController::class, 'ColorEdit'])->name('edit');
+        Route::get('/{id}', [ColorController::class, 'ColorShow'])->name('show');
+        Route::post('/{id}/update', [ColorController::class, 'ColorUpdate'])->name('update');
+        Route::delete('/{id}', [ColorController::class, 'destroy'])->name('destroy');
+    });
 
     // Wallet Transactions
-    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
-    Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
-    Route::put('/transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
-    Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
+    Route::prefix('transactions')->name('transactions.')->group(function () {
+        Route::get('/', [TransactionController::class, 'index'])->name('index');
+        Route::post('/', [TransactionController::class, 'store'])->name('store');
+        Route::put('/{transaction}', [TransactionController::class, 'update'])->name('update');
+        Route::delete('/{transaction}', [TransactionController::class, 'destroy'])->name('destroy');
 
-    // Transaction History - CRITICAL: Use TransactionHistoryController
-    Route::post('/transactions/history', [TransactionHistoryController::class, 'store'])->name('transactions.history.store');
-    Route::put('/transactions/history/{history}', [TransactionHistoryController::class, 'update'])->name('transactions.history.update');
-    Route::delete('/transactions/history/{history}', [TransactionHistoryController::class, 'destroy'])->name('transactions.history.destroy');
+        // Transaction History
+        Route::prefix('history')->name('history.')->group(function () {
+            Route::post('/', [TransactionHistoryController::class, 'store'])->name('store');
+            Route::put('/{history}', [TransactionHistoryController::class, 'update'])->name('update');
+            Route::delete('/{history}', [TransactionHistoryController::class, 'destroy'])->name('destroy');
+        });
     });
 
-    // Account
-    Route::prefix('account')->group(function () {
-        Route::get('/index', [AccountController::class, 'Index'])->name('account.index');
-        Route::post('/store', [AccountController::class, 'Store'])->name('account.store');
-        Route::get('/activity/{slug}', [AccountController::class, 'Show'])->name('account.activity');
-        Route::put('/update/{slug}', [AccountController::class, 'Update'])->name('account.update'); // ✅ POST থেকে PUT
-        Route::delete('/destroy/{slug}', [AccountController::class, 'Destroy'])->name('account.destroy');
+    // Account Routes
+    Route::prefix('account')->name('account.')->group(function () {
+        Route::get('/index', [AccountController::class, 'Index'])->name('index');
+        Route::post('/store', [AccountController::class, 'Store'])->name('store');
+        Route::get('/activity/{slug}', [AccountController::class, 'Show'])->name('activity');
+        Route::put('/update/{slug}', [AccountController::class, 'Update'])->name('update');
+        Route::delete('/destroy/{slug}', [AccountController::class, 'Destroy'])->name('destroy');
     });
-
 
     // Records Routes
-    Route::prefix('wallets')->middleware('auth')->group(function () {
-        // ⚠️ IMPORTANT: Specific routes BEFORE dynamic routes
+    Route::prefix('wallets')->group(function () {
+        // Specific routes BEFORE dynamic routes
         Route::get('/records/export/{format}', [RecordsController::class, 'export'])->name('record.export');
         Route::post('/records/bulk-delete', [RecordsController::class, 'bulkDelete'])->name('record.bulk-delete');
 
-        // Main CRUD routes (এখন সব 'record' singular)
+        // Main CRUD routes
         Route::get('/records', [RecordsController::class, 'index'])->name('record.index');
         Route::post('/records', [RecordsController::class, 'store'])->name('record.store');
         Route::get('/records/{record}', [RecordsController::class, 'show'])->name('record.show');
@@ -80,30 +86,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/records/{record}', [RecordsController::class, 'destroy'])->name('record.destroy');
     });
 
+    // Task Lists
+    Route::prefix('tasklists')->name('tasklists.')->group(function () {
+        Route::get('/', [TaskListController::class, 'index'])->name('index');
+        Route::post('/', [TaskListController::class, 'store'])->name('store');
+        Route::put('/{tasklist}', [TaskListController::class, 'update'])->name('update');
+        Route::delete('/{tasklist}', [TaskListController::class, 'destroy'])->name('destroy');
+        Route::post('/{tasklist}/toggle-star', [TaskListController::class, 'toggleStar'])->name('toggle-star');
+    });
 
+    // Tasks
+    Route::prefix('tasks')->name('tasks.')->group(function () {
+        Route::get('/', [TaskController::class, 'index'])->name('index');
+        Route::post('/', [TaskController::class, 'store'])->name('store');
+        Route::put('/{task}', [TaskController::class, 'update'])->name('update');
+        Route::delete('/{task}', [TaskController::class, 'destroy'])->name('destroy');
+    });
 
-    // ============================================
-    // TASK LISTS
-    // ============================================
-    Route::get('/tasklists', [TaskListController::class, 'index'])->name('tasklists.index');
-    Route::post('/tasklists', [TaskListController::class, 'store'])->name('tasklists.store');
-    Route::put('/tasklists/{tasklist}', [TaskListController::class, 'update'])->name('tasklists.update');
-    Route::delete('/tasklists/{tasklist}', [TaskListController::class, 'destroy'])->name('tasklists.destroy');
-    Route::post('/tasklists/{tasklist}/toggle-star', [TaskListController::class, 'toggleStar'])->name('tasklists.toggle-star');
+    // Wallets
+    Route::get('/wallets', [WalletsController::class, 'Wallets'])->name('wallets');
 
-    // ============================================
-    // TASKS
-    // ============================================
-    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
-    Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
-    Route::put('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
-    Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
-
-
-
-// Route::resource('/wallettransactions', TransactionController::class)->middleware('auth');
-
-Route::get('/wallets', [WalletsController::class, 'Wallets'])->name('wallets');
+}); // ✅ CLOSING BRACKET FOR AUTH MIDDLEWARE
 
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
