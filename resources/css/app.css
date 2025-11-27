@@ -914,7 +914,7 @@ h1, h2, h3, h4, h5, h6 {
 .picker-tabs-container {
     display: flex;
     gap: 0.25rem;
-    padding: 1rem;
+    padding: 10px;
     background-color: rgb(249 250 251);
     border-bottom: 1px solid rgb(229 231 235);
 }
@@ -922,7 +922,7 @@ h1, h2, h3, h4, h5, h6 {
 .picker-tab-btn {
     flex: 1;
     padding: 0.5rem 1rem;
-    font-size: 0.875rem;
+    font-size: 12px;
     font-weight: 500;
     color: rgb(75 85 99);
     background-color: white;
@@ -1021,7 +1021,7 @@ h1, h2, h3, h4, h5, h6 {
    ======================================== */
 
 .picker-presets-sidebar {
-    width: 200px;
+    width: 150px;
     padding: 1rem;
     border-right: 1px solid rgb(229 231 235);
     background-color: rgb(249 250 251);
@@ -1044,8 +1044,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .picker-preset-btn {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 12px;
     color: rgb(55 65 81);
     background-color: white;
     border: 1px solid transparent;
@@ -1153,7 +1153,6 @@ h1, h2, h3, h4, h5, h6 {
 
 .dark .picker-input-nav-btn:disabled {
     opacity: 0.3;
-}
     background-color: rgb(17 24 39);
     border-right-color: rgb(75 85 99);
 }

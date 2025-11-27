@@ -3,11 +3,11 @@
 📝 FILE MEMORY & AI WORKFLOW
 ========================================
 File: DateRangePicker/index.tsx
-Version: v4.3.1
+Version: v4.3.2
 Last Updated: 2025-01-17
 
-✅ Fixed: Return statement outside function error
-✅ Added: Complete handleInputNavigation function
+✅ Fixed: Auto-switch to Months tab for "This Month" / "Previous Month"
+✅ Fixed: Auto-switch to Weeks tab for "This Week" / "Previous Week"
 ========================================
 */
 
@@ -20,8 +20,12 @@ import localeData from 'dayjs/plugin/localeData';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
-import { cn } from '@/lib/utils';
-import { Calendar as CalendarIcon, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+
+// Utility function for className merging
+function cn(...classes: (string | boolean | undefined)[]) {
+    return classes.filter(Boolean).join(' ');
+}
 
 // Extend dayjs with all plugins
 dayjs.extend(weekday);
@@ -184,6 +188,30 @@ export default function DateRangePicker({
         setDateRange(presetRange);
         setActivePreset(presetLabel);
 
+        // Auto-switch tabs based on preset type
+        if (presetLabel === 'This Week' || presetLabel === 'Previous Week') {
+            setMode('week');
+            try {
+                localStorage.setItem(MODE_STORAGE_KEY, 'week');
+            } catch (e) {
+                console.error('Failed to save mode:', e);
+            }
+        } else if (presetLabel === 'This Month' || presetLabel === 'Previous Month') {
+            setMode('month');
+            try {
+                localStorage.setItem(MODE_STORAGE_KEY, 'month');
+            } catch (e) {
+                console.error('Failed to save mode:', e);
+            }
+        } else if (presetLabel === 'This Year') {
+            setMode('year');
+            try {
+                localStorage.setItem(MODE_STORAGE_KEY, 'year');
+            } catch (e) {
+                console.error('Failed to save mode:', e);
+            }
+        }
+
         try {
             const storageData = {
                 from: presetRange[0].toISOString(),
@@ -301,26 +329,50 @@ export default function DateRangePicker({
                 newStart = dateRange[0].add(1, 'week');
                 newEnd = dateRange[1].add(1, 'week');
             }
+            checkForPreset = true;
         } else if (mode === 'month') {
-            // Navigate by month
+            // Navigate by month - CRITICAL: Always work from month start (1st day)
+            const currentStart = dateRange[0].startOf('month'); // Force to 1st of month
+            const currentMonth = currentStart.month();
+            const currentYear = currentStart.year();
+
+            console.log('Month nav:', direction, 'Current:', currentStart.format('YYYY-MM-DD'));
+
             if (direction === 'prev') {
-                newStart = dateRange[0].subtract(1, 'month').startOf('month');
-                newEnd = dateRange[0].subtract(1, 'month').endOf('month');
+                // Get previous month from 1st day
+                const targetDate = dayjs().year(currentYear).month(currentMonth - 1).date(1);
+                newStart = targetDate.startOf('month');
+                newEnd = targetDate.endOf('month');
             } else {
-                newStart = dateRange[0].add(1, 'month').startOf('month');
-                newEnd = dateRange[0].add(1, 'month').endOf('month');
+                // Get next month from 1st day
+                const targetDate = dayjs().year(currentYear).month(currentMonth + 1).date(1);
+                newStart = targetDate.startOf('month');
+                newEnd = targetDate.endOf('month');
             }
-            checkForPreset = true;
+
+            console.log('New range:', newStart.format('YYYY-MM-DD'), 'to', newEnd.format('YYYY-MM-DD'));
+            // Don't check for preset in month mode, always show month name
         } else if (mode === 'year') {
-            // Navigate by year
+            // Navigate by year - CRITICAL: Always work from year start (Jan 1st)
+            const currentStart = dateRange[0].startOf('year'); // Force to Jan 1st
+            const currentYear = currentStart.year();
+
+            console.log('Year nav:', direction, 'Current year:', currentYear);
+
             if (direction === 'prev') {
-                newStart = dateRange[0].subtract(1, 'year').startOf('year');
-                newEnd = dateRange[0].subtract(1, 'year').endOf('year');
+                // Get previous year from Jan 1st
+                const targetDate = dayjs().year(currentYear - 1).month(0).date(1);
+                newStart = targetDate.startOf('year');
+                newEnd = targetDate.endOf('year');
             } else {
-                newStart = dateRange[0].add(1, 'year').startOf('year');
-                newEnd = dateRange[0].add(1, 'year').endOf('year');
+                // Get next year from Jan 1st
+                const targetDate = dayjs().year(currentYear + 1).month(0).date(1);
+                newStart = targetDate.startOf('year');
+                newEnd = targetDate.endOf('year');
             }
-            checkForPreset = true;
+
+            console.log('New range:', newStart.format('YYYY-MM-DD'), 'to', newEnd.format('YYYY-MM-DD'));
+            // Don't check for preset in year mode, always show year
         } else {
             // Custom date range - navigate by range length
             const diff = dateRange[1].diff(dateRange[0], 'day');
@@ -342,8 +394,12 @@ export default function DateRangePicker({
         setDateRange([newStart, newEnd]);
         setCurrentViewDate(newStart);
 
-        // Check if new range matches a preset
-        const matchedPreset = checkForPreset ? checkIfMatchesPreset(newStart, newEnd) : null;
+        // Check if new range matches a preset (only for date/week modes)
+        let matchedPreset = null;
+        if (checkForPreset) {
+            matchedPreset = checkIfMatchesPreset(newStart, newEnd);
+        }
+
         if (matchedPreset) {
             setActivePreset(matchedPreset);
             try {
@@ -436,9 +492,9 @@ export default function DateRangePicker({
                         handleInputNavigation('prev');
                     }}
                     disabled={!dateRange}
-                    className="flex items-center justify-center w-9 h-9 rounded-md border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="flex items-center justify-center w-9 h-9 rounded-md border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700"
                 >
-                    <ChevronLeft className="w-4 h-4 text-gray-600" />
+                    <ChevronLeft className="w-4 h-4 text-gray-600 dark:text-gray-300" />
                 </button>
 
                 {/* Main Input */}
@@ -454,8 +510,9 @@ export default function DateRangePicker({
                         isOpen && 'picker-input-open',
                         className
                     )}
+                    style={{ minWidth: '320px', maxWidth: '320px' }}
                 >
-                    <CalendarIcon className="picker-icon-left" />
+                    <Calendar className="picker-icon-left" />
                     <span className="picker-display-text">
                         {getDisplayText()}
                     </span>
@@ -474,16 +531,16 @@ export default function DateRangePicker({
                         handleInputNavigation('next');
                     }}
                     disabled={!dateRange || isNextDisabled()}
-                    className="flex items-center justify-center w-9 h-9 rounded-md border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="flex items-center justify-center w-9 h-9 rounded-md border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700"
                 >
-                    <ChevronRight className="w-4 h-4 text-gray-600" />
+                    <ChevronRight className="w-4 h-4 text-gray-600 dark:text-gray-300" />
                 </button>
             </div>
 
             {/* Selected Range Display - Outside Dropdown */}
             {dateRange && dateRange[0] && dateRange[1] && !isOpen && (
-                <div className="mt-2 text-sm text-gray-600">
-                    Selected: <span className="font-medium text-gray-900">
+                <div className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                    Selected: <span className="font-medium text-gray-900 dark:text-gray-100">
                         {mode === 'month' || mode === 'year'
                             ? `${dateRange[0].format('MMM D, YYYY')} - ${dateRange[1].format('MMM D, YYYY')}`
                             : dateRange[0].isSame(dateRange[1], 'day')
@@ -506,6 +563,7 @@ export default function DateRangePicker({
                 <div
                     className="picker-dropdown-wrapper"
                     onClick={(e) => e.stopPropagation()}
+                    style={{ minWidth: '350px', maxWidth: '580px' }}
                 >
                     {/* Tabs Inside Dropdown */}
                     <div className="picker-tabs-container">
@@ -564,20 +622,25 @@ export default function DateRangePicker({
                             <div className="picker-presets-sidebar">
                                 <div className="picker-presets-title">Quick ranges</div>
                                 <div className="picker-presets-list">
-                                    {Object.keys(getPresetRanges()).map((presetLabel) => (
-                                        <button
-                                            key={presetLabel}
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                                handlePresetClick(presetLabel);
-                                            }}
-                                            className="picker-preset-btn"
-                                        >
-                                            {presetLabel}
-                                        </button>
-                                    ))}
+                                    {Object.keys(getPresetRanges()).map((presetLabel) => {
+                                        return (
+                                            <button
+                                                key={presetLabel}
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    e.stopPropagation();
+                                                    handlePresetClick(presetLabel);
+                                                }}
+                                                className={cn(
+                                                    'picker-preset-btn',
+                                                    activePreset === presetLabel && mode === 'date' && 'picker-preset-active'
+                                                )}
+                                            >
+                                                {presetLabel}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         )}
