@@ -31,71 +31,151 @@ class RecordsController extends Controller
         ])
         ->where('user_id', auth()->id());
 
-        // ✅ ADVANCED SEARCH: Note, Reference, Amount, Category, Subcategory, Account
+        // 🔍 ADVANCED SEARCH: Note, Reference, Amount, Category, Subcategory, Account
         if ($request->filled('search')) {
             $search = $request->search;
 
             $query->where(function($q) use ($search) {
-                // Search in record fields
                 $q->where('note', 'like', "%{$search}%")
                   ->orWhere('reference_number', 'like', "%{$search}%")
                   ->orWhere('amount', 'like', "%{$search}%")
-
-                  // ⭐ Search in Category name
                   ->orWhereHas('category', function($subQ) use ($search) {
                       $subQ->where('name', 'like', "%{$search}%");
                   })
-
-                  // ⭐ Search in Subcategory name
                   ->orWhereHas('subcategory', function($subQ) use ($search) {
                       $subQ->where('name', 'like', "%{$search}%");
                   })
-
-                  // ⭐ Search in Account name (from account)
                   ->orWhereHas('account', function($subQ) use ($search) {
                       $subQ->where('name', 'like', "%{$search}%");
                   })
-
-                  // ⭐ Search in To Account name (for transfers)
                   ->orWhereHas('toAccount', function($subQ) use ($search) {
                       $subQ->where('name', 'like', "%{$search}%");
                   });
             });
         }
 
-        // Filter by type
-        if ($request->has('type') && $request->type !== 'all') {
-            $query->where('type', $request->type);
+        // 💰 Transaction Type Filter (Multiple)
+        if ($request->filled('type')) {
+            $types = is_array($request->type)
+                ? $request->type
+                : explode(',', $request->type);
+            if (!empty($types)) {
+                $query->whereIn('type', $types);
+            }
         }
 
-        // Filter by account
-        if ($request->has('account_id')) {
-            $query->where('account_id', $request->account_id);
+        // 📊 Status Filter (Multiple)
+        if ($request->filled('status')) {
+            $statuses = is_array($request->status)
+                ? $request->status
+                : explode(',', $request->status);
+            if (!empty($statuses)) {
+                $query->whereIn('status', $statuses);
+            }
         }
 
-        // Filter by category
-        if ($request->has('category_id')) {
-            $query->where('category_id', $request->category_id);
+        // 🏦 Account Filter (Multiple)
+        if ($request->filled('account_id')) {
+            $accountIds = is_array($request->account_id)
+                ? array_map('intval', array_filter($request->account_id))
+                : array_map('intval', array_filter(explode(',', $request->account_id)));
+            if (!empty($accountIds)) {
+                $query->where(function ($q) use ($accountIds) {
+                    $q->whereIn('account_id', $accountIds)
+                      ->orWhereIn('to_account_id', $accountIds);
+                });
+            }
         }
 
-        // Filter by date range
-        if ($request->has('start_date') && $request->has('end_date')) {
+        // 📁 Category Filter (Multiple)
+        if ($request->filled('category_id')) {
+            $categoryIds = is_array($request->category_id)
+                ? array_map('intval', array_filter($request->category_id))
+                : array_map('intval', array_filter(explode(',', $request->category_id)));
+            if (!empty($categoryIds)) {
+                $query->whereIn('category_id', $categoryIds);
+            }
+        }
+
+        // 📂 Subcategory Filter (Multiple)
+        if ($request->filled('subcategory_id')) {
+            $subcategoryIds = is_array($request->subcategory_id)
+                ? array_map('intval', array_filter($request->subcategory_id))
+                : array_map('intval', array_filter(explode(',', $request->subcategory_id)));
+            if (!empty($subcategoryIds)) {
+                $query->whereIn('subcategory_id', $subcategoryIds);
+            }
+        }
+
+        // 🏷️ Tags Filter (Multiple)
+        if ($request->filled('tag_ids')) {
+            $tagIds = is_array($request->tag_ids)
+                ? array_map('intval', array_filter($request->tag_ids))
+                : array_map('intval', array_filter(explode(',', $request->tag_ids)));
+            if (!empty($tagIds)) {
+                $query->whereHas('tags', function ($q) use ($tagIds) {
+                    $q->whereIn('tags.id', $tagIds);
+                });
+            }
+        }
+
+        // 💳 Payment Method Filter (Multiple)
+        if ($request->filled('payment_method')) {
+            $paymentMethods = is_array($request->payment_method)
+                ? $request->payment_method
+                : explode(',', $request->payment_method);
+            if (!empty($paymentMethods)) {
+                $query->whereIn('payment_method', $paymentMethods);
+            }
+        }
+
+        // 💵 Amount Range Filter
+        if ($request->filled('amount_min')) {
+            $query->where('amount', '>=', $request->amount_min);
+        }
+        if ($request->filled('amount_max')) {
+            $query->where('amount', '<=', $request->amount_max);
+        }
+
+        // 📅 Date Range Filter
+        if ($request->filled('start_date') && $request->filled('end_date')) {
             $query->whereBetween('transaction_date', [
                 $request->start_date,
                 $request->end_date
             ]);
         }
 
-        // Filter by status
-        if ($request->has('status')) {
-            $query->where('status', $request->status);
+        // 🔄 Sorting
+        $sortBy = $request->get('sort_by', 'time_newest');
+
+        switch ($sortBy) {
+            case 'time_oldest':
+                $query->orderBy('transaction_date', 'asc')
+                      ->orderBy('created_at', 'asc');
+                break;
+            case 'amount_lowest':
+                $query->orderBy('amount', 'asc');
+                break;
+            case 'amount_highest':
+                $query->orderBy('amount', 'desc');
+                break;
+            case 'absolute_lowest':
+                $query->orderByRaw('ABS(amount) asc');
+                break;
+            case 'absolute_highest':
+                $query->orderByRaw('ABS(amount) desc');
+                break;
+            case 'time_newest':
+            default:
+                $query->orderBy('transaction_date', 'desc')
+                      ->orderBy('created_at', 'desc');
+                break;
         }
 
-        $records = $query->orderBy('transaction_date', 'desc')
-            ->orderBy('created_at', 'desc')
-            ->paginate(50);
+        // Paginate
+        $records = $query->paginate(50)->withQueryString();
 
-        // Get options for filters and modals
+        // Get filter options
         $accounts = Account::where('user_id', auth()->id())
             ->where('status', 'active')
             ->select('id', 'name', 'icon', 'color', 'account_type', 'amount')
@@ -113,12 +193,40 @@ class RecordsController extends Controller
             ->orderBy('name')
             ->get();
 
+        // Helper function to convert string to array
+        $toArray = function($value) {
+            if (empty($value)) return [];
+            if (is_array($value)) {
+                return array_values(array_filter($value, function($v) {
+                    return $v !== '' && $v !== null;
+                }));
+            }
+            $exploded = array_filter(explode(',', $value), function($v) {
+                return trim($v) !== '';
+            });
+            return array_values(array_map('trim', $exploded));
+        };
+
         return Inertia::render('wallets/Records/Index', [
             'records' => $records,
             'accounts' => $accounts,
             'categories' => $categories,
             'tags' => $tags,
-            'filters' => $request->only(['type', 'account_id', 'category_id', 'start_date', 'end_date', 'status', 'search'])
+            'filters' => [
+                'search' => $request->search,
+                'type' => $toArray($request->type),
+                'status' => $toArray($request->status),
+                'account_id' => $toArray($request->account_id),
+                'category_id' => $toArray($request->category_id),
+                'subcategory_id' => $toArray($request->subcategory_id),
+                'tag_ids' => $toArray($request->tag_ids),
+                'payment_method' => $toArray($request->payment_method),
+                'amount_min' => $request->amount_min,
+                'amount_max' => $request->amount_max,
+                'sort_by' => $sortBy,
+                'start_date' => $request->start_date,
+                'end_date' => $request->end_date,
+            ],
         ]);
     }
 

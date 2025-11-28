@@ -1,6 +1,6 @@
 // resources/js/pages/wallets/Records/Components/Stats/StatsCards.tsx
-// VERSION: 2.1 - FIXED: NaN calculation issue
-// LAST UPDATED: 2025-01-16
+// VERSION: 2.2 - Progress bar at bottom
+// LAST UPDATED: 2025-01-17
 
 import React, { useMemo } from 'react';
 import { TrendingUp, TrendingDown, ArrowRightLeft, Wallet, Sparkles } from 'lucide-react';
@@ -100,7 +100,7 @@ export default function StatsCards({ records }: Props) {
                 return (
                     <div
                         key={card.label}
-                        className={`group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-gray-700 dark:bg-gray-800 ${card.shadowColor}`}
+                        className={`group relative overflow-hidden rounded-sm border border-gray-200 bg-white px-5 py-3 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-gray-700 dark:bg-gray-800 ${card.shadowColor}`}
                         style={{ animationDelay: `${index * 100}ms` }}
                     >
                         {/* Animated Background */}
@@ -110,14 +110,9 @@ export default function StatsCards({ records }: Props) {
                         <div className="absolute inset-0 -translate-x-full animate-[shimmer_3s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
 
                         {/* Content */}
-                        <div className="relative">
-                            <div className="mb-4 flex items-center justify-between">
-                                <div className={`rounded-xl ${card.iconBg} p-3 shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
-                                    <IconComponent className="h-6 w-6 text-white" />
-                                </div>
-                                {index === 3 && stats.net >= 0 && (
-                                    <Sparkles className="h-5 w-5 animate-pulse text-violet-500" />
-                                )}
+                        <div className="relative flex items-center justify-between">
+                            <div className={`rounded-xl ${card.iconBg} p-1.5 shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
+                                <IconComponent className="h-6 w-6 text-white" />
                             </div>
 
                             <div className="space-y-1">
@@ -125,7 +120,7 @@ export default function StatsCards({ records }: Props) {
                                     {card.label}
                                 </p>
                                 <div className="flex items-baseline gap-1">
-                                    <p className={`text-2xl font-bold ${card.textColor} transition-all duration-300 group-hover:scale-105`}>
+                                    <p className={`text-2xl font-medium ${card.textColor} transition-all duration-300 group-hover:scale-105`}>
                                         {card.value < 0 && '-'}৳
                                         {Math.abs(card.value).toLocaleString('en-BD', {
                                             minimumFractionDigits: 2,
@@ -134,24 +129,33 @@ export default function StatsCards({ records }: Props) {
                                     </p>
                                 </div>
                             </div>
-
-                            {/* Progress Bar for Net Balance */}
-                            {index === 3 && stats.income > 0 && (
-                                <div className="mt-3">
-                                    <div className="h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-                                        <div
-                                            className={`h-full rounded-full bg-gradient-to-r ${card.gradient} transition-all duration-500`}
-                                            style={{
-                                                width: `${Math.min((Math.abs(stats.net) / stats.income) * 100, 100)}%`
-                                            }}
-                                        ></div>
-                                    </div>
-                                </div>
-                            )}
                         </div>
 
+                        {/* Progress Bar for Net Balance - At Bottom */}
+                        {index === 3 && (
+                            <div className="relative mt-1">
+                                <div className="h-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                                    <div
+                                        className={`h-full rounded-full bg-gradient-to-r ${card.gradient} transition-all duration-500`}
+                                        style={{
+                                            width: stats.income > 0
+                                                ? `${Math.min((Math.abs(stats.net) / stats.income) * 100, 100)}%`
+                                                : '0%'
+                                        }}
+                                    ></div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Sparkles Icon - Top Right Corner */}
+                        {index === 3 && stats.net >= 0 && (
+                            <div className="absolute right-3 top-3">
+                                <Sparkles className="h-5 w-5 animate-pulse text-violet-500" />
+                            </div>
+                        )}
+
                         {/* Decorative Circle */}
-                        <div className={`absolute -right-4 -top-4 h-20 w-20 rounded-full ${card.bg} opacity-50 blur-2xl transition-all duration-300 group-hover:scale-150`}></div>
+                        <div className={`absolute -right-4 -top-6 h-20 w-20 rounded-sm ${card.bg} opacity-50 blur-2xl transition-all duration-300 group-hover:scale-150`}></div>
                     </div>
                 );
             })}

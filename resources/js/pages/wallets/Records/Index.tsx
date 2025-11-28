@@ -88,14 +88,26 @@ export default function Index({ records, accounts = [], categories = [], tags = 
     const [showStatusDetails, setShowStatusDetails] = useState(false);
 
     // Filter States
-    const [localFilters, setLocalFilters] = useState({
-        search: filters.search || '',
-        type: filters.type || '',
-        account_id: filters.account_id || '',
-        status: filters.status || '',
-        category_id: filters.category_id || '',
-        start_date: filters.start_date || '',
-        end_date: filters.end_date || '',
+    const [localFilters, setLocalFilters] = useState(() => {
+        // Try to load from localStorage first
+        const saved = localStorage.getItem('records_filters');
+        const savedFilters = saved ? JSON.parse(saved) : {};
+
+        return {
+            search: filters.search || '',
+            type: Array.isArray(filters.type) ? filters.type : (filters.type ? [filters.type] : savedFilters.type || []),
+            account_id: Array.isArray(filters.account_id) ? filters.account_id : (filters.account_id ? [filters.account_id] : savedFilters.account_id || []),
+            status: Array.isArray(filters.status) ? filters.status : (filters.status ? [filters.status] : savedFilters.status || []),
+            category_id: Array.isArray(filters.category_id) ? filters.category_id : (filters.category_id ? [filters.category_id] : savedFilters.category_id || []),
+            subcategory_id: Array.isArray(filters.subcategory_id) ? filters.subcategory_id : (filters.subcategory_id ? [filters.subcategory_id] : savedFilters.subcategory_id || []),
+            tag_ids: Array.isArray(filters.tag_ids) ? filters.tag_ids : (filters.tag_ids ? [filters.tag_ids] : savedFilters.tag_ids || []),
+            payment_method: Array.isArray(filters.payment_method) ? filters.payment_method : (filters.payment_method ? [filters.payment_method] : savedFilters.payment_method || []),
+            amount_min: filters.amount_min || savedFilters.amount_min || '',
+            amount_max: filters.amount_max || savedFilters.amount_max || '',
+            sort_by: filters.sort_by || savedFilters.sort_by || 'time_newest',
+            start_date: filters.start_date || '',
+            end_date: filters.end_date || '',
+        };
     });
 
     const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -160,9 +172,11 @@ export default function Index({ records, accounts = [], categories = [], tags = 
     const handleFilterChange = (key: string, value: any) => {
         const newFilters = {
             ...localFilters,
-            [key]: value === 'all' ? '' : value
+            [key]: value
         };
         setLocalFilters(newFilters);
+
+        // Apply filters immediately (real-time update)
         applyFilters(newFilters);
     };
 
@@ -186,17 +200,24 @@ export default function Index({ records, accounts = [], categories = [], tags = 
     const clearFilters = () => {
         const emptyFilters = {
             search: '',
-            type: '',
-            account_id: '',
-            status: '',
-            category_id: '',
+            type: [],
+            account_id: [],
+            status: [],
+            category_id: [],
+            subcategory_id: [],
+            tag_ids: [],
+            payment_method: [],
+            amount_min: '',
+            amount_max: '',
+            sort_by: 'time_newest',
             start_date: '',
             end_date: '',
         };
         setLocalFilters(emptyFilters);
 
-        // ✅ Also clear localStorage
+        // Clear localStorage
         localStorage.removeItem('records_date_range');
+        localStorage.removeItem('records_filters');
 
         setIsLoading(true);
 
@@ -211,11 +232,27 @@ export default function Index({ records, accounts = [], categories = [], tags = 
     const applyFilters = (filters: any) => {
         setIsLoading(true);
 
+        // Clean empty values
         const cleanFilters = Object.fromEntries(
-            Object.entries(filters).filter(([_, v]) => v !== '' && v !== null && v !== undefined)
+            Object.entries(filters).filter(([key, value]) => {
+                if (value === '' || value === null || value === undefined) return false;
+                if (Array.isArray(value) && value.length === 0) return false;
+                return true;
+            })
         );
 
-        router.get(route('record.index'), cleanFilters, {
+        // Convert arrays to comma-separated strings for URL
+        const urlFilters: any = {};
+        Object.entries(cleanFilters).forEach(([key, value]) => {
+            if (Array.isArray(value)) {
+                // Convert to string array then join
+                urlFilters[key] = value.map(String).join(',');
+            } else {
+                urlFilters[key] = value;
+            }
+        });
+
+        router.get(route('record.index'), urlFilters, {
             preserveState: true,
             preserveScroll: true,
             only: ['records'],
@@ -279,7 +316,7 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                     <div className="animation-delay-4000 absolute bottom-0 left-1/2 h-96 w-96 animate-blob rounded-full bg-blue-400 mix-blend-multiply blur-3xl filter dark:bg-blue-600" />
                 </div>
 
-                <div className="relative space-y-4 p-4 md:p-6">
+                <div className="relative p-4 md:p-6">
                     {/* ✅ Page Header with DateRangePicker */}
                     <PageHeader
                         title="Transactions"
@@ -292,35 +329,61 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                         onDateRangeChange={handleDateRangeChange}
                     />
 
-                    {/* ✅ Stats Cards Component */}
-                    <StatsCards records={records?.data || []} />
+                    {/* ✅ GRID LAYOUT: Left Sidebar + Main Content */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-6">
+                        {/* LEFT SIDEBAR - Always Open, Fixed Filters */}
+                        <aside className="lg:col-span-3">
+                            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 sticky top-4 overflow-hidden">
+                                {/* Sidebar Header */}
+                                <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-gray-900 dark:to-gray-900">
+                                    <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                                        <svg className="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                        </svg>
+                                        Search & Filters
+                                    </h3>
+                                </div>
 
-                    {/* ✅ Status Breakdown Component */}
-                    <StatusBreakdown
-                        stats={stats}
-                        isExpanded={showStatusDetails}
-                        onToggle={() => setShowStatusDetails(!showStatusDetails)}
-                    />
+                                {/* Sidebar Content - Scrollable */}
+                                <div className="relative h-[calc(100vh-180px)]">
+                                    {/* ✅ Search & Filters Component */}
+                                    <SearchAndFilters
+                                        filters={localFilters}
+                                        accounts={accounts}
+                                        categories={categories}
+                                        tags={tags}
+                                        records={records?.data || []}
+                                        onFilterChange={handleFilterChange}
+                                        onSearchChange={handleSearchChange}
+                                        onClearSearch={handleClearSearch}
+                                        onClearFilters={clearFilters}
+                                    />
+                                </div>
+                            </div>
+                        </aside>
 
-                    {/* ✅ Search & Filters Component */}
-                    <SearchAndFilters
-                        filters={localFilters}
-                        accounts={accounts}
-                        categories={categories}
-                        onFilterChange={handleFilterChange}
-                        onSearchChange={handleSearchChange}
-                        onClearSearch={handleClearSearch}
-                        onClearFilters={clearFilters}
-                    />
+                        {/* RIGHT CONTENT AREA */}
+                        <main className="lg:col-span-9 space-y-4">
+                            {/* ✅ Stats Cards Component */}
+                            <StatsCards records={records?.data || []} />
 
-                    {/* ✅ Records List Component */}
-                    <RecordsList
-                        records={records}
-                        isLoading={isLoading}
-                        onEdit={handleEdit}
-                        onShow={handleShow}
-                        onDelete={handleDelete}
-                    />
+                            {/* ✅ Status Breakdown Component */}
+                            <StatusBreakdown
+                                stats={stats}
+                                isExpanded={showStatusDetails}
+                                onToggle={() => setShowStatusDetails(!showStatusDetails)}
+                            />
+
+                            {/* ✅ Records List Component */}
+                            <RecordsList
+                                records={records}
+                                isLoading={isLoading}
+                                onEdit={handleEdit}
+                                onShow={handleShow}
+                                onDelete={handleDelete}
+                            />
+                        </main>
+                    </div>
                 </div>
             </div>
 

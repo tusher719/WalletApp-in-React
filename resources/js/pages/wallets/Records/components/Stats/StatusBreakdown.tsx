@@ -46,6 +46,8 @@ export default function StatusBreakdown({ stats, isExpanded, onToggle }: StatusB
             {/* Expanded Breakdown */}
             {isExpanded && (
                 <Card className="space-y-3 p-4">
+                    <div className='grid grid-cols-3 gap-2 '>
+
                     {/* Pending Stats */}
                     {(stats.pending.income > 0 || stats.pending.expense > 0) && (
                         <div>
@@ -111,7 +113,7 @@ export default function StatusBreakdown({ stats, isExpanded, onToggle }: StatusB
                     )}
 
                     {/* Total Summary */}
-                    <div className="border-t pt-3">
+                    <div>
                         <div className="mb-2 flex items-center gap-2">
                             <div className="h-2 w-2 rounded-full bg-purple-500"></div>
                             <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-300">
@@ -141,6 +143,7 @@ export default function StatusBreakdown({ stats, isExpanded, onToggle }: StatusB
                                 isBold
                             />
                         </div>
+                    </div>
                     </div>
                 </Card>
             )}
