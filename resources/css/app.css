@@ -885,8 +885,8 @@ h1, h2, h3, h4, h5, h6 {
     top: calc(100% + 0.5rem);
     left: 0;
     right: auto;
-    min-width: 650px;
-    max-width: 800px;
+    width: 100%;
+    max-width: 420px;
     z-index: 9999;
     background-color: white;
     border: 1px solid rgb(229 231 235);
@@ -951,7 +951,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .picker-content-area {
     display: flex;
-    min-height: 350px;
+    flex-direction: column;
+    min-height: auto;
     position: relative;
     width: 100%;
 }
@@ -963,7 +964,7 @@ h1, h2, h3, h4, h5, h6 {
 .picker-nav-container {
     position: absolute;
     top: 1rem;
-    left: 200px;
+    left: 0.5rem;
     right: 0.5rem;
     display: flex;
     justify-content: space-between;
@@ -1021,11 +1022,7 @@ h1, h2, h3, h4, h5, h6 {
    ======================================== */
 
 .picker-presets-sidebar {
-    width: 150px;
-    padding: 1rem;
-    border-right: 1px solid rgb(229 231 235);
-    background-color: rgb(249 250 251);
-    flex-shrink: 0;
+    display: none !important;
 }
 
 .picker-presets-title {
@@ -1077,7 +1074,7 @@ h1, h2, h3, h4, h5, h6 {
     flex: 1;
     padding: 0.5rem;
     position: relative;
-    min-width: 400px;
+    width: 100%;
 }
 
 .picker-range-input-hidden {
@@ -1243,46 +1240,201 @@ h1, h2, h3, h4, h5, h6 {
    RESPONSIVE
    ======================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 480px) {
+    .custom-date-range-picker-wrapper {
+        width: 100%;
+    }
+
     .picker-dropdown-wrapper {
-        left: -1rem;
-        right: -1rem;
-        min-width: auto;
-        max-width: none;
+        left: 0;
+        right: 0;
+        max-width: 100%;
+        width: calc(100vw - 2rem);
     }
 
     .picker-tabs-container {
         flex-wrap: wrap;
+        gap: 4px;
+        padding: 8px;
     }
 
     .picker-tab-btn {
-        flex: 1 1 calc(50% - 0.125rem);
+        flex: 1 1 calc(50% - 2px);
         min-width: 0;
+        padding: 0.4rem 0.5rem;
+        font-size: 11px;
     }
 
-    .picker-content-area {
-        flex-direction: column;
+    .picker-quick-ranges-tags {
+        padding: 8px;
+        gap: 4px;
     }
 
-    .picker-presets-sidebar {
-        width: 100%;
-        border-right: none;
-        border-bottom: 1px solid rgb(229 231 235);
+    .picker-quick-tag {
+        padding: 4px 8px;
+        font-size: 11px;
     }
 
-    .picker-presets-list {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 0.5rem;
+    .picker-nav-container {
+        padding: 0 0.25rem;
     }
 
-    .picker-calendar-area {
-        min-width: auto;
+    .picker-nav-btn {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .picker-input-custom {
+        font-size: 0.8rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .flex.items-center.gap-2 button {
+        width: 2rem;
+        height: 2rem;
+    }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+    .picker-dropdown-wrapper {
+        max-width: 380px;
+    }
+
+    .picker-tabs-container {
+        gap: 4px;
+        padding: 8px;
+    }
+
+    .picker-tab-btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 11px;
+    }
+
+    .picker-quick-ranges-tags {
+        padding: 10px;
+        gap: 5px;
+    }
+
+    .picker-quick-tag {
+        padding: 5px 10px;
+        font-size: 11px;
     }
 }
 
 @media (min-width: 769px) {
     .picker-dropdown-wrapper {
-        width: max-content;
+        max-width: 420px;
     }
+}
+
+/* Add these new styles at the end of your existing CSS file */
+
+/* ========================================
+   QUICK RANGES TAGS (Below Calendar)
+   ======================================== */
+
+.picker-quick-ranges-tags {
+    padding: 12px;
+    background-color: rgb(249 250 251);
+    border-top: 1px solid rgb(229 231 235);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.picker-quick-tag {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgb(75 85 99);
+    background-color: white;
+    border: 1px solid rgb(229 231 235);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.picker-quick-tag:hover {
+    color: #16a34a;
+    background-color: rgb(240 253 244);
+    border-color: #16a34a;
+}
+
+.picker-quick-tag.picker-quick-tag-active {
+    color: white;
+    background-color: #16a34a;
+    border-color: #16a34a;
+    font-weight: 600;
+}
+
+/* Dark mode for quick tags */
+.dark .picker-quick-ranges-tags {
+    background-color: rgb(17 24 39);
+    border-top-color: rgb(75 85 99);
+}
+
+.dark .picker-quick-tag {
+    background-color: rgb(31 41 55);
+    border-color: rgb(75 85 99);
+    color: rgb(209 213 219);
+}
+
+.dark .picker-quick-tag:hover {
+    color: #4ade80;
+    background-color: rgb(20 83 45);
+    border-color: #22c55e;
+}
+
+.dark .picker-quick-tag.picker-quick-tag-active {
+    color: white;
+    background-color: #16a34a;
+    border-color: #16a34a;
+    font-weight: 600;
+}
+
+/* ========================================
+   UPDATE EXISTING STYLES
+   ======================================== */
+
+/* Update content area to be vertical */
+.picker-content-area {
+    display: flex;
+    flex-direction: column;
+    min-height: auto;
+    position: relative;
+    width: 100%;
+}
+
+/* Update calendar area width */
+.picker-calendar-area {
+    flex: 1;
+    padding: 0.5rem;
+    position: relative;
+    min-width: auto;
+    width: 100%;
+}
+
+/* Hide old presets sidebar */
+.picker-presets-sidebar {
+    display: none !important;
+}
+
+/* Adjust nav container for full width */
+.picker-nav-container {
+    position: absolute;
+    top: 1rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 0.5rem;
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* Dark mode for presets sidebar (in case it's still visible) */
+.dark .picker-presets-sidebar {
+    background-color: rgb(17 24 39);
+    border-right-color: rgb(75 85 99);
 }

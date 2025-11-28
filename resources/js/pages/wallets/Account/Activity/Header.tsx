@@ -168,17 +168,18 @@ export default function Header({ account, dateRange }: HeaderProps) {
         if (!currentDateRange?.preset) return "All Time";
 
         const labels: Record<string, string> = {
-            today: "Today",
-            yesterday: "Yesterday",
-            week: "This Week",
-            month: "This Month",
-            prevmonth: "Previous Month",
-            year: "This Year",
-            "7days": "Last 7 Days",
-            "30days": "Last 30 Days",
-            "90days": "Last 90 Days",
-            "12months": "Last 12 Months",
-            all: "All Time",
+            "Today": "Today",
+            "Yesterday": "Yesterday",
+            "This Week": "This Week",
+            "Previous Week": "Previous Week",
+            "This Month": "This Month",
+            "Previous Month": "Previous Month",
+            "This Year": "This Year",
+            "Last 7 Days": "Last 7 Days",
+            "Last 30 Days": "Last 30 Days",
+            "Last 90 Days": "Last 90 Days",
+            "Last 12 Months": "Last 12 Months",
+            "All Time": "All Time",
         };
 
         return labels[currentDateRange.preset] || "Custom Range";
@@ -188,11 +189,38 @@ export default function Header({ account, dateRange }: HeaderProps) {
     const formatDateRange = () => {
         if (!dateRange?.start_date || !dateRange?.end_date) return "Last 6 months";
 
-        const start = new Date(dateRange.start_date).toLocaleDateString("en-US", {
+        const startDate = new Date(dateRange.start_date);
+        const endDate = new Date(dateRange.end_date);
+
+        // Check if same day
+        if (startDate.toDateString() === endDate.toDateString()) {
+            return startDate.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+            });
+        }
+
+        // Check if same month and year
+        if (
+            startDate.getMonth() === endDate.getMonth() &&
+            startDate.getFullYear() === endDate.getFullYear()
+        ) {
+            const start = startDate.getDate();
+            const end = endDate.getDate();
+            const month = startDate.toLocaleDateString("en-US", { month: "short" });
+            const year = startDate.getFullYear();
+
+            return `${month} ${start} - ${end}, ${year}`;
+        }
+
+        // Different months
+        const start = startDate.toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
+            year: "numeric",
         });
-        const end = new Date(dateRange.end_date).toLocaleDateString("en-US", {
+        const end = endDate.toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
             year: "numeric",

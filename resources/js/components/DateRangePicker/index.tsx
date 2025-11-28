@@ -437,7 +437,7 @@ export default function DateRangePicker({
     };
 
     const getDisplayText = () => {
-        if (activePreset) {
+        if (activePreset && mode === 'date') {
             return activePreset;
         }
 
@@ -454,8 +454,14 @@ export default function DateRangePicker({
                 // Single day: "Nov 23, 2025"
                 return dateRange[0].format('MMM D, YYYY');
             } else {
-                // Range: "Nov 23, 2025 - Nov 29, 2025"
-                return `${dateRange[0].format('MMM D, YYYY')} - ${dateRange[1].format('MMM D, YYYY')}`;
+                // Check if same month
+                if (dateRange[0].isSame(dateRange[1], 'month')) {
+                    // Same month: "Nov 23 - 29, 2025"
+                    return `${dateRange[0].format('MMM D')} - ${dateRange[1].format('D, YYYY')}`;
+                } else {
+                    // Different months: "Nov 23, 2025 - Dec 5, 2025"
+                    return `${dateRange[0].format('MMM D, YYYY')} - ${dateRange[1].format('MMM D, YYYY')}`;
+                }
             }
         }
 
@@ -563,7 +569,7 @@ export default function DateRangePicker({
                 <div
                     className="picker-dropdown-wrapper"
                     onClick={(e) => e.stopPropagation()}
-                    style={{ minWidth: '350px', maxWidth: '580px' }}
+                    style={{ minWidth: '580px', maxWidth: '700px' }}
                 >
                     {/* Tabs Inside Dropdown */}
                     <div className="picker-tabs-container">
@@ -616,34 +622,6 @@ export default function DateRangePicker({
                                 <ChevronRight className="w-5 h-5" />
                             </button>
                         </div>
-
-                        {/* Presets Sidebar for date mode */}
-                        {mode === 'date' && (
-                            <div className="picker-presets-sidebar">
-                                <div className="picker-presets-title">Quick ranges</div>
-                                <div className="picker-presets-list">
-                                    {Object.keys(getPresetRanges()).map((presetLabel) => {
-                                        return (
-                                            <button
-                                                key={presetLabel}
-                                                type="button"
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    e.stopPropagation();
-                                                    handlePresetClick(presetLabel);
-                                                }}
-                                                className={cn(
-                                                    'picker-preset-btn',
-                                                    activePreset === presetLabel && mode === 'date' && 'picker-preset-active'
-                                                )}
-                                            >
-                                                {presetLabel}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        )}
 
                         {/* AntD RangePicker with inline calendar */}
                         <div className="picker-calendar-area">
@@ -701,6 +679,31 @@ export default function DateRangePicker({
                                 }}
                             />
                         </div>
+
+                        {/* Quick Ranges Tags - Below Calendar */}
+                        {mode === 'date' && (
+                            <div className="picker-quick-ranges-tags">
+                                {Object.keys(getPresetRanges()).map((presetLabel) => {
+                                    return (
+                                        <button
+                                            key={presetLabel}
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                handlePresetClick(presetLabel);
+                                            }}
+                                            className={cn(
+                                                'picker-quick-tag',
+                                                activePreset === presetLabel && mode === 'date' && 'picker-quick-tag-active'
+                                            )}
+                                        >
+                                            {presetLabel}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
                     </div>
                 </div>
             )}
