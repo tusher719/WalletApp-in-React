@@ -1,4 +1,4 @@
-// resources/js/pages/wallets/Records/Components/UI/badge.tsx
+// resources/js/pages/wallets/Records/components/UI/badge.tsx
 // Badge Component for Multi-Select
 
 import * as React from "react"

@@ -1,4 +1,5 @@
 // resources/js/pages/wallets/Records/components/UI/multi-select.tsx
+// ✅ FIXED: Category selection bug - string comparison instead of number conversion
 import React, { useState } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -15,8 +16,10 @@ export interface MultiSelectOption {
     label: string;
     icon?: string;
     color?: string;
-    count?: number; // ✅ Add count property
-    isSubcategory?: boolean; // ✅ Mark if it's a subcategory
+    count?: number;
+    isSubcategory?: boolean;
+    isCategory?: boolean;
+    isLabel?: boolean;
 }
 
 interface MultiSelectProps {
@@ -39,16 +42,12 @@ export function MultiSelect({
     const [open, setOpen] = useState(false);
 
     const handleSelect = (value: string | number) => {
-        const numValue = typeof value === 'string' && !isNaN(Number(value)) ? Number(value) : value;
-        const normalizedSelected = selected.map(v =>
-            typeof v === 'string' && !isNaN(Number(v)) ? Number(v) : v
-        );
-
-        const isSelected = normalizedSelected.some(s => s === numValue || String(s) === String(numValue));
+        // ✅ Don't normalize - keep string values as strings (cat_5, sub_10)
+        const isSelected = selected.some(s => String(s) === String(value));
 
         const newSelected = isSelected
-            ? normalizedSelected.filter((item) => item !== numValue && String(item) !== String(numValue))
-            : [...normalizedSelected, numValue];
+            ? selected.filter((item) => String(item) !== String(value))
+            : [...selected, value];
 
         onChange(newSelected);
     };
@@ -57,12 +56,8 @@ export function MultiSelect({
         e.preventDefault();
         e.stopPropagation();
 
-        const numValue = typeof value === 'string' && !isNaN(Number(value)) ? Number(value) : value;
-        const normalizedSelected = selected.map(v =>
-            typeof v === 'string' && !isNaN(Number(v)) ? Number(v) : v
-        );
-
-        onChange(normalizedSelected.filter((item) => item !== numValue && String(item) !== String(numValue)));
+        // ✅ Simple string comparison
+        onChange(selected.filter((item) => String(item) !== String(value)));
     };
 
     const handleClearAll = (e: React.MouseEvent) => {
@@ -71,13 +66,13 @@ export function MultiSelect({
         onChange([]);
     };
 
-    // Normalize selected values for comparison
-    const normalizedSelected = selected.map(v =>
-        typeof v === 'string' && !isNaN(Number(v)) ? Number(v) : v
-    );
+    // Normalize selected values for comparison - keep as strings
+    const normalizedSelected = selected.map(v => String(v));
 
-    const selectedOptions = options.filter((option) =>
-        normalizedSelected.some(s => s === option.value || String(s) === String(option.value))
+    // Filter out labels from selected options (labels are not selectable)
+    const selectableOptions = options.filter(opt => !opt.isLabel);
+    const selectedOptions = selectableOptions.filter((option) =>
+        normalizedSelected.includes(String(option.value))
     );
 
     const renderIcon = (icon?: string, color?: string) => {
@@ -86,7 +81,7 @@ export function MultiSelect({
             if (/^[A-Z]/.test(icon)) {
                 return (
                     <div
-                        className="flex items-center justify-center flex-shrink-0 w-5 h-5 rounded"
+                        className="flex items-center justify-center flex-shrink-0 w-4 h-4 rounded"
                         style={{
                             backgroundColor: color ? `${color}15` : 'transparent',
                             color: color || 'currentColor'
@@ -95,14 +90,14 @@ export function MultiSelect({
                         <IconDisplay
                             iconName={icon}
                             size="sm"
-                            className="flex-shrink-0 h-3.5 w-3.5"
+                            className="flex-shrink-0 h-3 w-3"
                             style={{ color: color || 'currentColor' }}
                         />
                     </div>
                 );
             }
             // Otherwise it's an emoji or other string
-            return <span className="text-sm flex-shrink-0">{icon}</span>;
+            return <span className="text-xs flex-shrink-0">{icon}</span>;
         }
         if (color) {
             return (
@@ -181,16 +176,27 @@ export function MultiSelect({
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                <div className="max-h-64 overflow-auto">
+                <div className="max-h-80 overflow-auto">
                     {options.length === 0 ? (
                         <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 text-center">
                             No options available
                         </div>
                     ) : (
                         options.map((option) => {
-                            const isSelected = normalizedSelected.some(s =>
-                                s === option.value || String(s) === String(option.value)
-                            );
+                            // ✅ If it's a LABEL (non-selectable group header)
+                            if (option.isLabel) {
+                                return (
+                                    <div
+                                        key={option.value}
+                                        className="px-3 py-2 text-[8px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700"
+                                    >
+                                        {option.label}
+                                    </div>
+                                );
+                            }
+
+                            // ✅ Regular selectable items (Category or Subcategory)
+                            const isSelected = normalizedSelected.includes(String(option.value));
 
                             return (
                                 <button
@@ -198,38 +204,33 @@ export function MultiSelect({
                                     type="button"
                                     onClick={() => handleSelect(option.value)}
                                     className={cn(
-                                        "flex w-full items-center gap-2 px-3 py-2.5 text-sm cursor-pointer transition-all duration-200 group",
+                                        "flex w-full items-center gap-2 py-2.5 text-xs cursor-pointer transition-all duration-200 group",
                                         "hover:bg-gray-50 dark:hover:bg-gray-800",
                                         isSelected && "bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20",
-                                        // Add indentation for subcategories
-                                        option.isSubcategory && "pl-8"
+                                        // Indentation levels
+                                        option.isCategory && "pl-6 pr-3",
+                                        option.isSubcategory && "pl-10 pr-3"
                                     )}
                                 >
+                                    {/* Checkbox */}
                                     <div
                                         className={cn(
-                                            "flex h-4 w-4 items-center justify-center rounded border flex-shrink-0 transition-all duration-200",
+                                            "flex h-3.5 w-3.5 items-center justify-center rounded border flex-shrink-0 transition-all duration-200",
                                             isSelected
                                                 ? "border-green-600 bg-green-600 shadow-sm"
                                                 : "border-gray-300 dark:border-gray-600 group-hover:border-green-400"
                                         )}
                                     >
-                                        {isSelected && <Check className="h-3 w-3 text-white" />}
+                                        {isSelected && <Check className="h-2.5 w-2.5 text-white" />}
                                     </div>
+
+                                    {/* Icon */}
                                     {renderIcon(option.icon, option.color)}
+
+                                    {/* Label with count */}
                                     <span className="flex-1 text-left truncate text-gray-900 dark:text-gray-100 font-medium">
                                         {option.label}
                                     </span>
-                                    {/* ✅ Show count badge if available */}
-                                    {option.count !== undefined && (
-                                        <span className={cn(
-                                            "flex-shrink-0 px-1.5 py-0.5 rounded text-[10px] font-semibold transition-all",
-                                            isSelected
-                                                ? "bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300"
-                                                : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
-                                        )}>
-                                            {option.count}
-                                        </span>
-                                    )}
                                 </button>
                             );
                         })

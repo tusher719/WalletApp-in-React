@@ -57,7 +57,8 @@ interface Props {
     accounts: Account[];
     categories: Category[];
     tags: Tag[];
-    records?: any[];
+    records?: any[]; // Filtered records for display
+    allRecords?: any[]; // ✅ ALL unfiltered records for count calculation
     onFilterChange: (key: string, value: any) => void;
     onSearchChange: (value: string) => void;
     onClearSearch: () => void;
@@ -72,6 +73,7 @@ export default function SearchAndFilters({
     categories,
     tags,
     records = [],
+    allRecords = [],
     onFilterChange,
     onSearchChange,
     onClearSearch,
@@ -179,45 +181,101 @@ export default function SearchAndFilters({
         { value: 'other', label: 'Other', icon: 'MoreHorizontal' },
     ];
 
-    // Calculate record counts for categories and subcategories
-    const getCategoryCount = (categoryId: number) => {
-        return records.filter(r => r.category?.id === categoryId).length;
-    };
+    // ✅ Create Category & Subcategory Options with LABELS
+    // IMPORTANT: Use allRecords for counts (not filtered records)
+    const recordsForCount = allRecords && allRecords.length > 0 ? allRecords : records;
 
-    const getSubcategoryCount = (subcategoryId: number) => {
-        return records.filter(r => r.subcategory?.id === subcategoryId).length;
-    };
+    console.log('📊 Records for Count DEBUG:', {
+        allRecords_exists: !!allRecords,
+        allRecords_length: allRecords?.length || 0,
+        allRecords_isArray: Array.isArray(allRecords),
+        records_length: records?.length || 0,
+        recordsForCount_length: recordsForCount?.length || 0,
+        first_record_full: recordsForCount?.[0],
+        first_record_category: recordsForCount?.[0]?.category,
+        first_record_subcategory: recordsForCount?.[0]?.subcategory,
+        categories_available: categories?.length || 0
+    });
 
-    // ✅ Create Category Options with Subcategories - Modern UI with counts, sorted A-Z
-    const categoryOptions: MultiSelectOption[] = [];
+    const categorySubcategoryOptions: MultiSelectOption[] = [];
 
-    // Sort categories A-Z
+    // Sort ALL categories A-Z
     const sortedCategories = [...categories].sort((a, b) => a.name.localeCompare(b.name));
 
-    sortedCategories.forEach(cat => {
-        const categoryCount = getCategoryCount(cat.id);
+    console.log('🔍 Starting category loop, total categories:', sortedCategories.length);
 
-        // Add main category with count
-        categoryOptions.push({
-            value: `cat_${cat.id}`,
+    sortedCategories.forEach((cat, catIndex) => {
+        // Add LABEL (non-selectable group header) - NO icon, NO checkbox
+        categorySubcategoryOptions.push({
+            value: `label_${cat.id}`,
             label: cat.name,
-            icon: cat.category_icon,
-            color: cat.color,
-            count: categoryCount, // ✅ Add count to option
+            isLabel: true,
         });
 
-        // Sort subcategories A-Z and add with counts
+        // Calculate category total count from ALL records (unfiltered)
+        // ✅ FIXED: Proper type checking and comparison
+        const categoryRecords = recordsForCount.filter(r => {
+            // Check if record and category exist
+            if (!r || !r.category) {
+                console.log(`⚠️ Record missing category:`, r);
+                return false;
+            }
+
+            // Convert both to numbers for comparison
+            const recordCatId = Number(r.category.id);
+            const filterCatId = Number(cat.id);
+
+            const matches = recordCatId === filterCatId;
+
+            if (catIndex === 0 && matches) {
+                console.log(`✅ Match found for ${cat.name}:`, {
+                    recordCatId,
+                    filterCatId,
+                    record: r
+                });
+            }
+
+            return matches;
+        });
+
+        const categoryCount = categoryRecords.length;
+
+        console.log(`📈 Category "${cat.name}" (ID: ${cat.id}) count:`, categoryCount, 'matching records:', categoryRecords.length > 0 ? categoryRecords.slice(0, 2) : 'none');
+
+        // Add CATEGORY as selectable option WITH icon and checkbox
+        categorySubcategoryOptions.push({
+            value: `cat_${cat.id}`,
+            label: `${cat.name} (${categoryCount})`,
+            icon: cat.category_icon,
+            color: cat.color,
+            isCategory: true,
+        });
+
+        // Add SUBCATEGORIES directly under their category
         if (cat.subcategories && cat.subcategories.length > 0) {
             const sortedSubcategories = [...cat.subcategories].sort((a, b) => a.name.localeCompare(b.name));
             sortedSubcategories.forEach(sub => {
-                const subcategoryCount = getSubcategoryCount(sub.id);
-                categoryOptions.push({
+                // Calculate subcategory count from ALL records (unfiltered)
+                // ✅ FIXED: Proper type checking and comparison
+                const subcategoryCount = recordsForCount.filter(r => {
+                    // Check if record and subcategory exist
+                    if (!r || !r.subcategory) return false;
+
+                    // Convert both to numbers for comparison
+                    const recordSubcatId = Number(r.subcategory.id);
+                    const filterSubcatId = Number(sub.id);
+
+                    return recordSubcatId === filterSubcatId;
+                }).length;
+
+                console.log(`  📊 Subcategory "${sub.name}" (ID: ${sub.id}) count:`, subcategoryCount);
+
+                categorySubcategoryOptions.push({
                     value: `sub_${sub.id}`,
-                    label: sub.name,
+                    label: `${sub.name} (${subcategoryCount})`,
                     icon: sub.subcat_icon,
                     color: sub.color,
-                    count: subcategoryCount, // ✅ Add count to option
-                    isSubcategory: true, // ✅ Mark as subcategory
+                    isSubcategory: true,
                 });
             });
         }
@@ -307,19 +365,21 @@ export default function SearchAndFilters({
                         />
                     </div>
 
-                    {/* ✅ Category & Subcategory Combined in ONE MultiSelect */}
+                    {/* ✅ Category & Subcategory - Simple MultiSelect (like other filters) */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-1">
                             <Filter className="h-3 w-3 text-orange-500" />
                             Category & Subcategory
                         </label>
                         <MultiSelect
-                            options={categoryOptions}
+                            options={categorySubcategoryOptions}
                             selected={[
-                                ...normalizeFilterValue(filters.category_id).map(id => `cat_${id}`),
-                                ...normalizeFilterValue(filters.subcategory_id).map(id => `sub_${id}`)
+                                ...filters.category_id.map(id => `cat_${id}`),
+                                ...filters.subcategory_id.map(id => `sub_${id}`)
                             ]}
                             onChange={(values) => {
+                                console.log('🔍 MultiSelect onChange received:', values);
+
                                 // Split category and subcategory IDs based on prefix
                                 const categoryIds: number[] = [];
                                 const subcategoryIds: number[] = [];
@@ -327,18 +387,32 @@ export default function SearchAndFilters({
                                 values.forEach(val => {
                                     const strVal = String(val);
                                     if (strVal.startsWith('cat_')) {
-                                        // Extract category ID
                                         const id = Number(strVal.replace('cat_', ''));
-                                        if (!isNaN(id)) categoryIds.push(id);
+                                        if (!isNaN(id)) {
+                                            categoryIds.push(id);
+                                        }
                                     } else if (strVal.startsWith('sub_')) {
-                                        // Extract subcategory ID
                                         const id = Number(strVal.replace('sub_', ''));
-                                        if (!isNaN(id)) subcategoryIds.push(id);
+                                        if (!isNaN(id)) {
+                                            subcategoryIds.push(id);
+                                        }
                                     }
                                 });
 
-                                onFilterChange('category_id', categoryIds);
-                                onFilterChange('subcategory_id', subcategoryIds);
+                                console.log('📤 Final IDs - Categories:', categoryIds, 'Subcategories:', subcategoryIds);
+
+                                // ✅ CRITICAL FIX: Batch update to prevent race condition
+                                // Create new filters object with both updates at once
+                                const newFilters = {
+                                    ...filters,
+                                    category_id: categoryIds,
+                                    subcategory_id: subcategoryIds
+                                };
+
+                                console.log('🔄 Calling onFilterChange with batch update');
+
+                                // Call with a special key to trigger batch update
+                                onFilterChange('category_subcategory_batch', newFilters);
                             }}
                             placeholder="All categories"
                         />

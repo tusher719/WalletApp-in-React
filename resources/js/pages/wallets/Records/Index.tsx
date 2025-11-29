@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/Index.tsx
-// VERSION: 11.0 - DateRangePicker in PageHeader with LocalStorage
+// VERSION: 11.1 - FIXED Category Filter Bug
 // LAST UPDATED: 2025-01-17
 // PURPOSE: Main transactions page with date range filtering in header
 
@@ -73,10 +73,11 @@ interface Props {
     categories: Category[];
     tags: Tag[];
     filters?: any;
+    allRecords?: Record[]; // ✅ Add all unfiltered records for count calculation
 }
 
 // MAIN COMPONENT
-export default function Index({ records, accounts = [], categories = [], tags = [], filters = {} }: Props) {
+export default function Index({ records, accounts = [], categories = [], tags = [], filters = {}, allRecords = [] }: Props) {
     // Modal States
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
@@ -169,11 +170,44 @@ export default function Index({ records, accounts = [], categories = [], tags = 
         applyFilters({ ...localFilters, search: '' });
     };
 
+    // ✅ FIXED: handleFilterChange with batch update support
     const handleFilterChange = (key: string, value: any) => {
-        const newFilters = {
-            ...localFilters,
-            [key]: value
-        };
+        console.log('🔄 handleFilterChange called:', {
+            key,
+            value,
+            type: typeof value,
+            isArray: Array.isArray(value),
+            isBatchUpdate: key === 'category_subcategory_batch'
+        });
+
+        let newFilters;
+
+        // ✅ Handle batch update for category & subcategory
+        if (key === 'category_subcategory_batch' && typeof value === 'object') {
+            console.log('🔄 Batch update detected, merging filters');
+            newFilters = {
+                ...localFilters,
+                ...value  // Merge all fields from batch update
+            };
+        } else {
+            // Normal single field update
+            newFilters = {
+                ...localFilters,
+                [key]: value
+            };
+        }
+
+        console.log('🔄 New filters state:', newFilters);
+
+        // Save category_id to localStorage
+        if (key === 'category_id' || (key === 'category_subcategory_batch' && value.category_id)) {
+            const saved = localStorage.getItem('records_filters');
+            const savedFilters = saved ? JSON.parse(saved) : {};
+            savedFilters.category_id = key === 'category_subcategory_batch' ? value.category_id : value;
+            savedFilters.subcategory_id = key === 'category_subcategory_batch' ? value.subcategory_id : savedFilters.subcategory_id;
+            localStorage.setItem('records_filters', JSON.stringify(savedFilters));
+        }
+
         setLocalFilters(newFilters);
 
         // Apply filters immediately (real-time update)
@@ -229,7 +263,10 @@ export default function Index({ records, accounts = [], categories = [], tags = 
         });
     };
 
+    // ✅ FIXED: applyFilters with detailed logging
     const applyFilters = (filters: any) => {
+        console.log('🚀 applyFilters called with:', filters);
+
         setIsLoading(true);
 
         // Clean empty values
@@ -240,6 +277,8 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                 return true;
             })
         );
+
+        console.log('✅ Clean filters (after removing empty):', cleanFilters);
 
         // Convert arrays to comma-separated strings for URL
         const urlFilters: any = {};
@@ -252,11 +291,17 @@ export default function Index({ records, accounts = [], categories = [], tags = 
             }
         });
 
+        console.log('🌐 URL filters (ready for backend):', urlFilters);
+        console.log('🌐 Final URL params:', new URLSearchParams(urlFilters).toString());
+
         router.get(route('record.index'), urlFilters, {
             preserveState: true,
             preserveScroll: true,
             only: ['records'],
-            onFinish: () => setIsLoading(false)
+            onFinish: () => {
+                console.log('✅ Request finished');
+                setIsLoading(false);
+            }
         });
     };
 
@@ -353,6 +398,7 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                                         categories={categories}
                                         tags={tags}
                                         records={records?.data || []}
+                                        allRecords={allRecords.length > 0 ? allRecords : records?.data || []}
                                         onFilterChange={handleFilterChange}
                                         onSearchChange={handleSearchChange}
                                         onClearSearch={handleClearSearch}
