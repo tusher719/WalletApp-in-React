@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/components/UI/multi-select.tsx
-// ✅ FIXED: Category selection bug - string comparison instead of number conversion
+// ✅ FIXED: Dynamic category colors for labels, categories, and subcategories
 import React, { useState } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -137,14 +137,28 @@ export function MultiSelect({
                                 {selectedOptions.slice(0, 2).map((option) => (
                                     <span
                                         key={option.value}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/30 dark:to-emerald-900/30 text-green-800 dark:text-green-300 border border-green-200 dark:border-green-800 shadow-sm transition-all duration-200 hover:shadow-md"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border shadow-sm transition-all duration-200 hover:shadow-md"
+                                        style={{
+                                            backgroundColor: option.color ? `${option.color}15` : 'rgb(240 253 244)',
+                                            color: option.color || 'rgb(22 163 74)',
+                                            borderColor: option.color ? `${option.color}40` : 'rgb(187 247 208)'
+                                        }}
                                     >
                                         {renderIcon(option.icon, option.color)}
                                         <span className="max-w-[100px] truncate">{option.label}</span>
                                         <button
                                             type="button"
                                             onClick={(e) => handleRemove(option.value, e)}
-                                            className="ml-0.5 rounded-full hover:bg-green-200 dark:hover:bg-green-800 p-0.5 transition-all duration-200"
+                                            className="ml-0.5 rounded-full p-0.5 transition-all duration-200"
+                                            style={{
+                                                backgroundColor: 'transparent'
+                                            }}
+                                            onMouseEnter={(e) => {
+                                                e.currentTarget.style.backgroundColor = option.color ? `${option.color}30` : 'rgb(187 247 208)';
+                                            }}
+                                            onMouseLeave={(e) => {
+                                                e.currentTarget.style.backgroundColor = 'transparent';
+                                            }}
                                         >
                                             <X className="h-3 w-3" />
                                         </button>
@@ -176,64 +190,116 @@ export function MultiSelect({
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                <div className="max-h-80 overflow-auto">
+                <div className="max-h-80 overflow-auto scroll-smooth">
                     {options.length === 0 ? (
                         <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 text-center">
                             No options available
                         </div>
                     ) : (
-                        options.map((option) => {
-                            // ✅ If it's a LABEL (non-selectable group header)
-                            if (option.isLabel) {
-                                return (
-                                    <div
-                                        key={option.value}
-                                        className="px-3 py-2 text-[8px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700"
-                                    >
-                                        {option.label}
-                                    </div>
-                                );
+                        (() => {
+                            // Group options by their labels
+                            const groups: { label: MultiSelectOption | null; items: MultiSelectOption[] }[] = [];
+                            let currentGroup: { label: MultiSelectOption | null; items: MultiSelectOption[] } = { label: null, items: [] };
+
+                            options.forEach((option) => {
+                                if (option.isLabel) {
+                                    if (currentGroup.label !== null || currentGroup.items.length > 0) {
+                                        groups.push(currentGroup);
+                                    }
+                                    currentGroup = { label: option, items: [] };
+                                } else {
+                                    currentGroup.items.push(option);
+                                }
+                            });
+
+                            if (currentGroup.label !== null || currentGroup.items.length > 0) {
+                                groups.push(currentGroup);
                             }
 
-                            // ✅ Regular selectable items (Category or Subcategory)
-                            const isSelected = normalizedSelected.includes(String(option.value));
-
-                            return (
-                                <button
-                                    key={option.value}
-                                    type="button"
-                                    onClick={() => handleSelect(option.value)}
-                                    className={cn(
-                                        "flex w-full items-center gap-2 py-2.5 text-xs cursor-pointer transition-all duration-200 group",
-                                        "hover:bg-gray-50 dark:hover:bg-gray-800",
-                                        isSelected && "bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20",
-                                        // Indentation levels
-                                        option.isCategory && "pl-6 pr-3",
-                                        option.isSubcategory && "pl-10 pr-3"
+                            return groups.map((group, groupIndex) => (
+                                <div key={groupIndex}>
+                                    {/* Sticky Label */}
+                                    {group.label && (
+                                        <div
+                                            className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider border-b sticky top-0 z-10"
+                                            style={{
+                                                backgroundColor: group.label.color ? `${group.label.color}20` : '#f9fafb',
+                                                color: group.label.color || '#6b7280',
+                                                borderBottomColor: group.label.color ? `${group.label.color}35` : '#e5e7eb'
+                                            }}
+                                        >
+                                            {group.label.label}
+                                        </div>
                                     )}
-                                >
-                                    {/* Checkbox */}
-                                    <div
-                                        className={cn(
-                                            "flex h-3.5 w-3.5 items-center justify-center rounded border flex-shrink-0 transition-all duration-200",
-                                            isSelected
-                                                ? "border-green-600 bg-green-600 shadow-sm"
-                                                : "border-gray-300 dark:border-gray-600 group-hover:border-green-400"
-                                        )}
-                                    >
-                                        {isSelected && <Check className="h-2.5 w-2.5 text-white" />}
-                                    </div>
 
-                                    {/* Icon */}
-                                    {renderIcon(option.icon, option.color)}
+                                    {/* Items under this label */}
+                                    {group.items.map((option) => {
+                                        // ✅ Regular selectable items (Category or Subcategory with dynamic colors)
+                                        const isSelected = normalizedSelected.includes(String(option.value));
 
-                                    {/* Label with count */}
-                                    <span className="flex-1 text-left truncate text-gray-900 dark:text-gray-100 font-medium">
-                                        {option.label}
-                                    </span>
-                                </button>
-                            );
-                        })
+                                        return (
+                                            <button
+                                                key={option.value}
+                                                type="button"
+                                                onClick={() => handleSelect(option.value)}
+                                                className={cn(
+                                                    "flex w-full items-center gap-2 pl-4 py-1.5 text-xs cursor-pointer transition-all duration-200 group",
+                                                    // Indentation levels
+                                                    option.isCategory && "pl-6 font-medium",
+                                                    option.isSubcategory && "pl-6"
+                                                )}
+                                                style={{
+                                                    backgroundColor: isSelected
+                                                        ? option.color ? `${option.color}12` : 'rgba(240, 253, 244, 0.8)'
+                                                        : 'transparent'
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    if (!isSelected) {
+                                                        e.currentTarget.style.backgroundColor = option.color
+                                                            ? `${option.color}08`
+                                                            : 'rgba(249, 250, 251, 0.5)';
+                                                    }
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    if (!isSelected) {
+                                                        e.currentTarget.style.backgroundColor = 'transparent';
+                                                    }
+                                                }}
+                                            >
+                                                {/* Checkbox with dynamic color */}
+                                                <div
+                                                    className={cn(
+                                                        "flex h-3.5 w-3.5 items-center justify-center rounded border flex-shrink-0 transition-all duration-200",
+                                                        isSelected
+                                                            ? "shadow-sm"
+                                                            : "border-gray-300 dark:border-gray-600"
+                                                    )}
+                                                    style={{
+                                                        borderColor: isSelected && option.color ? option.color : undefined,
+                                                        backgroundColor: isSelected && option.color ? option.color : isSelected ? '#16a34a' : 'rgba(255, 255, 255, 0.8)',
+                                                        borderWidth: isSelected ? '1.5px' : '1px'
+                                                    }}
+                                                >
+                                                    {isSelected && <Check className="h-2.5 w-2.5 text-white font-bold" strokeWidth={3} />}
+                                                </div>
+
+                                                {/* Icon with color */}
+                                                {renderIcon(option.icon, option.color)}
+
+                                                {/* Label with count */}
+                                                <span className="flex-1 text-left truncate font-sm"
+                                                    style={{
+                                                        color: isSelected && option.color ? option.color : undefined
+                                                    }}
+                                                >
+                                                    {option.label}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            ));
+                        })()
                     )}
                 </div>
             </PopoverContent>

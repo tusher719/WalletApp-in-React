@@ -205,10 +205,11 @@ export default function SearchAndFilters({
     console.log('🔍 Starting category loop, total categories:', sortedCategories.length);
 
     sortedCategories.forEach((cat, catIndex) => {
-        // Add LABEL (non-selectable group header) - NO icon, NO checkbox
+        // Add LABEL (non-selectable group header) with category color background
         categorySubcategoryOptions.push({
             value: `label_${cat.id}`,
             label: cat.name,
+            color: cat.color, // ✅ Pass color to label
             isLabel: true,
         });
 
