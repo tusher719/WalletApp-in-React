@@ -1,4 +1,5 @@
 // resources/js/pages/wallets/Records/components/Filters/SearchAndFilters.tsx
+// VERSION: 2.0 - Fixed Header (Search) + Scrollable Filters + Fixed Footer (Clear Button)
 import React, { useEffect, useState } from 'react';
 import { Search, X, Filter, TrendingUp, CheckCircle2, Wallet, Tag, CreditCard, DollarSign, ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -57,8 +58,8 @@ interface Props {
     accounts: Account[];
     categories: Category[];
     tags: Tag[];
-    records?: any[]; // Filtered records for display
-    allRecords?: any[]; // ✅ ALL unfiltered records for count calculation
+    records?: any[];
+    allRecords?: any[];
     onFilterChange: (key: string, value: any) => void;
     onSearchChange: (value: string) => void;
     onClearSearch: () => void;
@@ -85,7 +86,6 @@ export default function SearchAndFilters({
         Number(filters.amount_max) || 100000
     ]);
 
-    // Update local range when filters change from outside
     useEffect(() => {
         setAmountRange([
             Number(filters.amount_min) || 0,
@@ -93,7 +93,6 @@ export default function SearchAndFilters({
         ]);
     }, [filters.amount_min, filters.amount_max]);
 
-    // Save filters to localStorage on change
     useEffect(() => {
         const filtersToSave = {
             type: filters.type,
@@ -110,7 +109,6 @@ export default function SearchAndFilters({
         localStorage.setItem(STORAGE_KEY, JSON.stringify(filtersToSave));
     }, [filters]);
 
-    // Check if any filters are active
     const hasActiveFilters =
         filters.type.length > 0 ||
         filters.status.length > 0 ||
@@ -134,18 +132,15 @@ export default function SearchAndFilters({
         filters.amount_max ? 1 : 0
     ].reduce((a, b) => a + b, 0);
 
-    // Handle range slider change
     const handleRangeChange = (values: number[]) => {
         setAmountRange([values[0], values[1]]);
     };
 
-    // Apply range filter on release
     const handleRangeCommit = (values: number[]) => {
         onFilterChange('amount_min', values[0] > 0 ? values[0].toString() : '');
         onFilterChange('amount_max', values[1] < 100000 ? values[1].toString() : '');
     };
 
-    // Prepare options for MultiSelect
     const accountOptions: MultiSelectOption[] = accounts.map(acc => ({
         value: Number(acc.id),
         label: acc.name,
@@ -181,69 +176,26 @@ export default function SearchAndFilters({
         { value: 'other', label: 'Other', icon: 'MoreHorizontal' },
     ];
 
-    // ✅ Create Category & Subcategory Options with LABELS
-    // IMPORTANT: Use allRecords for counts (not filtered records)
     const recordsForCount = allRecords && allRecords.length > 0 ? allRecords : records;
 
-    console.log('📊 Records for Count DEBUG:', {
-        allRecords_exists: !!allRecords,
-        allRecords_length: allRecords?.length || 0,
-        allRecords_isArray: Array.isArray(allRecords),
-        records_length: records?.length || 0,
-        recordsForCount_length: recordsForCount?.length || 0,
-        first_record_full: recordsForCount?.[0],
-        first_record_category: recordsForCount?.[0]?.category,
-        first_record_subcategory: recordsForCount?.[0]?.subcategory,
-        categories_available: categories?.length || 0
-    });
-
     const categorySubcategoryOptions: MultiSelectOption[] = [];
-
-    // Sort ALL categories A-Z
     const sortedCategories = [...categories].sort((a, b) => a.name.localeCompare(b.name));
 
-    console.log('🔍 Starting category loop, total categories:', sortedCategories.length);
-
-    sortedCategories.forEach((cat, catIndex) => {
-        // Add LABEL (non-selectable group header) with category color background
+    sortedCategories.forEach((cat) => {
         categorySubcategoryOptions.push({
             value: `label_${cat.id}`,
             label: cat.name,
-            color: cat.color, // ✅ Pass color to label
+            color: cat.color,
             isLabel: true,
         });
 
-        // Calculate category total count from ALL records (unfiltered)
-        // ✅ FIXED: Proper type checking and comparison
         const categoryRecords = recordsForCount.filter(r => {
-            // Check if record and category exist
-            if (!r || !r.category) {
-                console.log(`⚠️ Record missing category:`, r);
-                return false;
-            }
-
-            // Convert both to numbers for comparison
-            const recordCatId = Number(r.category.id);
-            const filterCatId = Number(cat.id);
-
-            const matches = recordCatId === filterCatId;
-
-            if (catIndex === 0 && matches) {
-                console.log(`✅ Match found for ${cat.name}:`, {
-                    recordCatId,
-                    filterCatId,
-                    record: r
-                });
-            }
-
-            return matches;
+            if (!r || !r.category) return false;
+            return Number(r.category.id) === Number(cat.id);
         });
 
         const categoryCount = categoryRecords.length;
 
-        console.log(`📈 Category "${cat.name}" (ID: ${cat.id}) count:`, categoryCount, 'matching records:', categoryRecords.length > 0 ? categoryRecords.slice(0, 2) : 'none');
-
-        // Add CATEGORY as selectable option WITH icon and checkbox
         categorySubcategoryOptions.push({
             value: `cat_${cat.id}`,
             label: `${cat.name} (${categoryCount})`,
@@ -252,24 +204,13 @@ export default function SearchAndFilters({
             isCategory: true,
         });
 
-        // Add SUBCATEGORIES directly under their category
         if (cat.subcategories && cat.subcategories.length > 0) {
             const sortedSubcategories = [...cat.subcategories].sort((a, b) => a.name.localeCompare(b.name));
             sortedSubcategories.forEach(sub => {
-                // Calculate subcategory count from ALL records (unfiltered)
-                // ✅ FIXED: Proper type checking and comparison
                 const subcategoryCount = recordsForCount.filter(r => {
-                    // Check if record and subcategory exist
                     if (!r || !r.subcategory) return false;
-
-                    // Convert both to numbers for comparison
-                    const recordSubcatId = Number(r.subcategory.id);
-                    const filterSubcatId = Number(sub.id);
-
-                    return recordSubcatId === filterSubcatId;
+                    return Number(r.subcategory.id) === Number(sub.id);
                 }).length;
-
-                console.log(`  📊 Subcategory "${sub.name}" (ID: ${sub.id}) count:`, subcategoryCount);
 
                 categorySubcategoryOptions.push({
                     value: `sub_${sub.id}`,
@@ -282,16 +223,14 @@ export default function SearchAndFilters({
         }
     });
 
-    // Normalize filter values
     const normalizeFilterValue = (value: (string | number)[]): number[] => {
         return value.map(v => Number(v)).filter(v => !isNaN(v));
     };
 
     return (
         <div className="flex flex-col h-full">
-            {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
-                {/* Search Bar */}
+            {/* ✅ FIXED HEADER - Search Bar */}
+            <div className="flex-shrink-0 px-4 pt-3 pb-2 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
                 <div className="relative group">
                     <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400 group-focus-within:text-green-500 transition-colors" />
                     <Input
@@ -309,21 +248,23 @@ export default function SearchAndFilters({
                         </button>
                     )}
                 </div>
+            </div>
 
-                {/* Divider */}
-                <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-gray-200 dark:border-gray-700"></div>
+            {/* ✅ SCROLLABLE CONTENT - Filters */}
+            <div className="flex-1 overflow-y-auto px-4 py-3">
+                <div className="space-y-3">
+                    {/* Divider */}
+                    <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-gray-200 dark:border-gray-700"></div>
+                        </div>
+                        <div className="relative flex justify-center">
+                            <span className="bg-white dark:bg-gray-800 px-2 text-[10px] text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">
+                                Filters
+                            </span>
+                        </div>
                     </div>
-                    <div className="relative flex justify-center">
-                        <span className="bg-white dark:bg-gray-800 px-2 text-[10px] text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">
-                            Filters
-                        </span>
-                    </div>
-                </div>
 
-                {/* Filters */}
-                <div className="space-y-2.5">
                     {/* Transaction Type */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-1">
@@ -366,7 +307,7 @@ export default function SearchAndFilters({
                         />
                     </div>
 
-                    {/* ✅ Category & Subcategory - Simple MultiSelect (like other filters) */}
+                    {/* Category & Subcategory */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-1">
                             <Filter className="h-3 w-3 text-orange-500" />
@@ -379,9 +320,6 @@ export default function SearchAndFilters({
                                 ...filters.subcategory_id.map(id => `sub_${id}`)
                             ]}
                             onChange={(values) => {
-                                console.log('🔍 MultiSelect onChange received:', values);
-
-                                // Split category and subcategory IDs based on prefix
                                 const categoryIds: number[] = [];
                                 const subcategoryIds: number[] = [];
 
@@ -389,30 +327,19 @@ export default function SearchAndFilters({
                                     const strVal = String(val);
                                     if (strVal.startsWith('cat_')) {
                                         const id = Number(strVal.replace('cat_', ''));
-                                        if (!isNaN(id)) {
-                                            categoryIds.push(id);
-                                        }
+                                        if (!isNaN(id)) categoryIds.push(id);
                                     } else if (strVal.startsWith('sub_')) {
                                         const id = Number(strVal.replace('sub_', ''));
-                                        if (!isNaN(id)) {
-                                            subcategoryIds.push(id);
-                                        }
+                                        if (!isNaN(id)) subcategoryIds.push(id);
                                     }
                                 });
 
-                                console.log('📤 Final IDs - Categories:', categoryIds, 'Subcategories:', subcategoryIds);
-
-                                // ✅ CRITICAL FIX: Batch update to prevent race condition
-                                // Create new filters object with both updates at once
                                 const newFilters = {
                                     ...filters,
                                     category_id: categoryIds,
                                     subcategory_id: subcategoryIds
                                 };
 
-                                console.log('🔄 Calling onFilterChange with batch update');
-
-                                // Call with a special key to trigger batch update
                                 onFilterChange('category_subcategory_batch', newFilters);
                             }}
                             placeholder="All categories"
@@ -449,7 +376,7 @@ export default function SearchAndFilters({
                         />
                     </div>
 
-                    {/* Amount Range with Slider */}
+                    {/* Amount Range */}
                     <div className="space-y-2">
                         <label className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-1">
                             <DollarSign className="h-3 w-3 text-emerald-500" />
@@ -505,11 +432,14 @@ export default function SearchAndFilters({
                             </SelectContent>
                         </Select>
                     </div>
+
+                    {/* Extra bottom padding for scroll */}
+                    <div className="h-4"></div>
                 </div>
             </div>
 
-            {/* ✅ Fixed Clear All Filters Button at Bottom */}
-            <div className="sticky bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-white via-white to-transparent dark:from-gray-800 dark:via-gray-800 dark:to-transparent border-t border-gray-200 dark:border-gray-700">
+            {/* ✅ FIXED FOOTER - Clear All Button */}
+            <div className="flex-shrink-0 p-4 bg-gradient-to-t from-white via-white to-transparent dark:from-gray-800 dark:via-gray-800 dark:to-transparent border-t border-gray-200 dark:border-gray-700">
                 <Button
                     variant="outline"
                     size="sm"
