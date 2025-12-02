@@ -437,20 +437,6 @@ export default function SearchAndFilters({
                     <div className="h-4"></div>
                 </div>
             </div>
-
-            {/* ✅ FIXED FOOTER - Clear All Button */}
-            <div className="flex-shrink-0 p-4 bg-gradient-to-t from-white via-white to-transparent dark:from-gray-800 dark:via-gray-800 dark:to-transparent border-t border-gray-200 dark:border-gray-700">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onClearFilters}
-                    disabled={!hasActiveFilters}
-                    className="w-full h-9 text-sm text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30 border-red-200 dark:border-red-800 font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
-                >
-                    <X className="h-4 w-4 mr-2" />
-                    Clear All Filters {totalActiveFilters > 0 && `(${totalActiveFilters})`}
-                </Button>
-            </div>
         </div>
     );
 }

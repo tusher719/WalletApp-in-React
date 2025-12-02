@@ -1,9 +1,53 @@
 <?php
+/*
+========================================
+📝 FILE MEMORY & AI WORKFLOW
+========================================
+File: web.php
+Version: v1.2.0
+Last Updated: 2025-01-17
+
+✅ Completed Features:
+- Dashboard route (single definition)
+- Wallet Dashboard route
+- Account management routes
+- Records CRUD with export
+- Budget management routes
+- Task management routes
+- Category/Subcategory/Tag routes
+
+❌ Pending Tasks:
+- None
+
+🛠 AI Workflow Rules:
+DO:
+- Keep export route with {format} parameter
+- Place specific routes before dynamic routes
+- Group related routes with prefix/name
+- Use auth middleware for protected routes
+
+DON'T:
+- Create duplicate route definitions
+- Remove route grouping
+- Forget middleware on protected routes
+
+📊 Version Bump Rules:
+- Patch (x.x.1): Bug fixes, route corrections
+- Minor (x.1.0): New route groups, features
+- Major (2.0.0): Breaking changes
+
+📜 Updates Log:
+- v1.2.0 (2025-01-17): Fixed duplicate dashboard route definition
+- v1.1.0 (2025-01-17): Fixed dashboard route, corrected export routes
+- v1.0.0 (Initial): Complete route structure
+========================================
+*/
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\Wallet\AccountController;
+use App\Http\Controllers\Wallet\BudgetController;
 use App\Http\Controllers\Wallet\CategoryController;
 use App\Http\Controllers\Wallet\ColorController;
 use App\Http\Controllers\Wallet\RecordsController;
@@ -27,10 +71,11 @@ Route::get('/', function () {
 // ============================================
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // Dashboard
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    // ========================================
+    // DASHBOARD
+    // ========================================
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
 
     // Wallet Categories, Subcategories, Tags
     Route::resource('walletcat', CategoryController::class);
@@ -63,7 +108,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
     });
 
-    // Account Routes
+    // ========================================
+    // ACCOUNT MANAGEMENT
+    // ========================================
     Route::prefix('account')->name('account.')->group(function () {
         Route::get('/index', [AccountController::class, 'Index'])->name('index');
         Route::post('/store', [AccountController::class, 'Store'])->name('store');
@@ -72,19 +119,47 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/destroy/{slug}', [AccountController::class, 'Destroy'])->name('destroy');
     });
 
-    // Records Routes
-    Route::prefix('wallets')->group(function () {
-        // Specific routes BEFORE dynamic routes
-        Route::get('/records/export/{format}', [RecordsController::class, 'export'])->name('record.export');
-        Route::post('/records/bulk-delete', [RecordsController::class, 'bulkDelete'])->name('record.bulk-delete');
+    // ========================================
+    // RECORDS (TRANSACTIONS)
+    // ========================================
+    Route::prefix('wallet')->name('record.')->group(function () {
+        // Export route with format parameter (BEFORE dynamic routes)
+        Route::get('/records/export/{format}', [RecordsController::class, 'export'])->name('export');
 
-        // Main CRUD routes
-        Route::get('/records', [RecordsController::class, 'index'])->name('record.index');
-        Route::post('/records', [RecordsController::class, 'store'])->name('record.store');
-        Route::get('/records/{record}', [RecordsController::class, 'show'])->name('record.show');
-        Route::put('/records/{record}', [RecordsController::class, 'update'])->name('record.update');
-        Route::delete('/records/{record}', [RecordsController::class, 'destroy'])->name('record.destroy');
+        // Bulk Actions
+        Route::post('/records/bulk-delete', [RecordsController::class, 'bulkDelete'])->name('bulk-delete');
+
+        // Standard CRUD
+        Route::get('/records', [RecordsController::class, 'index'])->name('index');
+        Route::post('/records', [RecordsController::class, 'store'])->name('store');
+        Route::get('/records/{record}', [RecordsController::class, 'show'])->name('show');
+        Route::put('/records/{record}', [RecordsController::class, 'update'])->name('update');
+        Route::delete('/records/{record}', [RecordsController::class, 'destroy'])->name('destroy');
     });
+
+    // Export Routes (before dynamic routes)
+    Route::prefix('records/export')->name('export.')->group(function () {
+        Route::get('/csv', [RecordsController::class, 'exportCsv'])->name('csv');
+        Route::get('/excel', [RecordsController::class, 'exportExcel'])->name('excel');
+        Route::get('/pdf', [RecordsController::class, 'exportPdf'])->name('pdf');
+    });
+
+
+    // ========================================
+    // BUDGET MANAGEMENT
+    // ========================================
+    Route::prefix('wallet/budgets')->name('budget.')->middleware(['auth'])->group(function () {
+        Route::get('/', [BudgetController::class, 'index'])->name('index');
+        Route::get('/create', [BudgetController::class, 'create'])->name('create');
+        Route::post('/', [BudgetController::class, 'store'])->name('store');
+        Route::get('/{budget}/edit', [BudgetController::class, 'edit'])->name('edit');
+        Route::get('/{budget}', [BudgetController::class, 'show'])->name('show');
+        Route::put('/{budget}', [BudgetController::class, 'update'])->name('update');
+        Route::post('/{budget}/close', [BudgetController::class, 'close'])->name('close');
+        Route::post('/{budget}/reactivate', [BudgetController::class, 'reactivate'])->name('reactivate');
+        Route::delete('/{budget}', [BudgetController::class, 'destroy'])->name('destroy');
+    });
+
 
     // Task Lists
     Route::prefix('tasklists')->name('tasklists.')->group(function () {
@@ -108,5 +183,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 }); // ✅ CLOSING BRACKET FOR AUTH MIDDLEWARE
 
-require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
+require __DIR__ . '/settings.php';

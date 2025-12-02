@@ -498,7 +498,7 @@ export default function DateRangePicker({
                         handleInputNavigation('prev');
                     }}
                     disabled={!dateRange}
-                    className="flex items-center justify-center w-9 h-9 rounded-md border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700"
+                    className="flex items-center justify-center w-8 h-8 rounded-md border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700"
                 >
                     <ChevronLeft className="w-4 h-4 text-gray-600 dark:text-gray-300" />
                 </button>
@@ -537,7 +537,7 @@ export default function DateRangePicker({
                         handleInputNavigation('next');
                     }}
                     disabled={!dateRange || isNextDisabled()}
-                    className="flex items-center justify-center w-9 h-9 rounded-md border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700"
+                    className="flex items-center justify-center w-8 h-8 rounded-md border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700"
                 >
                     <ChevronRight className="w-4 h-4 text-gray-600 dark:text-gray-300" />
                 </button>
@@ -545,7 +545,7 @@ export default function DateRangePicker({
 
             {/* Selected Range Display - Outside Dropdown */}
             {dateRange && dateRange[0] && dateRange[1] && !isOpen && (
-                <div className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                <div className="mt-1 ml-10 text-xs text-gray-600 dark:text-gray-400">
                     Selected: <span className="font-medium text-gray-900 dark:text-gray-100">
                         {mode === 'month' || mode === 'year'
                             ? `${dateRange[0].format('MMM D, YYYY')} - ${dateRange[1].format('MMM D, YYYY')}`

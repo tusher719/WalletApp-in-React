@@ -361,7 +361,7 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                     <div className="animation-delay-4000 absolute bottom-0 left-1/2 h-96 w-96 animate-blob rounded-full bg-blue-400 mix-blend-multiply blur-3xl filter dark:bg-blue-600" />
                 </div>
 
-                <div className="relative p-4 md:p-6 h-full flex flex-col">
+                <div className="relative p-2 md:p-6 h-full flex flex-col">
                     {/* ✅ Page Header with DateRangePicker */}
                     <PageHeader
                         title="Transactions"
@@ -375,12 +375,12 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                     />
 
                     {/* ✅ GRID LAYOUT: Left Sidebar + Main Content */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-6 flex-1 overflow-hidden">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-3 overflow-auto">
                         {/* LEFT SIDEBAR - Always Open, Fixed Filters */}
                         <aside className="lg:col-span-3 h-full flex flex-col">
                             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 flex-1 flex flex-col overflow-hidden">
                                 {/* Sidebar Header - Fixed */}
-                                <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-gray-900 dark:to-gray-900 flex-shrink-0">
+                                <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-gray-900 dark:to-gray-900 flex-shrink-0">
                                     <div className="flex items-center justify-between">
                                         <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                                             <svg className="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

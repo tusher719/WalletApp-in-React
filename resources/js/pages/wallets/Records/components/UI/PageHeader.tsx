@@ -98,7 +98,7 @@ export default function PageHeader({
                 <div>
                     {onDateRangeChange && (
                         <div className="rounded-sm border border-gray-200 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800">
-                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                 <DateRangePicker
                                     value={dateRange}
                                     onChange={handleDateRangeChange}

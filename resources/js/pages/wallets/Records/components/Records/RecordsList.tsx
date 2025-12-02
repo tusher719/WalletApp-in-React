@@ -191,14 +191,14 @@ export default function RecordsList({
                 return (
                     <div key={date} className="space-y-2">
                         {/* ✨ Premium Date Header with Stats */}
-                        <Card className="overflow-hidden border-l-4 border-l-purple-500 bg-gradient-to-r from-gray-50 to-white p-3 dark:from-gray-800 dark:to-gray-900">
+                        <Card className="overflow-hidden border-l-4 border-l-purple-500 bg-gradient-to-r from-gray-50 to-white p-0 dark:from-gray-800 dark:to-gray-900">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 {/* Date Info Section */}
                                 <div className="flex items-center gap-3">
                                     {/* Date Box */}
                                     <div className="relative flex-shrink-0">
-                                        <div className="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-purple-100 shadow-sm dark:bg-purple-900/30">
-                                            <p className="text-2xl font-bold leading-none text-purple-700 dark:text-purple-400">
+                                        <div className="flex h-8 w-8 flex-col items-center justify-center rounded-sm bg-purple-100 shadow-sm dark:bg-purple-900/30">
+                                            <p className="text-sm font-bold leading-none text-purple-700 dark:text-purple-400">
                                                 {currentDate.getDate()}
                                             </p>
                                             <p className="text-[10px] font-semibold uppercase text-purple-600 dark:text-purple-500">
@@ -229,9 +229,9 @@ export default function RecordsList({
                                                 </p>
                                             </div>
                                         </div>
-                                        <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                                        {/* <p className="text-[10px] text-gray-500 dark:text-gray-400">
                                             {dateRecords.length} transaction{dateRecords.length !== 1 ? 's' : ''}
-                                        </p>
+                                        </p> */}
                                     </div>
                                 </div>
 
@@ -239,10 +239,10 @@ export default function RecordsList({
                                 <div className="flex flex-wrap items-center gap-2">
                                     {/* Income Badge */}
                                     {dayStats.income > 0 && (
-                                        <div className="flex items-center gap-2 rounded-lg bg-green-100 px-3 py-1.5 shadow-sm dark:bg-green-900/30">
-                                            <TrendingUp className="h-4 w-4 text-green-600 dark:text-green-400" />
+                                        <div className="flex items-center gap-2 rounded-sm bg-green-100 px-2 py-0.5 shadow-sm dark:bg-green-900/30">
+                                            <TrendingUp className="h-3 w-3 text-green-600 dark:text-green-400" />
                                             <div className="flex flex-col">
-                                                <p className="text-sm font-bold leading-none text-green-700 dark:text-green-400">
+                                                <p className="text-xs font-bold leading-none text-green-700 dark:text-green-400">
                                                     ৳{dayStats.income.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
                                                 </p>
                                                 <div className="mt-0.5 flex items-center text-green-600 dark:text-green-500">
@@ -258,10 +258,10 @@ export default function RecordsList({
 
                                     {/* Expense Badge */}
                                     {dayStats.expense > 0 && (
-                                        <div className="flex items-center gap-2 rounded-lg bg-red-100 px-3 py-1.5 shadow-sm dark:bg-red-900/30">
-                                            <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />
+                                        <div className="flex items-center gap-2 rounded-sm px-2 py-0.5 bg-red-100 shadow-sm dark:bg-red-900/30">
+                                            <TrendingDown className="h-3 w-3 text-red-600 dark:text-red-400" />
                                             <div className="flex flex-col">
-                                                <p className="text-sm font-bold leading-none text-red-700 dark:text-red-400">
+                                                <p className="text-xs font-bold leading-none text-red-700 dark:text-red-400">
                                                     ৳{dayStats.expense.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
                                                 </p>
                                                 <div className="mt-0.5 flex items-center text-red-600 dark:text-red-500">
@@ -276,14 +276,14 @@ export default function RecordsList({
                                     )}
 
                                     {/* Net Balance Badge */}
-                                    <div className={`flex items-center gap-2 rounded-lg px-3 py-1.5 shadow-md ${
+                                    <div className={`flex items-center gap-2 rounded-sm px-2 py-0.5 shadow-md ${
                                         dayStats.net >= 0
                                             ? 'bg-gradient-to-r from-blue-500 to-cyan-500'
                                             : 'bg-gradient-to-r from-orange-500 to-red-500'
                                     }`}>
                                         <Wallet className="h-4 w-4 text-white" />
                                         <div className="flex flex-col">
-                                            <p className="text-sm font-bold leading-none text-white">
+                                            <p className="text-xs font-bold leading-none text-white">
                                                 {dayStats.net >= 0 ? '+' : ''}৳{Math.abs(dayStats.net).toLocaleString('en-BD', { maximumFractionDigits: 0 })}
                                             </p>
                                             <div className="mt-0.5 flex items-center text-white/90">

@@ -84,31 +84,31 @@ export default function RecordCard({ record, onEdit, onShow, onDelete }: Props) 
 
     return (
         <Card
-            className="group border-l-4 px-1 py-1 transition-all hover:shadow-md"
+            className="group border-l-4 px-0.5 py-0.5 transition-all hover:shadow-md"
             style={{ borderLeftColor: record.category.color }}
         >
             {/* ✅ Responsive Grid: Mobile Stack, Desktop Grid */}
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:gap-4 lg:items-center">
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-12 lg:gap-4 lg:items-center">
 
                 {/* ✅ 1. Category Icon + Status Badge (Mobile: Full Width, Desktop: 1 col) */}
-                <div className="flex items-center gap-3 lg:col-span-1 lg:justify-center">
+                <div className="flex items-center gap-2 lg:col-span-1 lg:justify-center">
                     <div className="relative flex-shrink-0">
                         <div
-                            className="flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-transform group-hover:scale-105"
+                            className="flex h-8 w-8 items-center justify-center rounded-sm shadow-sm transition-transform group-hover:scale-105"
                             style={{
                                 backgroundColor: record.category.color + '20',
                                 borderColor: record.category.color + '40',
                                 borderWidth: '1px',
                             }}
                         >
-                            <CategoryIcon className="h-6 w-6" style={{ color: record.category.color }} />
+                            <CategoryIcon className="h-4 w-4" style={{ color: record.category.color }} />
                         </div>
 
                         {/* Type Badge */}
                         <div
-                            className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full ${config.badge} shadow-md ring-2 ring-white dark:ring-gray-900`}
+                            className={`absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full ${config.badge} shadow-md ring-2 ring-white dark:ring-gray-900`}
                         >
-                            <TypeIcon className="h-3 w-3 text-white" />
+                            <TypeIcon className="h-2 w-2 text-white" />
                         </div>
                     </div>
 
@@ -138,17 +138,17 @@ export default function RecordCard({ record, onEdit, onShow, onDelete }: Props) 
                 </div>
 
                 {/* ✅ 3. Account Info (Mobile: Full Width, Desktop: 2 cols) */}
-                <div className="flex flex-wrap items-center gap-1.5 lg:col-span-2">
+                <div className="flex flex-wrap items-center gap-1 lg:col-span-2">
                     <div
-                        className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium"
+                        className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-normal"
                         style={{
                             backgroundColor: record.account.color + '15',
                             borderColor: record.account.color + '30',
-                            borderWidth: '1px',
+                            borderWidth: '0.5px',
                             color: record.account.color,
                         }}
                     >
-                        <AccountIcon className="h-3.5 w-3.5" />
+                        <AccountIcon className="h-3 w-3" />
                         <span>{record.account.name}</span>
                     </div>
 
@@ -157,15 +157,15 @@ export default function RecordCard({ record, onEdit, onShow, onDelete }: Props) 
                         <>
                             <ArrowRight className="h-3 w-3 text-gray-400" />
                             <div
-                                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium"
+                                className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-normal"
                                 style={{
                                     backgroundColor: record.to_account.color + '15',
                                     borderColor: record.to_account.color + '30',
-                                    borderWidth: '1px',
+                                    borderWidth: '0.5px',
                                     color: record.to_account.color,
                                 }}
                             >
-                                {ToAccountIcon && <ToAccountIcon className="h-3.5 w-3.5" />}
+                                {ToAccountIcon && <ToAccountIcon className="h-3 w-3" />}
                                 <span>{record.to_account.name}</span>
                             </div>
                         </>
@@ -224,20 +224,22 @@ export default function RecordCard({ record, onEdit, onShow, onDelete }: Props) 
                         </p>
                         <span className="text-[10px] font-medium uppercase text-gray-400">
                             {record.type}
+                            <span className=''>
+                                {/* Status Badge (if not completed) */}
+                                {record.status !== 'completed' && (
+                                    <Badge
+                                        variant="outline"
+                                        className="text-[10px] text-gray-500 border-0"
+                                    >
+                                        <span className=' mr-1'>|</span>
+                                        {record.status === 'pending' && '⏳'}
+                                        {record.status === 'cancelled' && '❌'}
+                                    </Badge>
+                                )}
+                            </span>
                         </span>
 
-                        <span className=''>
-                            {/* Status Badge (if not completed) */}
-                            {record.status !== 'completed' && (
-                                <Badge
-                                    variant="outline"
-                                    className="text-[9px] text-gray-500 border-0"
-                                >
-                                    {record.status === 'pending' && '⏳ Pending'}
-                                    {record.status === 'cancelled' && '❌ Cancelled'}
-                                </Badge>
-                            )}
-                        </span>
+
                     </div>
                 </div>
 

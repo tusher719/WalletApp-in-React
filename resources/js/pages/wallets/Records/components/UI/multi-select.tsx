@@ -1,5 +1,6 @@
 // resources/js/pages/wallets/Records/components/UI/multi-select.tsx
-// ✅ FIXED: Dynamic category colors for labels, categories, and subcategories
+// VERSION: 3.0 - Modern Minimalistic Select All Button
+// LAST UPDATED: 2025-01-17
 import React, { useState } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -42,7 +43,6 @@ export function MultiSelect({
     const [open, setOpen] = useState(false);
 
     const handleSelect = (value: string | number) => {
-        // ✅ Don't normalize - keep string values as strings (cat_5, sub_10)
         const isSelected = selected.some(s => String(s) === String(value));
 
         const newSelected = isSelected
@@ -55,8 +55,6 @@ export function MultiSelect({
     const handleRemove = (value: string | number, e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-
-        // ✅ Simple string comparison
         onChange(selected.filter((item) => String(item) !== String(value)));
     };
 
@@ -66,18 +64,38 @@ export function MultiSelect({
         onChange([]);
     };
 
-    // Normalize selected values for comparison - keep as strings
-    const normalizedSelected = selected.map(v => String(v));
+    // ✅ Select All functionality
+    const handleSelectAll = (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
 
-    // Filter out labels from selected options (labels are not selectable)
+        // Get all selectable options (exclude labels)
+        const selectableOptions = options.filter(opt => !opt.isLabel);
+        const allValues = selectableOptions.map(opt => opt.value);
+
+        // If all are selected, deselect all, otherwise select all
+        const normalizedSelected = selected.map(v => String(v));
+        const allSelected = allValues.every(v => normalizedSelected.includes(String(v)));
+
+        if (allSelected) {
+            onChange([]);
+        } else {
+            onChange(allValues);
+        }
+    };
+
+    const normalizedSelected = selected.map(v => String(v));
     const selectableOptions = options.filter(opt => !opt.isLabel);
     const selectedOptions = selectableOptions.filter((option) =>
         normalizedSelected.includes(String(option.value))
     );
 
+    // Check if all are selected
+    const allSelected = selectableOptions.length > 0 &&
+        selectableOptions.every(opt => normalizedSelected.includes(String(opt.value)));
+
     const renderIcon = (icon?: string, color?: string) => {
         if (icon) {
-            // Check if it's a Lucide icon name (starts with capital letter)
             if (/^[A-Z]/.test(icon)) {
                 return (
                     <div
@@ -96,7 +114,6 @@ export function MultiSelect({
                     </div>
                 );
             }
-            // Otherwise it's an emoji or other string
             return <span className="text-xs flex-shrink-0">{icon}</span>;
         }
         if (color) {
@@ -119,7 +136,7 @@ export function MultiSelect({
                     disabled={disabled}
                     aria-expanded={open}
                     className={cn(
-                        "h-auto min-h-[42px] w-full justify-between text-left font-normal",
+                        "h-auto min-h-[20px] w-full justify-between text-left font-normal",
                         "bg-white dark:bg-gray-950 border-gray-300 dark:border-gray-700",
                         "hover:bg-gray-50 dark:hover:bg-gray-900",
                         "focus:ring-2 focus:ring-green-500 focus:border-green-500",
@@ -127,7 +144,7 @@ export function MultiSelect({
                         className
                     )}
                 >
-                    <div className="flex flex-wrap gap-1.5 flex-1 items-center min-h-[26px]">
+                    <div className="flex flex-wrap gap-1.5 flex-1 items-center min-h-[20px]">
                         {selected.length === 0 ? (
                             <span className="text-gray-500 dark:text-gray-400 text-sm">
                                 {placeholder}
@@ -150,9 +167,7 @@ export function MultiSelect({
                                             type="button"
                                             onClick={(e) => handleRemove(option.value, e)}
                                             className="ml-0.5 rounded-full p-0.5 transition-all duration-200"
-                                            style={{
-                                                backgroundColor: 'transparent'
-                                            }}
+                                            style={{ backgroundColor: 'transparent' }}
                                             onMouseEnter={(e) => {
                                                 e.currentTarget.style.backgroundColor = option.color ? `${option.color}30` : 'rgb(187 247 208)';
                                             }}
@@ -191,13 +206,38 @@ export function MultiSelect({
             </PopoverTrigger>
             <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
                 <div className="max-h-80 overflow-auto scroll-smooth">
+                    {/* ✅ NEW: Modern Minimalistic Select All Button */}
+                    {selectableOptions.length > 0 && (
+                        <div className="sticky top-0 z-20 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700">
+                            <button
+                                type="button"
+                                onClick={handleSelectAll}
+                                className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                            >
+                                <span className="flex items-center gap-2">
+                                    <div className={cn(
+                                        "w-3.5 h-3.5 rounded border-2 flex items-center justify-center transition-all",
+                                        allSelected
+                                            ? "bg-indigo-600 border-indigo-600 dark:bg-indigo-500 dark:border-indigo-500"
+                                            : "border-gray-300 dark:border-gray-600"
+                                    )}>
+                                        {allSelected && <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />}
+                                    </div>
+                                    {allSelected ? 'Deselect All' : 'Select All'}
+                                </span>
+                                <span className="text-[10px] text-gray-500 dark:text-gray-400 font-normal">
+                                    {selected.length}/{selectableOptions.length}
+                                </span>
+                            </button>
+                        </div>
+                    )}
+
                     {options.length === 0 ? (
                         <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 text-center">
                             No options available
                         </div>
                     ) : (
                         (() => {
-                            // Group options by their labels
                             const groups: { label: MultiSelectOption | null; items: MultiSelectOption[] }[] = [];
                             let currentGroup: { label: MultiSelectOption | null; items: MultiSelectOption[] } = { label: null, items: [] };
 
@@ -218,10 +258,9 @@ export function MultiSelect({
 
                             return groups.map((group, groupIndex) => (
                                 <div key={groupIndex}>
-                                    {/* Sticky Label */}
                                     {group.label && (
                                         <div
-                                            className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider border-b sticky top-0 z-10"
+                                            className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider border-b sticky top-[33px] z-10"
                                             style={{
                                                 backgroundColor: group.label.color ? `${group.label.color}20` : '#f9fafb',
                                                 color: group.label.color || '#6b7280',
@@ -232,9 +271,7 @@ export function MultiSelect({
                                         </div>
                                     )}
 
-                                    {/* Items under this label */}
                                     {group.items.map((option) => {
-                                        // ✅ Regular selectable items (Category or Subcategory with dynamic colors)
                                         const isSelected = normalizedSelected.includes(String(option.value));
 
                                         return (
@@ -244,7 +281,6 @@ export function MultiSelect({
                                                 onClick={() => handleSelect(option.value)}
                                                 className={cn(
                                                     "flex w-full items-center gap-2 pl-4 py-1.5 text-xs cursor-pointer transition-all duration-200 group",
-                                                    // Indentation levels
                                                     option.isCategory && "pl-6 font-medium",
                                                     option.isSubcategory && "pl-6"
                                                 )}
@@ -266,7 +302,6 @@ export function MultiSelect({
                                                     }
                                                 }}
                                             >
-                                                {/* Checkbox with dynamic color */}
                                                 <div
                                                     className={cn(
                                                         "flex h-3.5 w-3.5 items-center justify-center rounded border flex-shrink-0 transition-all duration-200",
@@ -283,10 +318,8 @@ export function MultiSelect({
                                                     {isSelected && <Check className="h-2.5 w-2.5 text-white font-bold" strokeWidth={3} />}
                                                 </div>
 
-                                                {/* Icon with color */}
                                                 {renderIcon(option.icon, option.color)}
 
-                                                {/* Label with count */}
                                                 <span className="flex-1 text-left truncate font-sm"
                                                     style={{
                                                         color: isSelected && option.color ? option.color : undefined
