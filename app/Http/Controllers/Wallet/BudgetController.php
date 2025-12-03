@@ -302,17 +302,38 @@ class BudgetController extends Controller
         $tagBreakdown = $this->getTagBreakdown($transactions, $spent);
         $accountBreakdown = $this->getAccountBreakdown($transactions, $spent);
 
-        // Period stats
-        $totalDays = $periodStart->diffInDays($periodEnd) + 1;
-        $daysElapsed = $periodStart->diffInDays($currentDate) + 1;
-        $daysRemaining = max(0, $periodEnd->diffInDays($currentDate));
+        // ✅ Period stats - Fixed calculation
+        $periodStartDate = $periodStart->copy()->startOfDay();
+        $periodEndDate = $periodEnd->copy()->startOfDay();
+        $todayDate = $currentDate->copy()->startOfDay();
+
+        // Calculate total days (inclusive)
+        $totalDays = (int) $periodStartDate->diffInDays($periodEndDate) + 1;
+
+        // Days elapsed: Only count if today is within period
+        if ($todayDate < $periodStartDate) {
+            $daysElapsed = 0;
+        } elseif ($todayDate > $periodEndDate) {
+            $daysElapsed = $totalDays;
+        } else {
+            $daysElapsed = (int) $periodStartDate->diffInDays($todayDate) + 1;
+        }
+
+        // Days remaining: Only count if today is within period
+        if ($todayDate >= $periodEndDate) {
+            $daysRemaining = 0;
+        } elseif ($todayDate < $periodStartDate) {
+            $daysRemaining = $totalDays;
+        } else {
+            $daysRemaining = (int) $todayDate->diffInDays($periodEndDate);
+        }
 
         $periodStats = [
             'total_days' => $totalDays,
-            'days_elapsed' => min($daysElapsed, $totalDays),
+            'days_elapsed' => $daysElapsed,
             'days_remaining' => $daysRemaining,
-            'daily_budget' => $totalDays > 0 ? $budget->amount / $totalDays : 0,
-            'daily_average' => $daysElapsed > 0 ? $spent / min($daysElapsed, $totalDays) : 0,
+            'daily_budget' => $totalDays > 0 ? round($budget->amount / $totalDays, 2) : 0,
+            'daily_average' => $daysElapsed > 0 ? round($spent / $daysElapsed, 2) : 0,
         ];
 
         // Format budget data
@@ -339,7 +360,7 @@ class BudgetController extends Controller
 
         return Inertia::render('wallets/Budget/Show', [
             'budget' => $budgetData,
-            'transactions' => $transactions->take(10)->values(),
+            'transactions' => $transactions->values(), // ✅ Send all transactions for tooltip
             'dailySpending' => $dailySpending,
             'categoryBreakdown' => $categoryBreakdown,
             'subcategoryBreakdown' => $subcategoryBreakdown,

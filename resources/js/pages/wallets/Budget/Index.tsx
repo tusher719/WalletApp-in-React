@@ -1,3 +1,4 @@
+// resources/js/pages/wallets/Budget/Index.tsx
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/layouts/app-layout';

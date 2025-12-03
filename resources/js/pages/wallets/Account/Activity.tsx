@@ -112,7 +112,12 @@ export default function Activity({
                         account={account}
                         records={records}
                         stats={stats}
-                        dailyTrend={dailyTrend}
+                        dailyTrend={dailyTrend.map(item => {
+                            const dateObj = new Date(item.date);
+                            const dayShort = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+                            const dayNum = dateObj.getDate();
+                            return { ...item, displayLabel: `${dayShort} ${dayNum}` }; // Mon 2, Tue 3 …
+                        })}
                         monthlyTrend={monthlyTrend}
                         groupBy={groupBy}
                         previousPeriod={previousPeriod} // ✅ Pass to Body
