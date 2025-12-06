@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use App\Repositories\BudgetRepository;
+use App\Services\BudgetService;
+use App\Services\BudgetBreakdownService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +14,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Register Budget Services
+        $this->app->singleton(BudgetRepository::class);
+        $this->app->singleton(BudgetService::class);
+        $this->app->singleton(BudgetBreakdownService::class);
     }
 
     /**
