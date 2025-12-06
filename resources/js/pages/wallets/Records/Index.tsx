@@ -1,7 +1,7 @@
 // resources/js/pages/wallets/Records/Index.tsx
-// VERSION: 11.1 - FIXED Category Filter Bug
+// VERSION: 11.2 - FIXED Filter Persistence
 // LAST UPDATED: 2025-01-17
-// PURPOSE: Main transactions page with date range filtering in header
+// PURPOSE: Main transactions page with filter re-apply after CRUD
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Head, router } from '@inertiajs/react';
@@ -73,7 +73,7 @@ interface Props {
     categories: Category[];
     tags: Tag[];
     filters?: any;
-    allRecords?: Record[]; // ✅ Add all unfiltered records for count calculation
+    allRecords?: Record[];
 }
 
 // MAIN COMPONENT
@@ -149,6 +149,40 @@ export default function Index({ records, accounts = [], categories = [], tags = 
         };
     }, [records]);
 
+    // ✅ NEW: Re-apply filters when records update (after add/edit/delete)
+    useEffect(() => {
+        // Check if we have active filters
+        const hasActiveFilters =
+            localFilters.type.length > 0 ||
+            localFilters.status.length > 0 ||
+            localFilters.account_id.length > 0 ||
+            localFilters.category_id.length > 0 ||
+            localFilters.subcategory_id.length > 0 ||
+            localFilters.tag_ids.length > 0 ||
+            localFilters.start_date ||
+            localFilters.end_date;
+
+        // If filters exist, check if URL has them
+        if (hasActiveFilters) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const hasUrlFilters =
+                urlParams.has('type') ||
+                urlParams.has('status') ||
+                urlParams.has('account_id') ||
+                urlParams.has('category_id') ||
+                urlParams.has('start_date');
+
+            // If URL doesn't have filters but localStorage does, re-apply
+            if (!hasUrlFilters) {
+                console.log('🔄 Re-applying filters after page update');
+                // Small delay to ensure backend update is complete
+                setTimeout(() => {
+                    applyFilters(localFilters);
+                }, 100);
+            }
+        }
+    }, [records.data.length]); // Re-run when records count changes
+
     // ✅ Filter Handlers
     const handleSearchChange = (value: string) => {
         setLocalFilters(prev => ({ ...prev, search: value }));
@@ -170,7 +204,7 @@ export default function Index({ records, accounts = [], categories = [], tags = 
         applyFilters({ ...localFilters, search: '' });
     };
 
-    // ✅ FIXED: handleFilterChange with batch update support
+    // ✅ handleFilterChange with batch update support
     const handleFilterChange = (key: string, value: any) => {
         console.log('🔄 handleFilterChange called:', {
             key,
@@ -187,7 +221,7 @@ export default function Index({ records, accounts = [], categories = [], tags = 
             console.log('🔄 Batch update detected, merging filters');
             newFilters = {
                 ...localFilters,
-                ...value  // Merge all fields from batch update
+                ...value
             };
         } else {
             // Normal single field update
@@ -199,7 +233,7 @@ export default function Index({ records, accounts = [], categories = [], tags = 
 
         console.log('🔄 New filters state:', newFilters);
 
-        // Save category_id to localStorage
+        // Save to localStorage
         if (key === 'category_id' || (key === 'category_subcategory_batch' && value.category_id)) {
             const saved = localStorage.getItem('records_filters');
             const savedFilters = saved ? JSON.parse(saved) : {};
@@ -210,11 +244,11 @@ export default function Index({ records, accounts = [], categories = [], tags = 
 
         setLocalFilters(newFilters);
 
-        // Apply filters immediately (real-time update)
+        // Apply filters immediately
         applyFilters(newFilters);
     };
 
-    // ✅ Date Range Handler (now passed to PageHeader)
+    // ✅ Date Range Handler
     const handleDateRangeChange = (range: {
         from: Date | undefined;
         to: Date | undefined;
@@ -263,7 +297,7 @@ export default function Index({ records, accounts = [], categories = [], tags = 
         });
     };
 
-    // ✅ FIXED: applyFilters with detailed logging
+    // ✅ applyFilters with detailed logging
     const applyFilters = (filters: any) => {
         console.log('🚀 applyFilters called with:', filters);
 
@@ -284,7 +318,6 @@ export default function Index({ records, accounts = [], categories = [], tags = 
         const urlFilters: any = {};
         Object.entries(cleanFilters).forEach(([key, value]) => {
             if (Array.isArray(value)) {
-                // Convert to string array then join
                 urlFilters[key] = value.map(String).join(',');
             } else {
                 urlFilters[key] = value;
@@ -376,10 +409,10 @@ export default function Index({ records, accounts = [], categories = [], tags = 
 
                     {/* ✅ GRID LAYOUT: Left Sidebar + Main Content */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-3 overflow-auto">
-                        {/* LEFT SIDEBAR - Always Open, Fixed Filters */}
+                        {/* LEFT SIDEBAR */}
                         <aside className="lg:col-span-3 h-full flex flex-col">
                             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 flex-1 flex flex-col overflow-hidden">
-                                {/* Sidebar Header - Fixed */}
+                                {/* Sidebar Header */}
                                 <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-gray-900 dark:to-gray-900 flex-shrink-0">
                                     <div className="flex items-center justify-between">
                                         <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
@@ -413,9 +446,8 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                                     </div>
                                 </div>
 
-                                {/* Sidebar Content - Component handles its own scroll */}
+                                {/* Sidebar Content */}
                                 <div className="flex-1 overflow-hidden">
-                                    {/* ✅ Search & Filters Component */}
                                     <SearchAndFilters
                                         filters={localFilters}
                                         accounts={accounts}
@@ -434,12 +466,12 @@ export default function Index({ records, accounts = [], categories = [], tags = 
 
                         {/* RIGHT CONTENT AREA */}
                         <main className="lg:col-span-9 flex flex-col h-full overflow-hidden">
-                            {/* ✅ Stats Cards Component - Fixed */}
+                            {/* Stats Cards */}
                             <div className="flex-shrink-0">
                                 <StatsCards records={records?.data || []} />
                             </div>
 
-                            {/* ✅ Status Breakdown Component - Fixed */}
+                            {/* Status Breakdown */}
                             <div className="flex-shrink-0 mt-4">
                                 <StatusBreakdown
                                     stats={stats}
@@ -448,7 +480,7 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                                 />
                             </div>
 
-                            {/* ✅ Records List Component - Scrollable */}
+                            {/* Records List */}
                             <div className="flex-1 overflow-y-auto mt-4 pr-2">
                                 <RecordsList
                                     records={records}
@@ -463,7 +495,7 @@ export default function Index({ records, accounts = [], categories = [], tags = 
                 </div>
             </div>
 
-            {/* ✅ Modal Components */}
+            {/* Modals */}
             <CreateModal
                 isOpen={isCreateOpen}
                 onClose={() => setIsCreateOpen(false)}

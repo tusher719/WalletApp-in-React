@@ -37,7 +37,7 @@ const ICON_CATEGORIES = {
         'Coffee', 'Pizza', 'Apple', 'Soup', 'Utensils', 'UtensilsCrossed', 'Cookie',
         'Cake', 'CakeSlice', 'IceCream', 'IceCream2', 'Wine', 'Beer', 'Sandwich', 'Salad',
         'Drumstick', 'Popcorn', 'Ham', 'Beef', 'Fish', 'CookingPot', 'ChefHat', 'Martini', 'GlassWater',
-        'Milk', 'Egg', 'EggFried', 'Citrus', 'Cherry', 'Candy', 'CandyCane', 'Lollipop',
+        'Milk', 'Egg', 'EggFried', 'Citrus', 'Cherry', 'Candy', 'CandyCane', 'Lollipop', 'GlassWater'
     ],
     'Transport': [
         'Car', 'CarFront', 'CarTaxiFront', 'Bike', 'BusFront', 'Bus', 'Train', 'TrainFront', 'TrainTrack',

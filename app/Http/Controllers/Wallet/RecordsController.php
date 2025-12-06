@@ -4,7 +4,7 @@
 📝 FILE MEMORY & AI WORKFLOW
 ========================================
 File: RecordsController.php
-Version: v1.1.0
+Version: v1.2.0
 Last Updated: 2025-01-17
 
 ✅ Completed Features:
@@ -15,30 +15,10 @@ Last Updated: 2025-01-17
 - CSV/Excel/PDF export with filters
 - Tag management support
 - Transfer validation and balance updates
-
-❌ Pending Tasks:
-- None
-
-🛠 AI Workflow Rules:
-DO:
-- Use eager loading for performance
-- Validate user ownership on all operations
-- Apply filters consistently
-- Export with applied filters
-- Format dates properly (Y-m-d)
-
-DON'T:
-- Remove user_id security checks
-- Skip balance update/revert on transactions
-- Export without filter support
-- Allow duplicate method declarations
-
-📊 Version Bump Rules:
-- Patch (x.x.1): Bug fixes, minor optimizations
-- Minor (x.1.0): New features, method additions
-- Major (2.0.0): Breaking changes, architecture updates
+- ✅ NEW: Filter preservation on redirects (store, update, destroy)
 
 📜 Updates Log:
+- v1.2.0 (2025-01-17): Fixed filter preservation after add/edit/delete
 - v1.1.0 (2025-01-17): Fixed duplicate export() method declaration
 - v1.0.0 (Initial): Complete CRUD with filters and export
 ========================================
@@ -66,7 +46,6 @@ class RecordsController extends Controller
     public function index(Request $request)
     {
         // ✅ STEP 1: Get ALL records (unfiltered) for count calculation
-        // CRITICAL: Must include category and subcategory relations
         $allRecords = Record::where('user_id', auth()->id())
             ->with([
                 'category:id,name',
@@ -384,7 +363,9 @@ class RecordsController extends Controller
 
             DB::commit();
 
-            return redirect()->route('record.index')
+            // ✅ FIXED: Preserve filters on redirect
+            return redirect()
+                ->route('record.index', $request->query())
                 ->with('success', ucfirst($validated['type']) . ' recorded successfully');
 
         } catch (\Exception $e) {
@@ -473,7 +454,9 @@ class RecordsController extends Controller
 
             DB::commit();
 
-            return redirect()->route('record.index')
+            // ✅ FIXED: Preserve filters on redirect
+            return redirect()
+                ->route('record.index', $request->query())
                 ->with('success', 'Record updated successfully');
 
         } catch (\Exception $e) {
@@ -505,7 +488,9 @@ class RecordsController extends Controller
 
             DB::commit();
 
-            return redirect()->back()
+            // ✅ FIXED: Preserve filters on redirect
+            return redirect()
+                ->route('record.index', request()->query())
                 ->with('success', 'Record deleted successfully');
 
         } catch (\Exception $e) {
@@ -545,7 +530,9 @@ class RecordsController extends Controller
 
             DB::commit();
 
-            return redirect()->back()
+            // ✅ BONUS: Preserve filters on bulk delete too
+            return redirect()
+                ->route('record.index', request()->query())
                 ->with('success', count($records) . ' records deleted successfully');
 
         } catch (\Exception $e) {

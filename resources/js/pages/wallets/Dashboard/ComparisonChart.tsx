@@ -60,12 +60,39 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
         if (active && payload && payload.length) {
             const data = payload[0].payload;
             return (
-                <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-                    <p className="text-xs font-semibold text-gray-900 dark:text-white mb-1">{data.period} Period</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">{data.label}</p>
-                    <p className={`text-sm font-bold ${data.value >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {data.value >= 0 ? '+' : ''}{formatCurrency(data.value)}
+                <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 min-w-[200px]">
+                    <p className="text-xs font-semibold text-gray-900 dark:text-white mb-3 border-b pb-2 border-gray-200 dark:border-gray-700">
+                        {formatDate(dateRange.start)}
                     </p>
+                    <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded-full bg-blue-500" />
+                                <span className="text-xs text-gray-600 dark:text-gray-400">Current period</span>
+                            </div>
+                            <span className={`text-xs font-bold ${comparison.current[activeTab === 'cash_flow' ? 'cash_flow' : activeTab === 'expense' ? 'total_expense' : 'total_income'] >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                {formatCurrency(comparison.current[activeTab === 'cash_flow' ? 'cash_flow' : activeTab === 'expense' ? 'total_expense' : 'total_income'])}
+                            </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded-full bg-pink-500" />
+                                <span className="text-xs text-gray-600 dark:text-gray-400">Previous period</span>
+                            </div>
+                            <span className={`text-xs font-bold ${comparison.previous[activeTab === 'cash_flow' ? 'cash_flow' : activeTab === 'expense' ? 'total_expense' : 'total_income'] >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                {formatCurrency(comparison.previous[activeTab === 'cash_flow' ? 'cash_flow' : activeTab === 'expense' ? 'total_expense' : 'total_income'])}
+                            </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded-full bg-orange-500" />
+                                <span className="text-xs text-gray-600 dark:text-gray-400">Same period a year ago</span>
+                            </div>
+                            <span className={`text-xs font-bold ${comparison.year_ago[activeTab === 'cash_flow' ? 'cash_flow' : activeTab === 'expense' ? 'total_expense' : 'total_income'] >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                {formatCurrency(comparison.year_ago[activeTab === 'cash_flow' ? 'cash_flow' : activeTab === 'expense' ? 'total_expense' : 'total_income'])}
+                            </span>
+                        </div>
+                    </div>
                 </div>
             );
         }
@@ -155,9 +182,9 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
                             type="monotone"
                             dataKey="value"
                             stroke={getLineColor()}
-                            strokeWidth={3}
-                            dot={{ fill: getLineColor(), r: 5 }}
-                            activeDot={{ r: 7 }}
+                            strokeWidth={2}
+                            dot={{ fill: getLineColor(), r: 4 }}
+                            activeDot={{ r: 6 }}
                         />
                     </LineChart>
                 </ResponsiveContainer>

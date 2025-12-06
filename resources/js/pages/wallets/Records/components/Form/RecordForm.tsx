@@ -180,8 +180,11 @@ export default function RecordForm({
 
         const method = isEditing ? 'put' : 'post';
 
+        // ✅ FIXED: Added preserveState and only options
         router[method](endpoint, submitData, {
             preserveScroll: true,
+            preserveState: true, // ✅ NEW: Keep filters in state
+            only: ['records'],    // ✅ NEW: Only reload records
             onSuccess: () => {
                 toast.success(isEditing ? 'Transaction updated' : 'Transaction created');
                 onSuccess?.();

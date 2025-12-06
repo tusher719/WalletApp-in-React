@@ -158,6 +158,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/{budget}/close', [BudgetController::class, 'close'])->name('close');
         Route::post('/{budget}/reactivate', [BudgetController::class, 'reactivate'])->name('reactivate');
         Route::delete('/{budget}', [BudgetController::class, 'destroy'])->name('destroy');
+        Route::post('/{budget}/reopen', [BudgetController::class, 'reopen'])->name('reopen');
     });
 
 

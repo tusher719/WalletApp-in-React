@@ -2,15 +2,14 @@
 /*
 ========================================
 📝 FILE: DashboardController.php
-Version: v2.0.0
+Version: v2.1.0
 Last Updated: 2025-01-17
 ========================================
-✅ Features:
-- Multiple period support (Today, This Week, This Month, etc.)
-- Period-to-period comparison (Previous, Year Ago)
-- Budget summary data
-- Enhanced trend data with future dates
-- Optimized queries
+✅ Works with shared DateRangePicker
+✅ Accepts start_date & end_date params
+✅ Period-to-period comparison
+✅ Budget summary data
+✅ Optimized queries
 ========================================
 */
 
@@ -31,9 +30,26 @@ class DashboardController extends Controller
         $userId = auth()->id();
         $now = Carbon::now();
 
-        // Get period from request (default: this_month)
-        $period = $request->get('period', 'this_month');
-        $dateRange = $this->getDateRange($period, $now);
+        // ============================================
+        // DATE RANGE HANDLING
+        // ============================================
+        // Check if custom date range is provided from DateRangePicker
+        $startDate = $request->get('start_date');
+        $endDate = $request->get('end_date');
+
+        if ($startDate && $endDate) {
+            // Custom date range from DateRangePicker
+            $dateRange = [
+                'start' => $startDate,
+                'end' => $endDate,
+                'label' => 'Custom Range',
+            ];
+            $period = 'custom';
+        } else {
+            // Default to This Month
+            $period = 'this_month';
+            $dateRange = $this->getDateRange($period, $now);
+        }
 
         // ============================================
         // 1. CURRENT PERIOD STATISTICS
@@ -47,7 +63,7 @@ class DashboardController extends Controller
         // ============================================
         // 2. PREVIOUS PERIOD STATISTICS (for comparison)
         // ============================================
-        $previousRange = $this->getPreviousPeriodRange($period, $now);
+        $previousRange = $this->getPreviousPeriodRange($dateRange['start'], $dateRange['end']);
         $previousStats = $this->getPeriodStatistics(
             $userId,
             $previousRange['start'],
@@ -57,7 +73,7 @@ class DashboardController extends Controller
         // ============================================
         // 3. YEAR AGO STATISTICS (for comparison)
         // ============================================
-        $yearAgoRange = $this->getYearAgoPeriodRange($period, $now);
+        $yearAgoRange = $this->getYearAgoPeriodRange($dateRange['start'], $dateRange['end']);
         $yearAgoStats = $this->getPeriodStatistics(
             $userId,
             $yearAgoRange['start'],
@@ -141,7 +157,7 @@ class DashboardController extends Controller
             ->limit(5)
             ->with('category:id,name,category_icon,color')
             ->get()
-            ->filter(fn($record) => $record->category) // Filter out null categories
+            ->filter(fn($record) => $record->category)
             ->map(function ($record) use ($currentStats) {
                 return [
                     'id' => $record->category->id,
@@ -162,22 +178,70 @@ class DashboardController extends Controller
         // ============================================
         $budgets = Budget::where('user_id', $userId)
             ->where('status', 'active')
-            ->select('id', 'name', 'amount', 'spent', 'alert_threshold', 'period')
+            ->select('id', 'name', 'amount', 'alert_threshold', 'period', 'start_date', 'end_date')
             ->get()
-            ->map(function ($budget) {
-                $amount = (float)$budget->amount;
-                $spent = (float)$budget->spent;
-                $percentage = $amount > 0 ? ($spent / $amount) * 100 : 0;
-                $remaining = $amount - $spent;
+            ->map(function ($budget) use ($userId, $now) {
+                $periodDates = $this->getBudgetPeriodDates($budget, $now);
 
-                $isOverBudget = $spent > $amount;
+                $spent = DB::table('records')
+                    ->where('user_id', $userId)
+                    ->where('type', 'expense')
+                    ->where('status', 'completed')
+                    ->whereBetween('transaction_date', [
+                        $periodDates['start'],
+                        $periodDates['end']
+                    ]);
+
+                $budgetCategories = DB::table('budget_categories')
+                    ->where('budget_id', $budget->id)
+                    ->pluck('category_id');
+
+                $budgetSubcategories = DB::table('budget_subcategories')
+                    ->where('budget_id', $budget->id)
+                    ->pluck('subcategory_id');
+
+                $budgetTags = DB::table('budget_tags')
+                    ->where('budget_id', $budget->id)
+                    ->pluck('tag_id');
+
+                $budgetAccounts = DB::table('budget_accounts')
+                    ->where('budget_id', $budget->id)
+                    ->pluck('account_id');
+
+                if ($budgetCategories->isNotEmpty()) {
+                    $spent = $spent->whereIn('category_id', $budgetCategories);
+                }
+
+                if ($budgetSubcategories->isNotEmpty()) {
+                    $spent = $spent->whereIn('subcategory_id', $budgetSubcategories);
+                }
+
+                if ($budgetTags->isNotEmpty()) {
+                    $spent = $spent->whereExists(function ($query) use ($budgetTags) {
+                        $query->select(DB::raw(1))
+                            ->from('record_tag')
+                            ->whereColumn('record_tag.record_id', 'records.id')
+                            ->whereIn('record_tag.tag_id', $budgetTags);
+                    });
+                }
+
+                if ($budgetAccounts->isNotEmpty()) {
+                    $spent = $spent->whereIn('account_id', $budgetAccounts);
+                }
+
+                $spentAmount = (float)$spent->sum('amount');
+                $amount = (float)$budget->amount;
+                $percentage = $amount > 0 ? ($spentAmount / $amount) * 100 : 0;
+                $remaining = $amount - $spentAmount;
+
+                $isOverBudget = $spentAmount > $amount;
                 $isNearLimit = !$isOverBudget && $percentage >= $budget->alert_threshold;
 
                 return [
                     'id' => $budget->id,
                     'name' => $budget->name,
                     'amount' => $amount,
-                    'spent' => $spent,
+                    'spent' => $spentAmount,
                     'remaining' => $remaining,
                     'percentage' => round($percentage, 1),
                     'is_over_budget' => $isOverBudget,
@@ -226,57 +290,54 @@ class DashboardController extends Controller
 
     private function getDateRange(string $period, Carbon $now): array
     {
+        $currentDayOfWeek = $now->dayOfWeek;
+        if ($currentDayOfWeek == 6) {
+            $currentWeekStart = $now->copy()->startOfDay();
+        } else {
+            $daysToSubtract = ($currentDayOfWeek + 1) % 7;
+            $currentWeekStart = $now->copy()->subDays($daysToSubtract)->startOfDay();
+        }
+        $currentWeekEnd = $currentWeekStart->copy()->addDays(6)->endOfDay();
+
+        $previousWeekStart = $currentWeekStart->copy()->subWeek()->startOfDay();
+        $previousWeekEnd = $previousWeekStart->copy()->addDays(6)->endOfDay();
+
         return match ($period) {
             'today' => [
                 'start' => $now->copy()->startOfDay()->toDateString(),
                 'end' => $now->copy()->endOfDay()->toDateString(),
                 'label' => 'Today',
             ],
+            'yesterday' => [
+                'start' => $now->copy()->subDay()->startOfDay()->toDateString(),
+                'end' => $now->copy()->subDay()->endOfDay()->toDateString(),
+                'label' => 'Yesterday',
+            ],
             'this_week' => [
-                'start' => $now->copy()->startOfWeek()->toDateString(),
-                'end' => $now->copy()->endOfWeek()->toDateString(),
+                'start' => $currentWeekStart->toDateString(),
+                'end' => $currentWeekEnd->toDateString(),
                 'label' => 'This Week',
+            ],
+            'previous_week' => [
+                'start' => $previousWeekStart->toDateString(),
+                'end' => $previousWeekEnd->toDateString(),
+                'label' => 'Previous Week',
             ],
             'this_month' => [
                 'start' => $now->copy()->startOfMonth()->toDateString(),
                 'end' => $now->copy()->endOfMonth()->toDateString(),
                 'label' => 'This Month',
+            ],
+            'previous_month' => [
+                'start' => $now->copy()->subMonth()->startOfMonth()->toDateString(),
+                'end' => $now->copy()->subMonth()->endOfMonth()->toDateString(),
+                'label' => 'Previous Month',
             ],
             'this_year' => [
                 'start' => $now->copy()->startOfYear()->toDateString(),
                 'end' => $now->copy()->endOfYear()->toDateString(),
                 'label' => 'This Year',
             ],
-            'last_7_days' => [
-                'start' => $now->copy()->subDays(6)->startOfDay()->toDateString(),
-                'end' => $now->copy()->endOfDay()->toDateString(),
-                'label' => 'Last 7 Days',
-            ],
-            'last_30_days' => [
-                'start' => $now->copy()->subDays(29)->startOfDay()->toDateString(),
-                'end' => $now->copy()->endOfDay()->toDateString(),
-                'label' => 'Last 30 Days',
-            ],
-            'last_12_weeks' => [
-                'start' => $now->copy()->subWeeks(11)->startOfWeek()->toDateString(),
-                'end' => $now->copy()->endOfWeek()->toDateString(),
-                'label' => 'Last 12 Weeks',
-            ],
-            'last_6_months' => [
-                'start' => $now->copy()->subMonths(5)->startOfMonth()->toDateString(),
-                'end' => $now->copy()->endOfMonth()->toDateString(),
-                'label' => 'Last 6 Months',
-            ],
-            'last_1_year' => [
-                'start' => $now->copy()->subYear()->addDay()->toDateString(),
-                'end' => $now->copy()->toDateString(),
-                'label' => 'Last 1 Year',
-            ],
-            'all' => [
-                'start' => '2000-01-01',
-                'end' => $now->copy()->endOfDay()->toDateString(),
-                'label' => 'All Time',
-            ],
             default => [
                 'start' => $now->copy()->startOfMonth()->toDateString(),
                 'end' => $now->copy()->endOfMonth()->toDateString(),
@@ -285,56 +346,27 @@ class DashboardController extends Controller
         };
     }
 
-    private function getPreviousPeriodRange(string $period, Carbon $now): array
+    private function getPreviousPeriodRange(string $startDate, string $endDate): array
     {
-        return match ($period) {
-            'today' => [
-                'start' => $now->copy()->subDay()->startOfDay()->toDateString(),
-                'end' => $now->copy()->subDay()->endOfDay()->toDateString(),
-            ],
-            'this_week' => [
-                'start' => $now->copy()->subWeek()->startOfWeek()->toDateString(),
-                'end' => $now->copy()->subWeek()->endOfWeek()->toDateString(),
-            ],
-            'this_month' => [
-                'start' => $now->copy()->subMonth()->startOfMonth()->toDateString(),
-                'end' => $now->copy()->subMonth()->endOfMonth()->toDateString(),
-            ],
-            'this_year' => [
-                'start' => $now->copy()->subYear()->startOfYear()->toDateString(),
-                'end' => $now->copy()->subYear()->endOfYear()->toDateString(),
-            ],
-            default => [
-                'start' => $now->copy()->subMonth()->startOfMonth()->toDateString(),
-                'end' => $now->copy()->subMonth()->endOfMonth()->toDateString(),
-            ],
-        };
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+        $diff = $start->diffInDays($end) + 1;
+
+        return [
+            'start' => $start->copy()->subDays($diff)->toDateString(),
+            'end' => $end->copy()->subDays($diff)->toDateString(),
+        ];
     }
 
-    private function getYearAgoPeriodRange(string $period, Carbon $now): array
+    private function getYearAgoPeriodRange(string $startDate, string $endDate): array
     {
-        return match ($period) {
-            'today' => [
-                'start' => $now->copy()->subYear()->startOfDay()->toDateString(),
-                'end' => $now->copy()->subYear()->endOfDay()->toDateString(),
-            ],
-            'this_week' => [
-                'start' => $now->copy()->subYear()->startOfWeek()->toDateString(),
-                'end' => $now->copy()->subYear()->endOfWeek()->toDateString(),
-            ],
-            'this_month' => [
-                'start' => $now->copy()->subYear()->startOfMonth()->toDateString(),
-                'end' => $now->copy()->subYear()->endOfMonth()->toDateString(),
-            ],
-            'this_year' => [
-                'start' => $now->copy()->subYears(2)->startOfYear()->toDateString(),
-                'end' => $now->copy()->subYears(2)->endOfYear()->toDateString(),
-            ],
-            default => [
-                'start' => $now->copy()->subYear()->startOfMonth()->toDateString(),
-                'end' => $now->copy()->subYear()->endOfMonth()->toDateString(),
-            ],
-        };
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        return [
+            'start' => $start->copy()->subYear()->toDateString(),
+            'end' => $end->copy()->subYear()->toDateString(),
+        ];
     }
 
     private function getPeriodStatistics($userId, $startDate, $endDate): array
@@ -359,7 +391,6 @@ class DashboardController extends Controller
         $netSavings = $income - $expense;
         $cashFlow = $income - $expense;
 
-        // Calculate days in period
         $start = Carbon::parse($startDate);
         $end = Carbon::parse($endDate);
         $daysInPeriod = max($start->diffInDays($end) + 1, 1);
@@ -382,12 +413,10 @@ class DashboardController extends Controller
         $end = Carbon::parse($endDate);
         $now = Carbon::now();
 
-        // Determine grouping (daily or monthly)
         $daysDiff = $start->diffInDays($end);
-        $groupByDay = $daysDiff <= 90; // Daily if <= 3 months
+        $groupByDay = $daysDiff <= 90;
 
         if ($groupByDay) {
-            // Daily grouping
             $data = Record::select(
                 DB::raw('DATE(transaction_date) as date'),
                 DB::raw('SUM(CASE WHEN type = "income" THEN amount ELSE 0 END) as income'),
@@ -401,7 +430,6 @@ class DashboardController extends Controller
                 ->get()
                 ->keyBy('date');
 
-            // Fill all dates
             $result = [];
             $current = $start->copy();
 
@@ -436,7 +464,6 @@ class DashboardController extends Controller
 
             return $result;
         } else {
-            // Monthly grouping
             $data = Record::select(
                 DB::raw('DATE_FORMAT(transaction_date, "%Y-%m") as month'),
                 DB::raw('SUM(CASE WHEN type = "income" THEN amount ELSE 0 END) as income'),
@@ -450,7 +477,6 @@ class DashboardController extends Controller
                 ->get()
                 ->keyBy('month');
 
-            // Fill all months
             $result = [];
             $current = $start->copy()->startOfMonth();
             $endMonth = $end->copy()->startOfMonth();
@@ -496,5 +522,58 @@ class DashboardController extends Controller
 
         $change = (($newValue - $oldValue) / abs($oldValue)) * 100;
         return round($change, 1);
+    }
+
+    private function getBudgetPeriodDates($budget, Carbon $now): array
+    {
+        $period = $budget->period;
+
+        if ($period === 'one-time' && $budget->start_date && $budget->end_date) {
+            return [
+                'start' => $budget->start_date,
+                'end' => $budget->end_date,
+            ];
+        }
+
+        switch ($period) {
+            case 'daily':
+                return [
+                    'start' => $now->copy()->startOfDay()->toDateString(),
+                    'end' => $now->copy()->endOfDay()->toDateString(),
+                ];
+
+            case 'weekly':
+                $currentDayOfWeek = $now->dayOfWeek;
+                if ($currentDayOfWeek == 6) {
+                    $weekStart = $now->copy()->startOfDay();
+                } else {
+                    $daysToSubtract = ($currentDayOfWeek + 1) % 7;
+                    $weekStart = $now->copy()->subDays($daysToSubtract)->startOfDay();
+                }
+                $weekEnd = $weekStart->copy()->addDays(6)->endOfDay();
+
+                return [
+                    'start' => $weekStart->toDateString(),
+                    'end' => $weekEnd->toDateString(),
+                ];
+
+            case 'monthly':
+                return [
+                    'start' => $now->copy()->startOfMonth()->toDateString(),
+                    'end' => $now->copy()->endOfMonth()->toDateString(),
+                ];
+
+            case 'yearly':
+                return [
+                    'start' => $now->copy()->startOfYear()->toDateString(),
+                    'end' => $now->copy()->endOfYear()->toDateString(),
+                ];
+
+            default:
+                return [
+                    'start' => $now->copy()->startOfMonth()->toDateString(),
+                    'end' => $now->copy()->endOfMonth()->toDateString(),
+                ];
+        }
     }
 }

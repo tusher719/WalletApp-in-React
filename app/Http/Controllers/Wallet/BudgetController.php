@@ -544,6 +544,14 @@ class BudgetController extends Controller
         return redirect()->back()->with('success', 'Budget deleted successfully!');
     }
 
+    /**
+     * Reopen a Budget
+     */
+    public function reopen(Budget $budget)
+    {
+        $budget->update(['status' => 'active', 'closed_at' => null]);
+        return back()->with('success', 'Budget reopened successfully');
+    }
     // ========================================
     // HELPER METHODS
     // ========================================

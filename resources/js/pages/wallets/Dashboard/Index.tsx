@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
+import { ConfigProvider, theme } from 'antd';
 import AuthenticatedLayout from '@/layouts/app-layout';
 import SummaryCards from './SummaryCards';
 import SpendingChart from './SpendingChart';
@@ -8,7 +9,9 @@ import BudgetGrid from './BudgetGrid';
 import RecentActivity from './RecentActivity';
 import AccountsGrid from './AccountsGrid';
 import CategorySpendingChart from './CategorySpendingChart';
-import DashboardDatePicker from './DashboardDatePicker';
+import DateRangePicker from '@/components/DateRangePicker/index';
+import type { DateRangeOutput } from '@/components/DateRangePicker/index';
+// import '../../../../css/dashboard-datepicker.css';
 
 interface Props {
     auth: any;
@@ -63,7 +66,30 @@ export default function DashboardIndex({
     topCategories = [],
     budgets = [],
 }: Props) {
-    const [selectedPeriod, setSelectedPeriod] = useState(period);
+    const [isDarkMode, setIsDarkMode] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return document.documentElement.classList.contains('dark');
+        }
+        return false;
+    });
+
+    // Watch for dark mode changes
+    React.useEffect(() => {
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.attributeName === 'class') {
+                    setIsDarkMode(document.documentElement.classList.contains('dark'));
+                }
+            });
+        });
+
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+
+        return () => observer.disconnect();
+    }, []);
 
     // Debug: Log props on mount
     React.useEffect(() => {
@@ -77,108 +103,138 @@ export default function DashboardIndex({
         });
     }, []);
 
-    const handlePeriodChange = (newPeriod: string) => {
-        console.log('Period changing to:', newPeriod);
-        setSelectedPeriod(newPeriod);
-        router.get('/dashboard', { period: newPeriod }, {
+    // Handle DateRangePicker change
+    const handleDateRangeChange = (range: DateRangeOutput) => {
+        console.log('Date range changed:', range);
+
+        if (!range.start_date || !range.end_date) {
+            return;
+        }
+
+        // Navigate to dashboard with new date range
+        router.get('/dashboard', {
+            start_date: range.start_date,
+            end_date: range.end_date,
+        }, {
             preserveState: false,
             preserveScroll: false,
         });
     };
 
+    // Convert backend dateRange to DateRangePicker format
+    const dateRangeValue = React.useMemo(() => {
+        if (dateRange?.start && dateRange?.end) {
+            return {
+                from: new Date(dateRange.start),
+                to: new Date(dateRange.end),
+            };
+        }
+        return undefined;
+    }, [dateRange]);
+
     return (
-        <AuthenticatedLayout user={auth.user}>
-            <Head title="Dashboard" />
+        <ConfigProvider
+            theme={{
+                algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
+                token: {
+                    colorPrimary: '#6366f1',
+                    borderRadius: 8,
+                },
+            }}
+        >
+            <AuthenticatedLayout user={auth.user}>
+                <Head title="Dashboard" />
 
-            <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-                <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 space-y-4">
+                <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+                    <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 space-y-4">
 
-                    {/* Header with Date Picker */}
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
-                                Financial overview and insights
-                            </p>
-                        </div>
-                        {dateRange && (
-                            <DashboardDatePicker
-                                selectedPeriod={selectedPeriod}
-                                dateRange={dateRange}
-                                onPeriodChange={handlePeriodChange}
-                            />
-                        )}
-                    </div>
-
-                    {/* Loading State */}
-                    {!summary || !dateRange ? (
-                        <div className="flex items-center justify-center h-64">
-                            <div className="text-center">
-                                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
-                                <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Loading dashboard...</p>
+                        {/* Header with Date Picker */}
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+                                    Financial overview and insights
+                                </p>
                             </div>
-                        </div>
-                    ) : (
-                        <>
-                            {/* Summary Cards */}
-                            <SummaryCards
-                                summary={summary}
-                                accountCount={accounts?.length || 0}
-                            />
-
-                            {/* Main Charts Row */}
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                                {/* Spending Chart - Takes 2 columns */}
-                                <div className="lg:col-span-2">
-                                    {trendData && trendData.length > 0 ? (
-                                        <SpendingChart
-                                            trendData={trendData}
-                                            selectedPeriod={selectedPeriod}
-                                            dateRange={dateRange}
-                                        />
-                                    ) : (
-                                        <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-sm border border-gray-100 dark:border-gray-700">
-                                            <p className="text-center text-gray-500 dark:text-gray-400">No spending data available</p>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Budget Grid - Takes 1 column */}
-                                <div className="lg:col-span-1">
-                                    <BudgetGrid budgets={budgets || []} />
-                                </div>
-                            </div>
-
-                            {/* Comparison Chart - Full Width */}
-                            {comparison && (
-                                <ComparisonChart
-                                    comparison={comparison}
-                                    dateRange={dateRange}
+                            {dateRange && (
+                                <DateRangePicker
+                                    value={dateRangeValue}
+                                    onChange={handleDateRangeChange}
+                                    placeholder="Select date range"
                                 />
                             )}
+                        </div>
 
-                            {/* Category Spending & Recent Activity Row */}
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                {/* Category Spending Chart */}
-                                <CategorySpendingChart
-                                    topCategories={topCategories || []}
-                                    totalExpense={summary.current_expense}
-                                    totalIncome={summary.current_income}
-                                />
-
-                                {/* Recent Activity (Transactions + Categories) */}
-                                <RecentActivity
-                                    recentTransactions={recentTransactions || []}
-                                    topCategories={topCategories || []}
-                                />
+                        {/* Loading State */}
+                        {!summary || !dateRange ? (
+                            <div className="flex items-center justify-center h-64">
+                                <div className="text-center">
+                                    <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                                    <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Loading dashboard...</p>
+                                </div>
                             </div>
+                        ) : (
+                            <>
+                                {/* Summary Cards */}
+                                <SummaryCards
+                                    summary={summary}
+                                    accountCount={accounts?.length || 0}
+                                />
 
-                            {/* Accounts Grid - Full Width */}
-                            <AccountsGrid accounts={accounts || []} />
-                        </>
-                    )}
+                                {/* Main Charts Row */}
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                    {/* Spending Chart - Takes 2 columns */}
+                                    <div className="lg:col-span-2">
+                                        {trendData && trendData.length > 0 ? (
+                                            <SpendingChart
+                                                trendData={trendData}
+                                                selectedPeriod={period}
+                                                dateRange={dateRange}
+                                            />
+                                        ) : (
+                                            <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-sm border border-gray-100 dark:border-gray-700">
+                                                <p className="text-center text-gray-500 dark:text-gray-400">No spending data available</p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Budget Grid - Takes 1 column */}
+                                    <div className="lg:col-span-1">
+                                        <BudgetGrid budgets={budgets || []} />
+                                    </div>
+                                </div>
+
+                                {/* Comparison Chart - Full Width */}
+                                {comparison && (
+                                    <ComparisonChart
+                                        comparison={comparison}
+                                        dateRange={dateRange}
+                                    />
+                                )}
+
+                                {/* Category Spending & Recent Activity Row */}
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                    {/* Category Spending Chart */}
+                                    <CategorySpendingChart
+                                        topCategories={topCategories || []}
+                                        totalExpense={summary.current_expense}
+                                        totalIncome={summary.current_income}
+                                    />
+
+                                    {/* Recent Activity (Transactions + Categories) */}
+                                    <RecentActivity
+                                        recentTransactions={recentTransactions || []}
+                                        topCategories={topCategories || []}
+                                    />
+                                </div>
+
+                                {/* Accounts Grid - Full Width */}
+                                <AccountsGrid accounts={accounts || []} />
+                            </>
+                        )}
+                    </div>
                 </div>
-            </div>
-        </AuthenticatedLayout>
+            </AuthenticatedLayout>
+        </ConfigProvider>
     );
 }
