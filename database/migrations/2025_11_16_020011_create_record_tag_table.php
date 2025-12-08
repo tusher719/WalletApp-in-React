@@ -1,4 +1,6 @@
 <?php
+// database/migrations/2025_11_16_020011_create_record_tag_table.php
+// ✅ REPLACE YOUR EXISTING FILE WITH THIS
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -20,7 +22,7 @@ return new class extends Migration
             // Prevent duplicate tag assignments
             $table->unique(['record_id', 'tag_id']);
 
-            // Indexes
+            // Indexes for better performance
             $table->index('record_id');
             $table->index('tag_id');
         });

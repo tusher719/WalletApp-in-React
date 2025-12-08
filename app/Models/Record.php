@@ -1,4 +1,5 @@
 <?php
+// app/Models/Record.php - UPDATED VERSION
 
 namespace App\Models;
 
@@ -13,13 +14,14 @@ class Record extends Model
 
     protected $fillable = [
         'user_id',
-        'type',
-        'amount',
         'account_id',
         'to_account_id',
         'category_id',
         'subcategory_id',
-        'transaction_date',  // ✅ CRITICAL!
+        'type',
+        'amount',
+        'transaction_date',
+        'transaction_time',
         'note',
         'payment_method',
         'reference_number',
@@ -30,11 +32,11 @@ class Record extends Model
     ];
 
     protected $casts = [
-        'transaction_date' => 'date:Y-m-d',
         'amount' => 'decimal:2',
         'transfer_fee' => 'decimal:2',
-        // 'transaction_date' => 'date',
         'is_recurring' => 'boolean',
+        'transaction_date' => 'date',
+        'transaction_time' => 'string',
     ];
 
     // Relationships
@@ -70,23 +72,47 @@ class Record extends Model
     }
 
     // Scopes
-    public function scopeIncome($query)
+    public function scopeForUser($query, int $userId)
     {
-        return $query->where('type', 'income');
+        return $query->where('user_id', $userId);
     }
 
-    public function scopeExpense($query)
+    public function scopeCompleted($query)
     {
-        return $query->where('type', 'expense');
+        return $query->where('status', 'completed');
     }
 
-    public function scopeTransfer($query)
+    public function scopeByType($query, string $type)
     {
-        return $query->where('type', 'transfer');
+        return $query->where('type', $type);
     }
 
-    public function scopeDateRange($query, $start, $end)
+    public function scopeByDateRange($query, $startDate, $endDate)
     {
-        return $query->whereBetween('transaction_date', [$start, $end]);
+        return $query->whereBetween('transaction_date', [$startDate, $endDate]);
+    }
+
+    // Get formatted datetime
+    public function getFormattedDatetimeAttribute(): string
+    {
+        $date = $this->transaction_date->format('M d, Y');
+        $time = $this->transaction_time ?? '00:00:00';
+        return "{$date} at {$time}";
+    }
+
+    /**
+     * ✅ Get unique notes for autocomplete
+     */
+    public static function getUniqueNotes(int $userId, int $limit = 50): array
+    {
+        return self::where('user_id', $userId)
+            ->whereNotNull('note')
+            ->where('note', '!=', '')
+            ->select('note')
+            ->groupBy('note')
+            ->orderByRaw('COUNT(*) DESC')
+            ->limit($limit)
+            ->pluck('note')
+            ->toArray();
     }
 }

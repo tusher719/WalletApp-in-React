@@ -155,4 +155,36 @@ class RecordRepository
             ->where('user_id', $userId)
             ->firstOrFail();
     }
+
+
+    /**
+     * Get count only (optimized)
+     */
+    public function getCountForUser(int $userId): int
+    {
+        return Record::where('user_id', $userId)->count();
+    }
+
+    /**
+     * Optimized query with minimal data
+     */
+    public function getOptimizedQuery(int $userId)
+    {
+        return Record::select([
+            'id', 'user_id', 'type', 'amount', 'status',
+            'transaction_date', 'transaction_time',
+            'note', 'account_id', 'to_account_id',
+            'category_id', 'subcategory_id',
+            'payment_method', 'reference_number', 'transfer_fee',
+            'created_at'
+        ])
+        ->with([
+            'account:id,name,icon,color,account_type',
+            'toAccount:id,name,icon,color',
+            'category:id,name,category_icon,color',
+            'subcategory:id,name,subcat_icon,color',
+            'tags:id,name,color,icon'
+        ])
+        ->where('user_id', $userId);
+    }
 }

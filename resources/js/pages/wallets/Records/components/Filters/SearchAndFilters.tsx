@@ -235,7 +235,7 @@ export default function SearchAndFilters({
                     <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400 group-focus-within:text-green-500 transition-colors" />
                     <Input
                         placeholder="Search..."
-                        value={filters.search}
+                        value={filters.search || ''}
                         onChange={(e) => onSearchChange(e.target.value)}
                         className="h-9 pl-8 pr-8 text-sm bg-white dark:bg-gray-950 border-gray-300 dark:border-gray-700 focus:border-green-500 focus:ring-green-500"
                     />

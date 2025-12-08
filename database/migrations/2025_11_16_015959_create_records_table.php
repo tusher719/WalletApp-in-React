@@ -1,4 +1,6 @@
 <?php
+// database/migrations/2025_11_16_015959_create_records_table.php
+// ✅ REPLACE YOUR EXISTING FILE WITH THIS
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -21,6 +23,7 @@ return new class extends Migration
             $table->enum('type', ['income', 'expense', 'transfer'])->default('expense');
             $table->decimal('amount', 15, 2);
             $table->date('transaction_date');
+            $table->time('transaction_time')->default('00:00:00'); // ✅ NEW: Time field
             $table->text('note')->nullable();
 
             // Transfer specific
@@ -37,7 +40,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            // Indexes
+            // ✅ OPTIMIZED INDEXES for better performance
             $table->index('user_id');
             $table->index('account_id');
             $table->index('category_id');
@@ -45,7 +48,9 @@ return new class extends Migration
             $table->index('type');
             $table->index('transaction_date');
             $table->index('status');
-            $table->index(['user_id', 'transaction_date']);
+            $table->index('note'); // ✅ NEW: For note autocomplete
+            $table->index(['user_id', 'transaction_date']); // Composite index
+            $table->index(['user_id', 'transaction_date', 'transaction_time'], 'user_date_time_idx'); // ✅ NEW
         });
     }
 

@@ -132,7 +132,9 @@ class RecordService
     {
         switch ($sortBy) {
             case 'time_oldest':
-                $query->orderBy('transaction_date', 'asc')->orderBy('created_at', 'asc');
+                $query->orderBy('transaction_date', 'asc')
+                      ->orderBy('transaction_time', 'asc')
+                      ->orderBy('created_at', 'asc');
                 break;
             case 'amount_lowest':
                 $query->orderBy('amount', 'asc');
@@ -148,7 +150,9 @@ class RecordService
                 break;
             case 'time_newest':
             default:
-                $query->orderBy('transaction_date', 'desc')->orderBy('created_at', 'desc');
+                $query->orderBy('transaction_date', 'desc')
+                      ->orderBy('transaction_time', 'desc')
+                      ->orderBy('created_at', 'desc');
                 break;
         }
 

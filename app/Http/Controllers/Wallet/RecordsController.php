@@ -1,26 +1,6 @@
 <?php
-/*
-========================================
-📝 FILE MEMORY & AI WORKFLOW
-========================================
-File: RecordsController.php
-Version: v2.0.0 - Refactored
-Last Updated: 2025-01-17
-
-✅ Refactoring Complete:
-- Separated business logic into RecordService
-- Separated export logic into RecordExportService
-- Separated database queries into RecordRepository
-- Added Form Requests for validation
-- Added Policy for authorization
-- Controller reduced from 500+ lines to ~200 lines
-- Maintained all original functionality
-
-📜 Updates Log:
-- v2.0.0 (2025-01-17): Complete refactoring with services/repositories
-- v1.2.0 (2025-01-17): Filter preservation on redirects
-========================================
-*/
+// app/Http/Controllers/Wallet/RecordsController.php
+// VERSION: 5.0 - WITH FRESH DATA AFTER EVERY ACTION
 
 namespace App\Http\Controllers\Wallet;
 
@@ -28,6 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Record\StoreRecordRequest;
 use App\Http\Requests\Record\UpdateRecordRequest;
 use App\Models\Record;
+use App\Models\RecordTemplate;
+use App\Models\Account;
+use App\Models\WalletCat;
+use App\Models\Tag;
 use App\Repositories\RecordRepository;
 use App\Services\RecordService;
 use App\Services\RecordExportService;
@@ -48,17 +32,67 @@ class RecordsController extends Controller
     ) {}
 
     /**
-     * Display all records with filters
+     * ✅ FIXED: Helper method to get fresh data with correct column names
+     */
+    private function getFreshData($userId)
+    {
+        // Fresh accounts with current balances
+        $accounts = Account::where('user_id', $userId)
+            ->select('id', 'name', 'amount', 'account_type', 'icon', 'color')
+            ->orderBy('name')
+            ->get();
+
+        // ✅ FIXED: Use correct column name 'category_id' (not 'cat_id')
+        $categories = WalletCat::where('user_id', $userId)
+            ->with(['subcategories' => function($query) use ($userId) {
+                $query->where('user_id', $userId)
+                    ->where('status', 'active')
+                    ->select('id', 'category_id', 'name', 'subcat_icon', 'color')
+                    ->orderBy('name');
+            }])
+            ->where('status', 'active')
+            ->select('id', 'name', 'type', 'category_icon', 'color')
+            ->orderBy('name')
+            ->get();
+
+        // Fresh tags (only user's active tags)
+        $tags = Tag::where('user_id', $userId)
+            ->where('status', 'active')
+            ->select('id', 'name', 'color', 'icon')
+            ->orderBy('name')
+            ->get();
+
+        // Fresh templates
+        $templates = RecordTemplate::forUser($userId)
+            ->with(['account:id,name', 'category:id,name', 'tags:id,name'])
+            ->orderBy('is_favorite', 'desc')
+            ->orderBy('usage_count', 'desc')
+            ->get();
+
+        // Fresh note suggestions
+        $noteSuggestions = Record::getUniqueNotes($userId, 20);
+
+        return [
+            'accounts' => $accounts,
+            'categories' => $categories,
+            'tags' => $tags,
+            'templates' => $templates,
+            'noteSuggestions' => $noteSuggestions,
+        ];
+    }
+
+    /**
+     * Display all records with filters (OPTIMIZED)
      */
     public function index(Request $request)
     {
         $userId = auth()->id();
 
-        // Get all records (unfiltered) for count calculation
-        $allRecords = $this->recordRepo->getAllForUser($userId);
+        // Get all records count only (no full data)
+        $allRecordsCount = $this->recordRepo->getCountForUser($userId);
 
-        // Build filtered query
-        $query = $this->recordRepo->getQueryWithRelations($userId);
+        // Build filtered query with optimized relations
+        $query = $this->recordRepo->getOptimizedQuery($userId);
 
         // Apply filters
         $filters = $request->all();
@@ -68,26 +102,21 @@ class RecordsController extends Controller
         $sortBy = $request->get('sort_by', 'time_newest');
         $query = $this->recordService->applySorting($query, $sortBy);
 
-        // Paginate
-        $records = $query->paginate(50)->withQueryString();
+        // Paginate (increased for virtual scroll)
+        $records = $query->paginate(100)->withQueryString();
 
-        // Get filter options
-        $accounts = $this->recordRepo->getAccountsForUser($userId);
-        $categories = $this->recordRepo->getCategoriesForUser($userId);
-        $tags = $this->recordRepo->getTagsForUser($userId);
+        // ✅ Get fresh data
+        $freshData = $this->getFreshData($userId);
 
-        return Inertia::render('wallets/Records/Index', [
+        return Inertia::render('wallets/Records/Index', array_merge([
             'records' => $records,
-            'allRecords' => $allRecords,
-            'accounts' => $accounts,
-            'categories' => $categories,
-            'tags' => $tags,
+            'allRecordsCount' => $allRecordsCount,
             'filters' => $this->recordService->formatFilters($request->all()),
-        ]);
+        ], $freshData));
     }
 
     /**
-     * Store a new record
+     * ✅ UPDATED: Store with fresh data return
      */
     public function store(StoreRecordRequest $request)
     {
@@ -115,11 +144,22 @@ class RecordsController extends Controller
             // Update account balances
             $this->recordService->updateAccountBalances($record);
 
+            // If created from template, increment usage
+            if (!empty($validated['template_id'])) {
+                RecordTemplate::find($validated['template_id'])?->incrementUsage();
+            }
+
             DB::commit();
+
+            // ✅ Get fresh data after action
+            $freshData = $this->getFreshData(auth()->id());
 
             return redirect()
                 ->route('record.index', $request->query())
-                ->with('success', ucfirst($validated['type']) . ' recorded successfully');
+                ->with(array_merge(
+                    ['success' => ucfirst($validated['type']) . ' recorded successfully'],
+                    $freshData
+                ));
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -131,21 +171,7 @@ class RecordsController extends Controller
     }
 
     /**
-     * Display a specific record
-     */
-    public function show(Record $record)
-    {
-        $this->authorize('view', $record);
-
-        $record = $this->recordRepo->findWithRelations($record->id);
-
-        return Inertia::render('wallets/Records/Show', [
-            'record' => $record
-        ]);
-    }
-
-    /**
-     * Update an existing record
+     * ✅ UPDATED: Update with fresh data return
      */
     public function update(UpdateRecordRequest $request, Record $record)
     {
@@ -167,9 +193,15 @@ class RecordsController extends Controller
 
             DB::commit();
 
+            // ✅ Get fresh data after action
+            $freshData = $this->getFreshData(auth()->id());
+
             return redirect()
                 ->route('record.index', $request->query())
-                ->with('success', 'Record updated successfully');
+                ->with(array_merge(
+                    ['success' => 'Record updated successfully'],
+                    $freshData
+                ));
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -181,7 +213,7 @@ class RecordsController extends Controller
     }
 
     /**
-     * Delete a record
+     * ✅ UPDATED: Delete with fresh data return
      */
     public function destroy(Record $record)
     {
@@ -193,25 +225,30 @@ class RecordsController extends Controller
             // Revert balance changes
             $this->recordService->revertAccountBalances($record);
 
-            // Delete record
+            // Soft delete
             $record->delete();
 
             DB::commit();
 
+            // ✅ Get fresh data after action
+            $freshData = $this->getFreshData(auth()->id());
+
             return redirect()
                 ->route('record.index', request()->query())
-                ->with('success', 'Record deleted successfully');
+                ->with(array_merge(
+                    ['success' => 'Record deleted successfully'],
+                    $freshData
+                ));
 
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Record deletion failed: ' . $e->getMessage());
-            return redirect()->back()
-                ->with('error', 'Failed to delete record');
+            return redirect()->back()->with('error', 'Failed to delete record');
         }
     }
 
     /**
-     * Bulk delete records
+     * ✅ UPDATED: Bulk delete with fresh data
      */
     public function bulkDelete(Request $request)
     {
@@ -223,12 +260,9 @@ class RecordsController extends Controller
         try {
             DB::beginTransaction();
 
-            $records = $this->recordRepo->bulkDeleteForUser($validated['record_ids'], auth()->id());
-
-            if ($records->isEmpty()) {
-                return redirect()->back()
-                    ->with('error', 'No records found to delete');
-            }
+            $records = Record::whereIn('id', $validated['record_ids'])
+                ->where('user_id', auth()->id())
+                ->get();
 
             foreach ($records as $record) {
                 $this->recordService->revertAccountBalances($record);
@@ -237,45 +271,138 @@ class RecordsController extends Controller
 
             DB::commit();
 
+            // ✅ Get fresh data after action
+            $freshData = $this->getFreshData(auth()->id());
+
             return redirect()
                 ->route('record.index', request()->query())
-                ->with('success', count($records) . ' records deleted successfully');
+                ->with(array_merge(
+                    ['success' => count($records) . ' records deleted successfully'],
+                    $freshData
+                ));
 
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Bulk delete failed: ' . $e->getMessage());
-            return redirect()->back()
-                ->with('error', 'Failed to delete records');
+            return redirect()->back()->with('error', 'Failed to delete records');
         }
     }
 
     /**
-     * Export records in CSV, Excel, or PDF format
+     * ✅ UPDATED: Bulk update status with fresh data
      */
-    public function export(Request $request, $format)
+    public function bulkUpdateStatus(Request $request)
     {
-        if (!in_array($format, ['csv', 'excel', 'pdf'])) {
-            abort(400, 'Invalid export format');
+        $validated = $request->validate([
+            'record_ids' => 'required|array',
+            'record_ids.*' => 'exists:records,id',
+            'status' => 'required|in:completed,pending,cancelled',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $records = Record::whereIn('id', $validated['record_ids'])
+                ->where('user_id', auth()->id())
+                ->get();
+
+            foreach ($records as $record) {
+                $oldStatus = $record->status;
+
+                if ($oldStatus === 'completed') {
+                    $this->recordService->revertAccountBalances($record);
+                }
+
+                $record->update(['status' => $validated['status']]);
+
+                if ($validated['status'] === 'completed') {
+                    $this->recordService->updateAccountBalances($record);
+                }
+            }
+
+            DB::commit();
+
+            // ✅ Get fresh data after action
+            $freshData = $this->getFreshData(auth()->id());
+
+            return redirect()
+                ->route('record.index')
+                ->with(array_merge(
+                    ['success' => count($records) . ' records status updated'],
+                    $freshData
+                ));
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Bulk status update failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to update status');
         }
+    }
 
-        $userId = auth()->id();
-        $query = $this->recordRepo->getExportQuery($userId);
+    /**
+     * ✅ UPDATED: Bulk update category with fresh data
+     */
+    public function bulkUpdateCategory(Request $request)
+    {
+        $validated = $request->validate([
+            'record_ids' => 'required|array',
+            'record_ids.*' => 'exists:records,id',
+            'category_id' => 'required|exists:wallet_cats,id',
+            'subcategory_id' => 'nullable|exists:wallet_sub_cats,id',
+        ]);
 
-        // Apply filters
-        $query = $this->recordService->applyFilters($query, $request->all());
-        $query = $this->recordService->applySorting($query, 'time_newest');
+        try {
+            Record::whereIn('id', $validated['record_ids'])
+                ->where('user_id', auth()->id())
+                ->update([
+                    'category_id' => $validated['category_id'],
+                    'subcategory_id' => $validated['subcategory_id'],
+                ]);
 
-        $records = $query->get();
+            // ✅ Get fresh data after action
+            $freshData = $this->getFreshData(auth()->id());
 
-        // Generate filename
-        $timestamp = now()->format('Y-m-d_His');
-        $filename = "transactions_export_{$timestamp}";
+            return redirect()
+                ->route('record.index', request()->query())
+                ->with(array_merge(
+                    ['success' => 'Category updated for selected records'],
+                    $freshData
+                ));
 
-        // Export based on format
-        return match($format) {
-            'csv' => $this->exportService->exportCsv($records, $filename),
-            'excel' => $this->exportService->exportExcel($records, $filename),
-            'pdf' => $this->exportService->exportPdf($records, $filename),
-        };
+        } catch (\Exception $e) {
+            Log::error('Bulk category update failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to update category');
+        }
+    }
+
+    /**
+     * Export records
+     */
+    public function export(Request $request)
+    {
+        try {
+            $userId = auth()->id();
+            $format = $request->get('format', 'csv');
+            $filters = $request->all();
+
+            $query = $this->recordRepo->getOptimizedQuery($userId);
+            $query = $this->recordService->applyFilters($query, $filters);
+
+            $records = $query->get();
+
+            switch ($format) {
+                case 'excel':
+                    return $this->exportService->exportToExcel($records);
+                case 'pdf':
+                    return $this->exportService->exportToPdf($records);
+                case 'csv':
+                default:
+                    return $this->exportService->exportToCsv($records);
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Export failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to export records');
+        }
     }
 }

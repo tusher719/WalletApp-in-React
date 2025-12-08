@@ -51,6 +51,7 @@ use App\Http\Controllers\Wallet\BudgetController;
 use App\Http\Controllers\Wallet\CategoryController;
 use App\Http\Controllers\Wallet\ColorController;
 use App\Http\Controllers\Wallet\RecordsController;
+use App\Http\Controllers\Wallet\RecordTemplateController;
 use App\Http\Controllers\Wallet\SubCatController;
 use App\Http\Controllers\Wallet\TagController;
 use App\Http\Controllers\Wallet\TransactionController;
@@ -123,11 +124,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // RECORDS (TRANSACTIONS)
     // ========================================
     Route::prefix('wallet')->name('record.')->group(function () {
-        // Export route with format parameter (BEFORE dynamic routes)
-        Route::get('/records/export/{format}', [RecordsController::class, 'export'])->name('export');
 
-        // Bulk Actions
+        // Export routes (BEFORE dynamic routes)
+        Route::get('/records/export/{format}', [RecordsController::class, 'export'])
+            ->name('export')
+            ->where('format', 'csv|excel|pdf');
+
+        // ✅ NEW: Bulk Actions
         Route::post('/records/bulk-delete', [RecordsController::class, 'bulkDelete'])->name('bulk-delete');
+        Route::post('/records/bulk-status', [RecordsController::class, 'bulkUpdateStatus'])->name('bulk-status');
+        Route::post('/records/bulk-category', [RecordsController::class, 'bulkUpdateCategory'])->name('bulk-category');
+        Route::get('/records/export', [RecordsController::class, 'export'])->name('export');
 
         // Standard CRUD
         Route::get('/records', [RecordsController::class, 'index'])->name('index');
@@ -135,13 +142,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/records/{record}', [RecordsController::class, 'show'])->name('show');
         Route::put('/records/{record}', [RecordsController::class, 'update'])->name('update');
         Route::delete('/records/{record}', [RecordsController::class, 'destroy'])->name('destroy');
+
     });
 
-    // Export Routes (before dynamic routes)
-    Route::prefix('records/export')->name('export.')->group(function () {
-        Route::get('/csv', [RecordsController::class, 'exportCsv'])->name('csv');
-        Route::get('/excel', [RecordsController::class, 'exportExcel'])->name('excel');
-        Route::get('/pdf', [RecordsController::class, 'exportPdf'])->name('pdf');
+    // ========================================
+    // ✅ NEW: RECORD TEMPLATES
+    // ========================================
+    Route::prefix('wallet/templates')->name('template.')->group(function () {
+        Route::get('/', [RecordTemplateController::class, 'index'])->name('index');
+        Route::post('/', [RecordTemplateController::class, 'store'])->name('store');
+        Route::put('/{template}', [RecordTemplateController::class, 'update'])->name('update');
+        Route::delete('/{template}', [RecordTemplateController::class, 'destroy'])->name('destroy');
+        Route::post('/{template}/favorite', [RecordTemplateController::class, 'toggleFavorite'])->name('favorite');
+        Route::post('/reorder', [RecordTemplateController::class, 'reorder'])->name('reorder');
     });
 
 

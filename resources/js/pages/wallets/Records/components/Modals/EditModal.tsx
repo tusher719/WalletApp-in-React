@@ -1,4 +1,5 @@
-// resources/js/pages/wallets/Records/Components/EditModal.tsx
+// resources/js/pages/wallets/Records/components/Modals/EditModal.tsx
+// VERSION: 3.0 - FIXED: Note Suggestions Prop
 
 import React, { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
@@ -39,6 +40,7 @@ interface Record {
     category: { id: number };
     subcategory?: { id: number };
     transaction_date: string;
+    transaction_time?: string;
     note?: string;
     payment_method?: string;
     reference_number?: string;
@@ -56,9 +58,34 @@ interface Props {
     accounts: Account[];
     categories: Category[];
     tags: Tag[];
+    noteSuggestions?: string[];
+    onSuccess?: () => void;
 }
 
-export default function EditModal({ isOpen, onClose, record, accounts, categories, tags }: Props) {
+export default function EditModal({
+    isOpen,
+    onClose,
+    record,
+    accounts,
+    categories,
+    tags,
+    noteSuggestions = [],
+    onSuccess
+}: Props) {
+
+    // ✅ DEBUG: Check if prop is received
+    React.useEffect(() => {
+        if (isOpen) {
+            console.log('🟡 EditModal - noteSuggestions:', noteSuggestions);
+            console.log('🟡 EditModal - suggestions count:', noteSuggestions?.length || 0);
+        }
+    }, [isOpen, noteSuggestions]);
+
+    const handleSuccess = () => {
+        onClose();
+        onSuccess?.();
+    };
+
     const initialData = {
         type: record.type,
         amount: record.amount.toString(),
@@ -67,6 +94,7 @@ export default function EditModal({ isOpen, onClose, record, accounts, categorie
         category_id: record.category.id.toString(),
         subcategory_id: record.subcategory?.id.toString(),
         transaction_date: record.transaction_date,
+        transaction_time: record.transaction_time || '00:00',
         note: record.note,
         payment_method: record.payment_method,
         reference_number: record.reference_number,
@@ -103,10 +131,10 @@ export default function EditModal({ isOpen, onClose, record, accounts, categorie
                             leaveFrom="opacity-100 scale-100"
                             leaveTo="opacity-0 scale-95"
                         >
-                            <Dialog.Panel className="w-full max-w-2xl transform overflow-hidden rounded-lg bg-white dark:bg-gray-800 shadow-xl transition-all">
+                            <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-lg bg-white dark:bg-gray-800 shadow-xl transition-all">
                                 {/* Header */}
-                                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                                    <Dialog.Title className="text-lg font-semibold text-gray-900 dark:text-white">
+                                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-gray-900 dark:to-gray-900">
+                                    <Dialog.Title className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                                         Edit Transaction
                                     </Dialog.Title>
                                     <button
@@ -117,6 +145,10 @@ export default function EditModal({ isOpen, onClose, record, accounts, categorie
                                     </button>
                                 </div>
 
+                                <div className="px-6 py-1 text-sm text-gray-600 dark:text-gray-400 border-b border-gray-100 dark:border-gray-700">
+                                    Update transaction details
+                                </div>
+
                                 {/* Body */}
                                 <div className="px-6 py-4 max-h-[calc(100vh-200px)] overflow-y-auto">
                                     <RecordForm
@@ -124,9 +156,10 @@ export default function EditModal({ isOpen, onClose, record, accounts, categorie
                                         accounts={accounts}
                                         categories={categories}
                                         tags={tags}
+                                        noteSuggestions={noteSuggestions}
                                         isEditing={true}
                                         recordId={record.id}
-                                        onSuccess={onClose}
+                                        onSuccess={handleSuccess}
                                         onCancel={onClose}
                                     />
                                 </div>
