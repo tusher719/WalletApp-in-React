@@ -1,4 +1,6 @@
 <?php
+// app/Providers/AppServiceProvider.php
+// VERSION: 2.0 - FIXED: Removed policy registration (moved to AuthServiceProvider)
 
 namespace App\Providers;
 

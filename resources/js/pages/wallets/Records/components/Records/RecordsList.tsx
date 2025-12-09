@@ -1,6 +1,5 @@
-// resources/js/pages/wallets/Records/Components/RecordsList.tsx
-// VERSION: 7.0 - WITH CHECKBOXES & TIME DISPLAY
-// ✅ Features: Bulk select, Time display, Performance optimized
+// resources/js/pages/wallets/Records/Components/Records/RecordsList.tsx
+// VERSION: 8.0 - FIXED: Added scroll container for proper data viewing
 
 import React, { memo } from 'react';
 import RecordCard from './RecordCard';
@@ -33,7 +32,7 @@ interface Record {
     type: 'income' | 'expense' | 'transfer';
     amount: number;
     transaction_date: string;
-    transaction_time: string; // ✅ NEW
+    transaction_time: string;
     note?: string;
     status: string;
     account: Account;
@@ -117,7 +116,7 @@ function RecordsList({
     // Loading state
     if (isLoading) {
         return (
-            <div className="space-y-2">
+            <div className="space-y-2 p-4">
                 <RecordSkeleton />
                 <RecordSkeleton />
                 <RecordSkeleton />
@@ -128,9 +127,11 @@ function RecordsList({
     // Empty state
     if (!records?.data || records.data.length === 0) {
         return (
-            <Card className="p-8 text-center">
-                <p className="text-gray-500 dark:text-gray-400">No transactions found</p>
-            </Card>
+            <div className="flex items-center justify-center h-full">
+                <Card className="p-8 text-center">
+                    <p className="text-gray-500 dark:text-gray-400">No transactions found</p>
+                </Card>
+            </div>
         );
     }
 
@@ -171,7 +172,7 @@ function RecordsList({
     };
 
     return (
-        <div className="space-y-4">
+        <div className="h-full overflow-y-auto px-4 py-4 space-y-4">
             {Object.entries(groupedRecords).map(([date, dateRecords]) => {
                 const dayStats = calculateDayStats(dateRecords);
                 const previousStats = getPreviousDayStats(date);
@@ -181,7 +182,7 @@ function RecordsList({
                 return (
                     <div key={date} className="space-y-2">
                         {/* Date Header with Stats */}
-                        <Card className="overflow-hidden border-l-4 border-l-purple-500 bg-gradient-to-r from-gray-50 to-white p-0 dark:from-gray-800 dark:to-gray-900">
+                        <Card className="overflow-hidden border-l-4 border-l-purple-500 bg-gradient-to-r from-gray-50 to-white p-3 dark:from-gray-800 dark:to-gray-900">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 {/* Date Info Section */}
                                 <div className="flex items-center gap-3">

@@ -1,7 +1,5 @@
 // resources/js/pages/wallets/Records/Form/TransactionDatePicker.tsx
-// VERSION: 3.0 - Clean UI with Navigation Arrows
-// LAST UPDATED: 2025-01-17
-// CHANGES: Removed extra Today button, added arrows, cleaned UI
+// VERSION: 4.0 - PRODUCTION READY (JSX Warning Fixed)
 
 import React, { useState, useRef, useEffect } from 'react';
 import { DatePicker } from 'antd';
@@ -13,7 +11,6 @@ import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-// Extend dayjs
 dayjs.extend(customParseFormat);
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isSameOrAfter);
@@ -51,16 +48,11 @@ export default function TransactionDatePicker({
 
     const getDisplayText = () => {
         if (!selectedDate) return placeholder;
-
         const isToday = selectedDate.isSame(dayjs(), 'day');
-        if (isToday) {
-            return 'Today';
-        }
-
+        if (isToday) return 'Today';
         return selectedDate.format('MMM D, YYYY');
     };
 
-    // Close dropdown on outside click
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
@@ -78,84 +70,83 @@ export default function TransactionDatePicker({
     }, [isOpen]);
 
     return (
-        <div className="transaction-date-picker-wrapper" ref={containerRef}>
-            {/* Custom Input Trigger */}
-            <button
-                type="button"
-                onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setIsOpen(!isOpen);
-                }}
-                className={cn(
-                    'picker-input-custom',
-                    isOpen && 'picker-input-open',
-                    className
-                )}
-            >
-                <Calendar className="picker-icon-left" />
-                <span className="picker-display-text">
-                    {getDisplayText()}
-                </span>
-                <ChevronDown className={cn(
-                    'picker-icon-right',
-                    isOpen && 'picker-icon-rotate'
-                )} />
-            </button>
-
-            {/* Dropdown Panel */}
-            {isOpen && (
-                <div
-                    className="picker-dropdown-wrapper"
-                    onClick={(e) => e.stopPropagation()}
+        <>
+            <div className="transaction-date-picker-wrapper" ref={containerRef}>
+                <button
+                    type="button"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setIsOpen(!isOpen);
+                    }}
+                    className={cn(
+                        'picker-input-custom',
+                        isOpen && 'picker-input-open',
+                        className
+                    )}
                 >
-                    {/* Navigation Arrows Container */}
-                    <div className="picker-nav-container">
-                        <button
-                            type="button"
-                            className="picker-nav-btn picker-nav-prev"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                const prevBtn = document.querySelector('.picker-calendar-area .ant-picker-header-prev-btn') as HTMLButtonElement;
-                                if (prevBtn) prevBtn.click();
-                            }}
-                        >
-                            <ChevronLeft className="w-5 h-5" />
-                        </button>
+                    <Calendar className="picker-icon-left" />
+                    <span className="picker-display-text">
+                        {getDisplayText()}
+                    </span>
+                    <ChevronDown className={cn(
+                        'picker-icon-right',
+                        isOpen && 'picker-icon-rotate'
+                    )} />
+                </button>
 
-                        <button
-                            type="button"
-                            className="picker-nav-btn picker-nav-next"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                const nextBtn = document.querySelector('.picker-calendar-area .ant-picker-header-next-btn') as HTMLButtonElement;
-                                if (nextBtn) nextBtn.click();
-                            }}
-                        >
-                            <ChevronRight className="w-5 h-5" />
-                        </button>
+                {isOpen && (
+                    <div
+                        className="picker-dropdown-wrapper"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="picker-nav-container">
+                            <button
+                                type="button"
+                                className="picker-nav-btn picker-nav-prev"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    const prevBtn = document.querySelector('.picker-calendar-area .ant-picker-header-prev-btn') as HTMLButtonElement;
+                                    if (prevBtn) prevBtn.click();
+                                }}
+                            >
+                                <ChevronLeft className="w-5 h-5" />
+                            </button>
+
+                            <button
+                                type="button"
+                                className="picker-nav-btn picker-nav-next"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    const nextBtn = document.querySelector('.picker-calendar-area .ant-picker-header-next-btn') as HTMLButtonElement;
+                                    if (nextBtn) nextBtn.click();
+                                }}
+                            >
+                                <ChevronRight className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <div className="picker-calendar-area">
+                            <DatePicker
+                                value={selectedDate}
+                                onChange={handleDateChange}
+                                disabledDate={disabledDate}
+                                open={true}
+                                format="MMM D, YYYY"
+                                getPopupContainer={(trigger) => trigger.parentElement!}
+                                className="picker-range-input-hidden"
+                                placeholder="Select date"
+                                style={{ position: 'absolute', left: -9999 }}
+                            />
+                        </div>
                     </div>
+                )}
+            </div>
 
-                    {/* AntD DatePicker with inline calendar */}
-                    <div className="picker-calendar-area">
-                        <DatePicker
-                            value={selectedDate}
-                            onChange={handleDateChange}
-                            disabledDate={disabledDate}
-                            open={true}
-                            format="MMM D, YYYY"
-                            getPopupContainer={(trigger) => trigger.parentElement!}
-                            className="picker-range-input-hidden"
-                            placeholder="Select date"
-                            style={{ position: 'absolute', left: -9999 }}
-                        />
-                    </div>
-                </div>
-            )}
-
-            <style jsx>{`
+            {/* ✅ FIXED: Removed jsx attribute from style tag */}
+            <style>{`
                 .transaction-date-picker-wrapper {
                     position: relative;
                 }
@@ -265,7 +256,6 @@ export default function TransactionDatePicker({
                     left: -9999px !important;
                 }
 
-                /* Dark mode */
                 @media (prefers-color-scheme: dark) {
                     .picker-input-custom {
                         background-color: rgb(17 24 39);
@@ -309,62 +299,7 @@ export default function TransactionDatePicker({
                         color: rgb(209 213 219);
                     }
                 }
-
-                /* AntD Calendar Customization */
-                :global(.ant-picker-dropdown) {
-                    display: none !important;
-                }
-
-                :global(.ant-picker-panel) {
-                    border: none !important;
-                    box-shadow: none !important;
-                }
-
-                :global(.ant-picker-cell-in-view.ant-picker-cell-today .ant-picker-cell-inner::before) {
-                    border-color: rgb(34 197 94) !important;
-                }
-
-                :global(.ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner) {
-                    background-color: rgb(34 197 94) !important;
-                }
-
-                :global(.ant-picker-cell:hover:not(.ant-picker-cell-selected) .ant-picker-cell-inner) {
-                    background-color: rgb(220 252 231) !important;
-                }
-
-                /* Dark mode AntD Calendar */
-                @media (prefers-color-scheme: dark) {
-                    :global(.ant-picker-panel) {
-                        background-color: rgb(31 41 55) !important;
-                        color: white !important;
-                    }
-
-                    :global(.ant-picker-header) {
-                        color: white !important;
-                        border-bottom-color: rgb(55 65 81) !important;
-                    }
-
-                    :global(.ant-picker-header button) {
-                        color: white !important;
-                    }
-
-                    :global(.ant-picker-content th) {
-                        color: rgb(156 163 175) !important;
-                    }
-
-                    :global(.ant-picker-cell) {
-                        color: rgb(209 213 219) !important;
-                    }
-
-                    :global(.ant-picker-cell-disabled) {
-                        color: rgb(75 85 99) !important;
-                    }
-
-                    :global(.ant-picker-cell:hover:not(.ant-picker-cell-selected) .ant-picker-cell-inner) {
-                        background-color: rgb(55 65 81) !important;
-                    }
-                }
             `}</style>
-        </div>
+        </>
     );
 }

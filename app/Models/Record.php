@@ -1,5 +1,6 @@
 <?php
-// app/Models/Record.php - UPDATED VERSION
+// app/Models/Record.php
+// VERSION: 2.0 - FIXED: Added missing to_account relationship
 
 namespace App\Models;
 
@@ -39,7 +40,10 @@ class Record extends Model
         'transaction_time' => 'string',
     ];
 
-    // Relationships
+    // =============================================
+    // RELATIONSHIPS
+    // =============================================
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -50,9 +54,20 @@ class Record extends Model
         return $this->belongsTo(Account::class, 'account_id');
     }
 
+    /**
+     * ✅ FIXED: Added missing relationship
+     */
     public function toAccount(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'to_account_id');
+    }
+
+    /**
+     * ✅ ALIAS: For backward compatibility
+     */
+    public function to_account(): BelongsTo
+    {
+        return $this->toAccount();
     }
 
     public function category(): BelongsTo
@@ -71,7 +86,10 @@ class Record extends Model
             ->withTimestamps();
     }
 
-    // Scopes
+    // =============================================
+    // SCOPES
+    // =============================================
+
     public function scopeForUser($query, int $userId)
     {
         return $query->where('user_id', $userId);
@@ -92,7 +110,13 @@ class Record extends Model
         return $query->whereBetween('transaction_date', [$startDate, $endDate]);
     }
 
-    // Get formatted datetime
+    // =============================================
+    // ACCESSORS
+    // =============================================
+
+    /**
+     * Get formatted datetime
+     */
     public function getFormattedDatetimeAttribute(): string
     {
         $date = $this->transaction_date->format('M d, Y');
@@ -100,8 +124,12 @@ class Record extends Model
         return "{$date} at {$time}";
     }
 
+    // =============================================
+    // STATIC METHODS
+    // =============================================
+
     /**
-     * ✅ Get unique notes for autocomplete
+     * Get unique notes for autocomplete
      */
     public static function getUniqueNotes(int $userId, int $limit = 50): array
     {

@@ -1,11 +1,15 @@
 <?php
+// app/Providers/AuthServiceProvider.php
+// VERSION: 2.0 - ADDED: RecordTemplatePolicy
 
 namespace App\Providers;
 
 use App\Models\Budget;
 use App\Models\Record;
+use App\Models\RecordTemplate;
 use App\Policies\BudgetPolicy;
 use App\Policies\RecordPolicy;
+use App\Policies\RecordTemplatePolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
@@ -18,7 +22,7 @@ class AuthServiceProvider extends ServiceProvider
     protected $policies = [
         Budget::class => BudgetPolicy::class,
         Record::class => RecordPolicy::class,
-        // ... other policies
+        RecordTemplate::class => RecordTemplatePolicy::class, // ✅ ADDED
     ];
 
     /**

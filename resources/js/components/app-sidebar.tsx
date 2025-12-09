@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, FolderOpen, LayoutGrid, Wallet, ArrowLeftRight, Tag, FolderTree, Palette, ClipboardList, PiggyBank } from 'lucide-react';
+import { BookOpen, Folder, FolderOpen, LayoutGrid, Wallet, ArrowLeftRight, Tag, FolderTree, Palette, ClipboardList, PiggyBank, Star } from 'lucide-react'; // ✅ Added Star
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -58,6 +58,12 @@ const walletItems: NavItem[] = [
         title: 'Records',
         href: '/wallet/records',
         icon: Folder,
+    },
+    // ✅ NEW: Templates
+    {
+        title: 'Templates',
+        href: '/wallets/templates',
+        icon: Star,
     },
     {
         title: 'Budgets',

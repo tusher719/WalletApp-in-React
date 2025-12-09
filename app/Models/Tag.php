@@ -1,4 +1,6 @@
 <?php
+// app/Models/Tag.php
+// VERSION: 2.0 - ADDED: templates() relationship
 
 namespace App\Models;
 
@@ -57,6 +59,17 @@ class Tag extends Model
             'record_tag',
             'tag_id',
             'record_id'
+        )->withTimestamps();
+    }
+
+    // ✅ NEW: Relationship: Tag belongs to many Record Templates
+    public function templates(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            RecordTemplate::class,
+            'record_template_tags',
+            'tag_id',
+            'template_id'
         )->withTimestamps();
     }
 

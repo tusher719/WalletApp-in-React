@@ -1,10 +1,11 @@
 // resources/js/pages/wallets/Records/components/Modals/CreateModal.tsx
-// VERSION: 3.0 - FIXED: Note Suggestions Prop + Headless UI
+// VERSION: 4.1 - MINIMAL CHANGE: Just added template dropdown
 
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { X } from 'lucide-react';
 import RecordForm from '../Form/RecordForm';
+import toast from 'react-hot-toast';
 
 interface Account {
     id: number;
@@ -41,7 +42,11 @@ interface Template {
     account: { id: number; name: string };
     category: { id: number; name: string };
     subcategory?: { id: number; name: string };
+    to_account?: { id: number; name: string };
     default_note?: string;
+    payment_method?: string;
+    is_favorite: boolean;
+    usage_count: number;
     tags: Tag[];
 }
 
@@ -66,18 +71,24 @@ export default function CreateModal({
     noteSuggestions = [],
     onSuccess
 }: Props) {
-
-    // ✅ DEBUG: Check if prop is received
-    React.useEffect(() => {
-        if (isOpen) {
-            console.log('🔵 CreateModal - noteSuggestions:', noteSuggestions);
-            console.log('🔵 CreateModal - suggestions count:', noteSuggestions?.length || 0);
-        }
-    }, [isOpen, noteSuggestions]);
+    const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
 
     const handleSuccess = () => {
+        setSelectedTemplate(null);
         onClose();
         onSuccess?.();
+    };
+
+    const handleTemplateSelect = (templateId: string) => {
+        if (!templateId) {
+            setSelectedTemplate(null);
+            return;
+        }
+        const template = templates.find(t => t.id === parseInt(templateId));
+        if (template) {
+            setSelectedTemplate(template);
+            toast.success(`✨ Template "${template.name}" loaded!`);
+        }
     };
 
     return (
@@ -120,9 +131,55 @@ export default function CreateModal({
                                     </button>
                                 </div>
 
-                                <div className="px-6 py-1 text-sm text-gray-600 dark:text-gray-400 border-b border-gray-100 dark:border-gray-700">
-                                    Create a new financial record
-                                </div>
+                                {/* ✅ TEMPLATE DROPDOWN - ONLY NEW ADDITION */}
+                                {templates && templates.length > 0 && (
+                                    <div className="px-6 py-3 border-b border-gray-200 dark:border-gray-700 bg-purple-50 dark:bg-purple-900/10">
+                                        {/* <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            ✨ Use Template (Optional)
+                                        </label> */}
+                                        <div className="flex items-center gap-2">
+                                            <select
+                                                value={selectedTemplate?.id || ''}
+                                                onChange={(e) => handleTemplateSelect(e.target.value)}
+                                                className="flex-1 px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            >
+                                                <option value="">-- Select a template --</option>
+                                                {templates
+                                                    .sort((a, b) => {
+                                                        if (a.is_favorite && !b.is_favorite) return -1;
+                                                        if (!a.is_favorite && b.is_favorite) return 1;
+                                                        return b.usage_count - a.usage_count;
+                                                    })
+                                                    .map(template => (
+                                                        <option key={template.id} value={template.id}>
+                                                            {template.is_favorite ? '⭐ ' : ''}
+                                                            {template.name}
+                                                            {/* {template.type === 'income' ? '+' : template.type === 'expense' ? '-' : ''} */}
+                                                            {/* ৳{Number(template.default_amount || 0).toLocaleString()} */}
+                                                        </option>
+                                                    ))
+                                                }
+                                            </select>
+                                            {selectedTemplate && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setSelectedTemplate(null);
+                                                        toast.info('Template cleared');
+                                                    }}
+                                                    className="px-2 py-2 text-sm font-medium text-red-600 hover:text-red-700 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 rounded-lg transition-colors"
+                                                >
+                                                    Clear
+                                                </button>
+                                            )}
+                                        </div>
+                                        {selectedTemplate && (
+                                            <p className="mt-2 text-xs text-purple-600 dark:text-purple-400">
+                                                📝 Template loaded: {selectedTemplate.name} (Used {selectedTemplate.usage_count} times)
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
 
                                 {/* Body */}
                                 <div className="px-6 py-4 max-h-[calc(100vh-200px)] overflow-y-auto">
@@ -130,8 +187,8 @@ export default function CreateModal({
                                         accounts={accounts}
                                         categories={categories}
                                         tags={tags}
-                                        templates={templates}
                                         noteSuggestions={noteSuggestions}
+                                        loadedTemplate={selectedTemplate}
                                         onSuccess={handleSuccess}
                                         onCancel={onClose}
                                     />

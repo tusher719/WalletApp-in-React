@@ -1,58 +1,24 @@
 // resources/js/pages/wallets/Records/Components/Stats/StatsCards.tsx
-// VERSION: 2.2 - Progress bar at bottom
-// LAST UPDATED: 2025-01-17
+// VERSION: 4.0 - FIXED: Horizontal flex layout for side-by-side display
 
-import React, { useMemo } from 'react';
-import { TrendingUp, TrendingDown, ArrowRightLeft, Wallet, Sparkles } from 'lucide-react';
+import React from 'react';
+import { TrendingUp, TrendingDown, Wallet, Sparkles } from 'lucide-react';
 
-interface Record {
-    type: 'income' | 'expense' | 'transfer';
-    amount: number;
-    status: string;
+interface StatusStats {
+    income: number;
+    expense: number;
+    net: number;
 }
 
 interface Props {
-    records: Record[];
+    stats: StatusStats;
+    title?: string;
 }
 
-export default function StatsCards({ records }: Props) {
-    const stats = useMemo(() => {
-        // ✅ Safety check for records
-        if (!records || !Array.isArray(records) || records.length === 0) {
-            return {
-                income: 0,
-                expense: 0,
-                transfers: 0,
-                net: 0
-            };
-        }
-
-        const completed = records.filter(r => r?.status === 'completed');
-
-        // ✅ FIX: Convert to number and handle invalid values
-        const income = completed
-            .filter(r => r?.type === 'income')
-            .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
-
-        const expense = completed
-            .filter(r => r?.type === 'expense')
-            .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
-
-        const transfers = completed
-            .filter(r => r?.type === 'transfer')
-            .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
-
-        return {
-            income,
-            expense,
-            transfers,
-            net: income - expense
-        };
-    }, [records]);
-
+export default function StatsCards({ stats, title = "Statistics" }: Props) {
     const cards = [
         {
-            label: 'Total Income',
+            label: 'Income',
             value: stats.income,
             icon: TrendingUp,
             gradient: 'from-emerald-500 to-green-600',
@@ -62,7 +28,7 @@ export default function StatsCards({ records }: Props) {
             shadowColor: 'shadow-emerald-500/20'
         },
         {
-            label: 'Total Expense',
+            label: 'Expense',
             value: stats.expense,
             icon: TrendingDown,
             gradient: 'from-rose-500 to-red-600',
@@ -72,17 +38,7 @@ export default function StatsCards({ records }: Props) {
             shadowColor: 'shadow-rose-500/20'
         },
         {
-            label: 'Transfers',
-            value: stats.transfers,
-            icon: ArrowRightLeft,
-            gradient: 'from-blue-500 to-cyan-600',
-            bg: 'bg-blue-50 dark:bg-blue-900/20',
-            iconBg: 'bg-blue-500',
-            textColor: 'text-blue-700 dark:text-blue-400',
-            shadowColor: 'shadow-blue-500/20'
-        },
-        {
-            label: 'Net Balance',
+            label: 'Net',
             value: stats.net,
             icon: stats.net >= 0 ? Wallet : TrendingDown,
             gradient: stats.net >= 0 ? 'from-violet-500 to-purple-600' : 'from-orange-500 to-amber-600',
@@ -94,71 +50,50 @@ export default function StatsCards({ records }: Props) {
     ];
 
     return (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {cards.map((card, index) => {
-                const IconComponent = card.icon;
-                return (
-                    <div
-                        key={card.label}
-                        className={`group relative overflow-hidden rounded-sm border border-gray-200 bg-white px-5 py-3 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-gray-700 dark:bg-gray-800 ${card.shadowColor}`}
-                        style={{ animationDelay: `${index * 100}ms` }}
-                    >
-                        {/* Animated Background */}
-                        <div className={`absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-0 transition-opacity duration-300 group-hover:opacity-5`}></div>
+        <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm">
+            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">{title}</h3>
 
-                        {/* Shine Effect */}
-                        <div className="absolute inset-0 -translate-x-full animate-[shimmer_3s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+            {/* ✅ CHANGED: grid-cols-1 to grid-cols-3 for horizontal layout */}
+            <div className="grid grid-cols-3 gap-3">
+                {cards.map((card, index) => {
+                    const IconComponent = card.icon;
+                    return (
+                        <div
+                            key={card.label}
+                            className={`group relative overflow-hidden rounded-lg border border-gray-200 bg-white px-3 py-3 shadow-sm transition-all duration-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 ${card.shadowColor}`}
+                        >
+                            {/* Animated Background */}
+                            <div className={`absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-0 transition-opacity duration-300 group-hover:opacity-5`}></div>
 
-                        {/* Content */}
-                        <div className="relative flex items-center justify-between">
-                            <div className={`rounded-xl ${card.iconBg} p-1.5 shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
-                                <IconComponent className="h-6 w-6 text-white" />
-                            </div>
-
-                            <div className="space-y-1">
-                                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                                    {card.label}
-                                </p>
-                                <div className="flex items-baseline gap-1">
-                                    <p className={`text-2xl font-medium ${card.textColor} transition-all duration-300 group-hover:scale-105`}>
+                            {/* Content - Vertical Stack */}
+                            <div className="relative flex items-center justify-between text-center gap-2">
+                                <div className={`rounded-lg ${card.iconBg} p-2 shadow-sm`}>
+                                    <IconComponent className="h-5 w-5 text-white" />
+                                </div>
+                                <div>
+                                    <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                                        {card.label}
+                                    </p>
+                                    <p className={`text-lg font-bold ${card.textColor}`}>
                                         {card.value < 0 && '-'}৳
                                         {Math.abs(card.value).toLocaleString('en-BD', {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
+                                            minimumFractionDigits: 0,
+                                            maximumFractionDigits: 0
                                         })}
                                     </p>
                                 </div>
+
+                                {/* Sparkles for positive net */}
+                                {index === 2 && stats.net >= 0 && (
+                                    <div className="absolute top-2 right-2">
+                                        <Sparkles className="h-4 w-4 animate-pulse text-violet-500" />
+                                    </div>
+                                )}
                             </div>
                         </div>
-
-                        {/* Progress Bar for Net Balance - At Bottom */}
-                        {index === 3 && (
-                            <div className="relative mt-1">
-                                <div className="h-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-                                    <div
-                                        className={`h-full rounded-full bg-gradient-to-r ${card.gradient} transition-all duration-500`}
-                                        style={{
-                                            width: stats.income > 0
-                                                ? `${Math.min((Math.abs(stats.net) / stats.income) * 100, 100)}%`
-                                                : '0%'
-                                        }}
-                                    ></div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Sparkles Icon - Top Right Corner */}
-                        {index === 3 && stats.net >= 0 && (
-                            <div className="absolute right-3 top-3">
-                                <Sparkles className="h-5 w-5 animate-pulse text-violet-500" />
-                            </div>
-                        )}
-
-                        {/* Decorative Circle */}
-                        <div className={`absolute -right-4 -top-6 h-20 w-20 rounded-sm ${card.bg} opacity-50 blur-2xl transition-all duration-300 group-hover:scale-150`}></div>
-                    </div>
-                );
-            })}
+                    );
+                })}
+            </div>
         </div>
     );
 }

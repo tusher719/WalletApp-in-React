@@ -1,5 +1,5 @@
-// resources/js/pages/wallets/Records/Components/RecordCard.tsx
-// VERSION: 8.0 - WITH PAYMENT METHOD, REFERENCE, TRANSFER FEE
+// resources/js/pages/wallets/Records/Components/Records/RecordCard.tsx
+// VERSION: 9.0 - FIXED: Sparkles icon + Delete button functionality
 // ✅ Features: Bulk select, Time display, Payment method, Reference, Transfer fee
 
 import React, { memo } from 'react';
@@ -9,7 +9,8 @@ import { Card } from '@/components/ui/card';
 import * as Icon from 'lucide-react';
 import {
     ArrowRight, ArrowRightLeft, Edit2, Eye, Trash2, TrendingDown, TrendingUp, Clock,
-    Hash, DollarSign, Banknote, CreditCard, Building2, Smartphone, FileCheck, MoreHorizontal
+    Hash, DollarSign, Banknote, CreditCard, Building2, Smartphone, FileCheck, MoreHorizontal,
+    Sparkles
 } from 'lucide-react';
 
 interface Account {
@@ -115,6 +116,14 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
     const paymentMethodConfig = record.payment_method ?
         PAYMENT_METHOD_CONFIG[record.payment_method] || PAYMENT_METHOD_CONFIG.other : null;
     const PaymentIcon = paymentMethodConfig?.icon;
+
+    // ✅ FIXED: Delete handler with event propagation stop
+    const handleDelete = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (window.confirm('Are you sure you want to delete this record?')) {
+            onDelete(record.id);
+        }
+    };
 
     return (
         <Card
@@ -287,9 +296,7 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
 
                 {/* Amount */}
                 <div className="flex items-center justify-between lg:col-span-1 lg:justify-end">
-
                     <div className="flex flex-col items-end">
-
                         <p className={`text-base font-bold ${config.amountColor}`}>
                             {record.type === 'expense' && '-'}
                             {record.type === 'income' && '+'}
@@ -313,7 +320,10 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
                     <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => onShow(record)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onShow(record);
+                        }}
                         className="h-7 w-7 p-0 hover:bg-blue-100 dark:hover:bg-blue-900/30"
                         title="View Details"
                     >
@@ -322,7 +332,10 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
                     <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => onEdit(record)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onEdit(record);
+                        }}
                         className="h-7 w-7 p-0 hover:bg-amber-100 dark:hover:bg-amber-900/30"
                         title="Edit"
                     >
@@ -331,7 +344,7 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
                     <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => onDelete(record.id)}
+                        onClick={handleDelete}
                         className="h-7 w-7 p-0 hover:bg-red-100 dark:hover:bg-red-900/30"
                         title="Delete"
                     >

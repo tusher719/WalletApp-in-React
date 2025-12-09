@@ -1,140 +1,120 @@
 <?php
+// app/Services/RecordService.php
+// VERSION: 3.0 - UPDATED: Made balance methods public for bulk operations
 
 namespace App\Services;
 
 use App\Models\Record;
 use App\Models\Account;
-use Illuminate\Support\Carbon;
+use App\Models\RecordTemplate;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 
 class RecordService
 {
     /**
-     * Apply filters to query
+     * Get filtered and paginated records
      */
-    public function applyFilters($query, array $filters)
+    public function getFilteredRecords(Request $request)
     {
-        // Search filter
-        if (!empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function($q) use ($search) {
+        $query = Record::with([
+            'account:id,name,account_type,icon,color',
+            'to_account:id,name,account_type,icon,color',
+            'category:id,name,type,category_icon,color',
+            'subcategory:id,name,subcat_icon,color',
+            'tags:id,name,icon,color'
+        ])->where('user_id', auth()->id());
+
+        // Search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
                 $q->where('note', 'like', "%{$search}%")
-                    ->orWhere('reference_number', 'like', "%{$search}%")
-                    ->orWhere('amount', 'like', "%{$search}%")
-                    ->orWhereHas('category', fn($subQ) => $subQ->where('name', 'like', "%{$search}%"))
-                    ->orWhereHas('subcategory', fn($subQ) => $subQ->where('name', 'like', "%{$search}%"))
-                    ->orWhereHas('account', fn($subQ) => $subQ->where('name', 'like', "%{$search}%"))
-                    ->orWhereHas('toAccount', fn($subQ) => $subQ->where('name', 'like', "%{$search}%"));
+                  ->orWhere('reference_number', 'like', "%{$search}%")
+                  ->orWhere('amount', 'like', "%{$search}%");
             });
         }
 
         // Type filter
-        if (!empty($filters['type'])) {
-            $types = $this->normalizeArray($filters['type']);
-            if (!empty($types)) {
-                $query->whereIn('type', $types);
-            }
+        if ($request->filled('type')) {
+            $types = is_array($request->type)
+                ? $request->type
+                : explode(',', $request->type);
+            $query->whereIn('type', $types);
         }
 
         // Status filter
-        if (!empty($filters['status'])) {
-            $statuses = $this->normalizeArray($filters['status']);
-            if (!empty($statuses)) {
-                $query->whereIn('status', $statuses);
-            }
+        if ($request->filled('status')) {
+            $statuses = is_array($request->status)
+                ? $request->status
+                : explode(',', $request->status);
+            $query->whereIn('status', $statuses);
         }
 
         // Account filter
-        if (!empty($filters['account_id'])) {
-            $accountIds = $this->normalizeArray($filters['account_id'], true);
-            if (!empty($accountIds)) {
-                $query->where(function ($q) use ($accountIds) {
-                    $q->whereIn('account_id', $accountIds)
-                      ->orWhereIn('to_account_id', $accountIds);
-                });
-            }
+        if ($request->filled('account_id')) {
+            $accounts = is_array($request->account_id)
+                ? $request->account_id
+                : explode(',', $request->account_id);
+            $query->whereIn('account_id', $accounts);
         }
 
-        // Category and Subcategory filters (Combined with OR)
-        $this->applyCategoryFilters($query, $filters);
+        // Category filter
+        if ($request->filled('category_id')) {
+            $categories = is_array($request->category_id)
+                ? $request->category_id
+                : explode(',', $request->category_id);
+            $query->whereIn('category_id', $categories);
+        }
+
+        // Subcategory filter
+        if ($request->filled('subcategory_id')) {
+            $subcategories = is_array($request->subcategory_id)
+                ? $request->subcategory_id
+                : explode(',', $request->subcategory_id);
+            $query->whereIn('subcategory_id', $subcategories);
+        }
 
         // Tags filter
-        if (!empty($filters['tag_ids'])) {
-            $tagIds = $this->normalizeArray($filters['tag_ids'], true);
-            if (!empty($tagIds)) {
-                $query->whereHas('tags', fn($q) => $q->whereIn('tags.id', $tagIds));
-            }
+        if ($request->filled('tag_ids')) {
+            $tags = is_array($request->tag_ids)
+                ? $request->tag_ids
+                : explode(',', $request->tag_ids);
+            $query->whereHas('tags', function ($q) use ($tags) {
+                $q->whereIn('tags.id', $tags);
+            });
         }
 
         // Payment method filter
-        if (!empty($filters['payment_method'])) {
-            $methods = $this->normalizeArray($filters['payment_method']);
-            if (!empty($methods)) {
-                $query->whereIn('payment_method', $methods);
-            }
+        if ($request->filled('payment_method')) {
+            $methods = is_array($request->payment_method)
+                ? $request->payment_method
+                : explode(',', $request->payment_method);
+            $query->whereIn('payment_method', $methods);
         }
 
         // Amount range filter
-        if (!empty($filters['amount_min'])) {
-            $query->where('amount', '>=', $filters['amount_min']);
+        if ($request->filled('amount_min')) {
+            $query->where('amount', '>=', $request->amount_min);
         }
-        if (!empty($filters['amount_max'])) {
-            $query->where('amount', '<=', $filters['amount_max']);
+        if ($request->filled('amount_max')) {
+            $query->where('amount', '<=', $request->amount_max);
         }
 
         // Date range filter
-        if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
-            $query->whereBetween('transaction_date', [
-                $filters['start_date'],
-                $filters['end_date']
-            ]);
+        if ($request->filled('start_date')) {
+            $query->where('transaction_date', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->where('transaction_date', '<=', $request->end_date);
         }
 
-        return $query;
-    }
-
-    /**
-     * Apply category and subcategory filters
-     */
-    private function applyCategoryFilters($query, array $filters)
-    {
-        $hasCategoryFilter = !empty($filters['category_id']);
-        $hasSubcategoryFilter = !empty($filters['subcategory_id']);
-
-        if ($hasCategoryFilter || $hasSubcategoryFilter) {
-            $query->where(function($q) use ($filters, $hasCategoryFilter, $hasSubcategoryFilter) {
-
-                if ($hasCategoryFilter) {
-                    $categoryIds = $this->normalizeArray($filters['category_id'], true);
-                    if (!empty($categoryIds)) {
-                        $q->whereIn('category_id', $categoryIds);
-                    }
-                }
-
-                if ($hasSubcategoryFilter) {
-                    $subcategoryIds = $this->normalizeArray($filters['subcategory_id'], true);
-                    if (!empty($subcategoryIds)) {
-                        if ($hasCategoryFilter) {
-                            $q->orWhereIn('subcategory_id', $subcategoryIds);
-                        } else {
-                            $q->whereIn('subcategory_id', $subcategoryIds);
-                        }
-                    }
-                }
-            });
-        }
-    }
-
-    /**
-     * Apply sorting to query
-     */
-    public function applySorting($query, string $sortBy)
-    {
+        // Sorting
+        $sortBy = $request->get('sort_by', 'time_newest');
         switch ($sortBy) {
             case 'time_oldest':
                 $query->orderBy('transaction_date', 'asc')
-                      ->orderBy('transaction_time', 'asc')
-                      ->orderBy('created_at', 'asc');
+                      ->orderBy('transaction_time', 'asc');
                 break;
             case 'amount_lowest':
                 $query->orderBy('amount', 'asc');
@@ -143,24 +123,134 @@ class RecordService
                 $query->orderBy('amount', 'desc');
                 break;
             case 'absolute_lowest':
-                $query->orderByRaw('ABS(amount) asc');
+                $query->orderByRaw('ABS(amount) ASC');
                 break;
             case 'absolute_highest':
-                $query->orderByRaw('ABS(amount) desc');
+                $query->orderByRaw('ABS(amount) DESC');
                 break;
             case 'time_newest':
             default:
                 $query->orderBy('transaction_date', 'desc')
-                      ->orderBy('transaction_time', 'desc')
-                      ->orderBy('created_at', 'desc');
+                      ->orderBy('transaction_time', 'desc');
                 break;
         }
 
-        return $query;
+        return $query->paginate(50);
     }
 
     /**
-     * Update account balances based on transaction
+     * Create a new record
+     */
+    public function createRecord(array $data)
+    {
+        $record = new Record();
+        $record->user_id = auth()->id();
+        $record->type = $data['type'];
+        $record->amount = $data['amount'];
+        $record->account_id = $data['account_id'];
+        $record->category_id = $data['category_id'];
+        $record->transaction_date = $data['transaction_date'];
+        $record->transaction_time = $data['transaction_time'];
+        $record->status = $data['status'];
+
+        if (isset($data['to_account_id'])) {
+            $record->to_account_id = $data['to_account_id'];
+        }
+        if (isset($data['subcategory_id'])) {
+            $record->subcategory_id = $data['subcategory_id'];
+        }
+        if (isset($data['note'])) {
+            $record->note = $data['note'];
+        }
+        if (isset($data['payment_method'])) {
+            $record->payment_method = $data['payment_method'];
+        }
+        if (isset($data['reference_number'])) {
+            $record->reference_number = $data['reference_number'];
+        }
+        if (isset($data['transfer_fee'])) {
+            $record->transfer_fee = $data['transfer_fee'];
+        }
+
+        if (!$record->save()) {
+            throw new \Exception('Failed to save record to database');
+        }
+
+        // Attach tags
+        if (isset($data['tags']) && is_array($data['tags'])) {
+            $record->tags()->sync($data['tags']);
+        }
+
+        // Update account balances
+        $this->updateAccountBalances($record);
+
+        // Increment template usage count if template was used
+        if (isset($data['template_id'])) {
+            RecordTemplate::where('id', $data['template_id'])
+                ->where('user_id', auth()->id())
+                ->increment('usage_count');
+        }
+
+        return $record;
+    }
+
+    /**
+     * Update an existing record
+     */
+    public function updateRecord(Record $record, array $data)
+    {
+        // Revert old balance changes
+        $this->revertAccountBalances($record);
+
+        // Update record
+        $record->type = $data['type'];
+        $record->amount = $data['amount'];
+        $record->account_id = $data['account_id'];
+        $record->category_id = $data['category_id'];
+        $record->transaction_date = $data['transaction_date'];
+        $record->transaction_time = $data['transaction_time'];
+        $record->status = $data['status'];
+
+        $record->to_account_id = $data['to_account_id'] ?? null;
+        $record->subcategory_id = $data['subcategory_id'] ?? null;
+        $record->note = $data['note'] ?? null;
+        $record->payment_method = $data['payment_method'] ?? null;
+        $record->reference_number = $data['reference_number'] ?? null;
+        $record->transfer_fee = $data['transfer_fee'] ?? null;
+
+        $record->save();
+
+        // Sync tags
+        if (isset($data['tags'])) {
+            $record->tags()->sync($data['tags']);
+        }
+
+        // Apply new balance changes
+        $this->updateAccountBalances($record);
+
+        return $record;
+    }
+
+    /**
+     * Delete a record
+     */
+    public function deleteRecord(Record $record)
+    {
+        // Revert account balance changes
+        $this->revertAccountBalances($record);
+
+        // Delete tags relationship
+        $record->tags()->detach();
+
+        // Soft delete the record
+        $record->delete();
+
+        return true;
+    }
+
+    /**
+     * ✅ CHANGED: public (was protected)
+     * Update account balances based on record
      */
     public function updateAccountBalances(Record $record)
     {
@@ -168,27 +258,38 @@ class RecordService
             return;
         }
 
-        $account = Account::findOrFail($record->account_id);
+        $amount = $record->amount;
+        $fee = $record->transfer_fee ?? 0;
 
         switch ($record->type) {
             case 'income':
-                $account->increment('amount', $record->amount);
+                // Add to account
+                Account::where('id', $record->account_id)
+                    ->increment('amount', $amount);
                 break;
 
             case 'expense':
-                $account->decrement('amount', $record->amount);
+                // Subtract from account (including fee if any)
+                Account::where('id', $record->account_id)
+                    ->decrement('amount', $amount + $fee);
                 break;
 
             case 'transfer':
-                $toAccount = Account::findOrFail($record->to_account_id);
-                $totalDeduction = $record->amount + ($record->transfer_fee ?? 0);
-                $account->decrement('amount', $totalDeduction);
-                $toAccount->increment('amount', $record->amount);
+                // Subtract from source account (including fee)
+                Account::where('id', $record->account_id)
+                    ->decrement('amount', $amount + $fee);
+
+                // Add to destination account
+                if ($record->to_account_id) {
+                    Account::where('id', $record->to_account_id)
+                        ->increment('amount', $amount);
+                }
                 break;
         }
     }
 
     /**
+     * ✅ CHANGED: public (was protected)
      * Revert account balance changes
      */
     public function revertAccountBalances(Record $record)
@@ -197,127 +298,33 @@ class RecordService
             return;
         }
 
-        $account = Account::findOrFail($record->account_id);
+        $amount = $record->amount;
+        $fee = $record->transfer_fee ?? 0;
 
         switch ($record->type) {
             case 'income':
-                $account->decrement('amount', $record->amount);
+                // Subtract from account
+                Account::where('id', $record->account_id)
+                    ->decrement('amount', $amount);
                 break;
 
             case 'expense':
-                $account->increment('amount', $record->amount);
+                // Add back to account
+                Account::where('id', $record->account_id)
+                    ->increment('amount', $amount + $fee);
                 break;
 
             case 'transfer':
-                $toAccount = Account::findOrFail($record->to_account_id);
-                $totalDeduction = $record->amount + ($record->transfer_fee ?? 0);
-                $account->increment('amount', $totalDeduction);
-                $toAccount->decrement('amount', $record->amount);
+                // Add back to source account
+                Account::where('id', $record->account_id)
+                    ->increment('amount', $amount + $fee);
+
+                // Subtract from destination account
+                if ($record->to_account_id) {
+                    Account::where('id', $record->to_account_id)
+                        ->decrement('amount', $amount);
+                }
                 break;
         }
-    }
-
-    /**
-     * Validate transfer specific rules
-     */
-    public function validateTransfer(array $data, int $userId): ?string
-    {
-        if ($data['type'] !== 'transfer') {
-            return null;
-        }
-
-        $account = Account::where('id', $data['account_id'])
-            ->where('user_id', $userId)
-            ->first();
-
-        $toAccount = Account::where('id', $data['to_account_id'])
-            ->where('user_id', $userId)
-            ->first();
-
-        if (!$toAccount) {
-            return 'Invalid destination account';
-        }
-
-        if ($data['account_id'] === $data['to_account_id']) {
-            return 'Cannot transfer to the same account';
-        }
-
-        $totalDeduction = $data['amount'] + ($data['transfer_fee'] ?? 0);
-        if ($account->amount < $totalDeduction) {
-            return 'Insufficient balance in source account';
-        }
-
-        return null;
-    }
-
-    /**
-     * Validate expense balance
-     */
-    public function validateExpenseBalance(array $data, int $userId): ?string
-    {
-        if ($data['type'] !== 'expense') {
-            return null;
-        }
-
-        $account = Account::where('id', $data['account_id'])
-            ->where('user_id', $userId)
-            ->first();
-
-        if ($account->amount < $data['amount']) {
-            return 'Insufficient account balance';
-        }
-
-        return null;
-    }
-
-    /**
-     * Normalize array input (handles both array and comma-separated string)
-     */
-    private function normalizeArray($value, bool $intOnly = false): array
-    {
-        if (empty($value)) return [];
-
-        if (is_array($value)) {
-            $filtered = array_filter($value, fn($v) => $v !== '' && $v !== null);
-        } else {
-            $filtered = array_filter(explode(',', $value), fn($v) => trim($v) !== '');
-        }
-
-        if ($intOnly) {
-            return array_map('intval', array_filter($filtered, 'is_numeric'));
-        }
-
-        return array_values(array_map('trim', $filtered));
-    }
-
-    /**
-     * Format filters for frontend
-     */
-    public function formatFilters(array $requestFilters): array
-    {
-        $toArray = function($value) {
-            if (empty($value)) return [];
-            if (is_array($value)) {
-                return array_values(array_filter($value, fn($v) => $v !== '' && $v !== null));
-            }
-            $exploded = array_filter(explode(',', $value), fn($v) => trim($v) !== '');
-            return array_values(array_map('trim', $exploded));
-        };
-
-        return [
-            'search' => $requestFilters['search'] ?? null,
-            'type' => $toArray($requestFilters['type'] ?? []),
-            'status' => $toArray($requestFilters['status'] ?? []),
-            'account_id' => $toArray($requestFilters['account_id'] ?? []),
-            'category_id' => $toArray($requestFilters['category_id'] ?? []),
-            'subcategory_id' => $toArray($requestFilters['subcategory_id'] ?? []),
-            'tag_ids' => $toArray($requestFilters['tag_ids'] ?? []),
-            'payment_method' => $toArray($requestFilters['payment_method'] ?? []),
-            'amount_min' => $requestFilters['amount_min'] ?? null,
-            'amount_max' => $requestFilters['amount_max'] ?? null,
-            'sort_by' => $requestFilters['sort_by'] ?? 'time_newest',
-            'start_date' => $requestFilters['start_date'] ?? null,
-            'end_date' => $requestFilters['end_date'] ?? null,
-        ];
     }
 }

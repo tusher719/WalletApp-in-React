@@ -1,5 +1,5 @@
 // resources/js/hooks/useRecords.ts
-// ✅ OPTIMIZED: Custom hook for records management
+// VERSION: 2.0 - UPDATED: Fixed bulk operations methods
 
 import { useState, useCallback, useMemo } from 'react';
 import { router } from '@inertiajs/react';

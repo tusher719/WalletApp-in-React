@@ -1,5 +1,6 @@
 <?php
-// app/Models/RecordTemplate.php - NEW MODEL
+// app/Models/RecordTemplate.php
+// VERSION: 2.0 - VERIFIED: All relationships present
 
 namespace App\Models;
 
@@ -37,7 +38,10 @@ class RecordTemplate extends Model
         'last_used_at' => 'datetime',
     ];
 
-    // Relationships
+    // =============================================
+    // RELATIONSHIPS
+    // =============================================
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -51,6 +55,14 @@ class RecordTemplate extends Model
     public function toAccount(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'to_account_id');
+    }
+
+    /**
+     * ✅ ALIAS: For backward compatibility
+     */
+    public function to_account(): BelongsTo
+    {
+        return $this->toAccount();
     }
 
     public function category(): BelongsTo
@@ -69,7 +81,10 @@ class RecordTemplate extends Model
             ->withTimestamps();
     }
 
-    // Scopes
+    // =============================================
+    // SCOPES
+    // =============================================
+
     public function scopeForUser($query, int $userId)
     {
         return $query->where('user_id', $userId);
@@ -90,7 +105,10 @@ class RecordTemplate extends Model
         return $query->orderBy('display_order', 'asc');
     }
 
-    // Methods
+    // =============================================
+    // METHODS
+    // =============================================
+
     public function incrementUsage(): void
     {
         $this->increment('usage_count');

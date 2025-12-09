@@ -1,8 +1,5 @@
 // resources/js/pages/wallets/Records/Form/RecordForm.tsx
-// VERSION: 18.0 - COMPLETE FIX
-// ✅ LocalStorage for last account
-// ✅ Note suggestions only on typing
-// ✅ Editable time picker
+// VERSION: 19.0 - PRODUCTION READY (All logs removed, optimized)
 
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
@@ -50,7 +47,9 @@ interface Template {
     account: { id: number; name: string };
     category: { id: number; name: string };
     subcategory?: { id: number; name: string };
+    to_account?: { id: number; name: string };
     default_note?: string;
+    payment_method?: string;
     tags: Tag[];
 }
 
@@ -61,6 +60,7 @@ interface Props {
     tags: Tag[];
     templates?: Template[];
     noteSuggestions?: string[];
+    loadedTemplate?: Template | null;
     isEditing?: boolean;
     recordId?: number;
     onSuccess?: () => void;
@@ -78,7 +78,6 @@ const PAYMENT_METHODS = [
 
 const FEE_APPLICABLE_TYPES = ['bank', 'card', 'mobile', 'investment', 'other'];
 
-// ✅ LocalStorage keys
 const STORAGE_KEYS = {
     LAST_ACCOUNT: 'record_last_account_id',
     LAST_CATEGORY: 'record_last_category_id',
@@ -92,35 +91,46 @@ export default function RecordForm({
     tags = [],
     templates = [],
     noteSuggestions = [],
+    loadedTemplate,
     isEditing = false,
     recordId,
     onSuccess,
     onCancel
 }: Props) {
-    // ✅ Get last used account from localStorage
     const getLastUsedAccount = () => {
-        if (isEditing && initialData?.account_id) {
-            return initialData.account_id;
-        }
+        if (isEditing && initialData?.account_id) return initialData.account_id;
+        if (loadedTemplate?.account?.id) return loadedTemplate.account.id.toString();
         const lastAccountId = localStorage.getItem(STORAGE_KEYS.LAST_ACCOUNT);
         return lastAccountId || '';
     };
 
+    const getLastUsedCategory = () => {
+        if (isEditing && initialData?.category_id) return initialData.category_id;
+        if (loadedTemplate?.category?.id) return loadedTemplate.category.id.toString();
+        return localStorage.getItem(STORAGE_KEYS.LAST_CATEGORY) || '';
+    };
+
+    const getLastUsedPaymentMethod = () => {
+        if (isEditing && initialData?.payment_method) return initialData.payment_method;
+        if (loadedTemplate?.payment_method) return loadedTemplate.payment_method;
+        return localStorage.getItem(STORAGE_KEYS.LAST_PAYMENT_METHOD) || '';
+    };
+
     const [formData, setFormData] = useState({
-        type: initialData?.type || 'expense',
-        amount: initialData?.amount || '',
-        account_id: getLastUsedAccount(), // ✅ Use last account
-        to_account_id: initialData?.to_account_id || '',
-        category_id: initialData?.category_id || localStorage.getItem(STORAGE_KEYS.LAST_CATEGORY) || '',
-        subcategory_id: initialData?.subcategory_id || '',
+        type: loadedTemplate?.type || initialData?.type || 'expense',
+        amount: loadedTemplate?.default_amount?.toString() || initialData?.amount || '',
+        account_id: getLastUsedAccount(),
+        to_account_id: loadedTemplate?.to_account?.id?.toString() || initialData?.to_account_id || '',
+        category_id: getLastUsedCategory(),
+        subcategory_id: loadedTemplate?.subcategory?.id?.toString() || initialData?.subcategory_id || '',
         transaction_date: initialData?.transaction_date || new Date().toISOString().split('T')[0],
         transaction_time: initialData?.transaction_time || new Date().toTimeString().split(' ')[0].substring(0, 5),
-        note: initialData?.note || '',
-        payment_method: initialData?.payment_method || localStorage.getItem(STORAGE_KEYS.LAST_PAYMENT_METHOD) || '',
+        note: loadedTemplate?.default_note || initialData?.note || '',
+        payment_method: getLastUsedPaymentMethod(),
         reference_number: initialData?.reference_number || '',
         transfer_fee: initialData?.transfer_fee || '',
         status: initialData?.status || 'completed',
-        tags: initialData?.tags || [],
+        tags: loadedTemplate?.tags?.map(t => t.id) || initialData?.tags || [],
     });
 
     const [errors, setErrors] = useState<any>({});
@@ -136,8 +146,21 @@ export default function RecordForm({
     const [showTemplates, setShowTemplates] = useState(false);
 
     useEffect(() => {
-        console.log('📝 Note Suggestions:', noteSuggestions?.length || 0);
-    }, [noteSuggestions]);
+        if (loadedTemplate && !isEditing) {
+            setFormData(prev => ({
+                ...prev,
+                type: loadedTemplate.type,
+                amount: loadedTemplate.default_amount?.toString() || '',
+                account_id: loadedTemplate.account.id.toString(),
+                category_id: loadedTemplate.category.id.toString(),
+                subcategory_id: loadedTemplate.subcategory?.id?.toString() || '',
+                to_account_id: loadedTemplate.to_account?.id?.toString() || '',
+                note: loadedTemplate.default_note || '',
+                payment_method: loadedTemplate.payment_method || '',
+                tags: loadedTemplate.tags?.map(t => t.id) || [],
+            }));
+        }
+    }, [loadedTemplate, isEditing]);
 
     const filteredCategories = categories.filter(cat => {
         if (formData.type === 'transfer') return true;
@@ -156,7 +179,6 @@ export default function RecordForm({
     const handleChange = (field: string, value: any) => {
         setFormData(prev => ({ ...prev, [field]: value }));
 
-        // ✅ Save to localStorage
         if (field === 'account_id' && value) {
             localStorage.setItem(STORAGE_KEYS.LAST_ACCOUNT, value.toString());
         }
@@ -195,12 +217,10 @@ export default function RecordForm({
         }
     };
 
-    // ✅ FIXED: Note suggestions only when typing (minimum 2 characters)
     const handleNoteChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         const value = e.target.value;
         handleChange('note', value);
 
-        // ✅ Only show suggestions if user has typed at least 2 characters
         if (value.length >= 2 && noteSuggestions.length > 0) {
             const filtered = noteSuggestions.filter(note =>
                 note.toLowerCase().includes(value.toLowerCase())
@@ -225,8 +245,10 @@ export default function RecordForm({
             amount: template.default_amount?.toString() || '',
             account_id: template.account.id.toString(),
             category_id: template.category.id.toString(),
-            subcategory_id: template.subcategory?.id.toString() || '',
+            subcategory_id: template.subcategory?.id?.toString() || '',
+            to_account_id: template.to_account?.id?.toString() || '',
             note: template.default_note || '',
+            payment_method: template.payment_method || '',
             tags: template.tags.map(t => t.id),
         });
         setShowTemplates(false);
@@ -265,6 +287,7 @@ export default function RecordForm({
             transaction_time: formData.transaction_time.includes(':') ? formData.transaction_time : formData.transaction_time + ':00',
             status: formData.status,
             tags: formData.tags,
+            template_id: loadedTemplate?.id || null,
         };
 
         if (formData.subcategory_id) submitData.subcategory_id = parseInt(formData.subcategory_id);
@@ -293,7 +316,6 @@ export default function RecordForm({
             },
             onError: (errors) => {
                 setErrors(errors);
-                console.error('Submission errors:', errors);
                 toast.error('Please fix the errors');
                 setIsSubmitting(false);
             },
@@ -313,19 +335,6 @@ export default function RecordForm({
                            FEE_APPLICABLE_TYPES.includes(sourceAccount.account_type) &&
                            (formData.type === 'transfer' ||
                             (formData.payment_method && formData.payment_method !== 'cash'));
-
-    useEffect(() => {
-        if (formData.type === 'transfer' || formData.payment_method) {
-            console.log('🔍 Transfer Fee Debug:', {
-                type: formData.type,
-                account_id: formData.account_id,
-                payment_method: formData.payment_method,
-                sourceAccount: sourceAccount,
-                account_type: sourceAccount?.account_type,
-                showTransferFee: showTransferFee
-            });
-        }
-    }, [formData.type, formData.account_id, formData.payment_method, sourceAccount]);
 
     const showReferenceNumber = formData.payment_method && formData.payment_method !== 'cash';
 
@@ -549,7 +558,7 @@ export default function RecordForm({
                         </div>
                     )}
 
-                    {/* ✅ FIXED: Note with Smart Autocomplete */}
+                    {/* Note with Smart Autocomplete */}
                     <div className="space-y-1.5 relative">
                         <Label className="text-xs">Note</Label>
                         <Textarea
@@ -561,7 +570,7 @@ export default function RecordForm({
                             className="resize-none"
                         />
 
-                        {/* Autocomplete Dropdown - Only shows when typing */}
+                        {/* Autocomplete Dropdown */}
                         {showNoteSuggestions && filteredNoteSuggestions.length > 0 && (
                             <div className="absolute z-50 left-0 right-0 mt-1 bg-white dark:bg-gray-800 border-2 border-green-500 dark:border-green-600 rounded-lg shadow-2xl max-h-60 overflow-hidden">
                                 <div className="bg-green-50 dark:bg-green-900/20 px-3 py-2 border-b border-green-200 dark:border-green-800">
