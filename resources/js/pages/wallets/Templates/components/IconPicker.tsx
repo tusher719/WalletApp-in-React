@@ -1,20 +1,18 @@
 // resources/js/pages/wallets/Templates/components/IconPicker.tsx
-// VERSION: 1.0 - Icon Picker Component
+// VERSION: 3.0 - Simplified bug-free version
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
-import { Search } from 'lucide-react';
-import * as Icon from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Search, Sparkles } from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
 
 interface Props {
     value: string;
     onChange: (icon: string) => void;
 }
 
-// Popular icons for templates
 const POPULAR_ICONS = [
     'DollarSign', 'TrendingUp', 'TrendingDown', 'Wallet', 'CreditCard',
     'Home', 'Car', 'ShoppingBag', 'Coffee', 'Utensils',
@@ -25,14 +23,17 @@ const POPULAR_ICONS = [
     'ShoppingCart', 'Package', 'Truck', 'Bus', 'Train',
     'Bike', 'Pizza', 'Beer', 'IceCream', 'Candy',
     'Shirt', 'Watch', 'Glasses', 'Umbrella', 'Key',
-    'Lock', 'Bell', 'Calendar', 'Clock', 'Timer'
+    'Lock', 'Bell', 'Calendar', 'Clock', 'Timer',
+    'Banknote', 'Coins', 'PiggyBank', 'Receipt', 'Calculator',
+    'Store', 'Gem', 'Crown', 'Fuel', 'Ship'
 ];
 
 export default function IconPicker({ value, onChange }: Props) {
     const [isOpen, setIsOpen] = useState(false);
     const [search, setSearch] = useState('');
 
-    const SelectedIcon = (Icon as any)[value] || Icon.Star;
+    const SelectedIconComponent = (LucideIcons as any)[value];
+    const SelectedIcon = SelectedIconComponent || LucideIcons.Star;
 
     const filteredIcons = POPULAR_ICONS.filter(iconName =>
         iconName.toLowerCase().includes(search.toLowerCase())
@@ -44,13 +45,13 @@ export default function IconPicker({ value, onChange }: Props) {
                 <Button
                     type="button"
                     variant="outline"
-                    className="w-full h-12 justify-center"
+                    className="w-full h-12 justify-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                 >
-                    <SelectedIcon className="h-5 w-5" />
+                    <SelectedIcon className="h-6 w-6" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-80 p-0" align="start">
-                <div className="p-3 border-b">
+                <div className="p-3 border-b dark:border-gray-700">
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                         <Input
@@ -64,7 +65,9 @@ export default function IconPicker({ value, onChange }: Props) {
                 </div>
                 <div className="grid grid-cols-6 gap-2 p-3 max-h-64 overflow-y-auto">
                     {filteredIcons.map(iconName => {
-                        const IconComponent = (Icon as any)[iconName];
+                        const IconComponent = (LucideIcons as any)[iconName];
+                        if (!IconComponent) return null;
+
                         const isSelected = value === iconName;
                         return (
                             <button
@@ -74,18 +77,19 @@ export default function IconPicker({ value, onChange }: Props) {
                                     onChange(iconName);
                                     setIsOpen(false);
                                 }}
-                                className={cn(
-                                    "flex h-10 w-10 items-center justify-center rounded-md border transition-all hover:bg-gray-100 dark:hover:bg-gray-700",
+                                className={`relative flex h-10 w-10 items-center justify-center rounded-md border transition-all hover:scale-110 ${
                                     isSelected
-                                        ? "border-green-500 bg-green-50 dark:bg-green-900/20"
-                                        : "border-gray-200 dark:border-gray-700"
-                                )}
+                                        ? 'border-green-500 bg-green-50 dark:bg-green-900/30 shadow-sm'
+                                        : 'border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800'
+                                }`}
                                 title={iconName}
                             >
-                                <IconComponent className={cn(
-                                    "h-5 w-5",
-                                    isSelected ? "text-green-600 dark:text-green-400" : "text-gray-600 dark:text-gray-400"
-                                )} />
+                                <IconComponent className={`h-5 w-5 ${
+                                    isSelected ? 'text-green-600 dark:text-green-400' : 'text-gray-600 dark:text-gray-400'
+                                }`} />
+                                {isSelected && (
+                                    <Sparkles className="absolute -top-1 -right-1 h-3 w-3 text-green-500 animate-pulse" />
+                                )}
                             </button>
                         );
                     })}

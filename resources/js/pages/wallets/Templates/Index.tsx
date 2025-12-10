@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Templates/Index.tsx
-// VERSION: 2.0 - FIXED: No empty SelectItem values
+// VERSION: 3.0 - Complete bug-free version with enhanced UI
 
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
@@ -7,7 +7,7 @@ import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Search, Star, TrendingUp, TrendingDown, ArrowRightLeft } from 'lucide-react';
+import { Plus, Search, Star, TrendingUp, TrendingDown, ArrowRightLeft, Sparkles, Filter, X } from 'lucide-react';
 import CreateModal from './CreateModal';
 import EditModal from './EditModal';
 import TemplateCard from './components/TemplateCard';
@@ -63,23 +63,32 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
     const [showEditModal, setShowEditModal] = useState(false);
     const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [filterType, setFilterType] = useState<string>('all'); // ✅ Changed from '' to 'all'
+    const [filterType, setFilterType] = useState<string>('all');
 
-    // Separate favorites and regular templates
     const favoriteTemplates = templates.filter(t => t.is_favorite);
     const regularTemplates = templates.filter(t => !t.is_favorite);
 
-    // ✅ FIXED: Apply search and filter
     const filterTemplates = (templatesList: Template[]) => {
         return templatesList.filter(template => {
-            const matchesSearch = template.name.toLowerCase().includes(searchQuery.toLowerCase());
-            const matchesType = filterType === 'all' || template.type === filterType; // ✅ Check for 'all'
+            const matchesSearch = template.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                template.category.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                template.default_note?.toLowerCase().includes(searchQuery.toLowerCase());
+            const matchesType = filterType === 'all' || template.type === filterType;
             return matchesSearch && matchesType;
         });
     };
 
     const filteredFavorites = filterTemplates(favoriteTemplates);
     const filteredRegular = filterTemplates(regularTemplates);
+    const hasActiveFilters = searchQuery !== '' || filterType !== 'all';
+
+    const stats = {
+        total: templates.length,
+        favorites: favoriteTemplates.length,
+        income: templates.filter(t => t.type === 'income').length,
+        expense: templates.filter(t => t.type === 'expense').length,
+        transfer: templates.filter(t => t.type === 'transfer').length,
+    };
 
     const handleEdit = (template: Template) => {
         setSelectedTemplate(template);
@@ -109,95 +118,169 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
         });
     };
 
+    const clearFilters = () => {
+        setSearchQuery('');
+        setFilterType('all');
+    };
+
     return (
         <AppLayout>
             <Head title="Transaction Templates" />
 
             <div className="space-y-6">
-                {/* Header */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                            Transaction Templates
-                        </h1>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                            {templates.length} template{templates.length !== 1 ? 's' : ''} • {favoriteTemplates.length} favorite{favoriteTemplates.length !== 1 ? 's' : ''}
-                        </p>
+                {/* Header Section */}
+                <div className="flex flex-col gap-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <div className="flex items-center gap-2 mb-1">
+                                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+                                    Transaction Templates
+                                </h1>
+                                <Sparkles className="h-6 w-6 text-yellow-500 animate-pulse" />
+                            </div>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                                Create reusable templates for quick transaction entry
+                            </p>
+                        </div>
+                        <Button
+                            onClick={() => setShowCreateModal(true)}
+                            className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-md hover:shadow-lg transition-all"
+                            size="lg"
+                        >
+                            <Plus className="mr-2 h-5 w-5" />
+                            Create Template
+                        </Button>
                     </div>
-                    <Button
-                        onClick={() => setShowCreateModal(true)}
-                        className="bg-green-600 hover:bg-green-700 text-white"
-                    >
-                        <Plus className="mr-2 h-4 w-4" />
-                        Create Template
-                    </Button>
+
+                    {/* Stats Cards */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800 p-4 shadow-sm">
+                            <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Total</p>
+                            <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{stats.total}</p>
+                        </div>
+                        <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800 p-4 shadow-sm">
+                            <div className="flex items-center gap-1 mb-1">
+                                <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" />
+                                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Favorites</p>
+                            </div>
+                            <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{stats.favorites}</p>
+                        </div>
+                        <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-green-50 to-white dark:from-green-900/20 dark:to-gray-800 p-4 shadow-sm">
+                            <div className="flex items-center gap-1 mb-1">
+                                <TrendingUp className="h-3 w-3 text-green-600 dark:text-green-400" />
+                                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Income</p>
+                            </div>
+                            <p className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.income}</p>
+                        </div>
+                        <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-red-50 to-white dark:from-red-900/20 dark:to-gray-800 p-4 shadow-sm">
+                            <div className="flex items-center gap-1 mb-1">
+                                <TrendingDown className="h-3 w-3 text-red-600 dark:text-red-400" />
+                                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Expense</p>
+                            </div>
+                            <p className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.expense}</p>
+                        </div>
+                        <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-800 p-4 shadow-sm col-span-2 sm:col-span-1">
+                            <div className="flex items-center gap-1 mb-1">
+                                <ArrowRightLeft className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+                                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Transfer</p>
+                            </div>
+                            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.transfer}</p>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Search & Filters */}
-                <div className="flex flex-col gap-3 sm:flex-row">
-                    <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                        <Input
-                            type="text"
-                            placeholder="Search templates..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="pl-10"
-                        />
+                <div className="space-y-3">
+                    <div className="flex flex-col sm:flex-row gap-3">
+                        <div className="relative flex-1">
+                            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                            <Input
+                                type="text"
+                                placeholder="Search templates by name, category, or note..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="pl-10 pr-10"
+                            />
+                            {searchQuery && (
+                                <button
+                                    onClick={() => setSearchQuery('')}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <Select value={filterType} onValueChange={setFilterType}>
+                                <SelectTrigger className="w-full sm:w-48">
+                                    <SelectValue placeholder="All types" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">
+                                        <div className="flex items-center gap-2">
+                                            <Filter className="h-4 w-4" />
+                                            All types
+                                        </div>
+                                    </SelectItem>
+                                    <SelectItem value="income">
+                                        <div className="flex items-center gap-2">
+                                            <TrendingUp className="h-4 w-4 text-green-600" />
+                                            Income
+                                        </div>
+                                    </SelectItem>
+                                    <SelectItem value="expense">
+                                        <div className="flex items-center gap-2">
+                                            <TrendingDown className="h-4 w-4 text-red-600" />
+                                            Expense
+                                        </div>
+                                    </SelectItem>
+                                    <SelectItem value="transfer">
+                                        <div className="flex items-center gap-2">
+                                            <ArrowRightLeft className="h-4 w-4 text-blue-600" />
+                                            Transfer
+                                        </div>
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+
+                            {hasActiveFilters && (
+                                <Button
+                                    onClick={clearFilters}
+                                    variant="outline"
+                                    size="sm"
+                                    className="whitespace-nowrap"
+                                >
+                                    <X className="h-4 w-4 mr-1" />
+                                    Clear
+                                </Button>
+                            )}
+                        </div>
                     </div>
 
-                    {/* ✅ FIXED: Type filter without empty value */}
-                    <div className="flex items-center gap-2">
-                        <Select value={filterType} onValueChange={setFilterType}>
-                            <SelectTrigger className="w-full sm:w-48">
-                                <SelectValue placeholder="All types" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All types</SelectItem>
-                                <SelectItem value="income">
-                                    <div className="flex items-center gap-2">
-                                        <TrendingUp className="h-4 w-4 text-green-600" />
-                                        Income
-                                    </div>
-                                </SelectItem>
-                                <SelectItem value="expense">
-                                    <div className="flex items-center gap-2">
-                                        <TrendingDown className="h-4 w-4 text-red-600" />
-                                        Expense
-                                    </div>
-                                </SelectItem>
-                                <SelectItem value="transfer">
-                                    <div className="flex items-center gap-2">
-                                        <ArrowRightLeft className="h-4 w-4 text-blue-600" />
-                                        Transfer
-                                    </div>
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        {/* Clear filter button */}
-                        {filterType !== 'all' && (
-                            <Button
-                                onClick={() => setFilterType('all')}
-                                variant="outline"
-                                size="sm"
-                            >
-                                Clear
-                            </Button>
-                        )}
-                    </div>
+                    {hasActiveFilters && (
+                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                            <Filter className="h-4 w-4" />
+                            <span>
+                                Showing {filteredFavorites.length + filteredRegular.length} of {templates.length} templates
+                            </span>
+                        </div>
+                    )}
                 </div>
 
                 {/* Favorites Section */}
                 {filteredFavorites.length > 0 && (
-                    <div className="space-y-3">
-                        <div className="flex items-center gap-2">
+                    <div className="space-y-4">
+                        <div className="flex items-center gap-2 pb-2 border-b border-gray-200 dark:border-gray-700">
                             <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
                             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                                 Favorites
                             </h2>
+                            <span className="text-sm text-gray-500 dark:text-gray-400">
+                                ({filteredFavorites.length})
+                            </span>
                         </div>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                             {filteredFavorites.map(template => (
                                 <TemplateCard
                                     key={template.id}
@@ -213,11 +296,16 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
 
                 {/* All Templates Section */}
                 {filteredRegular.length > 0 && (
-                    <div className="space-y-3">
-                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                            All Templates
-                        </h2>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="space-y-4">
+                        <div className="flex items-center gap-2 pb-2 border-b border-gray-200 dark:border-gray-700">
+                            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                {filteredFavorites.length > 0 ? 'All Templates' : 'Templates'}
+                            </h2>
+                            <span className="text-sm text-gray-500 dark:text-gray-400">
+                                ({filteredRegular.length})
+                            </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                             {filteredRegular.map(template => (
                                 <TemplateCard
                                     key={template.id}
@@ -233,24 +321,38 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
 
                 {/* Empty State */}
                 {filteredFavorites.length === 0 && filteredRegular.length === 0 && (
-                    <div className="flex flex-col items-center justify-center py-12 text-center">
-                        <div className="rounded-full bg-gray-100 dark:bg-gray-800 p-6 mb-4">
-                            <Star className="h-12 w-12 text-gray-400" />
+                    <div className="flex flex-col items-center justify-center py-16 text-center">
+                        <div className="rounded-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 p-8 mb-6 shadow-inner">
+                            {hasActiveFilters ? (
+                                <Search className="h-16 w-16 text-gray-400" />
+                            ) : (
+                                <Sparkles className="h-16 w-16 text-gray-400" />
+                            )}
                         </div>
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                            {searchQuery || filterType !== 'all' ? 'No templates found' : 'No templates yet'}
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                            {hasActiveFilters ? 'No templates found' : 'No templates yet'}
                         </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 max-w-md">
-                            {searchQuery || filterType !== 'all'
-                                ? 'Try adjusting your search or filters'
-                                : 'Create your first template to quickly add recurring transactions'}
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-6 max-w-md">
+                            {hasActiveFilters
+                                ? 'Try adjusting your search or filters to find what you\'re looking for'
+                                : 'Create your first template to quickly add recurring transactions with just one click'}
                         </p>
-                        {!searchQuery && filterType === 'all' && (
+                        {hasActiveFilters ? (
+                            <Button
+                                onClick={clearFilters}
+                                variant="outline"
+                                className="min-w-[160px]"
+                            >
+                                <X className="mr-2 h-4 w-4" />
+                                Clear Filters
+                            </Button>
+                        ) : (
                             <Button
                                 onClick={() => setShowCreateModal(true)}
-                                className="bg-green-600 hover:bg-green-700 text-white"
+                                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-md min-w-[200px]"
+                                size="lg"
                             >
-                                <Plus className="mr-2 h-4 w-4" />
+                                <Plus className="mr-2 h-5 w-5" />
                                 Create Your First Template
                             </Button>
                         )}
