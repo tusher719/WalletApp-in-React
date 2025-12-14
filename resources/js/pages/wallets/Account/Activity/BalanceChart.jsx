@@ -6,39 +6,6 @@
 File: BalanceChart.tsx
 Version: v5.0.0
 Last Updated: 2025-01-17
-
-✅ Completed Features:
-- Daily/Monthly grouping based on range
-- Shows future dates for This Month/Week (greyed out)
-- Previous period % comparison on stats cards
-- Moved grouping label to left (preset name + date range)
-- Tooltip shows current account balance
-- Responsive chart with proper X-axis rotation
-
-❌ Pending Tasks:
-- None
-
-🛠 AI Workflow Rules:
-DO:
-- Keep future date logic for preset ranges only
-- Calculate previous period correctly
-- Show balance in tooltip
-- Use grey color for future dates
-
-DON'T:
-- Remove future date display for This Month/Week
-- Change % comparison formula
-- Modify tooltip structure
-
-📊 Version Bump Rules:
-- Patch (x.x.1): Style/color tweaks
-- Minor (x.1.0): New feature in chart
-- Major (5.0.0): Complete chart restructure (DONE)
-
-📜 Updates Log:
-- v5.0.0 (2025-01-17): Added future dates, % comparison, balance in tooltip, moved label
-- v4.0.0 (2025-01-17): Fixed daily/monthly grouping
-- v3.0.0 (2025-01-17): Added dynamic grouping
 ========================================
 */
 
@@ -248,64 +215,87 @@ export default function BalanceChart({ account, stats, dailyTrend, monthlyTrend,
         <div className="space-y-4">
             {/* Stats Grid with % Comparison */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <Card className="overflow-hidden">
+                <Card className="overflow-hidden py-0">
                     <div className="bg-gradient-to-br from-blue-500 to-cyan-500 p-4 text-white">
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm font-semibold">Current Balance</p>
-                            <Wallet className="h-5 w-5 opacity-80" />
+                        <div className="flex items-start justify-between">
+                            <div className="flex items-center justify-between">
+                                <Wallet className="h-5 w-5 opacity-80" />
+                                <p className="text-sm font-semibold ml-2">Current Balance</p>
+                            </div>
+                            <p className="text-2xl font-bold">
+                                ৳{currentBalance.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                                <p className="text-[9.5px] opacity-90">{account.currency}</p>
+                            </p>
                         </div>
-                        <p className="mt-2 text-2xl font-bold">
-                            ৳{currentBalance.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
-                        </p>
-                        <p className="text-xs opacity-90">{account.currency}</p>
                     </div>
                 </Card>
 
-                <Card className="overflow-hidden">
+                <Card className="overflow-hidden py-0">
                     <div className="bg-gradient-to-br from-green-500 to-emerald-500 p-4 text-white">
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm font-semibold">Total Income</p>
-                            <TrendingUp className="h-5 w-5 opacity-80" />
+                        <div className="flex items-start justify-between">
+                            <div>
+                                <div className="flex items-center justify-between">
+                                    <TrendingUp className="h-5 w-5 opacity-80" />
+                                    <p className="text-sm font-semibold ml-2">Total Income</p>
+                                </div>
+                                <div className="ml-8 mt-1">
+                                    <PercentBadge value={incomeChange} />
+                                </div>
+                            </div>
+                            <div className='flex flex-col'>
+                                <p className="mt-2 text-2xl font-bold">
+                                    ৳{stats.total_income.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                                </p>
+
+                            </div>
                         </div>
-                        <p className="mt-2 text-2xl font-bold">
-                            ৳{stats.total_income.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
-                        </p>
-                        <div className="mt-1">
-                            <PercentBadge value={incomeChange} />
-                        </div>
+
                     </div>
                 </Card>
 
-                <Card className="overflow-hidden">
+                <Card className="overflow-hidden py-0">
                     <div className="bg-gradient-to-br from-red-500 to-rose-500 p-4 text-white">
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm font-semibold">Total Expense</p>
-                            <TrendingDown className="h-5 w-5 opacity-80" />
-                        </div>
-                        <p className="mt-2 text-2xl font-bold">
-                            ৳{stats.total_expense.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
-                        </p>
-                        <div className="mt-1">
-                            <PercentBadge value={expenseChange} inverse={true} />
+                        <div className='flex items-start justify-between'>
+                            <div>
+                                <div className="flex items-center justify-between">
+                                    <TrendingDown className="h-5 w-5 opacity-80" />
+                                    <p className="text-sm font-semibold ml-2">Total Expense</p>
+                                </div>
+                                <div className="ml-8 mt-1">
+                                    <PercentBadge value={expenseChange} inverse={true} />
+                                </div>
+                            </div>
+                            <div className='flex flex-col'>
+                                <p className="mt-2 text-2xl font-bold">
+                                    ৳{stats.total_expense.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                                </p>
+
+                            </div>
                         </div>
                     </div>
                 </Card>
 
-                <Card className="overflow-hidden">
+                <Card className="overflow-hidden py-0">
                     <div className={`p-4 text-white ${
                         netBalance >= 0
                             ? 'bg-gradient-to-br from-purple-500 to-pink-500'
                             : 'bg-gradient-to-br from-orange-500 to-red-500'
                     }`}>
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm font-semibold">Net Balance</p>
-                            <ArrowRightLeft className="h-5 w-5 opacity-80" />
-                        </div>
-                        <p className="mt-2 text-2xl font-bold">
-                            {netBalance >= 0 ? '+' : ''}৳{Math.abs(netBalance).toLocaleString('en-BD', { maximumFractionDigits: 0 })}
-                        </p>
-                        <div className="mt-1">
-                            <PercentBadge value={netChange} />
+                        <div className='flex items-start justify-between'>
+                            <div>
+                                <div className="flex items-center justify-between">
+                                    <ArrowRightLeft className="h-5 w-5 opacity-80" />
+                                    <p className="text-sm font-semibold ml-2">Net Balance</p>
+                                </div>
+                                <div className="ml-8 mt-1">
+                                    <PercentBadge value={netChange} />
+                                </div>
+                            </div>
+                            <div className='flex flex-col'>
+                                <p className="mt-2 text-2xl font-bold">
+                                    ৳{netBalance.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </Card>
@@ -343,8 +333,8 @@ export default function BalanceChart({ account, stats, dailyTrend, monthlyTrend,
             </div>
 
             {/* Chart */}
-            <Card className="p-6">
-                <div className="mb-6 flex items-start justify-between">
+            <Card className="p-4">
+                <div className="mb-2 flex items-start justify-between">
                     {/* Left: Preset Name + Date Range + Percentage Comparison */}
                     <div className="space-y-3">
                         <div>
@@ -357,9 +347,8 @@ export default function BalanceChart({ account, stats, dailyTrend, monthlyTrend,
                         </div>
 
                         {/* Percentage Comparison */}
-                        <div className="flex flex-wrap items-center gap-2">
-                            {/* Income */}
-                            <div className="flex items-center gap-1.5 rounded-lg bg-green-50 px-2 py-1 dark:bg-green-900/20">
+                        {/* <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex items-center gap-1.5 rounded-sm bg-green-50 px-2 py-1 dark:bg-green-900/20">
                                 <TrendingUp className="h-3 w-3 text-green-600" />
                                 <span className="text-xs font-medium text-green-700 dark:text-green-400">
                                     Income:
@@ -367,8 +356,7 @@ export default function BalanceChart({ account, stats, dailyTrend, monthlyTrend,
                                 <PercentBadge value={incomeChange} compact />
                             </div>
 
-                            {/* Expense */}
-                            <div className="flex items-center gap-1.5 rounded-lg bg-red-50 px-2 py-1 dark:bg-red-900/20">
+                            <div className="flex items-center gap-1.5 rounded-sm bg-red-50 px-2 py-1 dark:bg-red-900/20">
                                 <TrendingDown className="h-3 w-3 text-red-600" />
                                 <span className="text-xs font-medium text-red-700 dark:text-red-400">
                                     Expense:
@@ -376,15 +364,14 @@ export default function BalanceChart({ account, stats, dailyTrend, monthlyTrend,
                                 <PercentBadge value={expenseChange} inverse compact />
                             </div>
 
-                            {/* Net */}
-                            <div className="flex items-center gap-1.5 rounded-lg bg-purple-50 px-2 py-1 dark:bg-purple-900/20">
+                            <div className="flex items-center gap-1.5 rounded- bg-purple-50 px-2 py-1 dark:bg-purple-900/20">
                                 <ArrowRightLeft className="h-3 w-3 text-purple-600" />
                                 <span className="text-xs font-medium text-purple-700 dark:text-purple-400">
                                     Net:
                                 </span>
                                 <PercentBadge value={netChange} compact />
                             </div>
-                        </div>
+                        </div> */}
                     </div>
 
                     {/* Right: Legend */}

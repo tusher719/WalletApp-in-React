@@ -1,6 +1,5 @@
 // resources/js/pages/wallets/Records/components/UI/PageHeader.tsx
-// VERSION: 4.0 - FIXED: Export with proper route handling
-// ✅ Features: Date Range, Export (CSV/Excel/PDF), Add Button
+// VERSION: 5.0 - FIXED: Export route to use path parameter
 
 import DateRangePicker from '@/components/DateRangePicker/index';
 import { Button } from '@/components/ui/button';
@@ -77,33 +76,15 @@ export default function PageHeader({
         toast.loading(`Preparing ${format.toUpperCase()} export...`, { id: toastId });
 
         try {
-            // Build query params from current filters
-            const params = new URLSearchParams();
+            // ✅ FIXED: Use path parameter instead of query parameter
+            // Build the URL: /wallet/records/export/{format}
+            const baseUrl = route('record.export', { format: format });
 
-            // Add format
-            params.append('format', format);
-
-            // Add filters
-            Object.entries(filters).forEach(([key, value]: [string, any]) => {
-                if (value !== '' && value !== null && value !== undefined) {
-                    if (Array.isArray(value) && value.length > 0) {
-                        // For arrays, send as comma-separated
-                        params.append(key, value.join(','));
-                    } else if (!Array.isArray(value)) {
-                        params.append(key, value.toString());
-                    }
-                }
-            });
-
-            // Build the full URL
-            const baseUrl = route('record.export');
-            const fullUrl = `${baseUrl}?${params.toString()}`;
-
-            console.log('📊 Export URL:', fullUrl);
+            console.log('📊 Export URL:', baseUrl);
 
             // Create a hidden link and click it to trigger download
             const link = document.createElement('a');
-            link.href = fullUrl;
+            link.href = baseUrl;
             link.style.display = 'none';
             document.body.appendChild(link);
             link.click();

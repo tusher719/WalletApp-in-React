@@ -1,10 +1,12 @@
 <?php
 // app/Http/Controllers/Wallet/RecordsController.php
-// VERSION: 9.0 - ADDED: Bulk update status and category methods
+// VERSION: 10.0 - FIXED: Using FormRequest classes + incrementUsage()
 
 namespace App\Http\Controllers\Wallet;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Record\StoreRecordRequest;
+use App\Http\Requests\Record\UpdateRecordRequest;
 use App\Models\Record;
 use App\Models\Account;
 use App\Models\WalletCat;
@@ -14,11 +16,13 @@ use App\Services\RecordService;
 use App\Services\RecordExportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class RecordsController extends Controller
 {
     use \Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+
     protected $recordService;
     protected $exportService;
 
@@ -60,39 +64,31 @@ class RecordsController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    /**
+     * ✅ FIXED: Using StoreRecordRequest for validation
+     */
+    public function store(StoreRecordRequest $request)
     {
-        try {
-            $this->authorize('create', Record::class);
-        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
-            return redirect()->back()
-                ->with('error', 'Unauthorized to create transaction')
-                ->withInput();
-        }
+        $this->authorize('create', Record::class);
 
-        $validated = $request->validate([
-            'type' => 'required|in:income,expense,transfer',
-            'amount' => 'required|numeric|min:0.01',
-            'account_id' => 'required|exists:accounts,id',
-            'to_account_id' => 'nullable|required_if:type,transfer|exists:accounts,id|different:account_id',
-            'category_id' => 'required|exists:wallet_cats,id',
-            'subcategory_id' => 'nullable|exists:wallet_sub_cats,id',
-            'transaction_date' => 'required|date',
-            'transaction_time' => 'required|date_format:H:i:s,H:i',
-            'note' => 'nullable|string|max:500',
-            'payment_method' => 'nullable|in:cash,card,bank_transfer,mobile_banking,check,other',
-            'reference_number' => 'nullable|string|max:100',
-            'transfer_fee' => 'nullable|numeric|min:0',
-            'status' => 'required|in:completed,pending,cancelled',
-            'tags' => 'nullable|array',
-            'tags.*' => 'exists:tags,id',
-            'template_id' => 'nullable|exists:record_templates,id',
-        ]);
+        // ✅ Validation already done by StoreRecordRequest
+        $validated = $request->validated();
 
         try {
             DB::beginTransaction();
 
             $record = $this->recordService->createRecord($validated);
+
+            // ✅ FIXED: Use incrementUsage() instead of increment()
+            if (isset($validated['template_id'])) {
+                $template = RecordTemplate::where('id', $validated['template_id'])
+                    ->where('user_id', auth()->id())
+                    ->first();
+
+                if ($template) {
+                    $template->incrementUsage();
+                }
+            }
 
             DB::commit();
 
@@ -108,27 +104,15 @@ class RecordsController extends Controller
         }
     }
 
-    public function update(Request $request, Record $record)
+    /**
+     * ✅ FIXED: Using UpdateRecordRequest for validation
+     */
+    public function update(UpdateRecordRequest $request, Record $record)
     {
         $this->authorize('update', $record);
 
-        $validated = $request->validate([
-            'type' => 'required|in:income,expense,transfer',
-            'amount' => 'required|numeric|min:0.01',
-            'account_id' => 'required|exists:accounts,id',
-            'to_account_id' => 'nullable|required_if:type,transfer|exists:accounts,id|different:account_id',
-            'category_id' => 'required|exists:wallet_cats,id',
-            'subcategory_id' => 'nullable|exists:wallet_sub_cats,id',
-            'transaction_date' => 'required|date',
-            'transaction_time' => 'required|date_format:H:i:s,H:i',
-            'note' => 'nullable|string|max:500',
-            'payment_method' => 'nullable|in:cash,card,bank_transfer,mobile_banking,check,other',
-            'reference_number' => 'nullable|string|max:100',
-            'transfer_fee' => 'nullable|numeric|min:0',
-            'status' => 'required|in:completed,pending,cancelled',
-            'tags' => 'nullable|array',
-            'tags.*' => 'exists:tags,id',
-        ]);
+        // ✅ Validation already done by UpdateRecordRequest
+        $validated = $request->validated();
 
         try {
             DB::beginTransaction();
@@ -173,15 +157,19 @@ class RecordsController extends Controller
 
     public function bulkDelete(Request $request)
     {
+        $userId = auth()->id();
+
         $validated = $request->validate([
             'record_ids' => 'required|array',
-            'record_ids.*' => 'exists:records,id',
+            'record_ids.*' => [
+                Rule::exists('records', 'id')->where('user_id', $userId),
+            ],
         ]);
 
         try {
             DB::beginTransaction();
 
-            $records = Record::where('user_id', auth()->id())
+            $records = Record::where('user_id', $userId)
                 ->whereIn('id', $validated['record_ids'])
                 ->get();
 
@@ -203,21 +191,22 @@ class RecordsController extends Controller
         }
     }
 
-    /**
-     * ✅ NEW: Bulk update status of multiple records
-     */
     public function bulkUpdateStatus(Request $request)
     {
+        $userId = auth()->id();
+
         $validated = $request->validate([
             'record_ids' => 'required|array',
-            'record_ids.*' => 'exists:records,id',
+            'record_ids.*' => [
+                Rule::exists('records', 'id')->where('user_id', $userId),
+            ],
             'status' => 'required|in:completed,pending,cancelled',
         ]);
 
         try {
             DB::beginTransaction();
 
-            $records = Record::where('user_id', auth()->id())
+            $records = Record::where('user_id', $userId)
                 ->whereIn('id', $validated['record_ids'])
                 ->get();
 
@@ -226,18 +215,14 @@ class RecordsController extends Controller
             foreach ($records as $record) {
                 $this->authorize('update', $record);
 
-                // Store old status for balance handling
                 $oldStatus = $record->status;
 
-                // Revert balance if changing from completed
                 if ($oldStatus === 'completed' && $validated['status'] !== 'completed') {
                     $this->recordService->revertAccountBalances($record);
                 }
 
-                // Update status
                 $record->update(['status' => $validated['status']]);
 
-                // Apply balance if changing to completed
                 if ($oldStatus !== 'completed' && $validated['status'] === 'completed') {
                     $this->recordService->updateAccountBalances($record);
                 }
@@ -258,27 +243,33 @@ class RecordsController extends Controller
         }
     }
 
-    /**
-     * ✅ NEW: Bulk update category of multiple records
-     */
     public function bulkUpdateCategory(Request $request)
     {
+        $userId = auth()->id();
+
         $validated = $request->validate([
             'record_ids' => 'required|array',
-            'record_ids.*' => 'exists:records,id',
-            'category_id' => 'required|exists:wallet_cats,id',
-            'subcategory_id' => 'nullable|exists:wallet_sub_cats,id',
+            'record_ids.*' => [
+                Rule::exists('records', 'id')->where('user_id', $userId),
+            ],
+            'category_id' => [
+                'required',
+                Rule::exists('wallet_cats', 'id')->where('user_id', $userId),
+            ],
+            'subcategory_id' => [
+                'nullable',
+                Rule::exists('wallet_sub_cats', 'id')->where('user_id', $userId),
+            ],
         ]);
 
         try {
             DB::beginTransaction();
 
-            // Verify category ownership
             $category = WalletCat::where('id', $validated['category_id'])
-                ->where('user_id', auth()->id())
+                ->where('user_id', $userId)
                 ->firstOrFail();
 
-            $records = Record::where('user_id', auth()->id())
+            $records = Record::where('user_id', $userId)
                 ->whereIn('id', $validated['record_ids'])
                 ->get();
 
@@ -308,6 +299,9 @@ class RecordsController extends Controller
         }
     }
 
+    /**
+     * ✅ FIXED: Export route - accepts format as route parameter
+     */
     public function export(Request $request, $format)
     {
         if (!in_array($format, ['csv', 'excel', 'pdf'])) {

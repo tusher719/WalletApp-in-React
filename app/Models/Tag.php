@@ -1,6 +1,6 @@
 <?php
 // app/Models/Tag.php
-// VERSION: 2.0 - ADDED: templates() relationship
+// VERSION: 2.0 - FIXED: Removed obsolete transactions() relationship
 
 namespace App\Models;
 
@@ -29,16 +29,8 @@ class Tag extends Model
         return $this->belongsTo(User::class);
     }
 
-    // ✅ Relationship: Tag belongs to many Transactions
-    public function transactions(): BelongsToMany
-    {
-        return $this->belongsToMany(
-            Transaction::class,
-            'transaction_tag',
-            'tag_id',
-            'transaction_id'
-        )->withTimestamps();
-    }
+    // ❌ REMOVED: Old Transaction relationship (model doesn't exist anymore)
+    // public function transactions(): BelongsToMany { ... }
 
     // ✅ Relationship: Tag belongs to many Tasks
     public function tasks(): BelongsToMany
@@ -51,7 +43,7 @@ class Tag extends Model
         )->withTimestamps();
     }
 
-    // ✅ Relationship: Tag belongs to many Records
+    // ✅ Relationship: Tag belongs to many Records (NEW system)
     public function records(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -62,7 +54,7 @@ class Tag extends Model
         )->withTimestamps();
     }
 
-    // ✅ NEW: Relationship: Tag belongs to many Record Templates
+    // ✅ Relationship: Tag belongs to many Record Templates
     public function templates(): BelongsToMany
     {
         return $this->belongsToMany(

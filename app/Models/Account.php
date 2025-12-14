@@ -1,5 +1,6 @@
 <?php
 // app/Models/Account.php
+// VERSION: 2.0 - FIXED: Removed conflicting getTotalBalanceAttribute()
 
 namespace App\Models;
 
@@ -22,7 +23,7 @@ class Account extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',  // ✅ Important!
+        'amount' => 'decimal:2',
         'status' => 'string',
     ];
 
@@ -76,20 +77,49 @@ class Account extends Model
         return $this->user_id == $userId;
     }
 
-    // ✅ Calculate total balance (including transfers)
-    public function getTotalBalanceAttribute(): float
+    // ❌ REMOVED: This was conflicting with RecordService balance updates
+    // The 'amount' field is now the single source of truth
+    // public function getTotalBalanceAttribute(): float { ... }
+
+    /**
+     * ✅ NEW: Get current balance (alias for amount)
+     * This is just for clarity - amount IS the current balance
+     */
+    public function getCurrentBalanceAttribute(): float
     {
-        $income = $this->records()
-            ->where('type', 'income')
+        return (float) $this->amount;
+    }
+
+    /**
+     * ✅ NEW: Recalculate balance from records (for repair/sync purposes only)
+     * Use this only if balance gets out of sync
+     */
+    public function recalculateBalance(): float
+    {
+        $completedRecords = $this->records()->where('status', 'completed');
+
+        $income = (clone $completedRecords)->where('type', 'income')->sum('amount');
+        $expense = (clone $completedRecords)->where('type', 'expense')->sum('amount');
+
+        // For transfers FROM this account
+        $transfersOut = $this->transfersFrom()
+            ->where('status', 'completed')
+            ->selectRaw('SUM(amount + COALESCE(transfer_fee, 0)) as total')
+            ->value('total') ?? 0;
+
+        // For transfers TO this account
+        $transfersIn = $this->transfersTo()
+            ->where('status', 'completed')
             ->sum('amount');
 
-        $expense = $this->records()
-            ->where('type', 'expense')
-            ->sum('amount');
+        return $income - $expense - $transfersOut + $transfersIn;
+    }
 
-        $transfersOut = $this->transfersFrom()->sum('amount');
-        $transfersIn = $this->transfersTo()->sum('amount');
-
-        return $this->amount + $income - $expense - $transfersOut + $transfersIn;
+    /**
+     * ✅ NEW: Sync balance (repair tool)
+     */
+    public function syncBalance(): void
+    {
+        $this->update(['amount' => $this->recalculateBalance()]);
     }
 }
