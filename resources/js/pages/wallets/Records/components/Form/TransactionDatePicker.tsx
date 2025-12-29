@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/Form/TransactionDatePicker.tsx
-// VERSION: 4.0 - PRODUCTION READY (JSX Warning Fixed)
+// VERSION: 5.0 - FIXED: String-based dates to prevent timezone issues
 
 import React, { useState, useRef, useEffect } from 'react';
 import { DatePicker } from 'antd';
@@ -16,8 +16,8 @@ dayjs.extend(isSameOrBefore);
 dayjs.extend(isSameOrAfter);
 
 interface TransactionDatePickerProps {
-    value: Date | undefined;
-    onChange: (date: Date | undefined) => void;
+    value: string;
+    onChange: (date: string) => void;
     className?: string;
     placeholder?: string;
 }
@@ -31,23 +31,35 @@ export default function TransactionDatePicker({
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const [selectedDate, setSelectedDate] = useState<Dayjs | null>(
-        value ? dayjs(value) : null
+        value ? dayjs(value, 'YYYY-MM-DD') : null
     );
 
     const handleDateChange = (date: Dayjs | null) => {
         setSelectedDate(date);
         if (date) {
-            onChange(date.toDate());
+            const dateString = date.format('YYYY-MM-DD');
+            onChange(dateString);
             setIsOpen(false);
         }
     };
+
+    useEffect(() => {
+        if (value) {
+            const parsed = dayjs(value, 'YYYY-MM-DD');
+            if (parsed.isValid()) {
+                setSelectedDate(parsed);
+            }
+        } else {
+            setSelectedDate(null);
+        }
+    }, [value]);
 
     const disabledDate = (current: Dayjs) => {
         return current && current.isAfter(dayjs(), 'day');
     };
 
     const getDisplayText = () => {
-        if (!selectedDate) return placeholder;
+        if (!selectedDate || !selectedDate.isValid()) return placeholder;
         const isToday = selectedDate.isSame(dayjs(), 'day');
         if (isToday) return 'Today';
         return selectedDate.format('MMM D, YYYY');
@@ -134,7 +146,7 @@ export default function TransactionDatePicker({
                                 onChange={handleDateChange}
                                 disabledDate={disabledDate}
                                 open={true}
-                                format="MMM D, YYYY"
+                                format="YYYY-MM-DD"
                                 getPopupContainer={(trigger) => trigger.parentElement!}
                                 className="picker-range-input-hidden"
                                 placeholder="Select date"
@@ -145,7 +157,6 @@ export default function TransactionDatePicker({
                 )}
             </div>
 
-            {/* ✅ FIXED: Removed jsx attribute from style tag */}
             <style>{`
                 .transaction-date-picker-wrapper {
                     position: relative;

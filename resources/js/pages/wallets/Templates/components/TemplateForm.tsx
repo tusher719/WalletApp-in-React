@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Templates/components/TemplateForm.tsx
-// VERSION: 3.0 - Complete bug-free version with all features
+// VERSION: 3.1 - FIXED: Icon & Color change issue resolved
 
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -65,24 +65,46 @@ export default function TemplateForm({
     submitLabel,
     isEditing = false
 }: Props) {
+    // 🔥 FIX: Initialize with proper defaults and ensure state updates
     const [formData, setFormData] = useState({
-        name: initialData?.name || '',
-        icon: initialData?.icon || 'Star',
-        color: initialData?.color || '#10b981',
-        type: initialData?.type || 'expense',
-        default_amount: initialData?.default_amount || '',
-        account_id: initialData?.account?.id?.toString() || '',
-        category_id: initialData?.category?.id?.toString() || '',
-        subcategory_id: initialData?.subcategory?.id?.toString() || '',
-        to_account_id: initialData?.to_account?.id?.toString() || '',
-        default_note: initialData?.default_note || '',
-        payment_method: initialData?.payment_method || '',
-        is_favorite: initialData?.is_favorite || false,
-        tags: initialData?.tags?.map((t: Tag) => t.id) || [],
+        name: '',
+        icon: 'Star',
+        color: '#10b981',
+        type: 'expense' as 'income' | 'expense' | 'transfer',
+        default_amount: '',
+        account_id: '',
+        category_id: '',
+        subcategory_id: '',
+        to_account_id: '',
+        default_note: '',
+        payment_method: '',
+        is_favorite: false,
+        tags: [] as number[],
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [subcategories, setSubcategories] = useState<any[]>([]);
+
+    // 🔥 FIX: Update formData when initialData changes (for edit modal)
+    useEffect(() => {
+        if (initialData) {
+            setFormData({
+                name: initialData.name || '',
+                icon: initialData.icon || 'Star',
+                color: initialData.color || '#10b981',
+                type: initialData.type || 'expense',
+                default_amount: initialData.default_amount || '',
+                account_id: initialData.account?.id?.toString() || '',
+                category_id: initialData.category?.id?.toString() || '',
+                subcategory_id: initialData.subcategory?.id?.toString() || '',
+                to_account_id: initialData.to_account?.id?.toString() || '',
+                default_note: initialData.default_note || '',
+                payment_method: initialData.payment_method || '',
+                is_favorite: initialData.is_favorite || false,
+                tags: initialData.tags?.map((t: Tag) => t.id) || [],
+            });
+        }
+    }, [initialData]);
 
     const filteredCategories = categories.filter(cat => {
         if (formData.type === 'transfer') return true;
@@ -99,8 +121,14 @@ export default function TemplateForm({
         }
     }, [formData.category_id, categories]);
 
+    // 🔥 FIX: Ensure state updates properly
     const handleChange = (field: string, value: any) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
+        setFormData(prev => {
+            const updated = { ...prev, [field]: value };
+            console.log(`${field} updated:`, value); // Debug log
+            return updated;
+        });
+
         if (errors[field]) {
             setErrors(prev => ({ ...prev, [field]: '' }));
         }
@@ -160,6 +188,7 @@ export default function TemplateForm({
         if (formData.default_note.trim()) submitData.default_note = formData.default_note.trim();
         if (formData.payment_method) submitData.payment_method = formData.payment_method;
 
+        console.log('Submitting template data:', submitData); // Debug log
         onSubmit(submitData);
     };
 
@@ -187,10 +216,10 @@ export default function TemplateForm({
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
             {/* Section 1: Basic Info */}
-            <div className="space-y-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Basic Information</h3>
+            <div className="space-y-4 p-4 rounded-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+                <h3 className="text-sm font-semibold text-center text-gray-400 dark:text-white">Basic Information</h3>
 
-                <div className="space-y-2">
+                <div className="space-y-2 mt-2">
                     <Label htmlFor="name" className="flex items-center gap-1">
                         Template Name <span className="text-red-500">*</span>
                     </Label>
@@ -215,32 +244,40 @@ export default function TemplateForm({
                             Icon <span className="text-red-500">*</span>
                         </Label>
                         <IconPicker
+                            key={`icon-${formData.icon}`}
                             value={formData.icon}
                             onChange={(icon) => handleChange('icon', icon)}
                         />
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Current: {formData.icon}
+                        </p>
                     </div>
                     <div className="space-y-2">
                         <Label className="flex items-center gap-1">
                             Color <span className="text-red-500">*</span>
                         </Label>
                         <ColorPicker
+                            key={`color-${formData.color}`}
                             value={formData.color}
                             onChange={(color) => handleChange('color', color)}
                         />
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Current: {formData.color}
+                        </p>
                     </div>
                 </div>
             </div>
 
             {/* Section 2: Transaction Type */}
             <div className="space-y-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Transaction Details</h3>
+                <h3 className="text-sm font-semibold text-center text-gray-400 dark:text-white">Transaction Details</h3>
 
                 <div className="space-y-2">
                     <Label className="flex items-center gap-1">
                         Transaction Type <span className="text-red-500">*</span>
                         {isEditing && <span className="text-xs text-gray-500">(cannot be changed)</span>}
                     </Label>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-3 gap-2">
                         {(['income', 'expense', 'transfer'] as const).map(type => {
                             const config = typeConfig[type];
                             const TypeIcon = config.icon;
@@ -252,14 +289,14 @@ export default function TemplateForm({
                                     variant="outline"
                                     disabled={isEditing}
                                     onClick={() => handleChange('type', type)}
-                                    className={`h-12 flex flex-col items-center gap-1 transition-all ${
+                                    className={`h-12 flex items-center justify-between gap-1 transition-all ${
                                         isActive
-                                            ? `${config.color} text-white border-transparent shadow-md`
+                                            ? `${config.color} text-white dark:text-white border-transparent shadow-md`
                                             : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
                                     }`}
                                 >
-                                    <TypeIcon className="h-5 w-5" />
-                                    <span className="text-xs font-medium">{config.label}</span>
+                                    <TypeIcon className={`h-5 w-5 ${isActive ? "text-white" : config.textColor}`} />
+                                    <span className={`text-xs font-medium ${isActive ? "text-white" : config.textColor}`}>{config.label}</span>
                                 </Button>
                             );
                         })}
@@ -278,7 +315,13 @@ export default function TemplateForm({
                             value={formData.default_amount}
                             onChange={(e) => handleChange('default_amount', e.target.value)}
                             placeholder="0.00"
-                            className="pl-8 text-right"
+                            className={`pl-8 text-right ${
+                                formData.type === 'income'
+                                    ? 'focus:border-green-500 focus:ring-green-500'
+                                    : formData.type === 'expense'
+                                    ? 'focus:border-red-500 focus:ring-red-500'
+                                    : 'focus:border-blue-500 focus:ring-blue-500'
+                            }`}
                         />
                     </div>
                     <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -289,7 +332,7 @@ export default function TemplateForm({
 
             {/* Section 3: Accounts */}
             <div className="space-y-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Accounts</h3>
+                <h3 className="text-sm font-semibold text-center text-gray-400 dark:text-white">Accounts</h3>
 
                 <div className="space-y-2">
                     <Label className="flex items-center gap-1">
@@ -344,7 +387,7 @@ export default function TemplateForm({
 
             {/* Section 4: Category */}
             <div className="space-y-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Category</h3>
+                <h3 className="text-sm font-semibold text-center text-gray-400 dark:text-white">Category</h3>
 
                 <div className="space-y-2">
                     <Label className="flex items-center gap-1">
@@ -441,7 +484,7 @@ export default function TemplateForm({
 
             {/* Section 5: Additional Details */}
             <div className="space-y-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Additional Details</h3>
+                <h3 className="text-sm font-semibold text-center text-gray-400 dark:text-white">Additional Details</h3>
 
                 <div className="space-y-2">
                     <Label htmlFor="note">Default Note</Label>

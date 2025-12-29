@@ -1,7 +1,6 @@
 // resources/js/pages/wallets/Records/Index.tsx
-// VERSION: 18.0 - Full Responsive + Dark Mode + Mobile Filter Sidebar
-
-import React, { useState, lazy, Suspense } from 'react';
+// VERSION: 19.0 - FIXED: Modal state management + proper transitions
+import React, { useState, lazy, Suspense, useCallback } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Toaster } from 'react-hot-toast';
@@ -17,11 +16,9 @@ import BulkActionToolbar from './components/Bulk/BulkActionToolbar';
 import Swal from 'sweetalert2';
 import { Filter, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
 const CreateModal = lazy(() => import('./components/Modals/CreateModal'));
 const EditModal = lazy(() => import('./components/Modals/EditModal'));
 const ShowModal = lazy(() => import('./components/Modals/ShowModal'));
-
 interface Props {
     records: any;
     accounts: any[];
@@ -31,7 +28,8 @@ interface Props {
     noteSuggestions?: string[];
     filters: any;
 }
-
+// ✅ Modal State Type
+type ModalMode = 'show' | 'edit' | 'create' | null;
 export default function Index({
     records,
     accounts,
@@ -41,15 +39,13 @@ export default function Index({
     noteSuggestions = [],
     filters: initialFilters
 }: Props) {
-    const [showCreateModal, setShowCreateModal] = useState(false);
-    const [showEditModal, setShowEditModal] = useState(false);
-    const [showViewModal, setShowViewModal] = useState(false);
+    // ✅ FIXED: Unified modal state
+    const [modalMode, setModalMode] = useState<ModalMode>(null);
     const [selectedRecord, setSelectedRecord] = useState<any>(null);
     const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
     const [showStatusBreakdown, setShowStatusBreakdown] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [showMobileFilters, setShowMobileFilters] = useState(false);
-
     const {
         stats,
         selectedRecords,
@@ -61,7 +57,6 @@ export default function Index({
         bulkUpdateStatus,
         bulkUpdateCategory
     } = useRecords({ initialRecords: records, initialFilters });
-
     const {
         localFilters,
         isLoading: filtersLoading,
@@ -71,35 +66,31 @@ export default function Index({
         handleDateRangeChange,
         clearFilters
     } = useFilters(initialFilters);
-
-    const handleView = (record: any) => {
+    // ✅ FIXED: Modal handlers with proper state management
+    const handleOpenShow = useCallback((record: any) => {
         setSelectedRecord(record);
-        setShowViewModal(true);
-    };
-
-    const handleEdit = (record: any) => {
-        setSelectedRecord(record);
-        setShowEditModal(true);
-    };
-
-    const handleCloseCreateModal = () => {
-        setShowCreateModal(false);
         setSelectedTemplate(null);
-    };
-
-    const handleCloseEditModal = () => {
-        setShowEditModal(false);
+        setModalMode('show');
+    }, []);
+    const handleOpenEdit = useCallback((record: any) => {
+        setSelectedRecord(record);
+        setSelectedTemplate(null);
+        // ✅ FIXED: Direct transition from show to edit
+        setModalMode('edit');
+    }, []);
+    const handleOpenCreate = useCallback(() => {
         setSelectedRecord(null);
-    };
-
-    const handleCloseViewModal = () => {
-        setShowViewModal(false);
+        setSelectedTemplate(null);
+        setModalMode('create');
+    }, []);
+    const handleCloseModal = useCallback(() => {
+        // ✅ FIXED: Reset all modal-related state
+        setModalMode(null);
         setSelectedRecord(null);
-    };
-
-    const handleDelete = (id: number) => {
+        setSelectedTemplate(null);
+    }, []);
+    const handleDelete = useCallback((id: number) => {
         const isDark = document.documentElement.classList.contains('dark');
-
         Swal.fire({
             title: 'Delete Transaction?',
             text: "This action cannot be undone!",
@@ -119,6 +110,7 @@ export default function Index({
                     preserveState: true,
                     onSuccess: () => {
                         toast.success('Transaction deleted successfully');
+                        handleCloseModal();
                         setIsDeleting(false);
                     },
                     onError: () => {
@@ -128,8 +120,7 @@ export default function Index({
                 });
             }
         });
-    };
-
+    }, [handleCloseModal]);
     // Count active filters
     const activeFilterCount = [
         localFilters.type?.length || 0,
@@ -142,7 +133,6 @@ export default function Index({
         localFilters.amount_min ? 1 : 0,
         localFilters.amount_max ? 1 : 0,
     ].reduce((a, b) => a + b, 0);
-
     return (
         <AppLayout>
             <Head title="Transactions" />
@@ -156,10 +146,8 @@ export default function Index({
                     },
                 }}
             />
-
             {/* Main Container - Responsive */}
             <div className="flex flex-col lg:flex-row h-[calc(100vh-5rem)] gap-4 lg:gap-6 p-4 lg:p-0">
-
                 {/* Mobile Filter Button - Only on mobile/tablet */}
                 <div className="lg:hidden flex items-center justify-between gap-2">
                     <Button
@@ -176,7 +164,6 @@ export default function Index({
                             </span>
                         )}
                     </Button>
-
                     {activeFilterCount > 0 && (
                         <Button
                             variant="ghost"
@@ -188,7 +175,6 @@ export default function Index({
                         </Button>
                     )}
                 </div>
-
                 {/* Mobile Filter Sidebar - Slide in from left */}
                 {showMobileFilters && (
                     <div className="lg:hidden fixed inset-0 z-50">
@@ -197,7 +183,6 @@ export default function Index({
                             className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
                             onClick={() => setShowMobileFilters(false)}
                         />
-
                         {/* Sidebar */}
                         <div className="absolute left-0 top-0 h-full w-80 max-w-[85vw] bg-white dark:bg-gray-800 shadow-2xl transform transition-transform animate-slide-in-left">
                             {/* Header */}
@@ -220,7 +205,6 @@ export default function Index({
                                     <X className="h-5 w-5" />
                                 </Button>
                             </div>
-
                             {/* Filter Content */}
                             <div className="h-[calc(100%-4rem)] overflow-hidden">
                                 <SearchAndFilters
@@ -229,6 +213,7 @@ export default function Index({
                                     categories={categories}
                                     tags={tags}
                                     records={records?.data || []}
+                                    allRecords={records?.data || []}
                                     onFilterChange={handleFilterChange}
                                     onSearchChange={handleSearchChange}
                                     onClearSearch={handleClearSearch}
@@ -241,7 +226,6 @@ export default function Index({
                         </div>
                     </div>
                 )}
-
                 {/* Desktop Filter Sidebar - Hidden on mobile */}
                 <div className="hidden lg:block w-80 flex-shrink-0 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
                     <SearchAndFilters
@@ -250,13 +234,13 @@ export default function Index({
                         categories={categories}
                         tags={tags}
                         records={records?.data || []}
+                        allRecords={records?.data || []}
                         onFilterChange={handleFilterChange}
                         onSearchChange={handleSearchChange}
                         onClearSearch={handleClearSearch}
                         onClearFilters={clearFilters}
                     />
                 </div>
-
                 {/* Main Content */}
                 <div className="flex-1 overflow-hidden min-w-0">
                     <div className="h-full flex flex-col gap-3 lg:gap-4">
@@ -265,7 +249,7 @@ export default function Index({
                             title="Transactions"
                             subtitle={`${records?.total || 0} total records`}
                             totalRecords={records?.total || 0}
-                            onAddClick={() => setShowCreateModal(true)}
+                            onAddClick={handleOpenCreate}
                             showAddButton={true}
                             dateRange={{
                                 from: localFilters.start_date ? new Date(localFilters.start_date) : undefined,
@@ -274,7 +258,6 @@ export default function Index({
                             onDateRangeChange={handleDateRangeChange}
                             filters={localFilters}
                         />
-
                         {/* Stats Cards - Responsive Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
                             <StatsCards
@@ -287,7 +270,6 @@ export default function Index({
                                 onToggle={() => setShowStatusBreakdown(!showStatusBreakdown)}
                             />
                         </div>
-
                         {/* Bulk Actions Toolbar */}
                         {selectedRecords.length > 0 && (
                             <BulkActionToolbar
@@ -302,7 +284,6 @@ export default function Index({
                                 isLoading={recordsLoading}
                             />
                         )}
-
                         {/* Records List */}
                         <div className="flex-1 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
                             <RecordsList
@@ -310,21 +291,21 @@ export default function Index({
                                 isLoading={filtersLoading || recordsLoading || isDeleting}
                                 selectedRecords={selectedRecords}
                                 onSelectRecord={handleSelectRecord}
-                                onEdit={handleEdit}
-                                onShow={handleView}
+                                onEdit={handleOpenEdit}
+                                onShow={handleOpenShow}
                                 onDelete={handleDelete}
                             />
                         </div>
                     </div>
                 </div>
             </div>
-
-            {/* Modals - Lazy loaded */}
+            {/* ✅ FIXED: Modal Management with proper state transitions */}
             <Suspense fallback={null}>
-                {showCreateModal && (
+                {/* Create Modal */}
+                {modalMode === 'create' && (
                     <CreateModal
-                        isOpen={showCreateModal}
-                        onClose={handleCloseCreateModal}
+                        isOpen={modalMode === 'create'}
+                        onClose={handleCloseModal}
                         accounts={accounts}
                         categories={categories}
                         tags={tags}
@@ -333,11 +314,11 @@ export default function Index({
                         selectedTemplate={selectedTemplate}
                     />
                 )}
-
-                {showEditModal && selectedRecord && (
+                {/* Edit Modal */}
+                {modalMode === 'edit' && selectedRecord && (
                     <EditModal
-                        isOpen={showEditModal}
-                        onClose={handleCloseEditModal}
+                        isOpen={modalMode === 'edit'}
+                        onClose={handleCloseModal}
                         record={selectedRecord}
                         accounts={accounts}
                         categories={categories}
@@ -345,16 +326,14 @@ export default function Index({
                         noteSuggestions={noteSuggestions}
                     />
                 )}
-
-                {showViewModal && selectedRecord && (
+                {/* Show Modal */}
+                {modalMode === 'show' && selectedRecord && (
                     <ShowModal
-                        isOpen={showViewModal}
-                        onClose={handleCloseViewModal}
+                        isOpen={modalMode === 'show'}
+                        onClose={handleCloseModal}
                         record={selectedRecord}
-                        onEdit={() => {
-                            setShowViewModal(false);
-                            setShowEditModal(true);
-                        }}
+                        onEdit={() => handleOpenEdit(selectedRecord)}
+                        onDelete={() => handleDelete(selectedRecord.id)}
                     />
                 )}
             </Suspense>

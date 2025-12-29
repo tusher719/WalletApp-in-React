@@ -1,12 +1,11 @@
 // resources/js/pages/wallets/Templates/components/TemplateCard.tsx
-// VERSION: 3.0 - Complete bug-free version
+// VERSION: 3.1 - FIXED: Improved error handling and route usage
 
-import React from 'react';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, Edit2, Trash2, TrendingUp, TrendingDown, ArrowRightLeft, Sparkles, Play } from 'lucide-react';
-import * as Icon from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { router } from '@inertiajs/react';
+import * as Icon from 'lucide-react';
+import { ArrowRightLeft, Edit2, Play, Star, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface Account {
@@ -17,6 +16,7 @@ interface Account {
 interface Category {
     id: number;
     name: string;
+    category_icon?: string;
 }
 
 interface Tag {
@@ -60,148 +60,120 @@ export default function TemplateCard({ template, onEdit, onDelete, onToggleFavor
             label: 'Income',
             color: 'text-green-600 dark:text-green-400',
             bg: 'bg-green-50 dark:bg-green-900/20',
-            sign: '+'
+            sign: '+',
         },
         expense: {
             icon: TrendingDown,
             label: 'Expense',
             color: 'text-red-600 dark:text-red-400',
             bg: 'bg-red-50 dark:bg-red-900/20',
-            sign: '-'
+            sign: '-',
         },
         transfer: {
             icon: ArrowRightLeft,
             label: 'Transfer',
             color: 'text-blue-600 dark:text-blue-400',
             bg: 'bg-blue-50 dark:bg-blue-900/20',
-            sign: ''
-        }
+            sign: '',
+        },
     };
 
     const config = typeConfig[template.type];
     const TypeIcon = config.icon;
 
     const handleUseTemplate = () => {
-        router.visit(route('records.create', { template: template.id }), {
+        // Navigate to records create page with template parameter
+        router.get(route('records.create', { template: template.id }), {}, {
+            preserveScroll: true,
             onSuccess: () => {
-                toast.success('Template applied!');
+                toast.success('Template applied! Fill in the details and save.');
+            },
+            onError: () => {
+                toast.error('Failed to load template');
             }
         });
     };
 
     return (
-        <div
-            className="group relative rounded-xl border-2 bg-white dark:bg-gray-800 p-4 transition-all hover:shadow-xl hover:scale-[1.02]"
-            style={{ borderLeftWidth: '6px', borderLeftColor: template.color }}
-        >
-            <div
-                className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-5 transition-opacity pointer-events-none"
-                style={{ background: `linear-gradient(135deg, ${template.color} 0%, transparent 100%)` }}
-            />
+        <div className="group relative rounded-sm border border-gray-200 bg-white p-4 transition-all hover:border-gray-300 hover:bg-blue-400/10 hover:shadow-lg dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-600">
+            <div className="mb-4 flex items-start justify-between">
+                <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                    <div
+                        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg"
+                        style={{ backgroundColor: template.color + '15' }}
+                    >
+                        <TemplateIcon className="h-4 w-4" style={{ color: template.color }} />
+                    </div>
 
-            <div className="relative flex items-start justify-between mb-3">
-                <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium ${config.bg} ${config.color}`}>
-                    <TypeIcon className="h-3 w-3" />
-                    {config.label}
-                </div>
-
-                <button
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleFavorite(template);
-                    }}
-                    className="transition-transform hover:scale-110"
-                >
-                    <Star
-                        className={`h-5 w-5 transition-colors ${
-                            template.is_favorite
-                                ? 'text-yellow-500 fill-yellow-500 drop-shadow-md'
-                                : 'text-gray-300 dark:text-gray-600 hover:text-yellow-500'
-                        }`}
-                    />
-                </button>
-            </div>
-
-            <div className="flex items-center gap-3 mb-4">
-                <div
-                    className="relative flex h-14 w-14 items-center justify-center rounded-xl flex-shrink-0 shadow-sm"
-                    style={{ backgroundColor: template.color + '20', borderColor: template.color + '30', borderWidth: '1px' }}
-                >
-                    <TemplateIcon className="h-7 w-7" style={{ color: template.color }} />
-
-                    {template.is_favorite && (
-                        <div className="absolute -top-1 -right-1">
-                            <Sparkles className="h-4 w-4 text-yellow-500 animate-pulse drop-shadow-md" />
+                    <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-base font-semibold text-gray-900 dark:text-white">{template.name}</h3>
+                        <div className="mt-0.5 flex items-center gap-2">
+                            <div
+                                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ${config.bg} ${config.color}`}
+                            >
+                                <TypeIcon className="h-2.5 w-2.5" />
+                                {config.label}
+                            </div>
+                            <div className="ml-2 flex items-center gap-1">
+                                <span className="text-xs text-gray-500 dark:text-gray-400">{template.usage_count}× Times Used</span>
+                            </div>
                         </div>
-                    )}
+                    </div>
                 </div>
 
-                <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-gray-900 dark:text-white truncate text-base">
-                        {template.name}
-                    </h3>
-                    <div className="flex items-center gap-1 mt-0.5">
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                            Used {template.usage_count}×
-                        </span>
-                    </div>
+                <div className="mb-2 rounded-sm">
+                    <p className={`text-[20px] font-bold ${config.color}`}>
+                        {config.sign}৳{Number(template.default_amount).toLocaleString('en-BD', { minimumFractionDigits: 0 })}
+                    </p>
                 </div>
             </div>
 
-            <div className={`mb-4 rounded-lg ${config.bg} p-3`}>
-                <p className={`text-2xl font-bold ${config.color}`}>
-                    {config.sign}৳{Number(template.default_amount).toLocaleString('en-BD', { minimumFractionDigits: 0 })}
-                </p>
-            </div>
-
-            <div className="space-y-2 mb-4 text-sm">
-                <div className="flex items-center gap-2">
-                    <span className="text-gray-500 dark:text-gray-400 min-w-[70px]">Account:</span>
-                    <span className="font-medium text-gray-900 dark:text-white truncate">{template.account.name}</span>
+            <div className="mb-4 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between">
+                    <span className="min-w-[70px] text-gray-500 dark:text-gray-400">Account:</span>
+                    <span className="truncate font-medium text-gray-900 dark:text-white">{template.account.name}</span>
                 </div>
 
-                <div className="flex items-center gap-2">
-                    <span className="text-gray-500 dark:text-gray-400 min-w-[70px]">Category:</span>
-                    <span className="font-medium text-gray-900 dark:text-white truncate">{template.category.name}</span>
+                <div className="flex items-center justify-between">
+                    <span className="min-w-[70px] text-gray-500 dark:text-gray-400">
+                        {template.subcategory ? 'Cat.' : 'Category'} {template.subcategory && ` & Subcat`}:
+                    </span>
+                    <span className="truncate font-medium text-gray-900 dark:text-white">
+                        {template.category.name}
+                        {template.subcategory && ` - ${template.subcategory.name}`}
+                    </span>
                 </div>
-
-                {template.subcategory && (
-                    <div className="flex items-center gap-2">
-                        <span className="text-gray-500 dark:text-gray-400 min-w-[70px]">Subcat:</span>
-                        <span className="font-medium text-gray-900 dark:text-white truncate">{template.subcategory.name}</span>
-                    </div>
-                )}
 
                 {template.type === 'transfer' && template.to_account && (
-                    <div className="flex items-center gap-2">
-                        <span className="text-gray-500 dark:text-gray-400 min-w-[70px]">To:</span>
-                        <span className="font-medium text-gray-900 dark:text-white truncate">{template.to_account.name}</span>
+                    <div className="flex items-center justify-between">
+                        <span className="min-w-[70px] text-gray-500 dark:text-gray-400">To:</span>
+                        <span className="truncate font-medium text-gray-900 dark:text-white">{template.to_account.name}</span>
                     </div>
                 )}
             </div>
 
             {template.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1 mb-4">
-                    {template.tags.slice(0, 3).map(tag => {
+                <div className="mb-2 flex flex-wrap gap-1">
+                    {template.tags.slice(0, 3).map((tag) => {
                         const TagIcon = (Icon as any)[tag.icon] || Icon.Tag;
                         return (
                             <Badge
                                 key={tag.id}
                                 variant="outline"
-                                className="text-xs border"
+                                className="h-5 border px-1.5 text-[10px]"
                                 style={{
-                                    borderColor: tag.color + '50',
+                                    borderColor: tag.color + '40',
                                     color: tag.color,
-                                    backgroundColor: tag.color + '10'
+                                    backgroundColor: tag.color + '08',
                                 }}
                             >
-                                <TagIcon className="mr-1 h-3 w-3" />
+                                <TagIcon className="mr-0.5 h-2.5 w-2.5" />
                                 {tag.name}
                             </Badge>
                         );
                     })}
                     {template.tags.length > 3 && (
-                        <Badge variant="outline" className="text-xs">
+                        <Badge variant="outline" className="h-5 px-1.5 text-[10px] text-gray-500">
                             +{template.tags.length - 3}
                         </Badge>
                     )}
@@ -209,9 +181,27 @@ export default function TemplateCard({ template, onEdit, onDelete, onToggleFavor
             )}
 
             <div className="flex items-center gap-2">
+                <div className="flex items-start justify-between">
+                    <button
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleFavorite(template);
+                        }}
+                        className="transition-transform hover:scale-110"
+                    >
+                        <Icon.Heart
+                            className={`h-5 w-5 transition-colors ${
+                                template.is_favorite
+                                    ? 'fill-red-500 text-red-500 drop-shadow-md'
+                                    : 'text-gray-300 hover:text-red-500 dark:text-gray-600'
+                            }`}
+                        />
+                    </button>
+                </div>
+
                 <Button
                     onClick={handleUseTemplate}
-                    className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-sm"
+                    className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-sm hover:from-green-700 hover:to-emerald-700"
                     size="sm"
                 >
                     <Play className="mr-1.5 h-4 w-4" />
@@ -225,7 +215,7 @@ export default function TemplateCard({ template, onEdit, onDelete, onToggleFavor
                     }}
                     variant="outline"
                     size="sm"
-                    className="hover:bg-blue-50 dark:hover:bg-blue-900/20 border-blue-200 dark:border-blue-800"
+                    className="border-blue-200 hover:bg-blue-50 dark:border-blue-800 dark:hover:bg-blue-900/20"
                 >
                     <Edit2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 </Button>
@@ -237,17 +227,15 @@ export default function TemplateCard({ template, onEdit, onDelete, onToggleFavor
                     }}
                     variant="outline"
                     size="sm"
-                    className="hover:bg-red-50 dark:hover:bg-red-900/20 border-red-200 dark:border-red-800"
+                    className="border-red-200 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20"
                 >
                     <Trash2 className="h-4 w-4 text-red-600 dark:text-red-400" />
                 </Button>
             </div>
 
             {template.default_note && (
-                <div className="mt-3 p-2 bg-gray-50 dark:bg-gray-900 rounded-md">
-                    <p className="text-xs text-gray-600 dark:text-gray-400 italic line-clamp-2">
-                        "{template.default_note}"
-                    </p>
+                <div className="mt-3 rounded-md bg-gray-50 p-2 dark:bg-gray-900">
+                    <p className="line-clamp-2 text-xs text-gray-600 italic dark:text-gray-400">"{template.default_note}"</p>
                 </div>
             )}
         </div>

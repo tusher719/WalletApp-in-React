@@ -1,6 +1,6 @@
 <?php
 // app/Http/Controllers/Wallet/TemplatesController.php
-// VERSION: 1.0 - Template Management Controller
+// VERSION: 1.1 - FIXED: Improved validation and error messages
 
 namespace App\Http\Controllers\Wallet;
 
@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RecordTemplate;
 use App\Models\Account;
 use App\Models\WalletCat;
+use App\Models\WalletSubCat;
 use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -79,7 +80,7 @@ class TemplatesController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'icon' => 'required|string|max:50',
-            'color' => 'required|string|max:7', // hex color
+            'color' => 'required|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
             'type' => 'required|in:income,expense,transfer',
             'default_amount' => 'nullable|numeric|min:0',
             'account_id' => 'required|exists:accounts,id',
@@ -91,6 +92,14 @@ class TemplatesController extends Controller
             'is_favorite' => 'boolean',
             'tags' => 'array',
             'tags.*' => 'exists:tags,id',
+        ], [
+            'name.required' => 'Template name is required',
+            'account_id.required' => 'Please select an account',
+            'account_id.exists' => 'Selected account is invalid',
+            'category_id.required' => 'Please select a category',
+            'category_id.exists' => 'Selected category is invalid',
+            'color.regex' => 'Color must be a valid hex code (e.g., #FF5733)',
+            'to_account_id.exists' => 'Selected destination account is invalid',
         ]);
 
         try {
@@ -99,12 +108,59 @@ class TemplatesController extends Controller
             // Verify account ownership
             $account = Account::where('id', $validated['account_id'])
                 ->where('user_id', auth()->id())
-                ->firstOrFail();
+                ->first();
+
+            if (!$account) {
+                throw new \Exception('You do not have permission to use this account');
+            }
 
             // Verify category ownership
             $category = WalletCat::where('id', $validated['category_id'])
                 ->where('user_id', auth()->id())
-                ->firstOrFail();
+                ->first();
+
+            if (!$category) {
+                throw new \Exception('You do not have permission to use this category');
+            }
+
+            // Verify subcategory ownership if provided
+            if (isset($validated['subcategory_id'])) {
+                $subcategory = WalletSubCat::where('id', $validated['subcategory_id'])
+                    ->where('user_id', auth()->id())
+                    ->where('category_id', $validated['category_id'])
+                    ->first();
+
+                if (!$subcategory) {
+                    throw new \Exception('Selected subcategory does not belong to the chosen category');
+                }
+            }
+
+            // Verify to_account ownership if provided
+            if (isset($validated['to_account_id'])) {
+                $toAccount = Account::where('id', $validated['to_account_id'])
+                    ->where('user_id', auth()->id())
+                    ->first();
+
+                if (!$toAccount) {
+                    throw new \Exception('You do not have permission to use the destination account');
+                }
+
+                // Prevent same account transfer
+                if ($validated['account_id'] === $validated['to_account_id']) {
+                    throw new \Exception('Source and destination accounts must be different');
+                }
+            }
+
+            // Verify tags ownership if provided
+            if (!empty($validated['tags'])) {
+                $tagCount = Tag::where('user_id', auth()->id())
+                    ->whereIn('id', $validated['tags'])
+                    ->count();
+
+                if ($tagCount !== count($validated['tags'])) {
+                    throw new \Exception('One or more selected tags are invalid');
+                }
+            }
 
             // Create template
             $template = RecordTemplate::create([
@@ -137,10 +193,14 @@ class TemplatesController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Template creation failed: ' . $e->getMessage());
+            Log::error('Template creation failed: ' . $e->getMessage(), [
+                'user_id' => auth()->id(),
+                'data' => $validated ?? [],
+            ]);
+
             return redirect()
                 ->back()
-                ->with('error', 'Failed to create template')
+                ->withErrors(['error' => $e->getMessage()])
                 ->withInput();
         }
     }
@@ -155,7 +215,7 @@ class TemplatesController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'icon' => 'required|string|max:50',
-            'color' => 'required|string|max:7',
+            'color' => 'required|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
             'default_amount' => 'nullable|numeric|min:0',
             'account_id' => 'required|exists:accounts,id',
             'category_id' => 'required|exists:wallet_cats,id',
@@ -166,10 +226,36 @@ class TemplatesController extends Controller
             'is_favorite' => 'boolean',
             'tags' => 'array',
             'tags.*' => 'exists:tags,id',
+        ], [
+            'name.required' => 'Template name is required',
+            'account_id.required' => 'Please select an account',
+            'category_id.required' => 'Please select a category',
+            'color.regex' => 'Color must be a valid hex code (e.g., #FF5733)',
         ]);
 
         try {
             DB::beginTransaction();
+
+            // Verify ownership of all related entities (same as store method)
+            $account = Account::where('id', $validated['account_id'])
+                ->where('user_id', auth()->id())
+                ->first();
+
+            if (!$account) {
+                throw new \Exception('You do not have permission to use this account');
+            }
+
+            $category = WalletCat::where('id', $validated['category_id'])
+                ->where('user_id', auth()->id())
+                ->first();
+
+            if (!$category) {
+                throw new \Exception('You do not have permission to use this category');
+            }
+
+            if (isset($validated['to_account_id']) && $validated['account_id'] === $validated['to_account_id']) {
+                throw new \Exception('Source and destination accounts must be different');
+            }
 
             // Update template
             $template->update([
@@ -201,10 +287,14 @@ class TemplatesController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Template update failed: ' . $e->getMessage());
+            Log::error('Template update failed: ' . $e->getMessage(), [
+                'template_id' => $template->id,
+                'user_id' => auth()->id(),
+            ]);
+
             return redirect()
                 ->back()
-                ->with('error', 'Failed to update template')
+                ->withErrors(['error' => $e->getMessage()])
                 ->withInput();
         }
     }
@@ -217,21 +307,30 @@ class TemplatesController extends Controller
         $this->authorize('delete', $template);
 
         try {
+            DB::beginTransaction();
+
             // Detach tags
             $template->tags()->detach();
 
             // Delete template
             $template->delete();
 
+            DB::commit();
+
             return redirect()
                 ->route('template.index')
                 ->with('success', 'Template deleted successfully');
 
         } catch (\Exception $e) {
-            Log::error('Template deletion failed: ' . $e->getMessage());
+            DB::rollBack();
+            Log::error('Template deletion failed: ' . $e->getMessage(), [
+                'template_id' => $template->id,
+                'user_id' => auth()->id(),
+            ]);
+
             return redirect()
                 ->back()
-                ->with('error', 'Failed to delete template');
+                ->withErrors(['error' => 'Failed to delete template']);
         }
     }
 
@@ -252,10 +351,14 @@ class TemplatesController extends Controller
                 ->with('success', $template->is_favorite ? 'Added to favorites' : 'Removed from favorites');
 
         } catch (\Exception $e) {
-            Log::error('Toggle favorite failed: ' . $e->getMessage());
+            Log::error('Toggle favorite failed: ' . $e->getMessage(), [
+                'template_id' => $template->id,
+                'user_id' => auth()->id(),
+            ]);
+
             return redirect()
                 ->back()
-                ->with('error', 'Failed to update template');
+                ->withErrors(['error' => 'Failed to update template']);
         }
     }
 }

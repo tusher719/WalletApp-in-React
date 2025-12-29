@@ -127,7 +127,7 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
         <AppLayout>
             <Head title="Transaction Templates" />
 
-            <div className="space-y-6">
+            <div className="mx-6 my-6 space-y-6">
                 {/* Header Section */}
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -154,32 +154,32 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
 
                     {/* Stats Cards */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                        <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800 p-4 shadow-sm">
+                        <div className="flex items-center justify-between rounded-sm border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800 p-4 shadow-sm">
                             <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Total</p>
                             <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{stats.total}</p>
                         </div>
-                        <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800 p-4 shadow-sm">
+                        <div className="flex items-center justify-between rounded-sm border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800 p-4 shadow-sm">
                             <div className="flex items-center gap-1 mb-1">
                                 <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" />
                                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Favorites</p>
                             </div>
                             <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{stats.favorites}</p>
                         </div>
-                        <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-green-50 to-white dark:from-green-900/20 dark:to-gray-800 p-4 shadow-sm">
+                        <div className="flex items-center justify-between rounded-sm border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-green-50 to-white dark:from-green-900/20 dark:to-gray-800 p-4 shadow-sm">
                             <div className="flex items-center gap-1 mb-1">
                                 <TrendingUp className="h-3 w-3 text-green-600 dark:text-green-400" />
                                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Income</p>
                             </div>
                             <p className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.income}</p>
                         </div>
-                        <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-red-50 to-white dark:from-red-900/20 dark:to-gray-800 p-4 shadow-sm">
+                        <div className="flex items-center justify-between rounded-sm border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-red-50 to-white dark:from-red-900/20 dark:to-gray-800 p-4 shadow-sm">
                             <div className="flex items-center gap-1 mb-1">
                                 <TrendingDown className="h-3 w-3 text-red-600 dark:text-red-400" />
                                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Expense</p>
                             </div>
                             <p className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.expense}</p>
                         </div>
-                        <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-800 p-4 shadow-sm col-span-2 sm:col-span-1">
+                        <div className="flex items-center justify-between rounded-sm border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-800 p-4 shadow-sm col-span-2 sm:col-span-1">
                             <div className="flex items-center gap-1 mb-1">
                                 <ArrowRightLeft className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                                 <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Transfer</p>
@@ -280,7 +280,7 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
                                 ({filteredFavorites.length})
                             </span>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                             {filteredFavorites.map(template => (
                                 <TemplateCard
                                     key={template.id}

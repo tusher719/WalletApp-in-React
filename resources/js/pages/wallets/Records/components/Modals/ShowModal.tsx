@@ -1,15 +1,15 @@
-// resources/js/pages/wallets/Records/Components/ShowModal.tsx
-// VERSION: 2.0 - Beautiful Transaction Details View
-// LAST UPDATED: 2025-01-16
+// resources/js/pages/wallets/Records/components/Modals/ShowModal.tsx
+// VERSION: 4.0 - FIXED: Edit button properly transitions to edit mode
 
 import React, { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import {
     X, TrendingUp, TrendingDown, ArrowRightLeft, Calendar,
     CreditCard, Hash, FileText, Eye, Tag as TagIcon,
-    Clock, CheckCircle, XCircle, AlertCircle
+    Clock, CheckCircle, XCircle, AlertCircle, Trash2, Edit2
 } from 'lucide-react';
 import * as Icon from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface Account {
     id: number;
@@ -47,6 +47,7 @@ interface Record {
     type: 'income' | 'expense' | 'transfer';
     amount: number;
     transaction_date: string;
+    transaction_time?: string;
     note?: string;
     status: string;
     payment_method?: string;
@@ -55,7 +56,7 @@ interface Record {
     is_recurring: boolean;
     recurring_frequency?: string;
     account: Account;
-    to_account?: Account;
+    toAccount?: Account;
     category: Category;
     subcategory?: Subcategory;
     tags: Tag[];
@@ -67,9 +68,11 @@ interface Props {
     isOpen: boolean;
     onClose: () => void;
     record: Record;
+    onEdit?: (record: Record) => void;  // ✅ FIXED: Pass record
+    onDelete?: (id: number) => void;
 }
 
-export default function ShowModal({ isOpen, onClose, record }: Props) {
+export default function ShowModal({ isOpen, onClose, record, onEdit, onDelete }: Props) {
     const typeConfig = {
         income: {
             icon: TrendingUp,
@@ -95,9 +98,9 @@ export default function ShowModal({ isOpen, onClose, record }: Props) {
     };
 
     const statusConfig = {
-        completed: { icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100 dark:bg-green-900/30' },
-        pending: { icon: Clock, color: 'text-yellow-600', bg: 'bg-yellow-100 dark:bg-yellow-900/30' },
-        cancelled: { icon: XCircle, color: 'text-red-600', bg: 'bg-red-100 dark:bg-red-900/30' },
+        completed: { icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100 dark:bg-green-900/30', label: 'Completed' },
+        pending: { icon: Clock, color: 'text-yellow-600', bg: 'bg-yellow-100 dark:bg-yellow-900/30', label: 'Pending' },
+        cancelled: { icon: XCircle, color: 'text-red-600', bg: 'bg-red-100 dark:bg-red-900/30', label: 'Cancelled' },
     };
 
     const config = typeConfig[record.type];
@@ -117,6 +120,21 @@ export default function ShowModal({ isOpen, onClose, record }: Props) {
             </div>
         </div>
     );
+
+    // ✅ FIXED: Handlers
+    const handleEdit = () => {
+        if (onEdit) {
+            onEdit(record);
+            onClose();
+        }
+    };
+
+    const handleDelete = () => {
+        if (onDelete) {
+            onDelete(record.id);
+            onClose();
+        }
+    };
 
     return (
         <Transition appear show={isOpen} as={Fragment}>
@@ -187,7 +205,7 @@ export default function ShowModal({ isOpen, onClose, record }: Props) {
                                                 </span>
                                                 <span className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-sm font-semibold ${statusCfg.color} ${statusCfg.bg}`}>
                                                     <StatusIcon className="h-4 w-4" />
-                                                    {record.status}
+                                                    {statusCfg.label}
                                                 </span>
                                             </div>
                                             <div className={`text-4xl font-bold ${config.text}`}>
@@ -235,11 +253,11 @@ export default function ShowModal({ isOpen, onClose, record }: Props) {
                                                 <div className="text-sm text-gray-600 dark:text-gray-400">
                                                     {record.account.account_type}
                                                 </div>
-                                                {record.type === 'transfer' && record.to_account && (
+                                                {record.type === 'transfer' && record.toAccount && (
                                                     <>
                                                         <ArrowRightLeft className="h-4 w-4 text-gray-400" />
                                                         <div className="font-semibold text-gray-900 dark:text-white">
-                                                            {record.to_account.name}
+                                                            {record.toAccount.name}
                                                         </div>
                                                     </>
                                                 )}
@@ -260,11 +278,19 @@ export default function ShowModal({ isOpen, onClose, record }: Props) {
                                             })}
                                         />
 
+                                        {record.transaction_time && (
+                                            <InfoCard
+                                                icon={Clock}
+                                                label="Time"
+                                                value={record.transaction_time}
+                                            />
+                                        )}
+
                                         {record.payment_method && (
                                             <InfoCard
                                                 icon={CreditCard}
                                                 label="Payment Method"
-                                                value={record.payment_method}
+                                                value={record.payment_method.replace('_', ' ').charAt(0).toUpperCase() + record.payment_method.replace('_', ' ').slice(1)}
                                             />
                                         )}
 
@@ -273,7 +299,6 @@ export default function ShowModal({ isOpen, onClose, record }: Props) {
                                                 icon={Hash}
                                                 label="Reference Number"
                                                 value={record.reference_number}
-                                                className="sm:col-span-2"
                                             />
                                         )}
 
@@ -297,7 +322,7 @@ export default function ShowModal({ isOpen, onClose, record }: Props) {
                                     )}
 
                                     {/* Tags */}
-                                    {record.tags.length > 0 && (
+                                    {record.tags && record.tags.length > 0 && (
                                         <div>
                                             <div className="mb-3 flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-400">
                                                 <TagIcon className="h-4 w-4" />
@@ -354,13 +379,38 @@ export default function ShowModal({ isOpen, onClose, record }: Props) {
                                 </div>
 
                                 {/* Footer */}
-                                <div className="border-t border-gray-200 px-6 py-4 dark:border-gray-700">
-                                    <button
+                                <div className="border-t border-gray-200 px-6 py-4 dark:border-gray-700 flex items-center justify-between gap-3">
+                                    <div className="flex gap-2">
+                                        {onEdit && (
+                                            <Button
+                                                onClick={handleEdit}  // ✅ FIXED: Proper handler
+                                                size="sm"
+                                                className="bg-amber-600 hover:bg-amber-700 text-white border-transparent"
+                                            >
+                                                <Edit2 className="h-4 w-4 mr-2" />
+                                                Edit
+                                            </Button>
+                                        )}
+                                        {onDelete && (
+                                            <Button
+                                                onClick={handleDelete}  // ✅ FIXED: Proper handler
+                                                size="sm"
+                                                variant="destructive"
+                                                className="bg-red-600 hover:bg-red-700 text-white"
+                                            >
+                                                <Trash2 className="h-4 w-4 mr-2" />
+                                                Delete
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <Button
                                         onClick={onClose}
-                                        className="w-full rounded-xl bg-gray-600 py-3 font-semibold text-white transition-all hover:bg-gray-700"
+                                        size="sm"
+                                        variant="outline"
+                                        className="bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
                                     >
                                         Close
-                                    </button>
+                                    </Button>
                                 </div>
                             </Dialog.Panel>
                         </Transition.Child>

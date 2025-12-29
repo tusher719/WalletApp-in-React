@@ -102,15 +102,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ACCOUNT MANAGEMENT
     // ========================================
     Route::controller(AccountController::class)
-        ->prefix('account')
-        ->name('account.')
-        ->group(function () {
-            Route::get('/index', 'Index')->name('index');
-            Route::post('/store', 'Store')->name('store');
-            Route::get('/activity/{slug}', 'Show')->name('activity');
-            Route::put('/update/{slug}', 'Update')->name('update');
-            Route::delete('/destroy/{slug}', 'Destroy')->name('destroy');
-        });
+    ->prefix('account')
+    ->name('account.')
+    ->middleware(['auth', 'verified'])
+    ->group(function () {
+        Route::get('/index', 'Index')->name('index');
+        Route::post('/store', 'Store')->name('store');
+        Route::get('/activity/{slug}', 'Show')->name('activity');
+        Route::put('/update/{slug}', 'Update')->name('update');
+        Route::delete('/destroy/{slug}', 'Destroy')->name('destroy');
+    });
 
     // ========================================
     // TRANSACTIONS (OLD SYSTEM)
@@ -144,8 +145,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->group(function () {
             // Export route (BEFORE dynamic routes)
             Route::get('/records/export/{format}', 'export')
-                ->name('export')
-                ->where('format', 'csv|excel|pdf');
+            ->name('record.export')
+            ->middleware('throttle:20,1'); // 20 exports per minute
 
             // Bulk Actions
             Route::post('/records/bulk-delete', 'bulkDelete')->name('bulk-delete');

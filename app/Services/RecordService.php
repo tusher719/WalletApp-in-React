@@ -1,37 +1,42 @@
 <?php
 // app/Services/RecordService.php
-// VERSION: 3.0 - UPDATED: Made balance methods public for bulk operations
+// VERSION: 4.0 - FIXED: Race condition with database locking + batch optimization
 
 namespace App\Services;
 
-use App\Models\Record;
 use App\Models\Account;
-use App\Models\RecordTemplate;
+use App\Models\Record;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
 
 class RecordService
 {
     /**
-     * Get filtered and paginated records
+     * Get filtered records with pagination
      */
-    public function getFilteredRecords(Request $request)
+    public function getFilteredRecords($request, $paginate = true)
     {
+        $userId = auth()->id();
+
         $query = Record::with([
-            'account:id,name,account_type,icon,color',
-            'to_account:id,name,account_type,icon,color',
-            'category:id,name,type,category_icon,color',
+            'account:id,name,icon,color',
+            'toAccount:id,name,icon,color',
+            'category:id,name,category_icon,color',
             'subcategory:id,name,subcat_icon,color',
             'tags:id,name,icon,color'
-        ])->where('user_id', auth()->id());
+        ])->where('user_id', $userId);
 
-        // Search
+        // Search filter
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('note', 'like', "%{$search}%")
                   ->orWhere('reference_number', 'like', "%{$search}%")
-                  ->orWhere('amount', 'like', "%{$search}%");
+                  ->orWhereHas('category', function ($q) use ($search) {
+                      $q->where('name', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('tags', function ($q) use ($search) {
+                      $q->where('name', 'like', "%{$search}%");
+                  });
             });
         }
 
@@ -53,35 +58,40 @@ class RecordService
 
         // Account filter
         if ($request->filled('account_id')) {
-            $accounts = is_array($request->account_id)
+            $accountIds = is_array($request->account_id)
                 ? $request->account_id
                 : explode(',', $request->account_id);
-            $query->whereIn('account_id', $accounts);
+
+            $query->where(function ($q) use ($accountIds) {
+                $q->whereIn('account_id', $accountIds)
+                  ->orWhereIn('to_account_id', $accountIds);
+            });
         }
 
         // Category filter
         if ($request->filled('category_id')) {
-            $categories = is_array($request->category_id)
+            $categoryIds = is_array($request->category_id)
                 ? $request->category_id
                 : explode(',', $request->category_id);
-            $query->whereIn('category_id', $categories);
+            $query->whereIn('category_id', $categoryIds);
         }
 
         // Subcategory filter
         if ($request->filled('subcategory_id')) {
-            $subcategories = is_array($request->subcategory_id)
+            $subcategoryIds = is_array($request->subcategory_id)
                 ? $request->subcategory_id
                 : explode(',', $request->subcategory_id);
-            $query->whereIn('subcategory_id', $subcategories);
+            $query->whereIn('subcategory_id', $subcategoryIds);
         }
 
         // Tags filter
         if ($request->filled('tag_ids')) {
-            $tags = is_array($request->tag_ids)
+            $tagIds = is_array($request->tag_ids)
                 ? $request->tag_ids
                 : explode(',', $request->tag_ids);
-            $query->whereHas('tags', function ($q) use ($tags) {
-                $q->whereIn('tags.id', $tags);
+
+            $query->whereHas('tags', function ($q) use ($tagIds) {
+                $q->whereIn('tags.id', $tagIds);
             });
         }
 
@@ -111,220 +121,294 @@ class RecordService
 
         // Sorting
         $sortBy = $request->get('sort_by', 'time_newest');
+
         switch ($sortBy) {
+            case 'time_newest':
+                $query->orderBy('transaction_date', 'desc')
+                      ->orderBy('transaction_time', 'desc');
+                break;
             case 'time_oldest':
                 $query->orderBy('transaction_date', 'asc')
                       ->orderBy('transaction_time', 'asc');
                 break;
-            case 'amount_lowest':
-                $query->orderBy('amount', 'asc');
-                break;
             case 'amount_highest':
                 $query->orderBy('amount', 'desc');
                 break;
-            case 'absolute_lowest':
-                $query->orderByRaw('ABS(amount) ASC');
+            case 'amount_lowest':
+                $query->orderBy('amount', 'asc');
                 break;
             case 'absolute_highest':
                 $query->orderByRaw('ABS(amount) DESC');
                 break;
-            case 'time_newest':
+            case 'absolute_lowest':
+                $query->orderByRaw('ABS(amount) ASC');
+                break;
             default:
                 $query->orderBy('transaction_date', 'desc')
                       ->orderBy('transaction_time', 'desc');
-                break;
         }
 
-        return $query->paginate(50);
+        return $paginate ? $query->paginate(50) : $query->get();
     }
 
     /**
      * Create a new record
      */
-    public function createRecord(array $data)
+    public function createRecord(array $data): Record
     {
-        $record = new Record();
-        $record->user_id = auth()->id();
-        $record->type = $data['type'];
-        $record->amount = $data['amount'];
-        $record->account_id = $data['account_id'];
-        $record->category_id = $data['category_id'];
-        $record->transaction_date = $data['transaction_date'];
-        $record->transaction_time = $data['transaction_time'];
-        $record->status = $data['status'];
+        DB::beginTransaction();
 
-        if (isset($data['to_account_id'])) {
-            $record->to_account_id = $data['to_account_id'];
-        }
-        if (isset($data['subcategory_id'])) {
-            $record->subcategory_id = $data['subcategory_id'];
-        }
-        if (isset($data['note'])) {
-            $record->note = $data['note'];
-        }
-        if (isset($data['payment_method'])) {
-            $record->payment_method = $data['payment_method'];
-        }
-        if (isset($data['reference_number'])) {
-            $record->reference_number = $data['reference_number'];
-        }
-        if (isset($data['transfer_fee'])) {
-            $record->transfer_fee = $data['transfer_fee'];
-        }
+        try {
+            // Create the record
+            $record = Record::create([
+                'user_id' => $data['user_id'],
+                'type' => $data['type'],
+                'amount' => $data['amount'],
+                'account_id' => $data['account_id'],
+                'to_account_id' => $data['to_account_id'] ?? null,
+                'category_id' => $data['category_id'],
+                'subcategory_id' => $data['subcategory_id'] ?? null,
+                'transaction_date' => $data['transaction_date'],
+                'transaction_time' => $data['transaction_time'],
+                'note' => $data['note'] ?? null,
+                'payment_method' => $data['payment_method'] ?? null,
+                'reference_number' => $data['reference_number'] ?? null,
+                'transfer_fee' => $data['transfer_fee'] ?? null,
+                'status' => $data['status'],
+                'is_recurring' => $data['is_recurring'] ?? false,
+                'recurring_frequency' => $data['recurring_frequency'] ?? null,
+            ]);
 
-        if (!$record->save()) {
-            throw new \Exception('Failed to save record to database');
+            // Attach tags if provided
+            if (isset($data['tags']) && is_array($data['tags'])) {
+                $record->tags()->sync($data['tags']);
+            }
+
+            // Update account balances if status is completed
+            if ($record->status === 'completed') {
+                $this->updateAccountBalances($record);
+            }
+
+            DB::commit();
+            return $record;
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
         }
-
-        // Attach tags
-        if (isset($data['tags']) && is_array($data['tags'])) {
-            $record->tags()->sync($data['tags']);
-        }
-
-        // Update account balances
-        $this->updateAccountBalances($record);
-
-        // Increment template usage count if template was used
-        if (isset($data['template_id'])) {
-            RecordTemplate::where('id', $data['template_id'])
-                ->where('user_id', auth()->id())
-                ->increment('usage_count');
-        }
-
-        return $record;
     }
 
     /**
      * Update an existing record
      */
-    public function updateRecord(Record $record, array $data)
+    public function updateRecord(Record $record, array $data): Record
     {
-        // Revert old balance changes
-        $this->revertAccountBalances($record);
+        DB::beginTransaction();
 
-        // Update record
-        $record->type = $data['type'];
-        $record->amount = $data['amount'];
-        $record->account_id = $data['account_id'];
-        $record->category_id = $data['category_id'];
-        $record->transaction_date = $data['transaction_date'];
-        $record->transaction_time = $data['transaction_time'];
-        $record->status = $data['status'];
+        try {
+            $oldStatus = $record->status;
+            $oldType = $record->type;
+            $oldAmount = $record->amount;
+            $oldAccountId = $record->account_id;
+            $oldToAccountId = $record->to_account_id;
 
-        $record->to_account_id = $data['to_account_id'] ?? null;
-        $record->subcategory_id = $data['subcategory_id'] ?? null;
-        $record->note = $data['note'] ?? null;
-        $record->payment_method = $data['payment_method'] ?? null;
-        $record->reference_number = $data['reference_number'] ?? null;
-        $record->transfer_fee = $data['transfer_fee'] ?? null;
+            // Revert old balance if status was completed
+            if ($oldStatus === 'completed') {
+                $this->revertAccountBalances($record);
+            }
 
-        $record->save();
+            // Update the record
+            $record->update([
+                'type' => $data['type'],
+                'amount' => $data['amount'],
+                'account_id' => $data['account_id'],
+                'to_account_id' => $data['to_account_id'] ?? null,
+                'category_id' => $data['category_id'],
+                'subcategory_id' => $data['subcategory_id'] ?? null,
+                'transaction_date' => $data['transaction_date'],
+                'transaction_time' => $data['transaction_time'],
+                'note' => $data['note'] ?? null,
+                'payment_method' => $data['payment_method'] ?? null,
+                'reference_number' => $data['reference_number'] ?? null,
+                'transfer_fee' => $data['transfer_fee'] ?? null,
+                'status' => $data['status'],
+            ]);
 
-        // Sync tags
-        if (isset($data['tags'])) {
-            $record->tags()->sync($data['tags']);
+            // Sync tags if provided
+            if (isset($data['tags'])) {
+                $record->tags()->sync($data['tags']);
+            }
+
+            // Apply new balance if status is completed
+            if ($record->status === 'completed') {
+                $this->updateAccountBalances($record);
+            }
+
+            DB::commit();
+            return $record->fresh();
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
         }
-
-        // Apply new balance changes
-        $this->updateAccountBalances($record);
-
-        return $record;
     }
 
     /**
      * Delete a record
      */
-    public function deleteRecord(Record $record)
+    public function deleteRecord(Record $record): void
     {
-        // Revert account balance changes
-        $this->revertAccountBalances($record);
+        DB::beginTransaction();
 
-        // Delete tags relationship
-        $record->tags()->detach();
+        try {
+            // Revert account balances if status was completed
+            if ($record->status === 'completed') {
+                $this->revertAccountBalances($record);
+            }
 
-        // Soft delete the record
-        $record->delete();
+            // Detach tags
+            $record->tags()->detach();
 
-        return true;
+            // Delete the record
+            $record->delete();
+
+            DB::commit();
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     /**
-     * ✅ CHANGED: public (was protected)
-     * Update account balances based on record
+     * ✅ FIXED: Update account balances with database locking to prevent race conditions
+     * This ensures that concurrent transactions don't corrupt account balances
      */
-    public function updateAccountBalances(Record $record)
+    public function updateAccountBalances(Record $record): void
     {
         if ($record->status !== 'completed') {
             return;
         }
 
-        $amount = $record->amount;
-        $fee = $record->transfer_fee ?? 0;
+        // ✅ Wrap in database transaction with row locking
+        DB::transaction(function () use ($record) {
+            $amount = $record->amount;
+            $fee = $record->transfer_fee ?? 0;
 
-        switch ($record->type) {
-            case 'income':
-                // Add to account
-                Account::where('id', $record->account_id)
-                    ->increment('amount', $amount);
-                break;
+            switch ($record->type) {
+                case 'income':
+                    // ✅ Lock the account row before reading
+                    $account = Account::where('id', $record->account_id)
+                        ->lockForUpdate()
+                        ->first();
 
-            case 'expense':
-                // Subtract from account (including fee if any)
-                Account::where('id', $record->account_id)
-                    ->decrement('amount', $amount + $fee);
-                break;
+                    if ($account) {
+                        $account->amount += $amount;
+                        $account->save();
+                    }
+                    break;
 
-            case 'transfer':
-                // Subtract from source account (including fee)
-                Account::where('id', $record->account_id)
-                    ->decrement('amount', $amount + $fee);
+                case 'expense':
+                    $account = Account::where('id', $record->account_id)
+                        ->lockForUpdate()
+                        ->first();
 
-                // Add to destination account
-                if ($record->to_account_id) {
-                    Account::where('id', $record->to_account_id)
-                        ->increment('amount', $amount);
-                }
-                break;
-        }
+                    if ($account) {
+                        $account->amount -= ($amount + $fee);
+                        $account->save();
+                    }
+                    break;
+
+                case 'transfer':
+                    // ✅ Lock both accounts in consistent order (by ID) to prevent deadlocks
+                    $accountIds = array_filter([
+                        $record->account_id,
+                        $record->to_account_id
+                    ]);
+
+                    sort($accountIds); // Always lock in ascending order
+
+                    $accounts = Account::whereIn('id', $accountIds)
+                        ->lockForUpdate()
+                        ->get()
+                        ->keyBy('id');
+
+                    // Update source account
+                    if (isset($accounts[$record->account_id])) {
+                        $accounts[$record->account_id]->amount -= ($amount + $fee);
+                        $accounts[$record->account_id]->save();
+                    }
+
+                    // Update destination account
+                    if ($record->to_account_id && isset($accounts[$record->to_account_id])) {
+                        $accounts[$record->to_account_id]->amount += $amount;
+                        $accounts[$record->to_account_id]->save();
+                    }
+                    break;
+            }
+        });
     }
 
     /**
-     * ✅ CHANGED: public (was protected)
-     * Revert account balance changes
+     * ✅ FIXED: Revert account balances with database locking
      */
-    public function revertAccountBalances(Record $record)
+    public function revertAccountBalances(Record $record): void
     {
-        if ($record->status !== 'completed') {
-            return;
-        }
+        // ✅ Wrap in database transaction with row locking
+        DB::transaction(function () use ($record) {
+            $amount = $record->amount;
+            $fee = $record->transfer_fee ?? 0;
 
-        $amount = $record->amount;
-        $fee = $record->transfer_fee ?? 0;
+            switch ($record->type) {
+                case 'income':
+                    $account = Account::where('id', $record->account_id)
+                        ->lockForUpdate()
+                        ->first();
 
-        switch ($record->type) {
-            case 'income':
-                // Subtract from account
-                Account::where('id', $record->account_id)
-                    ->decrement('amount', $amount);
-                break;
+                    if ($account) {
+                        $account->amount -= $amount;
+                        $account->save();
+                    }
+                    break;
 
-            case 'expense':
-                // Add back to account
-                Account::where('id', $record->account_id)
-                    ->increment('amount', $amount + $fee);
-                break;
+                case 'expense':
+                    $account = Account::where('id', $record->account_id)
+                        ->lockForUpdate()
+                        ->first();
 
-            case 'transfer':
-                // Add back to source account
-                Account::where('id', $record->account_id)
-                    ->increment('amount', $amount + $fee);
+                    if ($account) {
+                        $account->amount += ($amount + $fee);
+                        $account->save();
+                    }
+                    break;
 
-                // Subtract from destination account
-                if ($record->to_account_id) {
-                    Account::where('id', $record->to_account_id)
-                        ->decrement('amount', $amount);
-                }
-                break;
-        }
+                case 'transfer':
+                    // ✅ Lock both accounts in consistent order
+                    $accountIds = array_filter([
+                        $record->account_id,
+                        $record->to_account_id
+                    ]);
+
+                    sort($accountIds);
+
+                    $accounts = Account::whereIn('id', $accountIds)
+                        ->lockForUpdate()
+                        ->get()
+                        ->keyBy('id');
+
+                    // Revert source account
+                    if (isset($accounts[$record->account_id])) {
+                        $accounts[$record->account_id]->amount += ($amount + $fee);
+                        $accounts[$record->account_id]->save();
+                    }
+
+                    // Revert destination account
+                    if ($record->to_account_id && isset($accounts[$record->to_account_id])) {
+                        $accounts[$record->to_account_id]->amount -= $amount;
+                        $accounts[$record->to_account_id]->save();
+                    }
+                    break;
+            }
+        });
     }
 }

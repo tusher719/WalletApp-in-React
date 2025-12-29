@@ -1,16 +1,24 @@
 <?php
 // app/Models/Account.php
-// VERSION: 2.0 - FIXED: Removed conflicting getTotalBalanceAttribute()
+// VERSION: 2.1 - Clean & organized with proper scopes
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Account extends Model
 {
+    use HasFactory;
+
+    // =============================================
+    // FILLABLE ATTRIBUTES
+    // =============================================
+
     protected $fillable = [
+        'user_id',
         'name',
         'slug',
         'color',
@@ -19,107 +27,125 @@ class Account extends Model
         'currency',
         'icon',
         'status',
-        'user_id',
     ];
+
+    // =============================================
+    // CASTS
+    // =============================================
 
     protected $casts = [
         'amount' => 'decimal:2',
-        'status' => 'string',
     ];
 
-    // ✅ Relationship: Account belongs to User
+    // =============================================
+    // RELATIONSHIPS
+    // =============================================
+
+    /**
+     * User who owns this account
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    // ✅ Relationship: Account has many Records
+    /**
+     * Records (transactions) from this account
+     */
     public function records(): HasMany
     {
         return $this->hasMany(Record::class, 'account_id');
     }
 
-    // ✅ Relationship: Transfers FROM this account
-    public function transfersFrom(): HasMany
+    /**
+     * Transfer records where this account is destination
+     */
+    public function transfersIn(): HasMany
     {
-        return $this->hasMany(Record::class, 'account_id')
-            ->where('type', 'transfer');
+        return $this->hasMany(Record::class, 'to_account_id');
     }
 
-    // ✅ Relationship: Transfers TO this account
-    public function transfersTo(): HasMany
-    {
-        return $this->hasMany(Record::class, 'to_account_id')
-            ->where('type', 'transfer');
-    }
+    // =============================================
+    // QUERY SCOPES
+    // =============================================
 
-    // ✅ Scope: Only active accounts
-    public function scopeActive($query)
-    {
-        return $query->where('status', 'active');
-    }
-
-    // ✅ Scope: Only user's accounts
-    public function scopeForUser($query, $userId)
-    {
-        return $query->where('user_id', $userId);
-    }
-
-    // ✅ Scope: Exclude archived accounts
+    /**
+     * Scope: Get only non-archived accounts (active/inactive)
+     */
     public function scopeNotArchived($query)
     {
         return $query->where('status', '!=', 'archive');
     }
 
-    // ✅ Check if account belongs to user
-    public function belongsToUser($userId): bool
-    {
-        return $this->user_id == $userId;
-    }
-
-    // ❌ REMOVED: This was conflicting with RecordService balance updates
-    // The 'amount' field is now the single source of truth
-    // public function getTotalBalanceAttribute(): float { ... }
-
     /**
-     * ✅ NEW: Get current balance (alias for amount)
-     * This is just for clarity - amount IS the current balance
+     * Scope: Get only archived accounts
      */
-    public function getCurrentBalanceAttribute(): float
+    public function scopeArchived($query)
     {
-        return (float) $this->amount;
+        return $query->where('status', 'archive');
     }
 
     /**
-     * ✅ NEW: Recalculate balance from records (for repair/sync purposes only)
-     * Use this only if balance gets out of sync
+     * Scope: Get only active accounts
      */
-    public function recalculateBalance(): float
+    public function scopeActive($query)
     {
-        $completedRecords = $this->records()->where('status', 'completed');
-
-        $income = (clone $completedRecords)->where('type', 'income')->sum('amount');
-        $expense = (clone $completedRecords)->where('type', 'expense')->sum('amount');
-
-        // For transfers FROM this account
-        $transfersOut = $this->transfersFrom()
-            ->where('status', 'completed')
-            ->selectRaw('SUM(amount + COALESCE(transfer_fee, 0)) as total')
-            ->value('total') ?? 0;
-
-        // For transfers TO this account
-        $transfersIn = $this->transfersTo()
-            ->where('status', 'completed')
-            ->sum('amount');
-
-        return $income - $expense - $transfersOut + $transfersIn;
+        return $query->where('status', 'active');
     }
 
     /**
-     * ✅ NEW: Sync balance (repair tool)
+     * Scope: Get accounts for specific user
      */
-    public function syncBalance(): void
+    public function scopeForUser($query, $userId)
     {
-        $this->update(['amount' => $this->recalculateBalance()]);
+        return $query->where('user_id', $userId);
+    }
+
+    // =============================================
+    // ACCESSORS & MUTATORS
+    // =============================================
+
+    /**
+     * Get formatted amount with currency
+     */
+    public function getFormattedAmountAttribute(): string
+    {
+        return $this->currency . ' ' . number_format($this->amount, 2);
+    }
+
+    /**
+     * Get transaction count (for display)
+     */
+    public function getTransactionCountAttribute(): int
+    {
+        return $this->records()->count();
+    }
+
+    // =============================================
+    // HELPER METHODS
+    // =============================================
+
+    /**
+     * Check if account is archived
+     */
+    public function isArchived(): bool
+    {
+        return $this->status === 'archive';
+    }
+
+    /**
+     * Check if account is active
+     */
+    public function isActive(): bool
+    {
+        return $this->status === 'active';
+    }
+
+    /**
+     * Check if account has transactions
+     */
+    public function hasTransactions(): bool
+    {
+        return $this->records()->exists();
     }
 }

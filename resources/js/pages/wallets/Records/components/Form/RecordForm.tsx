@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/Form/RecordForm.tsx
-// VERSION: 19.0 - PRODUCTION READY (All logs removed, optimized)
+// VERSION: 20.0 - FIXED: Date timezone bug (string-based dates)
 
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
@@ -136,10 +136,6 @@ export default function RecordForm({
     const [errors, setErrors] = useState<any>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [subcategories, setSubcategories] = useState<any[]>([]);
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>(() => {
-        if (initialData?.transaction_date) return new Date(initialData.transaction_date);
-        return new Date();
-    });
 
     const [showNoteSuggestions, setShowNoteSuggestions] = useState(false);
     const [filteredNoteSuggestions, setFilteredNoteSuggestions] = useState<string[]>([]);
@@ -207,14 +203,8 @@ export default function RecordForm({
         }
     };
 
-    const handleDateChange = (date: Date | undefined) => {
-        setSelectedDate(date);
-        if (date) {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            handleChange('transaction_date', `${year}-${month}-${day}`);
-        }
+    const handleDateChange = (dateString: string) => {
+        handleChange('transaction_date', dateString);
     };
 
     const handleNoteChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -462,7 +452,7 @@ export default function RecordForm({
                     <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1.5">
                             <Label className="text-xs">Date *</Label>
-                            <TransactionDatePicker value={selectedDate} onChange={handleDateChange} className="w-full" />
+                            <TransactionDatePicker value={formData.transaction_date} onChange={handleDateChange} className="w-full" />
                         </div>
                         <div className="space-y-1.5">
                             <Label className="text-xs flex items-center gap-1">

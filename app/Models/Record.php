@@ -1,6 +1,6 @@
 <?php
 // app/Models/Record.php
-// VERSION: 2.0 - FIXED: Added missing to_account relationship
+// VERSION: 2.1 - FIXED: Date accessor to prevent timezone issues
 
 namespace App\Models;
 
@@ -36,7 +36,7 @@ class Record extends Model
         'amount' => 'decimal:2',
         'transfer_fee' => 'decimal:2',
         'is_recurring' => 'boolean',
-        'transaction_date' => 'date',
+        // ❌ REMOVED: 'transaction_date' => 'date',
         'transaction_time' => 'string',
     ];
 
@@ -54,17 +54,11 @@ class Record extends Model
         return $this->belongsTo(Account::class, 'account_id');
     }
 
-    /**
-     * ✅ FIXED: Added missing relationship
-     */
     public function toAccount(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'to_account_id');
     }
 
-    /**
-     * ✅ ALIAS: For backward compatibility
-     */
     public function to_account(): BelongsTo
     {
         return $this->toAccount();
@@ -84,6 +78,46 @@ class Record extends Model
     {
         return $this->belongsToMany(Tag::class, 'record_tag', 'record_id', 'tag_id')
             ->withTimestamps();
+    }
+
+    // =============================================
+    // ACCESSORS & MUTATORS
+    // =============================================
+
+    /**
+     * ✅ CRITICAL FIX: Get transaction_date as Y-m-d string (no timezone conversion)
+     * This prevents the date from shifting due to timezone differences
+     */
+    public function getTransactionDateAttribute($value)
+    {
+        if (!$value) return null;
+
+        // Return plain Y-m-d string, NOT Carbon object
+        return \Carbon\Carbon::parse($value)->format('Y-m-d');
+    }
+
+    /**
+     * ✅ Ensure transaction_date is stored in Y-m-d format
+     */
+    public function setTransactionDateAttribute($value)
+    {
+        if (!$value) {
+            $this->attributes['transaction_date'] = null;
+            return;
+        }
+
+        // Store as Y-m-d string
+        $this->attributes['transaction_date'] = \Carbon\Carbon::parse($value)->format('Y-m-d');
+    }
+
+    /**
+     * Get formatted datetime for display
+     */
+    public function getFormattedDatetimeAttribute(): string
+    {
+        $date = \Carbon\Carbon::parse($this->transaction_date)->format('M d, Y');
+        $time = $this->transaction_time ?? '00:00:00';
+        return "{$date} at {$time}";
     }
 
     // =============================================
@@ -111,26 +145,9 @@ class Record extends Model
     }
 
     // =============================================
-    // ACCESSORS
-    // =============================================
-
-    /**
-     * Get formatted datetime
-     */
-    public function getFormattedDatetimeAttribute(): string
-    {
-        $date = $this->transaction_date->format('M d, Y');
-        $time = $this->transaction_time ?? '00:00:00';
-        return "{$date} at {$time}";
-    }
-
-    // =============================================
     // STATIC METHODS
     // =============================================
 
-    /**
-     * Get unique notes for autocomplete
-     */
     public static function getUniqueNotes(int $userId, int $limit = 50): array
     {
         return self::where('user_id', $userId)

@@ -85,7 +85,7 @@ export default function CreateModal({ isOpen, onClose, accounts, categories, tag
                     </div>
                 </DialogHeader>
 
-                <div className="overflow-y-auto px-6 py-4 flex-1">
+                <div className="overflow-y-auto px-2 py-2 flex-1">
                     <TemplateForm
                         accounts={accounts}
                         categories={categories}

@@ -1,46 +1,5 @@
 // resources/js/pages/wallets/Account/Activity/Header.tsx
-/*
-========================================
-📝 FILE MEMORY & AI WORKFLOW
-========================================
-File: Activity/Header.tsx
-Version: v3.0.0
-Last Updated: 2025-01-17
-
-✅ Completed Features:
-- Edit account modal integration
-- Delete account with confirmation
-- Date range badge display (merged from Activity & Records)
-- Refresh button with loading state
-- localStorage sync for date range
-- Center layout with Edit/Delete buttons
-- Preset name + date range display
-
-❌ Pending Tasks:
-- None
-
-🛠 AI Workflow Rules:
-DO:
-- Keep badge in center with Edit/Delete
-- Update refresh logic for full data reload
-- Maintain localStorage STORAGE_KEY consistency
-
-DON'T:
-- Remove Edit/Delete functionality
-- Change modal import structure
-- Modify Swal alert styling
-
-📊 Version Bump Rules:
-- Patch (x.x.1): Button style changes
-- Minor (x.1.0): New button or feature
-- Major (3.0.0): Layout restructure (DONE)
-
-📜 Updates Log:
-- v3.0.0 (2025-01-17): Merged date badge from Activity & Records, added refresh button
-- v2.0.0 (2025-01-16): Added Edit modal and Delete functionality
-- v1.0.0 (Initial): Basic header with back button
-========================================
-*/
+// VERSION: 3.1.0 - FIXED: Force reload after archive
 
 import { Link, router } from "@inertiajs/react";
 import { ChevronLeft, Pencil, Trash2, Calendar, RefreshCw } from "lucide-react";
@@ -111,19 +70,23 @@ export default function Header({ account, dateRange }: HeaderProps) {
             if (result.isConfirmed) {
                 setProcessing(true);
                 router.delete(route("account.destroy", account.slug), {
-                    preserveScroll: true,
-                    preserveState: false,
+                    preserveScroll: false,  // ✅ Force scroll to top
+                    preserveState: false,   // ✅ Force full data reload
                     onSuccess: () => {
+                        // ✅ FIX: Force navigate to archive page
+                        router.visit(route("account.index", { show_archived: true }), {
+                            replace: true,
+                        });
+
                         Swal.fire({
                             icon: "success",
-                            title: "Deleted!",
+                            title: "Archived!",
                             text: "Account has been archived.",
                             timer: 2000,
                             showConfirmButton: false,
                             toast: true,
                             position: "top-end",
                         });
-                        router.visit(route("account.index"));
                     },
                     onError: (errors) => {
                         setProcessing(false);
@@ -136,6 +99,9 @@ export default function Header({ account, dateRange }: HeaderProps) {
                             timer: 3000,
                             showConfirmButton: false,
                         });
+                    },
+                    onFinish: () => {
+                        setProcessing(false);
                     },
                 });
             }

@@ -1,6 +1,7 @@
 // resources/js/pages/wallets/Records/components/Filters/SearchAndFilters.tsx
-// VERSION: 2.0 - Fixed Header (Search) + Scrollable Filters + Fixed Footer (Clear Button)
-import React, { useEffect, useState } from 'react';
+// VERSION: 6.0 - SMART: Fixed count logic + safe null checks
+
+import React, { useEffect, useState, useMemo } from 'react';
 import { Search, X, Filter, TrendingUp, CheckCircle2, Wallet, Tag, CreditCard, DollarSign, ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +21,7 @@ interface Category {
     name: string;
     category_icon?: string;
     color?: string;
+    count?: number;
     subcategories?: Subcategory[];
 }
 
@@ -28,6 +30,7 @@ interface Subcategory {
     name: string;
     subcat_icon?: string;
     color?: string;
+    count?: number;
 }
 
 interface Tag {
@@ -55,9 +58,9 @@ interface Filters {
 
 interface Props {
     filters: Filters;
-    accounts: Account[];
-    categories: Category[];
-    tags: Tag[];
+    accounts?: Account[];
+    categories?: Category[];
+    tags?: Tag[];
     records?: any[];
     allRecords?: any[];
     onFilterChange: (key: string, value: any) => void;
@@ -70,9 +73,9 @@ const STORAGE_KEY = 'records_filters';
 
 export default function SearchAndFilters({
     filters,
-    accounts,
-    categories,
-    tags,
+    accounts = [],
+    categories = [],
+    tags = [],
     records = [],
     allRecords = [],
     onFilterChange,
@@ -141,16 +144,17 @@ export default function SearchAndFilters({
         onFilterChange('amount_max', values[1] < 100000 ? values[1].toString() : '');
     };
 
-    const accountOptions: MultiSelectOption[] = accounts.map(acc => ({
+    // ✅ SAFE: Safe array mapping with fallbacks
+    const accountOptions: MultiSelectOption[] = (accounts || []).map(acc => ({
         value: Number(acc.id),
-        label: acc.name,
+        label: acc.name || 'Unknown',
         icon: acc.icon,
         color: acc.color,
     }));
 
-    const tagOptions: MultiSelectOption[] = tags.map(tag => ({
+    const tagOptions: MultiSelectOption[] = (tags || []).map(tag => ({
         value: Number(tag.id),
-        label: tag.name,
+        label: tag.name || 'Unknown',
         icon: tag.icon,
         color: tag.color,
     }));
@@ -176,55 +180,73 @@ export default function SearchAndFilters({
         { value: 'other', label: 'Other', icon: 'MoreHorizontal' },
     ];
 
-    const recordsForCount = allRecords && allRecords.length > 0 ? allRecords : records;
+    // ✅ SMART: Memoized category options with safe count
+    const categorySubcategoryOptions: MultiSelectOption[] = useMemo(() => {
+        const options: MultiSelectOption[] = [];
+        const sortedCategories = [...(categories || [])].sort((a, b) =>
+            (a.name || '').localeCompare(b.name || '')
+        );
 
-    const categorySubcategoryOptions: MultiSelectOption[] = [];
-    const sortedCategories = [...categories].sort((a, b) => a.name.localeCompare(b.name));
+        sortedCategories.forEach((cat) => {
+            if (!cat) return;
 
-    sortedCategories.forEach((cat) => {
-        categorySubcategoryOptions.push({
-            value: `label_${cat.id}`,
-            label: cat.name,
-            color: cat.color,
-            isLabel: true,
-        });
+            // Category label
+            options.push({
+                value: `label_${cat.id}`,
+                label: cat.name || 'Unknown',
+                color: cat.color,
+                isLabel: true,
+            });
 
-        const categoryRecords = recordsForCount.filter(r => {
-            if (!r || !r.category) return false;
-            return Number(r.category.id) === Number(cat.id);
-        });
-
-        const categoryCount = categoryRecords.length;
-
-        categorySubcategoryOptions.push({
-            value: `cat_${cat.id}`,
-            label: `${cat.name} (${categoryCount})`,
-            icon: cat.category_icon,
-            color: cat.color,
-            isCategory: true,
-        });
-
-        if (cat.subcategories && cat.subcategories.length > 0) {
-            const sortedSubcategories = [...cat.subcategories].sort((a, b) => a.name.localeCompare(b.name));
-            sortedSubcategories.forEach(sub => {
-                const subcategoryCount = recordsForCount.filter(r => {
-                    if (!r || !r.subcategory) return false;
-                    return Number(r.subcategory.id) === Number(sub.id);
+            // ✅ SMART: Use pre-calculated count OR calculate from data
+            const categoryCount = cat.count !== undefined
+                ? cat.count
+                : ((allRecords && allRecords.length > 0 ? allRecords : records) || []).filter(r => {
+                    if (!r || !r.category) return false;
+                    return Number(r.category.id) === Number(cat.id);
                 }).length;
 
-                categorySubcategoryOptions.push({
-                    value: `sub_${sub.id}`,
-                    label: `${sub.name} (${subcategoryCount})`,
-                    icon: sub.subcat_icon,
-                    color: sub.color,
-                    isSubcategory: true,
-                });
+            options.push({
+                value: `cat_${cat.id}`,
+                label: `${cat.name || 'Unknown'} (${categoryCount})`,
+                icon: cat.category_icon,
+                color: cat.color,
+                isCategory: true,
             });
-        }
-    });
+
+            // Subcategories
+            if (cat.subcategories && Array.isArray(cat.subcategories) && cat.subcategories.length > 0) {
+                const sortedSubcategories = [...cat.subcategories].sort((a, b) =>
+                    (a.name || '').localeCompare(b.name || '')
+                );
+
+                sortedSubcategories.forEach(sub => {
+                    if (!sub) return;
+
+                    // ✅ SMART: Use pre-calculated count OR calculate
+                    const subcategoryCount = sub.count !== undefined
+                        ? sub.count
+                        : ((allRecords && allRecords.length > 0 ? allRecords : records) || []).filter(r => {
+                            if (!r || !r.subcategory) return false;
+                            return Number(r.subcategory.id) === Number(sub.id);
+                        }).length;
+
+                    options.push({
+                        value: `sub_${sub.id}`,
+                        label: `${sub.name || 'Unknown'} (${subcategoryCount})`,
+                        icon: sub.subcat_icon,
+                        color: sub.color,
+                        isSubcategory: true,
+                    });
+                });
+            }
+        });
+
+        return options;
+    }, [categories, records, allRecords]);
 
     const normalizeFilterValue = (value: (string | number)[]): number[] => {
-        return value.map(v => Number(v)).filter(v => !isNaN(v));
+        return (value || []).map(v => Number(v)).filter(v => !isNaN(v));
     };
 
     return (
@@ -273,7 +295,7 @@ export default function SearchAndFilters({
                         </label>
                         <MultiSelect
                             options={typeOptions}
-                            selected={filters.type}
+                            selected={filters.type || []}
                             onChange={(values) => onFilterChange('type', values)}
                             placeholder="All types"
                         />
@@ -287,7 +309,7 @@ export default function SearchAndFilters({
                         </label>
                         <MultiSelect
                             options={statusOptions}
-                            selected={filters.status}
+                            selected={filters.status || []}
                             onChange={(values) => onFilterChange('status', values)}
                             placeholder="All status"
                         />
@@ -301,7 +323,7 @@ export default function SearchAndFilters({
                         </label>
                         <MultiSelect
                             options={accountOptions}
-                            selected={normalizeFilterValue(filters.account_id)}
+                            selected={normalizeFilterValue(filters.account_id || [])}
                             onChange={(values) => onFilterChange('account_id', values)}
                             placeholder="All accounts"
                         />
@@ -316,14 +338,14 @@ export default function SearchAndFilters({
                         <MultiSelect
                             options={categorySubcategoryOptions}
                             selected={[
-                                ...filters.category_id.map(id => `cat_${id}`),
-                                ...filters.subcategory_id.map(id => `sub_${id}`)
+                                ...(filters.category_id || []).map(id => `cat_${id}`),
+                                ...(filters.subcategory_id || []).map(id => `sub_${id}`)
                             ]}
                             onChange={(values) => {
                                 const categoryIds: number[] = [];
                                 const subcategoryIds: number[] = [];
 
-                                values.forEach(val => {
+                                (values || []).forEach(val => {
                                     const strVal = String(val);
                                     if (strVal.startsWith('cat_')) {
                                         const id = Number(strVal.replace('cat_', ''));
@@ -355,7 +377,7 @@ export default function SearchAndFilters({
                             </label>
                             <MultiSelect
                                 options={tagOptions}
-                                selected={normalizeFilterValue(filters.tag_ids)}
+                                selected={normalizeFilterValue(filters.tag_ids || [])}
                                 onChange={(values) => onFilterChange('tag_ids', values)}
                                 placeholder="All tags"
                             />
@@ -370,7 +392,7 @@ export default function SearchAndFilters({
                         </label>
                         <MultiSelect
                             options={paymentMethodOptions}
-                            selected={filters.payment_method}
+                            selected={filters.payment_method || []}
                             onChange={(values) => onFilterChange('payment_method', values)}
                             placeholder="All methods"
                         />
