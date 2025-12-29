@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/Form/RecordForm.tsx
-// VERSION: 20.0 - FIXED: Date timezone bug (string-based dates)
+// VERSION: 22.0 - FIXED: Removed manual redirect (backend handles it)
 
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
@@ -298,11 +298,20 @@ export default function RecordForm({
         const endpoint = isEditing && recordId ? route('record.update', recordId) : route('record.store');
         const method = isEditing ? 'put' : 'post';
 
+        // ✅ FIXED: Let backend handle redirect naturally
         router[method](endpoint, submitData, {
-            preserveScroll: true,
+            preserveScroll: false,
+            preserveState: false,
             onSuccess: () => {
                 toast.success(isEditing ? 'Transaction updated' : 'Transaction created');
-                onSuccess?.();
+
+                // ✅ Call onSuccess callback if provided (for modal close, etc.)
+                if (onSuccess) {
+                    onSuccess();
+                }
+
+                // ✅ Backend already handles redirect via RecordsController
+                // No need for manual router.visit()
             },
             onError: (errors) => {
                 setErrors(errors);

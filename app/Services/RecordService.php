@@ -173,7 +173,7 @@ class RecordService
                 'note' => $data['note'] ?? null,
                 'payment_method' => $data['payment_method'] ?? null,
                 'reference_number' => $data['reference_number'] ?? null,
-                'transfer_fee' => $data['transfer_fee'] ?? null,
+                'transfer_fee' => $data['transfer_fee'] ?? 0,
                 'status' => $data['status'],
                 'is_recurring' => $data['is_recurring'] ?? false,
                 'recurring_frequency' => $data['recurring_frequency'] ?? null,
