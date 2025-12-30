@@ -15,7 +15,7 @@ export default function RecordCardSkeleton() {
             </div>
 
             {/* Icon */}
-            <Skeleton className="h-10 w-10 rounded-lg flex-shrink-0" />
+            <Skeleton className="h-10 w-10 rounded-sm flex-shrink-0" />
 
             {/* Main Content */}
             <div className="flex-1 min-w-0 space-y-1.5">
@@ -41,9 +41,9 @@ export default function RecordCardSkeleton() {
 
             {/* Action Buttons */}
             <div className="flex gap-1.5 flex-shrink-0">
-                <Skeleton className="h-8 w-8 rounded-lg" />
-                <Skeleton className="h-8 w-8 rounded-lg" />
-                <Skeleton className="h-8 w-8 rounded-lg" />
+                <Skeleton className="h-8 w-8 rounded-sm" />
+                <Skeleton className="h-8 w-8 rounded-sm" />
+                <Skeleton className="h-8 w-8 rounded-sm" />
             </div>
         </div>
     );

@@ -1,6 +1,6 @@
 // resources/js/pages/wallets/Records/Components/Records/RecordCard.tsx
-// VERSION: 9.0 - FIXED: Sparkles icon + Delete button functionality
-// ✅ Features: Bulk select, Time display, Payment method, Reference, Transfer fee
+// VERSION: 10.0 - FIXED: SweetAlert2 delete confirmation instead of browser confirm
+// ✅ Features: Bulk select, Time display, Payment method, Reference, Transfer fee, Beautiful delete modal
 
 import React, { memo } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +12,7 @@ import {
     Hash, DollarSign, Banknote, CreditCard, Building2, Smartphone, FileCheck, MoreHorizontal,
     Sparkles
 } from 'lucide-react';
+import Swal from 'sweetalert2'; // ✅ ADD THIS IMPORT
 
 interface Account {
     id: number;
@@ -117,10 +118,48 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
         PAYMENT_METHOD_CONFIG[record.payment_method] || PAYMENT_METHOD_CONFIG.other : null;
     const PaymentIcon = paymentMethodConfig?.icon;
 
-    // ✅ FIXED: Delete handler with event propagation stop
-    const handleDelete = (e: React.MouseEvent) => {
+    // ✅ FIXED: Beautiful SweetAlert2 delete confirmation
+    const handleDelete = async (e: React.MouseEvent) => {
         e.stopPropagation();
-        if (window.confirm('Are you sure you want to delete this record?')) {
+
+        const result = await Swal.fire({
+            title: 'Delete Transaction?',
+            html: `
+                <div class="text-left space-y-2">
+                    <p class="text-sm text-red-600 dark:text-red-600 font-bold ">
+                        Are you sure you want to delete this transaction?
+                    </p>
+                    <div class="flex justify-between items-center bg-gray-50 dark:bg-gray-800 p-1 rounded-sm border border-gray-200 dark:border-gray-700">
+                            <p class="text-sm font-semibold text-gray-900 dark:text-white">
+                                ${record.category.name}
+                                ${record.subcategory ? ' / ' + record.subcategory.name : ''}
+                            </p>
+                            <p class="text-lg font-bold ${config.amountColor}">
+                                ${record.type === 'expense' ? '-' : record.type === 'income' ? '+' : ''}৳${Number(record.amount).toLocaleString('en-BD')}
+                            </p>
+                            </div>
+                            ${record.note ? `<p class="text-xs text-gray-500 dark:text-gray-400 italic ml-2">${record.note}</p>` : ''}
+                    <p class="text-xs text-red-600 dark:text-red-400 font-medium">
+                        ⚠️ This action cannot be undone!
+                    </p>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#EF4444',
+            cancelButtonColor: '#6B7280',
+            confirmButtonText: 'Yes, Delete',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true,
+            focusCancel: true,
+            customClass: {
+                popup: 'dark:bg-gray-900 dark:text-white',
+                title: 'dark:text-white',
+                htmlContainer: 'dark:text-gray-300'
+            }
+        });
+
+        if (result.isConfirmed) {
             onDelete(record.id);
         }
     };
@@ -193,7 +232,7 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
                 <div className="flex flex-wrap items-center gap-1 lg:col-span-3">
                     {/* Account */}
                     <div
-                        className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-normal"
+                        className="inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-normal"
                         style={{
                             backgroundColor: record.account.color + '15',
                             borderColor: record.account.color + '30',
@@ -210,7 +249,7 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
                         <>
                             <ArrowRight className="h-3 w-3 text-gray-400" />
                             <div
-                                className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-normal"
+                                className="inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-normal"
                                 style={{
                                     backgroundColor: record.to_account.color + '15',
                                     borderColor: record.to_account.color + '30',
@@ -224,7 +263,7 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
 
                             {/* ✅ Transfer Fee */}
                             {record.transfer_fee && record.transfer_fee > 0 && (
-                                <div className="inline-flex items-center gap-1 text-xs text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 rounded-md px-2 py-0.5 border border-orange-200 dark:border-orange-800">
+                                <div className="inline-flex items-center gap-1 text-xs text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 rounded-sm px-2 py-0.5 border border-orange-200 dark:border-orange-800">
                                     <DollarSign className="h-3 w-3" />
                                     <span>Fee: ৳{Number(record.transfer_fee).toLocaleString('en-BD', { minimumFractionDigits: 2 })}</span>
                                 </div>
@@ -234,7 +273,7 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
 
                     {/* ✅ Payment Method */}
                     {paymentMethodConfig && (
-                        <div className={`inline-flex items-center gap-1 text-xs ${paymentMethodConfig.color} bg-gray-50 dark:bg-gray-800 rounded-md px-2 py-0.5 border border-gray-200 dark:border-gray-700`}>
+                        <div className={`inline-flex items-center gap-1 text-xs ${paymentMethodConfig.color} bg-gray-50 dark:bg-gray-800 rounded-sm px-2 py-0.5 border border-gray-200 dark:border-gray-700`}>
                             {PaymentIcon && <PaymentIcon className="h-3 w-3" />}
                             <span>{paymentMethodConfig.label}</span>
                         </div>
@@ -242,7 +281,7 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
 
                     {/* ✅ Reference Number */}
                     {record.reference_number && (
-                        <div className="inline-flex items-center gap-1 text-xs font-mono text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 rounded-md px-2 py-0.5 border border-gray-200 dark:border-gray-700">
+                        <div className="inline-flex items-center gap-1 text-xs font-mono text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 rounded-sm px-2 py-0.5 border border-gray-200 dark:border-gray-700">
                             <Hash className="h-3 w-3" />
                             <span>{record.reference_number}</span>
                         </div>

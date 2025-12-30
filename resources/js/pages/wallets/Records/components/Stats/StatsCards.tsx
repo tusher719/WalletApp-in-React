@@ -55,11 +55,11 @@ export default function StatsCards({ stats, title = "Statistics" }: Props) {
                     return (
                         <div
                             key={card.label}
-                            className={`rounded-lg border border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-700 dark:bg-gray-800`}
+                            className={`rounded-sm border border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-700 dark:bg-gray-800`}
                         >
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <div className={`rounded-lg ${card.iconBg} p-2`}>
+                                    <div className={`rounded-sm ${card.iconBg} p-2`}>
                                         <IconComponent className="h-5 w-5 text-white" />
                                     </div>
                                     <div>
@@ -85,17 +85,17 @@ export default function StatsCards({ stats, title = "Statistics" }: Props) {
                     return (
                         <div
                             key={card.label}
-                            className={`rounded-lg border border-gray-200 bg-white px-4 py-4 shadow-sm dark:border-gray-700 dark:bg-gray-800`}
+                            className={`rounded-sm border border-gray-200 bg-white px-2 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-800`}
                         >
-                            <div className="flex items-center justify-between">
-                                <div className={`rounded-lg ${card.iconBg} p-3`}>
+                            <div className="flex items-start justify-between">
+                                <div className={`rounded-sm ${card.iconBg} p-1`}>
                                     <IconComponent className="h-6 w-6 text-white" />
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                                    <p className="text-[10px] font-medium text-gray-600 dark:text-gray-400">
                                         {card.label}
                                     </p>
-                                    <p className={`text-xl font-bold ${card.textColor}`}>
+                                    <p className={`text-balance font-bold ${card.textColor}`}>
                                         {card.value < 0 && '-'}৳
                                         {Math.abs(card.value).toLocaleString('en-BD')}
                                     </p>

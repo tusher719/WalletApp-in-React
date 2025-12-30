@@ -119,7 +119,7 @@ export default function Index({ categories }: CategoryProps) {
                         </div>
                         <button
                             onClick={() => setIsCreateModalOpen(true)}
-                            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-all hover:from-purple-700 hover:to-pink-700"
+                            className="inline-flex cursor-pointer items-center gap-2 rounded-sm bg-gradient-to-r from-purple-600 to-pink-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-all hover:from-purple-700 hover:to-pink-700"
                         >
                             <Plus className="h-4 w-4" />
                             New Category
@@ -139,7 +139,7 @@ export default function Index({ categories }: CategoryProps) {
                                 </p>
                                 <button
                                     onClick={() => setIsCreateModalOpen(true)}
-                                    className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-all hover:from-purple-700 hover:to-pink-700"
+                                    className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-sm bg-gradient-to-r from-purple-600 to-pink-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-all hover:from-purple-700 hover:to-pink-700"
                                 >
                                     <Plus className="h-4 w-4" />
                                     Create Category

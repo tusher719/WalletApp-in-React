@@ -145,8 +145,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->group(function () {
             // Export route (BEFORE dynamic routes)
             Route::get('/records/export/{format}', 'export')
-            ->name('record.export')
-            ->middleware('throttle:20,1'); // 20 exports per minute
+            ->name('export')
+            ->middleware('throttle:20,1');
 
             // Bulk Actions
             Route::post('/records/bulk-delete', 'bulkDelete')->name('bulk-delete');

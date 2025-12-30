@@ -163,13 +163,13 @@ function RecordsList({
                 return (
                     <div key={date} className="space-y-2">
                         {/* Date Header with Stats */}
-                        <Card className="overflow-hidden border-l-4 border-l-purple-500 bg-gradient-to-r from-gray-50 to-white p-3 dark:from-gray-800 dark:to-gray-900">
+                        <Card className="overflow-hidden border-l-2 border-l-purple-500 bg-gradient-to-r from-gray-50 to-white p-2 dark:from-gray-800 dark:to-gray-900">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 {/* Date Info Section */}
                                 <div className="flex items-center gap-3">
                                     <div className="relative flex-shrink-0">
-                                        <div className="flex h-8 w-8 flex-col items-center justify-center rounded-sm bg-purple-100 shadow-sm dark:bg-purple-900/30">
-                                            <p className="text-sm font-bold leading-none text-purple-700 dark:text-purple-400">
+                                        <div className="flex h-6 w-14 px-4 items-center justify-center rounded-sm bg-purple-100 shadow-sm dark:bg-purple-900/30">
+                                            <p className="text-sm mr-1 font-bold leading-none text-purple-700 dark:text-purple-400">
                                                 {currentDate.getDate()}
                                             </p>
                                             <p className="text-[10px] font-semibold uppercase text-purple-600 dark:text-purple-500">
@@ -187,10 +187,10 @@ function RecordsList({
 
                                     <div className="flex flex-col">
                                         <div className="flex items-baseline gap-2">
-                                            <p className="text-sm font-bold text-gray-900 dark:text-white">
+                                            <p className="text-xs font-bold text-gray-900 dark:text-white">
                                                 {currentDate.toLocaleDateString('en-US', { weekday: 'long' })}
                                             </p>
-                                            <div className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-purple-500 px-1.5">
+                                            <div className="flex h-5 min-w-[20px] items-center justify-center rounded bg-purple-500 px-0.5">
                                                 <p className="text-[10px] font-bold text-white">{dateRecords.length}</p>
                                             </div>
                                         </div>
@@ -200,9 +200,9 @@ function RecordsList({
                                 {/* Stats Badges */}
                                 <div className="flex flex-wrap items-center gap-2">
                                     {dayStats.income > 0 && (
-                                        <div className="flex items-center gap-2 rounded-sm bg-green-100 px-2 py-0.5 shadow-sm dark:bg-green-900/30">
+                                        <div className="flex items-center gap-2 rounded-sm bg-green-100 px-2 py-1 shadow-sm dark:bg-green-900/30">
                                             <TrendingUp className="h-3 w-3 text-green-600 dark:text-green-400" />
-                                            <div className="flex flex-col">
+                                            <div className="flex items-center gap-0.5">
                                                 <p className="text-xs font-bold leading-none text-green-700 dark:text-green-400">
                                                     ৳{dayStats.income.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
                                                 </p>
@@ -214,9 +214,9 @@ function RecordsList({
                                     )}
 
                                     {dayStats.expense > 0 && (
-                                        <div className="flex items-center gap-2 rounded-sm px-2 py-0.5 bg-red-100 shadow-sm dark:bg-red-900/30">
+                                        <div className="flex items-center gap-2 rounded-sm px-2 py-1 bg-red-100 shadow-sm dark:bg-red-900/30">
                                             <TrendingDown className="h-3 w-3 text-red-600 dark:text-red-400" />
-                                            <div className="flex flex-col">
+                                            <div className="flex items-center gap-0.5">
                                                 <p className="text-xs font-bold leading-none text-red-700 dark:text-red-400">
                                                     ৳{dayStats.expense.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
                                                 </p>
@@ -227,11 +227,11 @@ function RecordsList({
                                         </div>
                                     )}
 
-                                    <div className={`flex items-center gap-2 rounded-sm px-2 py-0.5 shadow-md ${
+                                    <div className={`flex items-center gap-2 rounded-sm px-2 py-1 shadow-md ${
                                         dayStats.net >= 0 ? 'bg-gradient-to-r from-blue-500 to-cyan-500' : 'bg-gradient-to-r from-orange-500 to-red-500'
                                     }`}>
                                         <Wallet className="h-4 w-4 text-white" />
-                                        <div className="flex flex-col">
+                                        <div className="flex items-center gap-0.5">
                                             <p className="text-xs font-bold leading-none text-white">
                                                 {dayStats.net >= 0 ? '+' : ''}৳{Math.abs(dayStats.net).toLocaleString('en-BD', { maximumFractionDigits: 0 })}
                                             </p>
