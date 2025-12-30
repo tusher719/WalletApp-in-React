@@ -11,6 +11,7 @@ import StatsCards from './components/Stats/StatsCards';
 import StatusBreakdown from './components/Stats/StatusBreakdown';
 import PageHeader from './components/UI/PageHeader';
 import RecordsList from './components/Records/RecordsList';
+import StatsCardSkeleton from './components/Skeletons/StatsCardSkeleton';
 import SearchAndFilters from './components/Filters/SearchAndFilters';
 import BulkActionToolbar from './components/Bulk/BulkActionToolbar';
 import Swal from 'sweetalert2';
@@ -260,16 +261,26 @@ export default function Index({
                             filters={localFilters}
                         />
                         {/* Stats Cards - Responsive Grid */}
+                        {/* Stats Cards - Responsive Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
-                            <StatsCards
-                                stats={stats.completed}
-                                title="Completed Transactions"
-                            />
-                            <StatusBreakdown
-                                stats={stats}
-                                isExpanded={showStatusBreakdown}
-                                onToggle={() => setShowStatusBreakdown(!showStatusBreakdown)}
-                            />
+                            {recordsLoading ? (
+                                <>
+                                    <StatsCardSkeleton />
+                                    <StatsCardSkeleton />
+                                </>
+                            ) : (
+                                <>
+                                    <StatsCards
+                                        stats={stats.completed}
+                                        title="Completed Transactions"
+                                    />
+                                    <StatusBreakdown
+                                        stats={stats}
+                                        isExpanded={showStatusBreakdown}
+                                        onToggle={() => setShowStatusBreakdown(!showStatusBreakdown)}
+                                    />
+                                </>
+                            )}
                         </div>
                         {/* Bulk Actions Toolbar */}
                         {selectedRecords.length > 0 && (

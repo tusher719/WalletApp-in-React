@@ -5,6 +5,7 @@ import React, { memo } from 'react';
 import RecordCard from './RecordCard';
 import { Card } from '@/components/ui/card';
 import { TrendingUp, TrendingDown, Wallet, ArrowUp, ArrowDown, Minus } from 'lucide-react';
+import RecordsListSkeleton from '../Skeletons/RecordsListSkeleton';
 
 interface Account {
     id: number;
@@ -57,20 +58,6 @@ interface Props {
     onDelete?: (id: number) => void;
 }
 
-// Skeleton Loader
-const RecordSkeleton = memo(() => (
-    <Card className="p-3">
-        <div className="flex items-start gap-3">
-            <div className="h-10 w-10 animate-pulse rounded-lg bg-gray-200 dark:bg-gray-700" />
-            <div className="flex-1 space-y-2">
-                <div className="h-4 w-3/4 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
-                <div className="h-3 w-1/2 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
-            </div>
-            <div className="h-6 w-20 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
-        </div>
-    </Card>
-));
-
 // ✅ Percentage Badge Component
 const PercentageBadge = memo(({ current, previous, type }: { current: number; previous: number; type: 'income' | 'expense' | 'net' }) => {
     if (previous === 0) {
@@ -115,13 +102,7 @@ function RecordsList({
 }: Props) {
     // Loading state
     if (isLoading) {
-        return (
-            <div className="space-y-2 p-4">
-                <RecordSkeleton />
-                <RecordSkeleton />
-                <RecordSkeleton />
-            </div>
-        );
+        return <RecordsListSkeleton count={10} />;
     }
 
     // Empty state
