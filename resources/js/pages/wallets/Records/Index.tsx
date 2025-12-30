@@ -92,37 +92,53 @@ export default function Index({
         setSelectedTemplate(null);
     }, []);
     const handleDelete = useCallback((id: number) => {
-        const isDark = document.documentElement.classList.contains('dark');
-        Swal.fire({
-            title: 'Delete Transaction?',
-            text: "This action cannot be undone!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#dc2626',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel',
-            background: isDark ? '#1f2937' : '#ffffff',
-            color: isDark ? '#f3f4f6' : '#1f2937',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                setIsDeleting(true);
-                router.delete(route('record.destroy', id), {
-                    preserveScroll: true,
-                    preserveState: true,
-                    onSuccess: () => {
-                        toast.success('Transaction deleted successfully');
-                        handleCloseModal();
-                        setIsDeleting(false);
-                    },
-                    onError: () => {
-                        toast.error('Failed to delete transaction');
-                        setIsDeleting(false);
-                    },
-                });
-            }
-        });
-    }, [handleCloseModal]);
+    const isDark = document.documentElement.classList.contains('dark');
+
+    Swal.fire({
+        title: 'Delete Transaction?',
+        text: "This action cannot be undone!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel',
+        background: isDark ? '#1f2937' : '#ffffff',
+        color: isDark ? '#f3f4f6' : '#1f2937',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            setIsDeleting(true);
+
+            // ✅ Extract current filters from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const currentFilters: any = {};
+
+            [
+                'start_date', 'end_date', 'search', 'type', 'account_id', 'status',
+                'category_id', 'subcategory_id', 'tag_ids', 'payment_method',
+                'amount_min', 'amount_max', 'sort_by', 'per_page'
+            ].forEach(param => {
+                const value = urlParams.get(param);
+                if (value) currentFilters[param] = value;
+            });
+
+            router.delete(route('record.destroy', id), {
+                preserveScroll: true,
+                preserveState: true,
+                data: { _filters: currentFilters },
+                onSuccess: () => {
+                    toast.success('Transaction deleted successfully');
+                    handleCloseModal();
+                    setIsDeleting(false);
+                },
+                onError: () => {
+                    toast.error('Failed to delete transaction');
+                    setIsDeleting(false);
+                },
+            });
+        }
+    });
+}, [handleCloseModal]);
     // Count active filters
     const activeFilterCount = [
         localFilters.type?.length || 0,

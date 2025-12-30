@@ -1,8 +1,9 @@
 // resources/js/hooks/useFilters.ts
-// ✅ OPTIMIZED: Custom hook for filter management with debouncing
+// VERSION: 5.0 - PRODUCTION: Clean, no debug logs, localStorage includes dates
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { router } from '@inertiajs/react';
+import dayjs from 'dayjs';
 
 interface Filters {
     search: string;
@@ -25,16 +26,43 @@ const DEBOUNCE_DELAY = 300; // ms
 
 export function useFilters(initialFilters: Filters) {
     const [localFilters, setLocalFilters] = useState<Filters>(() => {
-        // Load from localStorage first
+        // ✅ Priority: URL params > localStorage > initialFilters
+        const urlParams = new URLSearchParams(window.location.search);
+        const hasUrlParams = urlParams.toString().length > 0;
+
+        if (hasUrlParams) {
+            // URL has params - use initialFilters from backend
+            return initialFilters;
+        }
+
+        // No URL params - try localStorage
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
             try {
                 const savedFilters = JSON.parse(saved);
+
+                // ✅ Try to restore dates from DateRangePicker storage if not in savedFilters
+                if (!savedFilters.start_date || !savedFilters.end_date) {
+                    const datePickerStorage = localStorage.getItem('date_picker_range');
+                    if (datePickerStorage) {
+                        try {
+                            const dateData = JSON.parse(datePickerStorage);
+                            if (dateData.from && dateData.to) {
+                                savedFilters.start_date = dayjs(dateData.from).format('YYYY-MM-DD');
+                                savedFilters.end_date = dayjs(dateData.to).format('YYYY-MM-DD');
+                            }
+                        } catch {
+                            // Silent fail
+                        }
+                    }
+                }
+
                 return { ...initialFilters, ...savedFilters };
             } catch {
                 return initialFilters;
             }
         }
+
         return initialFilters;
     });
 
@@ -42,11 +70,11 @@ export function useFilters(initialFilters: Filters) {
     const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const filterTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-    // ✅ Save to localStorage (debounced)
+    // ✅ Save to localStorage (debounced, INCLUDING dates)
     useEffect(() => {
         const timeoutId = setTimeout(() => {
-            const { start_date, end_date, ...filtersToSave } = localFilters;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(filtersToSave));
+            // ✅ FIXED: Save ALL filters including dates
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(localFilters));
         }, 500);
 
         return () => clearTimeout(timeoutId);
@@ -87,7 +115,7 @@ export function useFilters(initialFilters: Filters) {
 
         setLocalFilters(newFilters);
 
-        // Debounce filter application (except for non-heavy operations)
+        // Debounce filter application
         if (filterTimeoutRef.current) {
             clearTimeout(filterTimeoutRef.current);
         }
@@ -110,6 +138,7 @@ export function useFilters(initialFilters: Filters) {
             start_date: range.start_date,
             end_date: range.end_date,
         };
+
         setLocalFilters(newFilters);
         applyFilters(newFilters);
     }, [localFilters]);
@@ -133,8 +162,11 @@ export function useFilters(initialFilters: Filters) {
         };
 
         setLocalFilters(emptyFilters);
-        localStorage.removeItem('records_date_range');
-        localStorage.removeItem(STORAGE_KEY);
+
+        // ✅ Clear all related localStorage keys
+        localStorage.removeItem('records_filters');
+        localStorage.removeItem('date_picker_mode');
+        localStorage.removeItem('date_picker_range');
 
         setIsLoading(true);
         router.get(route('record.index'), {}, {
@@ -167,6 +199,9 @@ export function useFilters(initialFilters: Filters) {
                 urlFilters[key] = value;
             }
         });
+
+        // ✅ CRITICAL: Reset to page 1 when filters change
+        delete urlFilters.page;
 
         router.get(route('record.index'), urlFilters, {
             preserveState: true,

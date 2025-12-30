@@ -50,6 +50,8 @@ export interface DateRange {
     to: Date | undefined;
 }
 
+
+
 export interface DateRangeOutput {
     from: Date | undefined;
     to: Date | undefined;
@@ -112,8 +114,8 @@ export default function DateRangePicker({
                     return [dayjs(parsed.from), dayjs(parsed.to)];
                 }
             }
-        } catch (error) {
-            console.error('Failed to parse saved date range:', error);
+        } catch {
+            // Silent fail
         }
 
         return null;
@@ -126,31 +128,31 @@ export default function DateRangePicker({
                 const parsed = JSON.parse(saved);
                 return parsed.preset || null;
             }
-        } catch (error) {
-            return null;
+        } catch {
+            // Silent fail
         }
         return null;
     });
 
     const handleModeChange = (newMode: DateRangeMode) => {
-        setMode(newMode);
-        setActivePreset(null);
-        try {
-            localStorage.setItem(MODE_STORAGE_KEY, newMode);
-        } catch (e) {
-            console.error('Failed to save mode:', e);
-        }
-        setDateRange(null);
+    setMode(newMode);
+    setActivePreset(null);
+    try {
+        localStorage.setItem(MODE_STORAGE_KEY, newMode);
+    } catch {
+        // Silent fail
+    }
+    setDateRange(null);
 
-        if (onChange) {
-            onChange({
-                from: undefined,
-                to: undefined,
-                start_date: '',
-                end_date: '',
-            });
-        }
-    };
+    if (onChange) {
+        onChange({
+            from: undefined,
+            to: undefined,
+            start_date: '',
+            end_date: '',
+        });
+    }
+};
 
     const getPresetRanges = (): Record<string, [Dayjs, Dayjs]> => {
         const today = dayjs();
@@ -192,26 +194,27 @@ export default function DateRangePicker({
         setActivePreset(presetLabel);
 
         // Auto-switch tabs based on preset type
+        // Auto-switch tabs based on preset type
         if (presetLabel === 'This Week' || presetLabel === 'Previous Week') {
             setMode('week');
             try {
                 localStorage.setItem(MODE_STORAGE_KEY, 'week');
-            } catch (e) {
-                console.error('Failed to save mode:', e);
+            } catch {
+                // Silent fail
             }
         } else if (presetLabel === 'This Month' || presetLabel === 'Previous Month') {
             setMode('month');
             try {
                 localStorage.setItem(MODE_STORAGE_KEY, 'month');
-            } catch (e) {
-                console.error('Failed to save mode:', e);
+            } catch {
+                // Silent fail
             }
         } else if (presetLabel === 'This Year') {
             setMode('year');
             try {
                 localStorage.setItem(MODE_STORAGE_KEY, 'year');
-            } catch (e) {
-                console.error('Failed to save mode:', e);
+            } catch {
+                // Silent fail
             }
         }
 
@@ -222,9 +225,9 @@ export default function DateRangePicker({
                 preset: presetLabel,
             };
             localStorage.setItem(RANGE_STORAGE_KEY, JSON.stringify(storageData));
-        } catch (e) {
-            console.error('Failed to save range:', e);
-        }
+        } catch {
+                // Silent fail
+            }
 
         if (onChange) {
             const output: DateRangeOutput = {
@@ -254,8 +257,8 @@ export default function DateRangePicker({
                     to: dates[1].toISOString(),
                 };
                 localStorage.setItem(RANGE_STORAGE_KEY, JSON.stringify(storageData));
-            } catch (e) {
-                console.error('Failed to save range:', e);
+            } catch {
+                // Silent fail
             }
 
             if (onChange) {
@@ -284,10 +287,59 @@ export default function DateRangePicker({
     };
 
     // Check if next navigation is disabled
-    const isNextDisabled = () => {
-        if (!dateRange || !dateRange[1]) return true;
-        return dateRange[1].isAfter(dayjs().subtract(1, 'day'), 'day');
-    };
+    // ✅ FIXED: Check if NEXT navigation would go to future
+    // ✅ FIXED: Allow navigation to current month/week/year even if it extends into future
+const isNextDisabled = () => {
+    if (!dateRange || !dateRange[0] || !dateRange[1]) return true;
+
+    const today = dayjs();
+
+    // Calculate what the next range would be
+    let nextStart: Dayjs;
+    let nextEnd: Dayjs;
+
+    if (mode === 'month') {
+        nextStart = dateRange[0].add(1, 'month').startOf('month');
+        nextEnd = nextStart.endOf('month');
+
+        // ✅ Allow if next month START is not in future (current month is OK)
+        return nextStart.isAfter(today.endOf('day'), 'day');
+
+    } else if (mode === 'week') {
+        nextStart = dateRange[0].add(1, 'week');
+        nextEnd = dateRange[1].add(1, 'week');
+
+        // ✅ Allow if next week START is not in future
+        return nextStart.isAfter(today.endOf('day'), 'day');
+
+    } else if (mode === 'year') {
+        nextStart = dateRange[0].add(1, 'year').startOf('year');
+        nextEnd = nextStart.endOf('year');
+
+        // ✅ Allow if next year START is not in future
+        return nextStart.isAfter(today.endOf('day'), 'day');
+
+    } else if (activePreset) {
+        // Next preset range
+        const presetRanges = getPresetRanges();
+        const currentPreset = presetRanges[activePreset];
+        if (!currentPreset) return true;
+
+        const diff = currentPreset[1].diff(currentPreset[0], 'day');
+        nextEnd = dateRange[1].add(diff + 1, 'day');
+
+        // Disable if next range END would be in the future
+        return nextEnd.isAfter(today.endOf('day'), 'day');
+
+    } else {
+        // Custom range - next by range length
+        const diff = dateRange[1].diff(dateRange[0], 'day');
+        nextEnd = dateRange[1].add(diff + 1, 'day');
+
+        // Disable if next range END would be in the future
+        return nextEnd.isAfter(today.endOf('day'), 'day');
+    }
+};
 
     // Check if current date range matches a preset
     const checkIfMatchesPreset = (start: Dayjs, end: Dayjs): string | null => {
@@ -301,144 +353,112 @@ export default function DateRangePicker({
     };
 
     // Handle input-level navigation (prev/next arrows)
+    // Handle input-level navigation (prev/next arrows)
     const handleInputNavigation = (direction: 'prev' | 'next') => {
-        if (!dateRange || !dateRange[0]) return;
+    if (!dateRange || !dateRange[0] || !dateRange[1]) return;
 
-        let newStart: Dayjs;
-        let newEnd: Dayjs;
-        let checkForPreset = false;
+    let newStart: Dayjs;
+    let newEnd: Dayjs;
+    let checkForPreset = false;
 
-        if (mode === 'date' && activePreset) {
-            // Navigate based on active preset
-            const presetRanges = getPresetRanges();
-            const currentPreset = presetRanges[activePreset];
-            if (!currentPreset) return;
+    if (mode === 'date' && activePreset) {
+        const presetRanges = getPresetRanges();
+        const currentPreset = presetRanges[activePreset];
+        if (!currentPreset) return;
 
-            const diff = currentPreset[1].diff(currentPreset[0], 'day');
-            if (direction === 'prev') {
-                newStart = dateRange[0].subtract(diff + 1, 'day');
-                newEnd = dateRange[1].subtract(diff + 1, 'day');
-            } else {
-                newStart = dateRange[0].add(diff + 1, 'day');
-                newEnd = dateRange[1].add(diff + 1, 'day');
-            }
-            checkForPreset = true;
-        } else if (mode === 'week') {
-            // Navigate by week
-            if (direction === 'prev') {
-                newStart = dateRange[0].subtract(1, 'week');
-                newEnd = dateRange[1].subtract(1, 'week');
-            } else {
-                newStart = dateRange[0].add(1, 'week');
-                newEnd = dateRange[1].add(1, 'week');
-            }
-            checkForPreset = true;
-        } else if (mode === 'month') {
-            // Navigate by month - CRITICAL: Always work from month start (1st day)
-            const currentStart = dateRange[0].startOf('month'); // Force to 1st of month
-            const currentMonth = currentStart.month();
-            const currentYear = currentStart.year();
-
-            console.log('Month nav:', direction, 'Current:', currentStart.format('YYYY-MM-DD'));
-
-            if (direction === 'prev') {
-                // Get previous month from 1st day
-                const targetDate = dayjs().year(currentYear).month(currentMonth - 1).date(1);
-                newStart = targetDate.startOf('month');
-                newEnd = targetDate.endOf('month');
-            } else {
-                // Get next month from 1st day
-                const targetDate = dayjs().year(currentYear).month(currentMonth + 1).date(1);
-                newStart = targetDate.startOf('month');
-                newEnd = targetDate.endOf('month');
-            }
-
-            console.log('New range:', newStart.format('YYYY-MM-DD'), 'to', newEnd.format('YYYY-MM-DD'));
-            // Don't check for preset in month mode, always show month name
-        } else if (mode === 'year') {
-            // Navigate by year - CRITICAL: Always work from year start (Jan 1st)
-            const currentStart = dateRange[0].startOf('year'); // Force to Jan 1st
-            const currentYear = currentStart.year();
-
-            console.log('Year nav:', direction, 'Current year:', currentYear);
-
-            if (direction === 'prev') {
-                // Get previous year from Jan 1st
-                const targetDate = dayjs().year(currentYear - 1).month(0).date(1);
-                newStart = targetDate.startOf('year');
-                newEnd = targetDate.endOf('year');
-            } else {
-                // Get next year from Jan 1st
-                const targetDate = dayjs().year(currentYear + 1).month(0).date(1);
-                newStart = targetDate.startOf('year');
-                newEnd = targetDate.endOf('year');
-            }
-
-            console.log('New range:', newStart.format('YYYY-MM-DD'), 'to', newEnd.format('YYYY-MM-DD'));
-            // Don't check for preset in year mode, always show year
+        const diff = currentPreset[1].diff(currentPreset[0], 'day');
+        if (direction === 'prev') {
+            newStart = dateRange[0].subtract(diff + 1, 'day');
+            newEnd = dateRange[1].subtract(diff + 1, 'day');
         } else {
-            // Custom date range - navigate by range length
-            const diff = dateRange[1].diff(dateRange[0], 'day');
-            if (direction === 'prev') {
-                newStart = dateRange[0].subtract(diff + 1, 'day');
-                newEnd = dateRange[1].subtract(diff + 1, 'day');
-            } else {
-                newStart = dateRange[0].add(diff + 1, 'day');
-                newEnd = dateRange[1].add(diff + 1, 'day');
-            }
-            checkForPreset = true;
+            newStart = dateRange[0].add(diff + 1, 'day');
+            newEnd = dateRange[1].add(diff + 1, 'day');
         }
-
-        // Don't allow future dates
-        if (newEnd.isAfter(dayjs(), 'day')) {
-            return;
-        }
-
-        setDateRange([newStart, newEnd]);
-        setCurrentViewDate(newStart);
-
-        // Check if new range matches a preset (only for date/week modes)
-        let matchedPreset = null;
-        if (checkForPreset) {
-            matchedPreset = checkIfMatchesPreset(newStart, newEnd);
-        }
-
-        if (matchedPreset) {
-            setActivePreset(matchedPreset);
-            try {
-                const storageData = {
-                    from: newStart.toISOString(),
-                    to: newEnd.toISOString(),
-                    preset: matchedPreset,
-                };
-                localStorage.setItem(RANGE_STORAGE_KEY, JSON.stringify(storageData));
-            } catch (e) {
-                console.error('Failed to save range:', e);
-            }
+        checkForPreset = true;
+    } else if (mode === 'week') {
+        if (direction === 'prev') {
+            newStart = dateRange[0].subtract(1, 'week');
+            newEnd = dateRange[1].subtract(1, 'week');
         } else {
-            setActivePreset(null);
-            try {
-                const storageData = {
-                    from: newStart.toISOString(),
-                    to: newEnd.toISOString(),
-                };
-                localStorage.setItem(RANGE_STORAGE_KEY, JSON.stringify(storageData));
-            } catch (e) {
-                console.error('Failed to save range:', e);
-            }
+            newStart = dateRange[0].add(1, 'week');
+            newEnd = dateRange[1].add(1, 'week');
         }
-
-        if (onChange) {
-            onChange({
-                from: newStart.toDate(),
-                to: newEnd.toDate(),
-                start_date: newStart.format('YYYY-MM-DD'),
-                end_date: newEnd.format('YYYY-MM-DD'),
-                preset: matchedPreset || undefined,
-            });
+        checkForPreset = true;
+    } else if (mode === 'month') {
+        if (direction === 'prev') {
+            newStart = dateRange[0].subtract(1, 'month').startOf('month');
+            newEnd = newStart.endOf('month');
+        } else {
+            newStart = dateRange[0].add(1, 'month').startOf('month');
+            newEnd = newStart.endOf('month');
         }
-    };
+    } else if (mode === 'year') {
+        if (direction === 'prev') {
+            newStart = dateRange[0].subtract(1, 'year').startOf('year');
+            newEnd = newStart.endOf('year');
+        } else {
+            newStart = dateRange[0].add(1, 'year').startOf('year');
+            newEnd = newStart.endOf('year');
+        }
+    } else {
+        const diff = dateRange[1].diff(dateRange[0], 'day');
+        if (direction === 'prev') {
+            newStart = dateRange[0].subtract(diff + 1, 'day');
+            newEnd = dateRange[1].subtract(diff + 1, 'day');
+        } else {
+            newStart = dateRange[0].add(diff + 1, 'day');
+            newEnd = dateRange[1].add(diff + 1, 'day');
+        }
+        checkForPreset = true;
+    }
 
+    // ✅ Update state (validation already done by button disabled state)
+    setDateRange([newStart, newEnd]);
+    setCurrentViewDate(newStart);
+
+    // Check if new range matches a preset
+    let matchedPreset = null;
+    if (checkForPreset) {
+        matchedPreset = checkIfMatchesPreset(newStart, newEnd);
+    }
+
+    // Update localStorage
+    if (matchedPreset) {
+        setActivePreset(matchedPreset);
+        try {
+            const storageData = {
+                from: newStart.toISOString(),
+                to: newEnd.toISOString(),
+                preset: matchedPreset,
+            };
+            localStorage.setItem(RANGE_STORAGE_KEY, JSON.stringify(storageData));
+        } catch {
+            // Silent fail
+        }
+    } else {
+        setActivePreset(null);
+        try {
+            const storageData = {
+                from: newStart.toISOString(),
+                to: newEnd.toISOString(),
+            };
+            localStorage.setItem(RANGE_STORAGE_KEY, JSON.stringify(storageData));
+        } catch {
+            // Silent fail
+        }
+    }
+
+    // Call onChange
+    if (onChange) {
+        onChange({
+            from: newStart.toDate(),
+            to: newEnd.toDate(),
+            start_date: newStart.format('YYYY-MM-DD'),
+            end_date: newEnd.format('YYYY-MM-DD'),
+            preset: matchedPreset || undefined,
+        });
+    }
+};
     const getDisplayText = () => {
         if (activePreset && mode === 'date') {
             return activePreset;

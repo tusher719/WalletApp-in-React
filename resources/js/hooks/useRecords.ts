@@ -1,5 +1,5 @@
 // resources/js/hooks/useRecords.ts
-// VERSION: 2.0 - UPDATED: Fixed bulk operations methods
+// VERSION: 4.0 - PRODUCTION: Filter preservation + removed debug logs
 
 import { useState, useCallback, useMemo } from 'react';
 import { router } from '@inertiajs/react';
@@ -23,6 +23,23 @@ interface UseRecordsProps {
     initialRecords: any;
     initialFilters: any;
 }
+
+// ✅ Helper function to extract current filters from URL
+const getCurrentFilters = () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const filters: any = {};
+
+    [
+        'start_date', 'end_date', 'search', 'type', 'account_id', 'status',
+        'category_id', 'subcategory_id', 'tag_ids', 'payment_method',
+        'amount_min', 'amount_max', 'sort_by', 'per_page'
+    ].forEach(param => {
+        const value = urlParams.get(param);
+        if (value) filters[param] = value;
+    });
+
+    return filters;
+};
 
 export function useRecords({ initialRecords, initialFilters }: UseRecordsProps) {
     const [selectedRecords, setSelectedRecords] = useState<number[]>([]);
@@ -63,7 +80,7 @@ export function useRecords({ initialRecords, initialFilters }: UseRecordsProps) 
         };
     }, [initialRecords.data]);
 
-    // ✅ Memoized record selection handlers
+    // ✅ Record selection handlers
     const handleSelectAll = useCallback(() => {
         if (selectedRecords.length === initialRecords.data.length) {
             setSelectedRecords([]);
@@ -84,14 +101,19 @@ export function useRecords({ initialRecords, initialFilters }: UseRecordsProps) 
         setSelectedRecords([]);
     }, []);
 
-    // ✅ Bulk actions
+    // ✅ Bulk delete with filter preservation
     const bulkDelete = useCallback(() => {
         if (selectedRecords.length === 0) return;
 
         setIsLoading(true);
+        const currentFilters = getCurrentFilters();
+
         router.post(
             route('record.bulk-delete'),
-            { record_ids: selectedRecords },
+            {
+                record_ids: selectedRecords,
+                _filters: currentFilters
+            },
             {
                 preserveScroll: true,
                 preserveState: true,
@@ -107,13 +129,20 @@ export function useRecords({ initialRecords, initialFilters }: UseRecordsProps) 
         );
     }, [selectedRecords, clearSelection]);
 
+    // ✅ Bulk status update with filter preservation
     const bulkUpdateStatus = useCallback((status: string) => {
         if (selectedRecords.length === 0) return;
 
         setIsLoading(true);
+        const currentFilters = getCurrentFilters();
+
         router.post(
             route('record.bulk-status'),
-            { record_ids: selectedRecords, status },
+            {
+                record_ids: selectedRecords,
+                status,
+                _filters: currentFilters
+            },
             {
                 preserveScroll: true,
                 preserveState: true,
@@ -129,16 +158,20 @@ export function useRecords({ initialRecords, initialFilters }: UseRecordsProps) 
         );
     }, [selectedRecords, clearSelection]);
 
+    // ✅ Bulk category update with filter preservation
     const bulkUpdateCategory = useCallback((categoryId: number, subcategoryId?: number) => {
         if (selectedRecords.length === 0) return;
 
         setIsLoading(true);
+        const currentFilters = getCurrentFilters();
+
         router.post(
             route('record.bulk-category'),
             {
                 record_ids: selectedRecords,
                 category_id: categoryId,
-                subcategory_id: subcategoryId
+                subcategory_id: subcategoryId,
+                _filters: currentFilters
             },
             {
                 preserveScroll: true,

@@ -252,75 +252,91 @@ export default function RecordForm({
         }));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!formData.amount || parseFloat(formData.amount) <= 0) {
-            toast.error('Please enter a valid amount');
-            return;
-        }
-        if (!formData.account_id) {
-            toast.error('Please select an account');
-            return;
-        }
-        if (!formData.category_id) {
-            toast.error('Please select a category');
-            return;
-        }
-        setIsSubmitting(true);
+const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
 
-        const submitData: any = {
-            type: formData.type,
-            amount: parseFloat(formData.amount),
-            account_id: parseInt(formData.account_id),
-            category_id: parseInt(formData.category_id),
-            transaction_date: formData.transaction_date,
-            transaction_time: formData.transaction_time.includes(':') ? formData.transaction_time : formData.transaction_time + ':00',
-            status: formData.status,
-            tags: formData.tags,
-            template_id: loadedTemplate?.id || null,
-        };
+    if (!formData.amount || parseFloat(formData.amount) <= 0) {
+        toast.error('Please enter a valid amount');
+        return;
+    }
+    if (!formData.account_id) {
+        toast.error('Please select an account');
+        return;
+    }
+    if (!formData.category_id) {
+        toast.error('Please select a category');
+        return;
+    }
 
-        if (formData.subcategory_id) submitData.subcategory_id = parseInt(formData.subcategory_id);
-        if (formData.note) submitData.note = formData.note;
-        if (formData.payment_method) submitData.payment_method = formData.payment_method;
-        if (formData.reference_number) submitData.reference_number = formData.reference_number;
-        if (formData.transfer_fee) submitData.transfer_fee = parseFloat(formData.transfer_fee);
+    setIsSubmitting(true);
 
-        if (formData.type === 'transfer') {
-            if (!formData.to_account_id) {
-                toast.error('Please select destination account');
-                setIsSubmitting(false);
-                return;
-            }
-            submitData.to_account_id = parseInt(formData.to_account_id);
-        }
-
-        const endpoint = isEditing && recordId ? route('record.update', recordId) : route('record.store');
-        const method = isEditing ? 'put' : 'post';
-
-        // ✅ FIXED: Let backend handle redirect naturally
-        router[method](endpoint, submitData, {
-            preserveScroll: false,
-            preserveState: false,
-            onSuccess: () => {
-                toast.success(isEditing ? 'Transaction updated' : 'Transaction created');
-
-                // ✅ Call onSuccess callback if provided (for modal close, etc.)
-                if (onSuccess) {
-                    onSuccess();
-                }
-
-                // ✅ Backend already handles redirect via RecordsController
-                // No need for manual router.visit()
-            },
-            onError: (errors) => {
-                setErrors(errors);
-                toast.error('Please fix the errors');
-                setIsSubmitting(false);
-            },
-            onFinish: () => setIsSubmitting(false)
-        });
+    const submitData: any = {
+        type: formData.type,
+        amount: parseFloat(formData.amount),
+        account_id: parseInt(formData.account_id),
+        category_id: parseInt(formData.category_id),
+        transaction_date: formData.transaction_date,
+        transaction_time: formData.transaction_time.includes(':') ? formData.transaction_time : formData.transaction_time + ':00',
+        status: formData.status,
+        tags: formData.tags,
+        template_id: loadedTemplate?.id || null,
     };
+
+    if (formData.subcategory_id) submitData.subcategory_id = parseInt(formData.subcategory_id);
+    if (formData.note) submitData.note = formData.note;
+    if (formData.payment_method) submitData.payment_method = formData.payment_method;
+    if (formData.reference_number) submitData.reference_number = formData.reference_number;
+    if (formData.transfer_fee) submitData.transfer_fee = parseFloat(formData.transfer_fee);
+
+    if (formData.type === 'transfer') {
+        if (!formData.to_account_id) {
+            toast.error('Please select destination account');
+            setIsSubmitting(false);
+            return;
+        }
+        submitData.to_account_id = parseInt(formData.to_account_id);
+    }
+
+    // ✅ NEW: Extract current filters from URL (including ALL possible filters)
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentFilters: any = {};
+
+    // ✅ COMPREHENSIVE: Include ALL filter parameters
+    [
+        'start_date', 'end_date', 'search', 'type', 'account_id', 'status',
+        'category_id', 'subcategory_id', 'tag_ids', 'payment_method',
+        'amount_min', 'amount_max', 'sort_by', 'per_page'
+    ].forEach(param => {
+        const value = urlParams.get(param);
+        if (value) {
+            currentFilters[param] = value;
+        }
+    });
+
+    // ✅ NEW: Add filters to submit data (for backend to use in redirect)
+    submitData._filters = currentFilters;
+
+    const endpoint = isEditing && recordId ? route('record.update', recordId) : route('record.store');
+    const method = isEditing ? 'put' : 'post';
+
+    router[method](endpoint, submitData, {
+        preserveScroll: false,
+        preserveState: false,
+        onSuccess: () => {
+            toast.success(isEditing ? 'Transaction updated' : 'Transaction created');
+
+            if (onSuccess) {
+                onSuccess();
+            }
+        },
+        onError: (errors) => {
+            setErrors(errors);
+            toast.error('Please fix the errors');
+            setIsSubmitting(false);
+        },
+        onFinish: () => setIsSubmitting(false)
+    });
+};
 
     const typeConfig = {
         income: { icon: TrendingUp, color: 'bg-green-600 hover:bg-green-700', label: 'Income' },

@@ -1,6 +1,6 @@
 <?php
 // app/Http/Requests/Record/UpdateRecordRequest.php
-// VERSION: 5.0 - ADDED: Ownership validation rules
+// VERSION: 6.0 - ADDED: _filters support for redirect preservation
 
 namespace App\Http\Requests\Record;
 
@@ -75,6 +75,23 @@ class UpdateRecordRequest extends BaseRecordRequest
             'tags.*' => [
                 Rule::exists('tags', 'id')->where('user_id', $userId),
             ],
+
+            // ✅ NEW: Allow _filters array (for preserving URL filters after redirect)
+            '_filters' => 'sometimes|array',
+            '_filters.start_date' => 'sometimes|date',
+            '_filters.end_date' => 'sometimes|date',
+            '_filters.search' => 'sometimes|string|max:255',
+            '_filters.type' => 'sometimes|string',
+            '_filters.account_id' => 'sometimes|string',
+            '_filters.status' => 'sometimes|string',
+            '_filters.category_id' => 'sometimes|string',
+            '_filters.subcategory_id' => 'sometimes|string',
+            '_filters.tag_ids' => 'sometimes|string',
+            '_filters.payment_method' => 'sometimes|string',
+            '_filters.amount_min' => 'sometimes|numeric',
+            '_filters.amount_max' => 'sometimes|numeric',
+            '_filters.sort_by' => 'sometimes|string',
+            '_filters.per_page' => 'sometimes|integer|min:10|max:200',
         ];
     }
 
