@@ -18,6 +18,7 @@ import { Filter, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 const CreateModal = lazy(() => import('./components/Modals/CreateModal'));
 const EditModal = lazy(() => import('./components/Modals/EditModal'));
+const ShowModal = lazy(() => import('./components/Modals/ShowModal'));
 import Pagination from '@/components/ui/pagination';
 interface Props {
     records: any;
