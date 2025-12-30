@@ -13,7 +13,7 @@ class RecordService
     /**
      * Get filtered records with pagination
      */
-    public function getFilteredRecords($request, $paginate = true)
+    public function getFilteredRecords($request, $perPage = 50)
     {
         $userId = auth()->id();
 
@@ -148,7 +148,7 @@ class RecordService
                       ->orderBy('transaction_time', 'desc');
         }
 
-        return $paginate ? $query->paginate(50) : $query->get();
+        return $query->paginate($perPage);
     }
 
     /**

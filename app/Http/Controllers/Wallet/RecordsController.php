@@ -40,8 +40,10 @@ class RecordsController extends Controller
     {
         $userId = auth()->id();
 
+        $perPage = min((int)$request->get('per_page', 50), 200);
+
         // Get filtered records (paginated)
-        $records = $this->recordService->getFilteredRecords($request);
+        $records = $this->recordService->getFilteredRecords($request, $perPage);
 
         // ✅ Get ALL categories with subcategories + pre-calculated counts
         $categories = WalletCat::where('user_id', $userId)

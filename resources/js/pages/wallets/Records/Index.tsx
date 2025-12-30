@@ -18,7 +18,7 @@ import { Filter, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 const CreateModal = lazy(() => import('./components/Modals/CreateModal'));
 const EditModal = lazy(() => import('./components/Modals/EditModal'));
-const ShowModal = lazy(() => import('./components/Modals/ShowModal'));
+import Pagination from '@/components/ui/pagination';
 interface Props {
     records: any;
     accounts: any[];
@@ -285,16 +285,32 @@ export default function Index({
                             />
                         )}
                         {/* Records List */}
-                        <div className="flex-1 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
-                            <RecordsList
-                                records={records || { data: [], total: 0 }}
-                                isLoading={filtersLoading || recordsLoading || isDeleting}
-                                selectedRecords={selectedRecords}
-                                onSelectRecord={handleSelectRecord}
-                                onEdit={handleOpenEdit}
-                                onShow={handleOpenShow}
-                                onDelete={handleDelete}
-                            />
+                        <div className="flex-1 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm flex flex-col">
+                            {/* ✅ Records Container with scroll */}
+                            <div className="flex-1 overflow-auto">
+                                <RecordsList
+                                    records={records || { data: [], total: 0 }}
+                                    isLoading={filtersLoading || recordsLoading || isDeleting}
+                                    selectedRecords={selectedRecords}
+                                    onSelectRecord={handleSelectRecord}
+                                    onEdit={handleOpenEdit}
+                                    onShow={handleOpenShow}
+                                    onDelete={handleDelete}
+                                />
+                            </div>
+
+                            {/* ✅ Pagination - Fixed at bottom */}
+                            {records && records.links && (
+                                <Pagination
+                                    links={records.links}
+                                    currentPage={records.current_page}
+                                    lastPage={records.last_page}
+                                    from={records.from}
+                                    to={records.to}
+                                    total={records.total}
+                                    perPage={records.per_page}
+                                />
+                            )}
                         </div>
                     </div>
                 </div>
