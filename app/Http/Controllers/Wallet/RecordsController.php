@@ -65,14 +65,12 @@ class RecordsController extends Controller
             ->orderBy('name')
             ->get();
 
-        // ✅ FIXED: Always return an object, never an array
         $filters = $request->only([
             'search', 'type', 'account_id', 'status', 'category_id',
             'subcategory_id', 'tag_ids', 'payment_method', 'amount_min',
             'amount_max', 'sort_by', 'start_date', 'end_date'
         ]);
 
-        // ✅ CRITICAL FIX: Ensure it's always an object, not an array
         if (empty($filters)) {
             $filters = [
                 'search' => '',
@@ -90,7 +88,6 @@ class RecordsController extends Controller
                 'end_date' => '',
             ];
         } else {
-            // ✅ Fill in missing keys with defaults
             $filters = array_merge([
                 'search' => '',
                 'type' => [],
@@ -108,6 +105,9 @@ class RecordsController extends Controller
             ], $filters);
         }
 
+        // ✅ CRITICAL: Get export stats
+        $exportStats = ExportLog::getExportStats($userId);
+
         return Inertia::render('wallets/Records/Index', [
             'records' => $records,
             'accounts' => $accounts,
@@ -120,14 +120,14 @@ class RecordsController extends Controller
                 ->pluck('note')
                 ->take(50)
                 ->values(),
-            'filters' => $filters, // ✅ Now always an object with all keys
+            'filters' => $filters,
+            'exportStats' => $exportStats, // ✅ MUST BE HERE
         ]);
 
     } catch (\Exception $e) {
         Log::error('Records Index Error: ' . $e->getMessage());
         Log::error('Stack trace: ' . $e->getTraceAsString());
 
-        // Return with empty data on error
         return Inertia::render('wallets/Records/Index', [
             'records' => ['data' => [], 'total' => 0],
             'accounts' => collect([]),
@@ -150,6 +150,12 @@ class RecordsController extends Controller
                 'start_date' => '',
                 'end_date' => '',
             ],
+            'exportStats' => [
+                'csv' => ['count' => 0, 'last' => null],
+                'excel' => ['count' => 0, 'last' => null],
+                'pdf' => ['count' => 0, 'last' => null],
+                'total' => 0,
+            ], // ✅ FALLBACK DATA
         ]);
     }
 }

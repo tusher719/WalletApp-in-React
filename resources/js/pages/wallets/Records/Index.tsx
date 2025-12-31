@@ -29,6 +29,7 @@ interface Props {
     templates?: any[];
     noteSuggestions?: string[];
     filters: any;
+    exportStats?: any;
 }
 // ✅ Modal State Type
 type ModalMode = 'show' | 'edit' | 'create' | null;
@@ -39,7 +40,8 @@ export default function Index({
     tags,
     templates = [],
     noteSuggestions = [],
-    filters: initialFilters
+    filters: initialFilters,
+    exportStats = null,
 }: Props) {
     // ✅ FIXED: Unified modal state
     const [modalMode, setModalMode] = useState<ModalMode>(null);
@@ -275,6 +277,7 @@ export default function Index({
                             }}
                             onDateRangeChange={handleDateRangeChange}
                             filters={localFilters}
+                            exportStats={exportStats}
                         />
                         {/* Stats Cards - Responsive Grid */}
                         {/* Stats Cards - Responsive Grid */}

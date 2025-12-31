@@ -1,9 +1,9 @@
 // resources/js/pages/wallets/Records/components/UI/PageHeader.tsx
-// VERSION: 9.0 - Enhanced export with filters, column selection, progress
+// VERSION: 10.0 - With Export Statistics & Tracking
 
 import DateRangePicker from '@/components/DateRangePicker/index';
 import { Button } from '@/components/ui/button';
-import { Plus, Download, FileSpreadsheet, FileText, FileBarChart, Settings2, ChartArea } from 'lucide-react';
+import { Plus, Download, FileSpreadsheet, FileText, FileBarChart, Settings2 } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
@@ -26,6 +26,7 @@ interface PageHeaderProps {
         preset?: string
     }) => void;
     filters?: any;
+    exportStats?: any;
 }
 
 const STORAGE_KEY = 'records_date_range';
@@ -56,7 +57,8 @@ export default function PageHeader({
     showAddButton = true,
     dateRange,
     onDateRangeChange,
-    filters = {}
+    filters = {},
+    exportStats = null,
 }: PageHeaderProps) {
     const [isExporting, setIsExporting] = useState(false);
     const [showExportMenu, setShowExportMenu] = useState(false);
@@ -83,6 +85,22 @@ export default function PageHeader({
         if (onDateRangeChange) {
             onDateRangeChange(range);
         }
+    };
+
+    // ✅ Format last download date
+    const formatLastDownload = (lastExport: any) => {
+        if (!lastExport) return 'Never';
+
+        const date = new Date(lastExport.created_at);
+        return date.toLocaleDateString('en-US', {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+        });
     };
 
     // ✅ Show column selection modal
@@ -218,18 +236,79 @@ export default function PageHeader({
                     <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
                         {subtitle || `${totalRecords.toLocaleString()} total records`}
                     </p>
+
+                    {/* ✅ Export Stats Badge */}
+                    {exportStats && exportStats.total > 0 && (
+                        <div className="group relative">
+                            <div className="flex items-center gap-1.5 rounded-full bg-green-50 dark:bg-green-900/20 px-3 py-1 cursor-pointer transition-all hover:bg-green-100 dark:hover:bg-green-900/30">
+                                <Download className="h-3 w-3 text-green-600 dark:text-green-400" />
+                                <span className="text-xs font-medium text-green-700 dark:text-green-400">
+                                    {exportStats.total} export{exportStats.total !== 1 ? 's' : ''}
+                                </span>
+                            </div>
+
+                            {/* ✅ Hover Tooltip */}
+                            <div className="absolute left-0 top-full mt-2 hidden group-hover:block z-50">
+                                <div className="rounded-sm border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800 p-3 w-64">
+                                    <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                        Export History
+                                    </p>
+
+                                    {/* CSV Stats */}
+                                    {exportStats.csv.last && (
+                                        <div className="flex items-center justify-between text-xs mb-1.5">
+                                            <span className="text-gray-600 dark:text-gray-400">CSV:</span>
+                                            <span className="text-gray-700 dark:text-gray-300">
+                                                {formatLastDownload(exportStats.csv.last)}
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    {/* Excel Stats */}
+                                    {exportStats.excel.last && (
+                                        <div className="flex items-center justify-between text-xs mb-1.5">
+                                            <span className="text-gray-600 dark:text-gray-400">Excel:</span>
+                                            <span className="text-gray-700 dark:text-gray-300">
+                                                {formatLastDownload(exportStats.excel.last)}
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    {/* PDF Stats */}
+                                    {exportStats.pdf.last && (
+                                        <div className="flex items-center justify-between text-xs mb-1.5">
+                                            <span className="text-gray-600 dark:text-gray-400">PDF:</span>
+                                            <span className="text-gray-700 dark:text-gray-300">
+                                                {formatLastDownload(exportStats.pdf.last)}
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    {/* Summary */}
+                                    <div className="border-t border-gray-200 dark:border-gray-700 mt-2 pt-2">
+                                        <div className="flex items-center justify-between text-xs">
+                                            <span className="text-gray-600 dark:text-gray-400">This month:</span>
+                                            <span className="font-medium text-gray-700 dark:text-gray-300">
+                                                {exportStats.this_month}x
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* ✅ Center: DatePicker (Absolutely Centered) */}
-                {onDateRangeChange && (
-                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 hidden lg:block">
-                        <DateRangePicker
-                            value={dateRange}
-                            onChange={handleDateRangeChange}
-                            placeholder="Select date range"
-                        />
-                    </div>
-                )}
+            {onDateRangeChange && (
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 hidden lg:block">
+                    <DateRangePicker
+                        value={dateRange}
+                        onChange={handleDateRangeChange}
+                        placeholder="Select date range"
+                    />
+                </div>
+            )}
 
                 {/* Right: Export & Add Buttons */}
                 <div className="flex items-center gap-2 flex-shrink-0">
@@ -261,61 +340,103 @@ export default function PageHeader({
                                 />
 
                                 {/* Dropdown Menu */}
-                                <div className="absolute right-0 top-full mt-2 z-20 w-72 rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
-                                    <div className="p-2">
+                                <div className="absolute right-0 top-full mt-2 z-20 w-80 rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+                                    <div className="p-2 space-y-1">
                                         {/* CSV Export */}
                                         <button
                                             onClick={() => showColumnSelection('csv')}
                                             disabled={isExporting}
-                                            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="flex w-full items-start gap-3 rounded-md px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
-                                            <FileSpreadsheet className="h-5 w-5 text-green-600 dark:text-green-400 flex-shrink-0" />
+                                            <FileSpreadsheet className="h-5 w-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
                                             <div className="flex-1 text-left">
                                                 <div className="font-medium">Export as CSV</div>
                                                 <div className="text-xs text-gray-500 dark:text-gray-400">
                                                     Excel, Google Sheets • With filters
                                                 </div>
+                                                {/* ✅ Last download info */}
+                                                {exportStats?.csv && (
+                                                    <div className="mt-1 text-[10px] text-gray-400 dark:text-gray-500">
+                                                        Last: {formatLastDownload(exportStats.csv.last)}
+                                                        {exportStats.csv.count > 0 && (
+                                                            <span className="ml-1">• {exportStats.csv.count}x downloaded</span>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
-                                            <Settings2 className="h-4 w-4 text-gray-400" />
+                                            <Settings2 className="h-4 w-4 text-gray-400 flex-shrink-0 mt-0.5" />
                                         </button>
 
                                         {/* Excel Export */}
                                         <button
                                             onClick={() => showColumnSelection('excel')}
                                             disabled={isExporting}
-                                            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="flex w-full items-start gap-3 rounded-md px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
-                                            <FileBarChart className="h-5 w-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+                                            <FileBarChart className="h-5 w-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
                                             <div className="flex-1 text-left">
-                                                <div className="font-medium">Export as Excel</div>
+                                                <div className="font-medium">Export as Excel (CSV)</div>
                                                 <div className="text-xs text-gray-500 dark:text-gray-400">
                                                     Microsoft Excel • Formatted
                                                 </div>
+                                                {/* ✅ Last download info */}
+                                                {exportStats?.excel && (
+                                                    <div className="mt-1 text-[10px] text-gray-400 dark:text-gray-500">
+                                                        Last: {formatLastDownload(exportStats.excel.last)}
+                                                        {exportStats.excel.count > 0 && (
+                                                            <span className="ml-1">• {exportStats.excel.count}x downloaded</span>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
-                                            <Settings2 className="h-4 w-4 text-gray-400" />
+                                            <Settings2 className="h-4 w-4 text-gray-400 flex-shrink-0 mt-0.5" />
                                         </button>
 
                                         {/* PDF Export */}
                                         <button
                                             onClick={() => showColumnSelection('pdf')}
                                             disabled={isExporting}
-                                            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="flex w-full items-start gap-3 rounded-md px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
-                                            <FileText className="h-5 w-5 text-red-600 dark:text-red-400 flex-shrink-0" />
+                                            <FileText className="h-5 w-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
                                             <div className="flex-1 text-left">
                                                 <div className="font-medium">Export as PDF</div>
                                                 <div className="text-xs text-gray-500 dark:text-gray-400">
                                                     Print-ready report
                                                 </div>
+                                                {/* ✅ Last download info */}
+                                                {exportStats?.pdf && (
+                                                    <div className="mt-1 text-[10px] text-gray-400 dark:text-gray-500">
+                                                        Last: {formatLastDownload(exportStats.pdf.last)}
+                                                        {exportStats.pdf.count > 0 && (
+                                                            <span className="ml-1">• {exportStats.pdf.count}x downloaded</span>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
-                                            <Settings2 className="h-4 w-4 text-gray-400" />
+                                            <Settings2 className="h-4 w-4 text-gray-400 flex-shrink-0 mt-0.5" />
                                         </button>
                                     </div>
 
                                     {/* Footer Info */}
                                     <div className="border-t border-gray-200 dark:border-gray-700 px-3 py-2 bg-gray-50 dark:bg-gray-900 rounded-b-lg">
-                                        <p className="flex text-xs text-gray-500 dark:text-gray-400">
-                                            <ChartArea className='h-4 w-4'/> Exporting {totalRecords} filtered record{totalRecords !== 1 ? 's' : ''}
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            📊 Exporting {totalRecords} filtered record{totalRecords !== 1 ? 's' : ''}
+                                        </p>
+                                        {exportStats && exportStats.total > 0 && (
+                                            <>
+                                                <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
+                                                    Total exports: {exportStats.total}x
+                                                </p>
+                                                {exportStats.this_month > 0 && (
+                                                    <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                                                        This month: {exportStats.this_month}x
+                                                    </p>
+                                                )}
+                                            </>
+                                        )}
+                                        <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
+                                            Click ⚙️ to select columns
                                         </p>
                                     </div>
                                 </div>
