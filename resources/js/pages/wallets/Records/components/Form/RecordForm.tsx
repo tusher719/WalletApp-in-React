@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/Form/RecordForm.tsx
-// VERSION: 22.0 - FIXED: Removed manual redirect (backend handles it)
+// VERSION: 23.0 - FIXED: Removed duplicate useEffect, proper template loading with subcategories
 
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
@@ -141,20 +141,28 @@ export default function RecordForm({
     const [filteredNoteSuggestions, setFilteredNoteSuggestions] = useState<string[]>([]);
     const [showTemplates, setShowTemplates] = useState(false);
 
+    // ✅ SINGLE useEffect for loading template
+    // Load template data when template is selected
     useEffect(() => {
         if (loadedTemplate && !isEditing) {
-            setFormData(prev => ({
-                ...prev,
-                type: loadedTemplate.type,
-                amount: loadedTemplate.default_amount?.toString() || '',
-                account_id: loadedTemplate.account.id.toString(),
-                category_id: loadedTemplate.category.id.toString(),
-                subcategory_id: loadedTemplate.subcategory?.id?.toString() || '',
-                to_account_id: loadedTemplate.to_account?.id?.toString() || '',
-                note: loadedTemplate.default_note || '',
-                payment_method: loadedTemplate.payment_method || '',
-                tags: loadedTemplate.tags?.map(t => t.id) || [],
-            }));
+            try {
+                setFormData(prev => ({
+                    ...prev,
+                    type: loadedTemplate.type || 'expense',
+                    amount: loadedTemplate.default_amount?.toString() || '',
+                    account_id: loadedTemplate.account?.id?.toString() || '',
+                    category_id: loadedTemplate.category?.id?.toString() || '',
+                    subcategory_id: loadedTemplate.subcategory?.id?.toString() || '',
+                    to_account_id: loadedTemplate.to_account?.id?.toString() || '',
+                    note: loadedTemplate.default_note || '',
+                    payment_method: loadedTemplate.payment_method || '',
+                    tags: Array.isArray(loadedTemplate.tags)
+                        ? loadedTemplate.tags.map((t: any) => t.id)
+                        : [],
+                }));
+            } catch (error) {
+                toast.error('Failed to load template');
+            }
         }
     }, [loadedTemplate, isEditing]);
 
@@ -163,6 +171,8 @@ export default function RecordForm({
         return cat.type === formData.type;
     });
 
+    // ✅ Load subcategories when category changes
+// Load subcategories when category changes
     useEffect(() => {
         if (formData.category_id) {
             const category = categories.find(c => c.id === Number(formData.category_id));
@@ -252,91 +262,88 @@ export default function RecordForm({
         }));
     };
 
-const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
 
-    if (!formData.amount || parseFloat(formData.amount) <= 0) {
-        toast.error('Please enter a valid amount');
-        return;
-    }
-    if (!formData.account_id) {
-        toast.error('Please select an account');
-        return;
-    }
-    if (!formData.category_id) {
-        toast.error('Please select a category');
-        return;
-    }
-
-    setIsSubmitting(true);
-
-    const submitData: any = {
-        type: formData.type,
-        amount: parseFloat(formData.amount),
-        account_id: parseInt(formData.account_id),
-        category_id: parseInt(formData.category_id),
-        transaction_date: formData.transaction_date,
-        transaction_time: formData.transaction_time.includes(':') ? formData.transaction_time : formData.transaction_time + ':00',
-        status: formData.status,
-        tags: formData.tags,
-        template_id: loadedTemplate?.id || null,
-    };
-
-    if (formData.subcategory_id) submitData.subcategory_id = parseInt(formData.subcategory_id);
-    if (formData.note) submitData.note = formData.note;
-    if (formData.payment_method) submitData.payment_method = formData.payment_method;
-    if (formData.reference_number) submitData.reference_number = formData.reference_number;
-    if (formData.transfer_fee) submitData.transfer_fee = parseFloat(formData.transfer_fee);
-
-    if (formData.type === 'transfer') {
-        if (!formData.to_account_id) {
-            toast.error('Please select destination account');
-            setIsSubmitting(false);
+        if (!formData.amount || parseFloat(formData.amount) <= 0) {
+            toast.error('Please enter a valid amount');
             return;
         }
-        submitData.to_account_id = parseInt(formData.to_account_id);
-    }
-
-    // ✅ NEW: Extract current filters from URL (including ALL possible filters)
-    const urlParams = new URLSearchParams(window.location.search);
-    const currentFilters: any = {};
-
-    // ✅ COMPREHENSIVE: Include ALL filter parameters
-    [
-        'start_date', 'end_date', 'search', 'type', 'account_id', 'status',
-        'category_id', 'subcategory_id', 'tag_ids', 'payment_method',
-        'amount_min', 'amount_max', 'sort_by', 'per_page'
-    ].forEach(param => {
-        const value = urlParams.get(param);
-        if (value) {
-            currentFilters[param] = value;
+        if (!formData.account_id) {
+            toast.error('Please select an account');
+            return;
         }
-    });
+        if (!formData.category_id) {
+            toast.error('Please select a category');
+            return;
+        }
 
-    // ✅ NEW: Add filters to submit data (for backend to use in redirect)
-    submitData._filters = currentFilters;
+        setIsSubmitting(true);
 
-    const endpoint = isEditing && recordId ? route('record.update', recordId) : route('record.store');
-    const method = isEditing ? 'put' : 'post';
+        const submitData: any = {
+            type: formData.type,
+            amount: parseFloat(formData.amount),
+            account_id: parseInt(formData.account_id),
+            category_id: parseInt(formData.category_id),
+            transaction_date: formData.transaction_date,
+            transaction_time: formData.transaction_time.includes(':') ? formData.transaction_time : formData.transaction_time + ':00',
+            status: formData.status,
+            tags: formData.tags,
+            template_id: loadedTemplate?.id || null,
+        };
 
-    router[method](endpoint, submitData, {
-        preserveScroll: false,
-        preserveState: false,
-        onSuccess: () => {
-            toast.success(isEditing ? 'Transaction updated' : 'Transaction created');
+        if (formData.subcategory_id) submitData.subcategory_id = parseInt(formData.subcategory_id);
+        if (formData.note) submitData.note = formData.note;
+        if (formData.payment_method) submitData.payment_method = formData.payment_method;
+        if (formData.reference_number) submitData.reference_number = formData.reference_number;
+        if (formData.transfer_fee) submitData.transfer_fee = parseFloat(formData.transfer_fee);
 
-            if (onSuccess) {
-                onSuccess();
+        if (formData.type === 'transfer') {
+            if (!formData.to_account_id) {
+                toast.error('Please select destination account');
+                setIsSubmitting(false);
+                return;
             }
-        },
-        onError: (errors) => {
-            setErrors(errors);
-            toast.error('Please fix the errors');
-            setIsSubmitting(false);
-        },
-        onFinish: () => setIsSubmitting(false)
-    });
-};
+            submitData.to_account_id = parseInt(formData.to_account_id);
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentFilters: any = {};
+
+        [
+            'start_date', 'end_date', 'search', 'type', 'account_id', 'status',
+            'category_id', 'subcategory_id', 'tag_ids', 'payment_method',
+            'amount_min', 'amount_max', 'sort_by', 'per_page'
+        ].forEach(param => {
+            const value = urlParams.get(param);
+            if (value) {
+                currentFilters[param] = value;
+            }
+        });
+
+        submitData._filters = currentFilters;
+
+        const endpoint = isEditing && recordId ? route('record.update', recordId) : route('record.store');
+        const method = isEditing ? 'put' : 'post';
+
+        router[method](endpoint, submitData, {
+            preserveScroll: false,
+            preserveState: false,
+            onSuccess: () => {
+                toast.success(isEditing ? 'Transaction updated' : 'Transaction created');
+
+                if (onSuccess) {
+                    onSuccess();
+                }
+            },
+            onError: (errors) => {
+                setErrors(errors);
+                toast.error('Please fix the errors');
+                setIsSubmitting(false);
+            },
+            onFinish: () => setIsSubmitting(false)
+        });
+    };
 
     const typeConfig = {
         income: { icon: TrendingUp, color: 'bg-green-600 hover:bg-green-700', label: 'Income' },

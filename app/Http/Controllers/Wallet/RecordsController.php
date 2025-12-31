@@ -39,126 +39,176 @@ class RecordsController extends Controller
      * ✅ FIXED: Display a listing of records with pre-calculated counts
      */
     public function index(Request $request)
-{
-    $userId = auth()->id();
-    $perPage = min((int)$request->get('per_page', 50), 200);
+    {
+        $userId = auth()->id();
+        $perPage = min((int)$request->get('per_page', 50), 200);
 
-    try {
-        $records = $this->recordService->getFilteredRecords($request, $perPage);
+        try {
+            $records = $this->recordService->getFilteredRecords($request, $perPage);
 
-        $accounts = Account::where('user_id', $userId)
-            ->orderBy('name')
-            ->get();
+            $accounts = Account::where('user_id', $userId)
+                ->orderBy('name')
+                ->get();
 
-        $categories = WalletCat::where('user_id', $userId)
-            ->with(['subcategories'])
-            ->orderBy('name')
-            ->get()
-            ->map(function ($category) {
-                $category->count = Record::where('user_id', auth()->id())
-                    ->where('category_id', $category->id)
-                    ->count();
-                return $category;
-            });
+            $categories = WalletCat::where('user_id', $userId)
+                ->with(['subcategories'])
+                ->orderBy('name')
+                ->get()
+                ->map(function ($category) {
+                    $category->count = Record::where('user_id', auth()->id())
+                        ->where('category_id', $category->id)
+                        ->count();
+                    return $category;
+                });
 
-        $tags = Tag::where('user_id', $userId)
-            ->orderBy('name')
-            ->get();
+            $tags = Tag::where('user_id', $userId)
+                ->orderBy('name')
+                ->get();
 
-        $filters = $request->only([
-            'search', 'type', 'account_id', 'status', 'category_id',
-            'subcategory_id', 'tag_ids', 'payment_method', 'amount_min',
-            'amount_max', 'sort_by', 'start_date', 'end_date'
-        ]);
+            $filters = $request->only([
+                'search', 'type', 'account_id', 'status', 'category_id',
+                'subcategory_id', 'tag_ids', 'payment_method', 'amount_min',
+                'amount_max', 'sort_by', 'start_date', 'end_date'
+            ]);
 
-        if (empty($filters)) {
-            $filters = [
-                'search' => '',
-                'type' => [],
-                'account_id' => [],
-                'status' => [],
-                'category_id' => [],
-                'subcategory_id' => [],
-                'tag_ids' => [],
-                'payment_method' => [],
-                'amount_min' => '',
-                'amount_max' => '',
-                'sort_by' => 'time_newest',
-                'start_date' => '',
-                'end_date' => '',
-            ];
-        } else {
-            $filters = array_merge([
-                'search' => '',
-                'type' => [],
-                'account_id' => [],
-                'status' => [],
-                'category_id' => [],
-                'subcategory_id' => [],
-                'tag_ids' => [],
-                'payment_method' => [],
-                'amount_min' => '',
-                'amount_max' => '',
-                'sort_by' => 'time_newest',
-                'start_date' => '',
-                'end_date' => '',
-            ], $filters);
+            if (empty($filters)) {
+                $filters = [
+                    'search' => '',
+                    'type' => [],
+                    'account_id' => [],
+                    'status' => [],
+                    'category_id' => [],
+                    'subcategory_id' => [],
+                    'tag_ids' => [],
+                    'payment_method' => [],
+                    'amount_min' => '',
+                    'amount_max' => '',
+                    'sort_by' => 'time_newest',
+                    'start_date' => '',
+                    'end_date' => '',
+                ];
+            } else {
+                $filters = array_merge([
+                    'search' => '',
+                    'type' => [],
+                    'account_id' => [],
+                    'status' => [],
+                    'category_id' => [],
+                    'subcategory_id' => [],
+                    'tag_ids' => [],
+                    'payment_method' => [],
+                    'amount_min' => '',
+                    'amount_max' => '',
+                    'sort_by' => 'time_newest',
+                    'start_date' => '',
+                    'end_date' => '',
+                ], $filters);
+            }
+
+            // ✅ FIXED: Proper template mapping with nested objects
+            $templates = RecordTemplate::with(['account', 'category', 'subcategory', 'toAccount', 'tags'])
+                ->where('user_id', $userId)
+                ->orderByDesc('is_favorite')
+                ->orderByDesc('usage_count')
+                ->get()
+                ->map(function ($template) {
+                    return [
+                        'id' => $template->id,
+                        'name' => $template->name,
+                        'icon' => $template->icon,
+                        'color' => $template->color,
+                        'type' => $template->type,
+                        'default_amount' => (float)$template->default_amount,
+
+                        // ✅ Nested objects with proper null checks
+                        'account' => $template->account ? [
+                            'id' => $template->account->id,
+                            'name' => $template->account->name,
+                        ] : null,
+
+                        'category' => $template->category ? [
+                            'id' => $template->category->id,
+                            'name' => $template->category->name,
+                        ] : null,
+
+                        'subcategory' => $template->subcategory ? [
+                            'id' => $template->subcategory->id,
+                            'name' => $template->subcategory->name,
+                        ] : null,
+
+                        'to_account' => $template->toAccount ? [
+                            'id' => $template->toAccount->id,
+                            'name' => $template->toAccount->name,
+                        ] : null,
+
+                        'default_note' => $template->default_note,
+                        'payment_method' => $template->payment_method,
+                        'is_favorite' => (bool)$template->is_favorite,
+                        'usage_count' => (int)$template->usage_count,
+
+                        'tags' => $template->tags->map(fn($tag) => [
+                            'id' => $tag->id,
+                            'name' => $tag->name,
+                            'color' => $tag->color,
+                            'icon' => $tag->icon,
+                        ])->toArray(),
+                    ];
+                });
+
+            // ✅ CRITICAL: Get export stats
+            $exportStats = ExportLog::getExportStats($userId);
+
+            return Inertia::render('wallets/Records/Index', [
+                'records' => $records,
+                'accounts' => $accounts,
+                'categories' => $categories,
+                'tags' => $tags,
+                'templates' => $templates, // ✅ Use mapped templates
+                'noteSuggestions' => Record::where('user_id', $userId)
+                    ->whereNotNull('note')
+                    ->distinct()
+                    ->pluck('note')
+                    ->take(50)
+                    ->values(),
+                'filters' => $filters,
+                'exportStats' => $exportStats,
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Records Index Error: ' . $e->getMessage());
+            Log::error('Stack trace: ' . $e->getTraceAsString());
+
+            return Inertia::render('wallets/Records/Index', [
+                'records' => ['data' => [], 'total' => 0],
+                'accounts' => collect([]),
+                'categories' => collect([]),
+                'tags' => collect([]),
+                'templates' => collect([]),
+                'noteSuggestions' => collect([]),
+                'filters' => [
+                    'search' => '',
+                    'type' => [],
+                    'account_id' => [],
+                    'status' => [],
+                    'category_id' => [],
+                    'subcategory_id' => [],
+                    'tag_ids' => [],
+                    'payment_method' => [],
+                    'amount_min' => '',
+                    'amount_max' => '',
+                    'sort_by' => 'time_newest',
+                    'start_date' => '',
+                    'end_date' => '',
+                ],
+                'exportStats' => [
+                    'csv' => ['count' => 0, 'last' => null],
+                    'excel' => ['count' => 0, 'last' => null],
+                    'pdf' => ['count' => 0, 'last' => null],
+                    'total' => 0,
+                ],
+            ]);
         }
-
-        // ✅ CRITICAL: Get export stats
-        $exportStats = ExportLog::getExportStats($userId);
-
-        return Inertia::render('wallets/Records/Index', [
-            'records' => $records,
-            'accounts' => $accounts,
-            'categories' => $categories,
-            'tags' => $tags,
-            'templates' => RecordTemplate::where('user_id', $userId)->limit(10)->get(),
-            'noteSuggestions' => Record::where('user_id', $userId)
-                ->whereNotNull('note')
-                ->distinct()
-                ->pluck('note')
-                ->take(50)
-                ->values(),
-            'filters' => $filters,
-            'exportStats' => $exportStats, // ✅ MUST BE HERE
-        ]);
-
-    } catch (\Exception $e) {
-        Log::error('Records Index Error: ' . $e->getMessage());
-        Log::error('Stack trace: ' . $e->getTraceAsString());
-
-        return Inertia::render('wallets/Records/Index', [
-            'records' => ['data' => [], 'total' => 0],
-            'accounts' => collect([]),
-            'categories' => collect([]),
-            'tags' => collect([]),
-            'templates' => collect([]),
-            'noteSuggestions' => collect([]),
-            'filters' => [
-                'search' => '',
-                'type' => [],
-                'account_id' => [],
-                'status' => [],
-                'category_id' => [],
-                'subcategory_id' => [],
-                'tag_ids' => [],
-                'payment_method' => [],
-                'amount_min' => '',
-                'amount_max' => '',
-                'sort_by' => 'time_newest',
-                'start_date' => '',
-                'end_date' => '',
-            ],
-            'exportStats' => [
-                'csv' => ['count' => 0, 'last' => null],
-                'excel' => ['count' => 0, 'last' => null],
-                'pdf' => ['count' => 0, 'last' => null],
-                'total' => 0,
-            ], // ✅ FALLBACK DATA
-        ]);
     }
-}
 
     public function show(Record $record)
     {

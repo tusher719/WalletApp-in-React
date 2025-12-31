@@ -84,7 +84,9 @@ export default function CreateModal({
             setSelectedTemplate(null);
             return;
         }
+
         const template = templates.find(t => t.id === parseInt(templateId));
+
         if (template) {
             setSelectedTemplate(template);
             toast.success(`✨ Template "${template.name}" loaded!`);
