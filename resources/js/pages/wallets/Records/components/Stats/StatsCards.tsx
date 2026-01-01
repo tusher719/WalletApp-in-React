@@ -1,4 +1,6 @@
 // resources/js/pages/wallets/Records/Components/Stats/StatsCards.tsx
+// VERSION: 6.0 - Ultra Compact: Icon + Amount Only (No Labels)
+
 import React from 'react';
 import { TrendingUp, TrendingDown, Wallet } from 'lucide-react';
 
@@ -13,7 +15,7 @@ interface Props {
     title?: string;
 }
 
-export default function StatsCards({ stats, title = "Statistics" }: Props) {
+export default function StatsCards({ stats, title = "Completed Transactions" }: Props) {
     const cards = [
         {
             label: 'Income',
@@ -45,59 +47,56 @@ export default function StatsCards({ stats, title = "Statistics" }: Props) {
     ];
 
     return (
-        <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">{title}</h3>
+        <div className="space-y-2 sm:space-y-4">
+            {/* ✅ Title */}
+            <h3 className="text-[10px] sm:text-sm font-semibold text-gray-700 dark:text-gray-300 px-1 sm:px-0">
+                {title}
+            </h3>
 
-            {/* Mobile Grid */}
-            <div className="md:hidden grid grid-cols-1 gap-3">
-                {cards.map((card, index) => {
+            {/* ✅ MOBILE: Ultra Compact Flex Row - Icon + Amount Only (< 768px) */}
+            <div className="md:hidden flex items-center gap-1.5">
+                {cards.map((card) => {
                     const IconComponent = card.icon;
                     return (
                         <div
                             key={card.label}
-                            className={`rounded-sm border border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-gray-700 dark:bg-gray-800`}
+                            className="flex-1 rounded-sm border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm"
                         >
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <div className={`rounded-sm ${card.iconBg} p-2`}>
-                                        <IconComponent className="h-5 w-5 text-white" />
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                                            {card.label}
-                                        </p>
-                                        <p className={`text-lg font-bold ${card.textColor}`}>
-                                            {card.value < 0 && '-'}৳
-                                            {Math.abs(card.value).toLocaleString('en-BD')}
-                                        </p>
-                                    </div>
+                            <div className="flex items-center justify-center gap-1.5 px-2 py-1.5">
+                                {/* Icon */}
+                                <div className={`rounded-sm ${card.iconBg} p-1 flex-shrink-0`}>
+                                    <IconComponent className="h-3 w-3 text-white" />
                                 </div>
+
+                                {/* Amount Only (No Label) */}
+                                <p className={`text-xs font-bold ${card.textColor} leading-tight truncate`}>
+                                    {card.value < 0 && '-'}৳{Math.abs(card.value).toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                                </p>
                             </div>
                         </div>
                     );
                 })}
             </div>
 
-            {/* Desktop Grid */}
+            {/* ✅ DESKTOP: Your Original Design (≥ 768px) */}
             <div className="hidden md:grid grid-cols-3 gap-4">
-                {cards.map((card, index) => {
+                {cards.map((card) => {
                     const IconComponent = card.icon;
                     return (
                         <div
                             key={card.label}
-                            className={`rounded-sm border border-gray-200 bg-white px-2 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-800`}
+                            className="rounded-sm border border-gray-200 bg-white px-2 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-800"
                         >
                             <div className="flex items-start justify-between">
                                 <div className={`rounded-sm ${card.iconBg} p-1`}>
-                                    <IconComponent className="h-6 w-6 text-white" />
+                                    <IconComponent className="h-4 w-4 text-white" />
                                 </div>
                                 <div className="text-right">
                                     <p className="text-[10px] font-medium text-gray-600 dark:text-gray-400">
                                         {card.label}
                                     </p>
                                     <p className={`text-balance font-bold ${card.textColor}`}>
-                                        {card.value < 0 && '-'}৳
-                                        {Math.abs(card.value).toLocaleString('en-BD')}
+                                        {card.value < 0 && '-'}৳{Math.abs(card.value).toLocaleString('en-BD')}
                                     </p>
                                 </div>
                             </div>

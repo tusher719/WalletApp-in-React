@@ -47,7 +47,7 @@ export default function Pagination({
     };
 
     return (
-        <div className={cn("flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700", className)}>
+        <div className={cn("flex flex-col sm:flex-row items-center justify-between gap-2 px-2 py-3 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700", className)}>
             {/* Left: Showing X to Y of Z results + Per Page Selector */}
             <div className="flex flex-col sm:flex-row items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
                 <p className="whitespace-nowrap">
@@ -85,14 +85,14 @@ export default function Pagination({
                                 preserveScroll
                                 preserveState
                                 className={cn(
-                                    "inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg border transition-colors",
+                                    "inline-flex items-center px-2 py-1 text-sm font-medium rounded-sm border transition-colors",
                                     !link.url
                                         ? "border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-600 cursor-not-allowed"
                                         : "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                                 )}
                             >
                                 <ChevronLeft className="h-4 w-4" />
-                                <span className="ml-1 hidden md:inline">Previous</span>
+                                <span className="ml-1 hidden md:inline">Prev</span>
                             </Link>
                         );
                     }
@@ -106,7 +106,7 @@ export default function Pagination({
                                 preserveScroll
                                 preserveState
                                 className={cn(
-                                    "inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg border transition-colors",
+                                    "inline-flex items-center px-2 py-1 text-sm font-medium rounded-sm border transition-colors",
                                     !link.url
                                         ? "border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-600 cursor-not-allowed"
                                         : "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
@@ -140,7 +140,7 @@ export default function Pagination({
                             preserveScroll
                             preserveState
                             className={cn(
-                                "inline-flex items-center justify-center w-10 h-10 text-sm font-medium rounded-lg border transition-colors",
+                                "inline-flex items-center justify-center w-8 h-6 text-sm font-medium rounded-sm border transition-colors",
                                 link.active
                                     ? "border-green-500 bg-green-500 text-white"
                                     : "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"

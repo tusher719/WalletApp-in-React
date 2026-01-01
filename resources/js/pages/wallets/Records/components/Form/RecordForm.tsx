@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/Form/RecordForm.tsx
-// VERSION: 23.0 - FIXED: Removed duplicate useEffect, proper template loading with subcategories
+// VERSION: 24.0 - COMPLETE: SearchableSelect for Account, Category, Subcategory + All Fixes
 
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 import { Check, TrendingUp, TrendingDown, ArrowRightLeft, Star, Clock, Sparkles, Hash, DollarSign, CreditCard } from 'lucide-react';
 import * as Icon from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -19,6 +20,8 @@ import TransactionTimePicker from './TransactionTimePicker';
 interface Account {
     id: number;
     name: string;
+    icon?: string;
+    color?: string;
     amount: number;
     account_type: string;
 }
@@ -27,7 +30,16 @@ interface Category {
     id: number;
     name: string;
     type: string;
-    subcategories?: any[];
+    category_icon?: string;
+    color?: string;
+    subcategories?: Subcategory[];
+}
+
+interface Subcategory {
+    id: number;
+    name: string;
+    subcat_icon?: string;
+    color?: string;
 }
 
 interface Tag {
@@ -135,13 +147,12 @@ export default function RecordForm({
 
     const [errors, setErrors] = useState<any>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [subcategories, setSubcategories] = useState<any[]>([]);
+    const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
 
     const [showNoteSuggestions, setShowNoteSuggestions] = useState(false);
     const [filteredNoteSuggestions, setFilteredNoteSuggestions] = useState<string[]>([]);
     const [showTemplates, setShowTemplates] = useState(false);
 
-    // ✅ SINGLE useEffect for loading template
     // Load template data when template is selected
     useEffect(() => {
         if (loadedTemplate && !isEditing) {
@@ -171,8 +182,7 @@ export default function RecordForm({
         return cat.type === formData.type;
     });
 
-    // ✅ Load subcategories when category changes
-// Load subcategories when category changes
+    // Load subcategories when category changes
     useEffect(() => {
         if (formData.category_id) {
             const category = categories.find(c => c.id === Number(formData.category_id));
@@ -365,7 +375,11 @@ export default function RecordForm({
             {/* Template Selector */}
             {!isEditing && templates.length > 0 && (
                 <div className="space-y-2">
-                    <button type="button" onClick={() => setShowTemplates(!showTemplates)} className="flex items-center gap-2 text-sm font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700">
+                    <button
+                        type="button"
+                        onClick={() => setShowTemplates(!showTemplates)}
+                        className="flex items-center gap-2 text-sm font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
+                    >
                         <Sparkles className="h-4 w-4" />
                         {showTemplates ? 'Hide Templates' : 'Use Quick Template'}
                     </button>
@@ -374,9 +388,15 @@ export default function RecordForm({
                             {templates.slice(0, 6).map(template => {
                                 const TemplateIcon = template.icon ? (Icon as any)[template.icon] : Star;
                                 return (
-                                    <button key={template.id} type="button" onClick={() => loadTemplate(template)} className="flex items-center gap-2 p-2 text-left text-sm rounded-lg border bg-white dark:bg-gray-800 hover:bg-purple-100 dark:hover:bg-purple-900/30" style={{ borderLeftColor: template.color, borderLeftWidth: '3px' }}>
+                                    <button
+                                        key={template.id}
+                                        type="button"
+                                        onClick={() => loadTemplate(template)}
+                                        className="flex items-center gap-2 p-2 text-left text-sm rounded-lg border bg-white dark:bg-gray-800 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
+                                        style={{ borderLeftColor: template.color, borderLeftWidth: '3px' }}
+                                    >
                                         {TemplateIcon && <TemplateIcon className="h-4 w-4 flex-shrink-0" style={{ color: template.color }} />}
-                                        <span className="truncate font-medium">{template.name}</span>
+                                        <span className="truncate font-medium text-gray-900 dark:text-white">{template.name}</span>
                                     </button>
                                 );
                             })}
@@ -392,7 +412,19 @@ export default function RecordForm({
                     const TypeIcon = config.icon;
                     const isActive = formData.type === type;
                     return (
-                        <Button key={type} type="button" variant="outline" size="sm" onClick={() => handleChange('type', type)} className={cn("h-10 flex items-center justify-center gap-2 transition-all", isActive ? `${config.color} text-white border-transparent` : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700")}>
+                        <Button
+                            key={type}
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleChange('type', type)}
+                            className={cn(
+                                "h-10 flex items-center justify-center gap-2 transition-all",
+                                isActive
+                                    ? `${config.color} text-white border-transparent`
+                                    : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+                            )}
+                        >
                             <TypeIcon className="h-4 w-4" />
                             <span className="text-sm">{config.label}</span>
                         </Button>
@@ -403,80 +435,133 @@ export default function RecordForm({
             {/* 2 Column Grid */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Left Column */}
-                <div className="space-y-3">
-                    {/* Amount */}
-                    <div className="space-y-1.5">
-                        <Label htmlFor="amount" className="text-xs">Amount *</Label>
-                        <div className="relative">
-                            <span className="absolute left-3 top-2.5 text-sm text-gray-500">৳</span>
-                            <Input id="amount" type="number" step="0.01" min="0.01" required value={formData.amount} onChange={(e) => handleChange('amount', e.target.value)} placeholder="0.00" className="h-10 pl-8 text-right text-lg font-bold" />
-                        </div>
-                    </div>
+<div className="space-y-3">
+    {/* Amount */}
+<div className="space-y-1.5">
+    <Label htmlFor="amount" className="text-xs">Amount *</Label>
+    <div className="relative">
+        <span className={`absolute left-3 top-2.5 text-sm font-semibold ${
+            formData.type === 'income'
+                ? 'text-green-600 dark:text-green-400'
+                : formData.type === 'expense'
+                    ? 'text-red-600 dark:text-red-400'
+                    : 'text-blue-600 dark:text-blue-400'
+        }`}>
+            ৳
+        </span>
+        <input
+            id="amount"
+            type="number"
+            step="0.01"
+            min="0.01"
+            required
+            value={formData.amount}
+            onChange={(e) => handleChange('amount', e.target.value)}
+            placeholder="0.00"
+            style={{
+                color: formData.type === 'income'
+                    ? 'rgb(22, 163, 74)'
+                    : formData.type === 'expense'
+                        ? 'rgb(220, 38, 38)'
+                        : 'rgb(37, 99, 235)'
+            }}
+            className="h-10 w-full pl-8 pr-3 text-right text-lg font-bold bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 transition-colors [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        />
+    </div>
+</div>
 
-                    {/* Account */}
-                    <div className="space-y-1.5">
-                        <Label className="text-xs">{formData.type === 'transfer' ? 'From Account *' : 'Account *'}</Label>
-                        <Select value={formData.account_id} onValueChange={(v) => handleChange('account_id', v)}>
-                            <SelectTrigger className="h-10"><SelectValue placeholder="Select account" /></SelectTrigger>
-                            <SelectContent>
-                                {accounts.map(acc => (
-                                    <SelectItem key={acc.id} value={acc.id.toString()}>
-                                        {acc.name} (৳{Number(acc.amount).toLocaleString()})
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+    {/* Account */}
+    <div className="space-y-1.5">
+        <Label className="text-xs">
+            {formData.type === 'transfer' ? 'From Account *' : 'Account *'}
+        </Label>
+        <SearchableSelect
+            options={accounts.map(acc => ({
+                value: acc.id,
+                label: acc.name,
+                icon: acc.icon || 'Wallet',
+                color: acc.color || '#6B7280',
+                secondary: `৳${acc.amount.toLocaleString('en-BD')} • ${acc.account_type}`,
+                secondaryColor: acc.amount > 0
+                    ? 'text-green-600 dark:text-green-400 font-semibold'
+                    : acc.amount < 0
+                        ? 'text-red-600 dark:text-red-400 font-semibold'
+                        : 'text-gray-500 dark:text-gray-400 font-semibold'
+            }))}
+            value={formData.account_id}
+            onChange={(value) => handleChange('account_id', value.toString())}
+            placeholder="Select Account"
+            searchPlaceholder="Search accounts..."
+            emptyMessage="No accounts found"
+        />
+    </div>
 
-                    {/* To Account (Transfer) */}
-                    {formData.type === 'transfer' && (
-                        <div className="space-y-1.5">
-                            <Label className="text-xs">To Account *</Label>
-                            <Select value={formData.to_account_id} onValueChange={(v) => handleChange('to_account_id', v)}>
-                                <SelectTrigger className="h-10"><SelectValue placeholder="Select account" /></SelectTrigger>
-                                <SelectContent>
-                                    {accounts.filter(acc => acc.id !== Number(formData.account_id)).map(acc => (
-                                        <SelectItem key={acc.id} value={acc.id.toString()}>
-                                            {acc.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    )}
+    {/* To Account (Transfer only) */}
+    {formData.type === 'transfer' && (
+        <div className="space-y-1.5">
+            <Label className="text-xs">To Account *</Label>
+            <SearchableSelect
+                options={accounts
+                    .filter(acc => acc.id.toString() !== formData.account_id)
+                    .map(acc => ({
+                        value: acc.id,
+                        label: acc.name,
+                        icon: acc.icon || 'Wallet',
+                        color: acc.color || '#6B7280',
+                        secondary: `৳${acc.amount.toLocaleString('en-BD')} • ${acc.account_type}`,
+                        secondaryColor: acc.amount > 0
+                            ? 'text-green-600 dark:text-green-400 font-semibold'
+                            : acc.amount < 0
+                                ? 'text-red-600 dark:text-red-400 font-semibold'
+                                : 'text-gray-500 dark:text-gray-400 font-semibold'
+                    }))}
+                value={formData.to_account_id || ''}
+                onChange={(value) => handleChange('to_account_id', value.toString())}
+                placeholder="Select Destination Account"
+                searchPlaceholder="Search accounts..."
+                emptyMessage="No accounts available"
+            />
+        </div>
+    )}
 
-                    {/* Category */}
-                    <div className="space-y-1.5">
-                        <Label className="text-xs">Category *</Label>
-                        <Select value={formData.category_id} onValueChange={(v) => handleChange('category_id', v)}>
-                            <SelectTrigger className="h-10"><SelectValue placeholder="Select category" /></SelectTrigger>
-                            <SelectContent>
-                                {filteredCategories.map(cat => (
-                                    <SelectItem key={cat.id} value={cat.id.toString()}>
-                                        {cat.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+    {/* Category */}
+    <div className="space-y-1.5">
+        <Label className="text-xs">Category *</Label>
+        <SearchableSelect
+            options={filteredCategories.map(cat => ({
+                value: cat.id,
+                label: cat.name,
+                icon: cat.category_icon || 'Tag',
+                color: cat.color || '#6B7280'
+            }))}
+            value={formData.category_id}
+            onChange={(value) => handleChange('category_id', value.toString())}
+            placeholder="Select Category"
+            searchPlaceholder="Search categories..."
+            emptyMessage="No categories found"
+        />
+    </div>
 
-                    {/* Subcategory */}
-                    {subcategories.length > 0 && (
-                        <div className="space-y-1.5">
-                            <Label className="text-xs">Subcategory</Label>
-                            <Select value={formData.subcategory_id} onValueChange={(v) => handleChange('subcategory_id', v)}>
-                                <SelectTrigger className="h-10"><SelectValue placeholder="Select subcategory" /></SelectTrigger>
-                                <SelectContent>
-                                    {subcategories.map(sub => (
-                                        <SelectItem key={sub.id} value={sub.id.toString()}>
-                                            {sub.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    )}
-                </div>
+    {/* Subcategory */}
+    {subcategories.length > 0 && (
+        <div className="space-y-1.5">
+            <Label className="text-xs">Subcategory</Label>
+            <SearchableSelect
+                options={subcategories.map(sub => ({
+                    value: sub.id,
+                    label: sub.name,
+                    icon: sub.subcat_icon || 'Tag',
+                    color: sub.color || '#6B7280'
+                }))}
+                value={formData.subcategory_id || ''}
+                onChange={(value) => handleChange('subcategory_id', value.toString())}
+                placeholder="Select Subcategory"
+                searchPlaceholder="Search subcategories..."
+                emptyMessage="No subcategories found"
+            />
+        </div>
+    )}
+</div>
 
                 {/* Right Column */}
                 <div className="space-y-3">
@@ -484,7 +569,11 @@ export default function RecordForm({
                     <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1.5">
                             <Label className="text-xs">Date *</Label>
-                            <TransactionDatePicker value={formData.transaction_date} onChange={handleDateChange} className="w-full" />
+                            <TransactionDatePicker
+                                value={formData.transaction_date}
+                                onChange={handleDateChange}
+                                className="w-full"
+                            />
                         </div>
                         <div className="space-y-1.5">
                             <Label className="text-xs flex items-center gap-1">
@@ -503,7 +592,9 @@ export default function RecordForm({
                     <div className="space-y-1.5">
                         <Label className="text-xs">Status *</Label>
                         <Select value={formData.status} onValueChange={(v) => handleChange('status', v)}>
-                            <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="h-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
+                                <SelectValue />
+                            </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="completed">Completed</SelectItem>
                                 <SelectItem value="pending">Pending</SelectItem>
@@ -519,7 +610,7 @@ export default function RecordForm({
                             Payment Method
                         </Label>
                         <Select value={formData.payment_method} onValueChange={(v) => handleChange('payment_method', v)}>
-                            <SelectTrigger className="h-10">
+                            <SelectTrigger className="h-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
                                 <SelectValue placeholder="Select payment method" />
                             </SelectTrigger>
                             <SelectContent>
@@ -539,12 +630,12 @@ export default function RecordForm({
                             <Label className="text-xs flex items-center gap-1">
                                 <DollarSign className="h-3 w-3" />
                                 {formData.type === 'transfer' ? 'Transfer Fee' : 'Transaction Fee'} (Optional)
-                                <span className="text-[10px] text-gray-500 ml-1">
+                                <span className="text-[10px] text-gray-500 dark:text-gray-400 ml-1">
                                     ({sourceAccount?.account_type} charges)
                                 </span>
                             </Label>
                             <div className="relative">
-                                <span className="absolute left-3 top-2.5 text-sm text-gray-500">৳</span>
+                                <span className="absolute left-3 top-2.5 text-sm text-gray-500 dark:text-gray-400">৳</span>
                                 <Input
                                     type="number"
                                     step="0.01"
@@ -552,7 +643,7 @@ export default function RecordForm({
                                     value={formData.transfer_fee}
                                     onChange={(e) => handleChange('transfer_fee', e.target.value)}
                                     placeholder="0.00"
-                                    className="h-10 pl-8 text-right"
+                                    className="h-10 pl-8 text-right bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                                 />
                             </div>
                             <p className="text-[10px] text-gray-500 dark:text-gray-400">
@@ -575,7 +666,7 @@ export default function RecordForm({
                                 value={formData.reference_number}
                                 onChange={(e) => handleChange('reference_number', e.target.value)}
                                 placeholder="e.g., INV-12345, TXN-67890"
-                                className="h-10"
+                                className="h-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                             />
                         </div>
                     )}
@@ -589,7 +680,7 @@ export default function RecordForm({
                             onBlur={() => setTimeout(() => setShowNoteSuggestions(false), 300)}
                             rows={3}
                             placeholder="Type at least 2 characters to see suggestions..."
-                            className="resize-none"
+                            className="resize-none bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                         />
 
                         {/* Autocomplete Dropdown */}
@@ -640,7 +731,16 @@ export default function RecordForm({
                             const isSelected = formData.tags.includes(tag.id);
                             const TagIcon = (Icon as any)[tag.icon] || Icon.Tag;
                             return (
-                                <Badge key={tag.id} variant={isSelected ? 'default' : 'outline'} className="cursor-pointer transition-all hover:scale-105" onClick={() => handleTagToggle(tag.id)} style={isSelected ? { backgroundColor: tag.color, borderColor: tag.color, color: 'white' } : { borderColor: tag.color + '40', color: tag.color, backgroundColor: 'transparent' }}>
+                                <Badge
+                                    key={tag.id}
+                                    variant={isSelected ? 'default' : 'outline'}
+                                    className="cursor-pointer transition-all hover:scale-105"
+                                    onClick={() => handleTagToggle(tag.id)}
+                                    style={isSelected
+                                        ? { backgroundColor: tag.color, borderColor: tag.color, color: 'white' }
+                                        : { borderColor: tag.color + '40', color: tag.color, backgroundColor: 'transparent' }
+                                    }
+                                >
                                     {isSelected && <Check className="mr-1 h-3 w-3" />}
                                     <TagIcon className="mr-1 h-3 w-3" />
                                     {tag.name}
@@ -653,8 +753,24 @@ export default function RecordForm({
 
             {/* Action Buttons */}
             <div className="flex items-center justify-end gap-2 border-t border-gray-200 dark:border-gray-700 pt-3">
-                {onCancel && <Button type="button" variant="outline" size="sm" onClick={onCancel} className="bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700">Cancel</Button>}
-                <Button type="button" size="sm" disabled={isSubmitting} onClick={handleSubmit} className="bg-green-600 hover:bg-green-700 text-white border-transparent dark:bg-green-600 dark:hover:bg-green-700">
+                {onCancel && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={onCancel}
+                        className="bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+                    >
+                        Cancel
+                    </Button>
+                )}
+                <Button
+                    type="button"
+                    size="sm"
+                    disabled={isSubmitting}
+                    onClick={handleSubmit}
+                    className="bg-green-600 hover:bg-green-700 text-white border-transparent dark:bg-green-600 dark:hover:bg-green-700"
+                >
                     {isSubmitting ? 'Saving...' : isEditing ? 'Update Transaction' : 'Create Transaction'}
                 </Button>
             </div>

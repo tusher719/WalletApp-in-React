@@ -15,40 +15,40 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
 
-            // ✅ Export Details
-            $table->string('format', 10); // csv, excel, pdf
+            // Export Details
+            $table->string('format', 10);
             $table->integer('record_count')->default(0);
             $table->string('filename');
             $table->integer('file_size')->nullable()->comment('File size in bytes');
             $table->decimal('export_duration', 8, 2)->nullable()->comment('Export time in seconds');
 
-            // ✅ Filter Information
+            // Filter Information
             $table->json('filters')->nullable()->comment('Applied filters');
             $table->json('columns')->nullable()->comment('Selected columns');
+            $table->json('record_dates')->nullable()->comment('Transaction dates in export'); // ✅ ADD THIS
             $table->string('date_range', 100)->nullable()->comment('Human readable date range');
             $table->string('search_term')->nullable();
 
-            // ✅ User Activity
+            // User Activity
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
             $table->string('device_type', 20)->nullable()->comment('mobile, desktop, tablet');
             $table->string('browser', 50)->nullable();
             $table->string('operating_system', 50)->nullable();
 
-            // ✅ Export Status
+            // Export Status
             $table->enum('status', ['success', 'failed', 'timeout'])->default('success');
             $table->text('error_message')->nullable();
             $table->boolean('download_completed')->default(true);
 
-            // ✅ Time Analytics
+            // Time Analytics
             $table->timestamp('downloaded_at')->nullable();
             $table->string('time_of_day', 20)->nullable()->comment('morning, afternoon, evening, night');
             $table->string('day_of_week', 10)->nullable()->comment('Monday, Tuesday, etc.');
 
-            // ✅ Timestamps
             $table->timestamps();
 
-            // ✅ Indexes for better query performance
+            // Indexes
             $table->index(['user_id', 'format']);
             $table->index(['user_id', 'created_at']);
             $table->index(['user_id', 'status']);

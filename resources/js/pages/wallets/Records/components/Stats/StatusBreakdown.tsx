@@ -1,7 +1,5 @@
 // resources/js/pages/wallets/Records/Components/Stats/StatusBreakdown.tsx
-// VERSION: 2.0 - Always visible, toggle button removed
-// LAST UPDATED: 2025-12-30
-// PURPOSE: Shows detailed stats for Pending, Cancelled, and Total transactions
+// VERSION: 4.0 - Ultra Compact: Icon + Amount Only (No Labels on Mobile)
 
 import React from 'react';
 import { Card } from '@/components/ui/card';
@@ -25,102 +23,186 @@ interface StatusBreakdownProps {
 
 export default function StatusBreakdown({ stats }: StatusBreakdownProps) {
     return (
-        <Card className="space-y-3 p-2">
-            <div className='grid grid-cols-3 gap-2'>
-                {/* Pending Stats */}
-                {(stats.pending.income > 0 || stats.pending.expense > 0) && (
+        <Card className="p-2 sm:p-3">
+            {/* ✅ MOBILE: Ultra Compact Single Row - Icon + Amount Only (< 768px) */}
+            <div className="md:hidden">
+                {/* Title with Indicator */}
+                <div className="mb-1.5 flex items-center gap-1.5">
+                    <div className="h-1.5 w-1.5 rounded-full bg-purple-500"></div>
+                    <h3 className="text-[9px] font-semibold text-gray-700 dark:text-gray-300">
+                        Total (All Status)
+                    </h3>
+                </div>
+
+                {/* Total Stats - Flex Row */}
+                <div className="flex items-center gap-1.5">
+                    {/* Income */}
+                    <div className="flex-1 rounded-sm bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800">
+                        <div className="flex items-center justify-center gap-1 px-1.5 py-1">
+                            <div className="h-1.5 w-1.5 rounded-full bg-green-500 flex-shrink-0"></div>
+                            <p className="text-[10px] font-bold text-purple-700 dark:text-purple-400 truncate">
+                                ৳{stats.total.income.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Expense */}
+                    <div className="flex-1 rounded-sm bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800">
+                        <div className="flex items-center justify-center gap-1 px-1.5 py-1">
+                            <div className="h-1.5 w-1.5 rounded-full bg-red-500 flex-shrink-0"></div>
+                            <p className="text-[10px] font-bold text-purple-700 dark:text-purple-400 truncate">
+                                ৳{stats.total.expense.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Net */}
+                    <div className="flex-1 rounded-sm bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800">
+                        <div className="flex items-center justify-center gap-1 px-1.5 py-1">
+                            <div className="h-1.5 w-1.5 rounded-full bg-orange-500 flex-shrink-0"></div>
+                            <p className="text-[10px] font-bold text-purple-700 dark:text-purple-400 truncate">
+                                {stats.total.net >= 0 ? '+' : ''}৳{Math.abs(stats.total.net).toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Pending & Cancelled - Compact if exists */}
+                {((stats.pending.income > 0 || stats.pending.expense > 0) ||
+                  (stats.cancelled.income > 0 || stats.cancelled.expense > 0)) && (
+                    <div className="mt-1.5 pt-1.5 border-t border-gray-200 dark:border-gray-700 space-y-1">
+
+                        {/* Pending */}
+                        {(stats.pending.income > 0 || stats.pending.expense > 0) && (
+                            <div className="flex items-center gap-1">
+                                <div className="h-1 w-1 rounded-full bg-yellow-500"></div>
+                                <span className="text-[8px] text-gray-600 dark:text-gray-400 mr-1">Pending:</span>
+                                <span className="text-[9px] font-semibold text-yellow-700 dark:text-yellow-400">
+                                    ৳{stats.pending.income.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                                </span>
+                                <span className="text-[8px] text-gray-400">/</span>
+                                <span className="text-[9px] font-semibold text-yellow-700 dark:text-yellow-400">
+                                    ৳{stats.pending.expense.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                                </span>
+                            </div>
+                        )}
+
+                        {/* Cancelled */}
+                        {(stats.cancelled.income > 0 || stats.cancelled.expense > 0) && (
+                            <div className="flex items-center gap-1">
+                                <div className="h-1 w-1 rounded-full bg-gray-500"></div>
+                                <span className="text-[8px] text-gray-600 dark:text-gray-400 mr-1">Cancelled:</span>
+                                <span className="text-[9px] font-semibold text-gray-600 dark:text-gray-400">
+                                    ৳{stats.cancelled.income.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                                </span>
+                                <span className="text-[8px] text-gray-400">/</span>
+                                <span className="text-[9px] font-semibold text-gray-600 dark:text-gray-400">
+                                    ৳{stats.cancelled.expense.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            {/* ✅ DESKTOP: Your Original 3-Column Layout (≥ 768px) */}
+            <div className="hidden md:block">
+                <div className="grid grid-cols-3 gap-2">
+                    {/* Pending Stats */}
+                    {(stats.pending.income > 0 || stats.pending.expense > 0) && (
+                        <div>
+                            <div className="mb-1 flex items-center gap-2">
+                                <div className="h-2 w-2 rounded-full bg-yellow-500"></div>
+                                <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                    Pending Transactions
+                                </h3>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                                <StatCard
+                                    label="Income"
+                                    value={stats.pending.income}
+                                    bgColor="bg-yellow-50/40 dark:bg-yellow-900/20"
+                                    textColor="text-yellow-700 dark:text-yellow-400"
+                                />
+                                <StatCard
+                                    label="Expense"
+                                    value={stats.pending.expense}
+                                    bgColor="bg-yellow-50/40 dark:bg-yellow-900/20"
+                                    textColor="text-yellow-700 dark:text-yellow-400"
+                                />
+                                <StatCard
+                                    label="Net"
+                                    value={stats.pending.net}
+                                    bgColor="bg-yellow-50/40 dark:bg-yellow-900/20"
+                                    textColor="text-yellow-700 dark:text-yellow-400"
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Cancelled Stats */}
+                    {(stats.cancelled.income > 0 || stats.cancelled.expense > 0) && (
+                        <div>
+                            <div className="mb-1 flex items-center gap-2">
+                                <div className="h-2 w-2 rounded-full bg-gray-500"></div>
+                                <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                    Cancelled Transactions
+                                </h3>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                                <StatCard
+                                    label="Income"
+                                    value={stats.cancelled.income}
+                                    bgColor="bg-gray-100 dark:bg-gray-700"
+                                    textColor="text-gray-600 dark:text-gray-300"
+                                />
+                                <StatCard
+                                    label="Expense"
+                                    value={stats.cancelled.expense}
+                                    bgColor="bg-gray-100 dark:bg-gray-700"
+                                    textColor="text-gray-600 dark:text-gray-300"
+                                />
+                                <StatCard
+                                    label="Net"
+                                    value={stats.cancelled.net}
+                                    bgColor="bg-gray-100 dark:bg-gray-700"
+                                    textColor="text-gray-600 dark:text-gray-300"
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Total Summary */}
                     <div>
                         <div className="mb-1 flex items-center gap-2">
-                            <div className="h-2 w-2 rounded-full bg-yellow-500"></div>
+                            <div className="h-2 w-2 rounded-full bg-purple-500"></div>
                             <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                                Pending Transactions
+                                Total (All Status)
                             </h3>
                         </div>
                         <div className="grid grid-cols-3 gap-2">
                             <StatCard
                                 label="Income"
-                                value={stats.pending.income}
-                                bgColor="bg-yellow-50/40 dark:bg-yellow-900/20"
-                                textColor="text-yellow-700 dark:text-yellow-400"
+                                value={stats.total.income}
+                                bgColor="bg-purple-50 dark:bg-purple-900/20"
+                                textColor="text-purple-700 dark:text-purple-400"
+                                isBold
                             />
                             <StatCard
                                 label="Expense"
-                                value={stats.pending.expense}
-                                bgColor="bg-yellow-50/40 dark:bg-yellow-900/20"
-                                textColor="text-yellow-700 dark:text-yellow-400"
+                                value={stats.total.expense}
+                                bgColor="bg-purple-50 dark:bg-purple-900/20"
+                                textColor="text-purple-700 dark:text-purple-400"
+                                isBold
                             />
                             <StatCard
                                 label="Net"
-                                value={stats.pending.net}
-                                bgColor="bg-yellow-50/40 dark:bg-yellow-900/20"
-                                textColor="text-yellow-700 dark:text-yellow-400"
+                                value={stats.total.net}
+                                bgColor="bg-purple-50 dark:bg-purple-900/20"
+                                textColor="text-purple-700 dark:text-purple-400"
+                                isBold
                             />
                         </div>
-                    </div>
-                )}
-
-                {/* Cancelled Stats */}
-                {(stats.cancelled.income > 0 || stats.cancelled.expense > 0) && (
-                    <div>
-                        <div className="mb-1 flex items-center gap-2">
-                            <div className="h-2 w-2 rounded-full bg-gray-500"></div>
-                            <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                                Cancelled Transactions
-                            </h3>
-                        </div>
-                        <div className="grid grid-cols-3 gap-2">
-                            <StatCard
-                                label="Income"
-                                value={stats.cancelled.income}
-                                bgColor="bg-gray-100 dark:bg-gray-700"
-                                textColor="text-gray-600 dark:text-gray-300"
-                            />
-                            <StatCard
-                                label="Expense"
-                                value={stats.cancelled.expense}
-                                bgColor="bg-gray-100 dark:bg-gray-700"
-                                textColor="text-gray-600 dark:text-gray-300"
-                            />
-                            <StatCard
-                                label="Net"
-                                value={stats.cancelled.net}
-                                bgColor="bg-gray-100 dark:bg-gray-700"
-                                textColor="text-gray-600 dark:text-gray-300"
-                            />
-                        </div>
-                    </div>
-                )}
-
-                {/* Total Summary */}
-                <div>
-                    <div className="mb-1 flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-purple-500"></div>
-                        <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                            Total (All Status)
-                        </h3>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                        <StatCard
-                            label="Income"
-                            value={stats.total.income}
-                            bgColor="bg-purple-50 dark:bg-purple-900/20"
-                            textColor="text-purple-700 dark:text-purple-400"
-                            isBold
-                        />
-                        <StatCard
-                            label="Expense"
-                            value={stats.total.expense}
-                            bgColor="bg-purple-50 dark:bg-purple-900/20"
-                            textColor="text-purple-700 dark:text-purple-400"
-                            isBold
-                        />
-                        <StatCard
-                            label="Net"
-                            value={stats.total.net}
-                            bgColor="bg-purple-50 dark:bg-purple-900/20"
-                            textColor="text-purple-700 dark:text-purple-400"
-                            isBold
-                        />
                     </div>
                 </div>
             </div>
@@ -128,7 +210,7 @@ export default function StatusBreakdown({ stats }: StatusBreakdownProps) {
     );
 }
 
-// Helper Component
+// Desktop Helper Component
 interface StatCardProps {
     label: string;
     value: number;

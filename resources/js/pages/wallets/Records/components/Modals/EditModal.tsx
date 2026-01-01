@@ -1,9 +1,9 @@
 // resources/js/pages/wallets/Records/components/Modals/EditModal.tsx
-// VERSION: 3.0 - FIXED: Note Suggestions Prop
+// VERSION: 4.0 - PHASE 1: Complete Responsive + Dark Mode
 
 import React, { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { X } from 'lucide-react';
+import { X, Edit2 } from 'lucide-react';
 import RecordForm from '../Form/RecordForm';
 
 interface Account {
@@ -73,14 +73,6 @@ export default function EditModal({
     onSuccess
 }: Props) {
 
-    // ✅ DEBUG: Check if prop is received
-    React.useEffect(() => {
-        if (isOpen) {
-            console.log('🟡 EditModal - noteSuggestions:', noteSuggestions);
-            console.log('🟡 EditModal - suggestions count:', noteSuggestions?.length || 0);
-        }
-    }, [isOpen, noteSuggestions]);
-
     const handleSuccess = () => {
         onClose();
         onSuccess?.();
@@ -108,6 +100,7 @@ export default function EditModal({
     return (
         <Transition appear show={isOpen} as={Fragment}>
             <Dialog as="div" className="relative z-50" onClose={onClose}>
+                {/* Backdrop */}
                 <Transition.Child
                     as={Fragment}
                     enter="ease-out duration-300"
@@ -117,11 +110,12 @@ export default function EditModal({
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <div className="fixed inset-0 bg-black/50" />
+                    <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm" />
                 </Transition.Child>
 
+                {/* Modal Container */}
                 <div className="fixed inset-0 overflow-y-auto">
-                    <div className="flex min-h-full items-center justify-center p-4">
+                    <div className="flex min-h-full items-center justify-center p-2 sm:p-4">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -131,26 +125,38 @@ export default function EditModal({
                             leaveFrom="opacity-100 scale-100"
                             leaveTo="opacity-0 scale-95"
                         >
-                            <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-lg bg-white dark:bg-gray-800 shadow-xl transition-all">
-                                {/* Header */}
-                                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-gray-900 dark:to-gray-900">
-                                    <Dialog.Title className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-                                        Edit Transaction
-                                    </Dialog.Title>
+                            <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-lg sm:rounded-xl bg-white dark:bg-gray-800 shadow-xl transition-all">
+
+                                {/* ✅ RESPONSIVE HEADER */}
+                                <div className="flex items-center justify-between px-3 sm:px-6 py-3 sm:py-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-gray-900 dark:to-gray-800">
+                                    <div className="flex items-center gap-2 sm:gap-3">
+                                        <div className="hidden sm:flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
+                                            <Edit2 className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                                        </div>
+                                        <div>
+                                            <Dialog.Title className="text-lg sm:text-2xl font-bold text-amber-600 dark:text-amber-400">
+                                                Edit Transaction
+                                            </Dialog.Title>
+                                            <p className="text-[10px] sm:text-xs text-amber-700 dark:text-amber-300 mt-0.5 hidden sm:block">
+                                                Update transaction details
+                                            </p>
+                                        </div>
+                                    </div>
                                     <button
                                         onClick={onClose}
-                                        className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                        className="p-1 sm:p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                                     >
-                                        <X className="w-5 h-5" />
+                                        <X className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </button>
                                 </div>
 
-                                <div className="px-6 py-1 text-sm text-gray-600 dark:text-gray-400 border-b border-gray-100 dark:border-gray-700">
-                                    Update transaction details
+                                {/* ✅ RESPONSIVE INFO BANNER (Mobile Only) */}
+                                <div className="sm:hidden px-3 py-2 text-[10px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/10 border-b border-amber-100 dark:border-amber-900/20">
+                                    Editing transaction #{record.id}
                                 </div>
 
-                                {/* Body */}
-                                <div className="px-6 py-4 max-h-[calc(100vh-200px)] overflow-y-auto">
+                                {/* ✅ RESPONSIVE BODY */}
+                                <div className="px-3 sm:px-6 py-3 sm:py-4 max-h-[calc(100vh-180px)] sm:max-h-[calc(100vh-200px)] overflow-y-auto">
                                     <RecordForm
                                         initialData={initialData}
                                         accounts={accounts}

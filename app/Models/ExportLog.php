@@ -17,6 +17,7 @@ class ExportLog extends Model
         'export_duration',
         'filters',
         'columns',
+        'record_dates', // ✅ ADD THIS LINE
         'date_range',
         'search_term',
         'ip_address',
@@ -35,6 +36,7 @@ class ExportLog extends Model
     protected $casts = [
         'filters' => 'array',
         'columns' => 'array',
+        'record_dates' => 'array', // ✅ ADD THIS LINE
         'download_completed' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
