@@ -13,6 +13,15 @@ import EditModal from './EditModal';
 import TemplateCard from './components/TemplateCard';
 import toast from 'react-hot-toast';
 
+interface BreadcrumbItem {
+    title: string;
+    href?: string;
+}
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Transaction Templates', href: '/walletcat' },
+];
+
 interface Account {
     id: number;
     name: string;
@@ -124,7 +133,7 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
     };
 
     return (
-        <AppLayout>
+        <AppLayout  breadcrumbs={breadcrumbs}>
             <Head title="Transaction Templates" />
 
             <div className="mx-6 my-6 space-y-6">
@@ -376,7 +385,7 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
                         setShowEditModal(false);
                         setSelectedTemplate(null);
                     }}
-                    template={selectedTemplate}
+                    template={selectedTemplate}  // ❌ Reference changes!
                     accounts={accounts}
                     categories={categories}
                     tags={tags}

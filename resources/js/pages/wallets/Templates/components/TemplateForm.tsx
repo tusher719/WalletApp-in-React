@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Templates/components/TemplateForm.tsx
-// VERSION: 3.1 - FIXED: Icon & Color change issue resolved
+// VERSION: 4.0 - FIXED: Removed key props to prevent account/category deselection
 
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -65,7 +65,6 @@ export default function TemplateForm({
     submitLabel,
     isEditing = false
 }: Props) {
-    // 🔥 FIX: Initialize with proper defaults and ensure state updates
     const [formData, setFormData] = useState({
         name: '',
         icon: 'Star',
@@ -85,47 +84,79 @@ export default function TemplateForm({
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [subcategories, setSubcategories] = useState<any[]>([]);
 
-    // 🔥 FIX: Update formData when initialData changes (for edit modal)
+    // Initialize form with data (for edit mode) - Only run once!
     useEffect(() => {
-        if (initialData) {
-            setFormData({
+        if (initialData && initialData.id) {
+            console.log('🔄 Loading initialData:', initialData);
+
+            const newFormData: any = {
                 name: initialData.name || '',
                 icon: initialData.icon || 'Star',
                 color: initialData.color || '#10b981',
                 type: initialData.type || 'expense',
                 default_amount: initialData.default_amount || '',
-                account_id: initialData.account?.id?.toString() || '',
-                category_id: initialData.category?.id?.toString() || '',
-                subcategory_id: initialData.subcategory?.id?.toString() || '',
-                to_account_id: initialData.to_account?.id?.toString() || '',
                 default_note: initialData.default_note || '',
-                payment_method: initialData.payment_method || '',
                 is_favorite: initialData.is_favorite || false,
                 tags: initialData.tags?.map((t: Tag) => t.id) || [],
-            });
+            };
+
+            // Only set if exists in initialData
+            if (initialData.account?.id) {
+                newFormData.account_id = initialData.account.id.toString();
+            }
+            if (initialData.category?.id) {
+                newFormData.category_id = initialData.category.id.toString();
+            }
+            if (initialData.subcategory?.id) {
+                newFormData.subcategory_id = initialData.subcategory.id.toString();
+            }
+            if (initialData.to_account?.id) {
+                newFormData.to_account_id = initialData.to_account.id.toString();
+            }
+            if (initialData.payment_method) {
+                newFormData.payment_method = initialData.payment_method;
+            }
+
+            console.log('✅ Setting formData:', newFormData);
+            setFormData(prev => ({ ...prev, ...newFormData }));
         }
-    }, [initialData]);
+    }, [initialData?.id]); // Only re-run if template ID changes
 
     const filteredCategories = categories.filter(cat => {
         if (formData.type === 'transfer') return true;
         return cat.type === formData.type;
     });
 
+    // Update subcategories when category changes
     useEffect(() => {
         if (formData.category_id) {
             const category = categories.find(c => c.id === Number(formData.category_id));
-            setSubcategories(category?.subcategories || []);
+            const subs = category?.subcategories || [];
+            setSubcategories(subs);
+
+            // Clear subcategory_id ONLY if it's not valid for new category
+            if (formData.subcategory_id && !subs.find(s => s.id === Number(formData.subcategory_id))) {
+                setFormData(prev => ({ ...prev, subcategory_id: '' }));
+            }
         } else {
             setSubcategories([]);
-            setFormData(prev => ({ ...prev, subcategory_id: '' }));
+            if (formData.subcategory_id) {
+                setFormData(prev => ({ ...prev, subcategory_id: '' }));
+            }
         }
-    }, [formData.category_id, categories]);
+    }, [formData.category_id]); // Remove 'categories' from dependency!
 
-    // 🔥 FIX: Ensure state updates properly
     const handleChange = (field: string, value: any) => {
+        // CRITICAL: Prevent empty string updates during component initialization
+        // This happens when Select components transition from uncontrolled to controlled
+        if (value === '' && (field === 'account_id' || field === 'category_id' || field === 'payment_method' || field === 'subcategory_id' || field === 'to_account_id')) {
+            console.log(`⚠️ Blocked empty ${field} update during initialization`);
+            return;
+        }
+
+        console.log(`${field} updated:`, value);
         setFormData(prev => {
             const updated = { ...prev, [field]: value };
-            console.log(`${field} updated:`, value); // Debug log
             return updated;
         });
 
@@ -188,7 +219,6 @@ export default function TemplateForm({
         if (formData.default_note.trim()) submitData.default_note = formData.default_note.trim();
         if (formData.payment_method) submitData.payment_method = formData.payment_method;
 
-        console.log('Submitting template data:', submitData); // Debug log
         onSubmit(submitData);
     };
 
@@ -244,26 +274,18 @@ export default function TemplateForm({
                             Icon <span className="text-red-500">*</span>
                         </Label>
                         <IconPicker
-                            key={`icon-${formData.icon}`}
                             value={formData.icon}
                             onChange={(icon) => handleChange('icon', icon)}
                         />
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                            Current: {formData.icon}
-                        </p>
                     </div>
                     <div className="space-y-2">
                         <Label className="flex items-center gap-1">
                             Color <span className="text-red-500">*</span>
                         </Label>
                         <ColorPicker
-                            key={`color-${formData.color}`}
                             value={formData.color}
                             onChange={(color) => handleChange('color', color)}
                         />
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                            Current: {formData.color}
-                        </p>
                     </div>
                 </div>
             </div>

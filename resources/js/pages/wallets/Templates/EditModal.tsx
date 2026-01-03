@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Templates/EditModal.tsx
-// VERSION: 2.0 - Complete bug-free version with usage stats
+// VERSION: 2.1 - FIXED: Added key prop to prevent form re-initialization
 
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
@@ -149,6 +149,7 @@ export default function EditModal({ isOpen, onClose, template, accounts, categor
 
                 <div className="overflow-y-auto px-6 py-4 flex-1">
                     <TemplateForm
+                        key={`edit-template-${template.id}`}
                         initialData={template}
                         accounts={accounts}
                         categories={categories}

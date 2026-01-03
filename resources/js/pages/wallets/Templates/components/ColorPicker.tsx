@@ -1,10 +1,9 @@
 // resources/js/pages/wallets/Templates/components/ColorPicker.tsx
-// VERSION: DEBUG - Full console logging to find the issue
+// VERSION: 7.0 - ULTIMATE FIX: Works inside nested modals
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Input } from '@/components/ui/input';
 import { Check, Palette } from 'lucide-react';
 
 interface Props {
@@ -38,98 +37,38 @@ const COLOR_PALETTE = [
 export default function ColorPicker({ value, onChange }: Props) {
     const [isOpen, setIsOpen] = useState(false);
     const [customColor, setCustomColor] = useState(value);
+    const hexInputRef = useRef<HTMLInputElement>(null);
 
-    console.log('🔵 ColorPicker RENDER:', { value, isOpen, customColor });
-
-    useEffect(() => {
-        console.log('🟢 ColorPicker MOUNTED');
-        return () => console.log('🔴 ColorPicker UNMOUNTED');
-    }, []);
-
-    useEffect(() => {
-        console.log('🟡 isOpen changed:', isOpen);
-    }, [isOpen]);
-
-    useEffect(() => {
-        console.log('🟣 value prop changed:', value);
-        setCustomColor(value);
-    }, [value]);
 
     const selectedColor = COLOR_PALETTE.find(c => c.value === value);
 
-    const handleTriggerClick = (e: React.MouseEvent) => {
-        console.log('🔷 Color trigger button clicked');
-        console.log('  - Event type:', e.type);
-        console.log('  - Current isOpen:', isOpen);
-        e.preventDefault();
-        e.stopPropagation();
-        console.log('  - Event prevented and stopped');
-    };
-
-    const handleOpenChange = (open: boolean) => {
-        console.log('🔶 Color onOpenChange called:', open);
-        console.log('  - Previous isOpen:', isOpen);
-        setIsOpen(open);
-        console.log('  - setIsOpen called with:', open);
-    };
-
     const handleColorSelect = (colorValue: string) => {
-        console.log('✅ handleColorSelect called:', colorValue);
-        console.log('  - Current value:', value);
-        console.log('  - Calling onChange...');
         onChange(colorValue);
         setCustomColor(colorValue);
-        console.log('  - onChange called');
-        console.log('  - Setting isOpen to false...');
-        setTimeout(() => {
-            setIsOpen(false);
-            console.log('  - Popover closed');
-        }, 100);
-    };
-
-    const handleColorClick = (e: React.MouseEvent, colorValue: string) => {
-        console.log('🔸 Color button clicked:', colorValue);
-        console.log('  - Event:', e.type);
-        e.preventDefault();
-        e.stopPropagation();
-        console.log('  - Event prevented and stopped');
-        handleColorSelect(colorValue);
-    };
-
-    const handleColorMouseDown = (e: React.MouseEvent) => {
-        console.log('🔹 Color mouseDown');
-        e.preventDefault();
-        e.stopPropagation();
-        console.log('  - MouseDown prevented and stopped');
+        setIsOpen(false);
     };
 
     const handleCustomColorApply = () => {
-        console.log('🎨 Custom color apply clicked');
-        console.log('  - Custom color value:', customColor);
         if (/^#[0-9A-F]{6}$/i.test(customColor)) {
-            console.log('  - Valid hex color');
             handleColorSelect(customColor);
-        } else {
-            console.log('  - Invalid hex color!');
         }
     };
 
     return (
         <div className="w-full">
-            <p className="text-xs text-gray-500 mb-1">
-                DEBUG: isOpen={isOpen.toString()}, value={value}
-            </p>
             <Popover
                 open={isOpen}
-                onOpenChange={handleOpenChange}
-                modal={false}
+                onOpenChange={(open) => {
+                    setIsOpen(open);
+                    if (open) setCustomColor(value);
+                }}
+                modal={true}
             >
                 <PopoverTrigger asChild>
                     <Button
                         type="button"
                         variant="outline"
-                        className="w-full h-12 justify-start gap-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-                        onClick={handleTriggerClick}
+                        className="w-full h-12 justify-start gap-3 hover:bg-gray-50 dark:hover:bg-gray-800"
                     >
                         <div className="flex items-center gap-2 flex-1">
                             <div
@@ -147,28 +86,21 @@ export default function ColorPicker({ value, onChange }: Props) {
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                    className="w-80 p-0 z-[100] bg-white dark:bg-gray-800 border-2 border-blue-500" // Blue border for visibility
+                    className="w-80 p-0"
                     align="start"
                     sideOffset={5}
-                    onOpenAutoFocus={(e) => {
-                        console.log('📍 Color onOpenAutoFocus called');
-                        e.preventDefault();
-                    }}
-                    onCloseAutoFocus={(e) => {
-                        console.log('📍 Color onCloseAutoFocus called');
-                        e.preventDefault();
-                    }}
+                    style={{ zIndex: 9999 }}
                 >
-                    <div className="p-4 border-b dark:border-gray-700 bg-gradient-to-r from-yellow-100 to-yellow-200 dark:from-yellow-900 dark:to-yellow-800">
-                        <h4 className="text-sm font-bold text-red-600 mb-1">
-                            COLOR POPOVER IS OPEN!
+                    <div className="p-4 border-b dark:border-gray-700 bg-purple-50 dark:bg-purple-900/20">
+                        <h4 className="text-xs font-semibold text-purple-700 dark:text-purple-300 mb-1">
+                            Choose a Color
                         </h4>
                         <p className="text-xs text-gray-600 dark:text-gray-400">
                             Select a color for your template
                         </p>
                     </div>
 
-                    <div className="p-4 space-y-4 bg-white dark:bg-gray-800">
+                    <div className="p-4 space-y-4">
                         <div>
                             <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-3">
                                 Preset Colors
@@ -180,9 +112,15 @@ export default function ColorPicker({ value, onChange }: Props) {
                                         <button
                                             key={color.value}
                                             type="button"
-                                            onMouseDown={handleColorMouseDown}
-                                            onClick={(e) => handleColorClick(e, color.value)}
-                                            className={`relative h-10 w-10 rounded-lg border-2 transition-all hover:scale-110 shadow-sm ${
+                                            onPointerDown={(e) => {
+                                                e.stopPropagation();
+                                            }}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation()
+                                                handleColorSelect(color.value);
+                                            }}
+                                            className={`relative h-10 w-10 rounded-lg border-2 transition-all hover:scale-110 shadow-sm cursor-pointer ${
                                                 isSelected
                                                     ? 'border-gray-900 dark:border-white scale-110 shadow-md'
                                                     : 'border-transparent hover:border-gray-300 dark:hover:border-gray-600'
@@ -191,7 +129,7 @@ export default function ColorPicker({ value, onChange }: Props) {
                                             title={color.name}
                                         >
                                             {isSelected && (
-                                                <div className="absolute inset-0 flex items-center justify-center">
+                                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                                     <Check className="h-5 w-5 text-white drop-shadow-md" strokeWidth={3} />
                                                 </div>
                                             )}
@@ -211,43 +149,48 @@ export default function ColorPicker({ value, onChange }: Props) {
                                         type="color"
                                         value={customColor}
                                         onChange={(e) => {
-                                            console.log('🎨 Color input changed:', e.target.value);
                                             setCustomColor(e.target.value);
                                         }}
-                                        onClick={(e) => {
-                                            console.log('🎨 Color input clicked');
-                                            e.stopPropagation();
-                                        }}
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onClick={(e) => e.stopPropagation()}
                                         className="h-10 w-10 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer"
                                     />
                                 </div>
-                                <Input
+                                <input
+                                    ref={hexInputRef}
                                     type="text"
                                     value={customColor}
                                     onChange={(e) => {
-                                        console.log('📝 Hex input changed:', e.target.value);
                                         setCustomColor(e.target.value);
                                     }}
+                                    onMouseDown={(e) => {
+                                        e.stopPropagation();
+                                    }}
                                     onClick={(e) => {
-                                        console.log('📝 Hex input clicked');
+                                        e.stopPropagation();
+                                        e.currentTarget.focus();
+                                    }}
+                                    onFocus={(e) => {
+                                        e.stopPropagation();
+                                    }}
+                                    onKeyDown={(e) => {
                                         e.stopPropagation();
                                     }}
                                     placeholder="#000000"
-                                    className="flex-1 h-10 font-mono text-sm"
+                                    className="flex h-10 flex-1 rounded-md border border-input bg-transparent px-3 py-1 text-sm font-mono shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                                     maxLength={7}
-                                    autoFocus={false}
+                                    autoComplete="off"
                                 />
                                 <Button
                                     type="button"
-                                    onMouseDown={handleColorMouseDown}
                                     onClick={(e) => {
-                                        console.log('✓ Apply button clicked');
                                         e.preventDefault();
                                         e.stopPropagation();
                                         handleCustomColorApply();
                                     }}
                                     size="sm"
-                                    className="bg-green-600 hover:bg-green-700 text-white px-4"
+                                    disabled={!/^#[0-9A-F]{6}$/i.test(customColor)}
+                                    className="bg-green-600 hover:bg-green-700 text-white px-4 disabled:opacity-50"
                                 >
                                     <Check className="h-4 w-4" />
                                 </Button>
@@ -257,9 +200,10 @@ export default function ColorPicker({ value, onChange }: Props) {
                             </p>
                         </div>
                     </div>
-                    <div className="p-2 bg-blue-100 dark:bg-blue-900 border-t border-gray-200">
-                        <p className="text-xs text-blue-800 dark:text-blue-200">
-                            Current: {customColor}
+
+                    <div className="p-2 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                        <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                            Selected: {value}
                         </p>
                     </div>
                 </PopoverContent>
