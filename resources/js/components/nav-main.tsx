@@ -2,7 +2,6 @@ import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, Sideba
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 
-// Define props with default values using a cleaner approach
 interface NavMainProps {
     items?: NavItem[];
     title?: string;
@@ -13,7 +12,6 @@ const defaultProps: NavMainProps = {
     title: 'Platform',
 };
 
-// Main component
 export function NavMain({ items = defaultProps.items, title = defaultProps.title }: NavMainProps) {
     const page = usePage();
 
@@ -55,18 +53,19 @@ export function NavMain({ items = defaultProps.items, title = defaultProps.title
                                     });
                                 }
 
-                                // ✅ FIXED: Add date range with proper timezone handling
+                                // ✅ IMPROVED: Handle both date formats
                                 if (datePickerRange) {
                                     const dateData = JSON.parse(datePickerRange);
-                                    if (dateData.from && dateData.to) {
-                                        // ✅ FIXED: Use local timezone instead of UTC
-                                        const fromDate = new Date(dateData.from);
-                                        const toDate = new Date(dateData.to);
 
-                                        // ✅ Format dates in local timezone
-                                        const startDate = `${fromDate.getFullYear()}-${String(fromDate.getMonth() + 1).padStart(2, '0')}-${String(fromDate.getDate()).padStart(2, '0')}`;
-                                        const endDate = `${toDate.getFullYear()}-${String(toDate.getMonth() + 1).padStart(2, '0')}-${String(toDate.getDate()).padStart(2, '0')}`;
-
+                                    // Try direct start_date/end_date first
+                                    if (dateData.start_date && dateData.end_date) {
+                                        params.set('start_date', dateData.start_date);
+                                        params.set('end_date', dateData.end_date);
+                                    }
+                                    // Fallback: Convert from/to ISO format to YYYY-MM-DD
+                                    else if (dateData.from && dateData.to) {
+                                        const startDate = new Date(dateData.from).toISOString().split('T')[0];
+                                        const endDate = new Date(dateData.to).toISOString().split('T')[0];
                                         params.set('start_date', startDate);
                                         params.set('end_date', endDate);
                                     }
@@ -86,7 +85,7 @@ export function NavMain({ items = defaultProps.items, title = defaultProps.title
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton
                                 asChild
-                                isActive={item.href === page.url}
+                                isActive={page.url.startsWith(item.href)}
                                 tooltip={{ children: item.title }}
                             >
                                 <Link href={linkHref} prefetch>

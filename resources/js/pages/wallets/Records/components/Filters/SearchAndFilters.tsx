@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/components/Filters/SearchAndFilters.tsx
-// VERSION: 6.0 - SMART: Fixed count logic + safe null checks
+// VERSION: 6.4 - FIXED: Safe handling for undefined filters object
 
 import React, { useEffect, useState, useMemo } from 'react';
 import { Search, X, Filter, TrendingUp, CheckCircle2, Wallet, Tag, CreditCard, DollarSign, ArrowUpDown } from 'lucide-react';
@@ -71,8 +71,25 @@ interface Props {
 
 const STORAGE_KEY = 'records_filters';
 
+// ✅ Default empty filters structure
+const DEFAULT_FILTERS: Filters = {
+    search: '',
+    type: [],
+    account_id: [],
+    status: [],
+    category_id: [],
+    subcategory_id: [],
+    tag_ids: [],
+    payment_method: [],
+    amount_min: '',
+    amount_max: '',
+    sort_by: 'time_newest',
+    start_date: '',
+    end_date: '',
+};
+
 export default function SearchAndFilters({
-    filters,
+    filters: rawFilters,
     accounts = [],
     categories = [],
     tags = [],
@@ -83,6 +100,29 @@ export default function SearchAndFilters({
     onClearSearch,
     onClearFilters
 }: Props) {
+    // ✅ CRITICAL FIX: Ensure filters always has valid structure
+    const filters = useMemo(() => {
+        if (!rawFilters || typeof rawFilters !== 'object') {
+            return DEFAULT_FILTERS;
+        }
+
+        return {
+            search: rawFilters.search || '',
+            type: Array.isArray(rawFilters.type) ? rawFilters.type : [],
+            account_id: Array.isArray(rawFilters.account_id) ? rawFilters.account_id : [],
+            status: Array.isArray(rawFilters.status) ? rawFilters.status : [],
+            category_id: Array.isArray(rawFilters.category_id) ? rawFilters.category_id : [],
+            subcategory_id: Array.isArray(rawFilters.subcategory_id) ? rawFilters.subcategory_id : [],
+            tag_ids: Array.isArray(rawFilters.tag_ids) ? rawFilters.tag_ids : [],
+            payment_method: Array.isArray(rawFilters.payment_method) ? rawFilters.payment_method : [],
+            amount_min: rawFilters.amount_min || '',
+            amount_max: rawFilters.amount_max || '',
+            sort_by: rawFilters.sort_by || 'time_newest',
+            start_date: rawFilters.start_date || '',
+            end_date: rawFilters.end_date || '',
+        };
+    }, [rawFilters]);
+
     // Local state for range slider
     const [amountRange, setAmountRange] = useState<[number, number]>([
         Number(filters.amount_min) || 0,
@@ -112,25 +152,26 @@ export default function SearchAndFilters({
         localStorage.setItem(STORAGE_KEY, JSON.stringify(filtersToSave));
     }, [filters]);
 
+    // ✅ FIXED: Safe checks with optional chaining
     const hasActiveFilters =
-        filters.type.length > 0 ||
-        filters.status.length > 0 ||
-        filters.account_id.length > 0 ||
-        filters.category_id.length > 0 ||
-        filters.subcategory_id.length > 0 ||
-        filters.tag_ids.length > 0 ||
-        filters.payment_method.length > 0 ||
-        filters.amount_min ||
-        filters.amount_max;
+        (filters.type?.length || 0) > 0 ||
+        (filters.status?.length || 0) > 0 ||
+        (filters.account_id?.length || 0) > 0 ||
+        (filters.category_id?.length || 0) > 0 ||
+        (filters.subcategory_id?.length || 0) > 0 ||
+        (filters.tag_ids?.length || 0) > 0 ||
+        (filters.payment_method?.length || 0) > 0 ||
+        !!filters.amount_min ||
+        !!filters.amount_max;
 
     const totalActiveFilters = [
-        filters.type.length,
-        filters.status.length,
-        filters.account_id.length,
-        filters.category_id.length,
-        filters.subcategory_id.length,
-        filters.tag_ids.length,
-        filters.payment_method.length,
+        filters.type?.length || 0,
+        filters.status?.length || 0,
+        filters.account_id?.length || 0,
+        filters.category_id?.length || 0,
+        filters.subcategory_id?.length || 0,
+        filters.tag_ids?.length || 0,
+        filters.payment_method?.length || 0,
         filters.amount_min ? 1 : 0,
         filters.amount_max ? 1 : 0
     ].reduce((a, b) => a + b, 0);
@@ -144,19 +185,19 @@ export default function SearchAndFilters({
         onFilterChange('amount_max', values[1] < 100000 ? values[1].toString() : '');
     };
 
-    // ✅ SAFE: Safe array mapping with fallbacks
+    // ✅ SAFE: Safe array mapping with fallbacks and null checks
     const accountOptions: MultiSelectOption[] = (accounts || []).map(acc => ({
-        value: Number(acc.id),
-        label: acc.name || 'Unknown',
-        icon: acc.icon,
-        color: acc.color,
+        value: Number(acc?.id || 0),
+        label: acc?.name || 'Unknown',
+        icon: acc?.icon,
+        color: acc?.color,
     }));
 
     const tagOptions: MultiSelectOption[] = (tags || []).map(tag => ({
-        value: Number(tag.id),
-        label: tag.name || 'Unknown',
-        icon: tag.icon,
-        color: tag.color,
+        value: Number(tag?.id || 0),
+        label: tag?.name || 'Unknown',
+        icon: tag?.icon,
+        color: tag?.color,
     }));
 
     const typeOptions: MultiSelectOption[] = [
@@ -180,13 +221,80 @@ export default function SearchAndFilters({
         { value: 'other', label: 'Other', icon: 'MoreHorizontal' },
     ];
 
-    // ✅ SMART: Memoized category options with safe count
+    // ✅ FIXED: Safe record array selection
+    const getRecordsArray = () => {
+        // Try allRecords first, fall back to records, ensure it's always an array
+        if (Array.isArray(allRecords) && allRecords.length > 0) {
+            return allRecords;
+        }
+        if (Array.isArray(records)) {
+            return records;
+        }
+        return [];
+    };
+
+    // ✅ FIXED: Memoized category options - HANDLES UNDEFINED CATEGORIES + EMPTY RECORDS
     const categorySubcategoryOptions: MultiSelectOption[] = useMemo(() => {
         const options: MultiSelectOption[] = [];
-        const sortedCategories = [...(categories || [])].sort((a, b) =>
-            (a.name || '').localeCompare(b.name || '')
+
+        // ✅ CRITICAL: Return empty if categories not loaded yet
+        if (!categories || !Array.isArray(categories) || categories.length === 0) {
+            return options;
+        }
+
+        const sortedCategories = [...categories].sort((a, b) =>
+            (a?.name || '').localeCompare(b?.name || '')
         );
 
+        const recordsArray = getRecordsArray();
+
+        // ✅ CRITICAL FIX: Handle empty records array FIRST (prevents .filter() errors)
+        if (!Array.isArray(recordsArray) || recordsArray.length === 0) {
+            // No records loaded yet - use pre-calculated counts only
+            sortedCategories.forEach((cat) => {
+                if (!cat) return;
+
+                // Category label
+                options.push({
+                    value: `label_${cat.id}`,
+                    label: cat.name || 'Unknown',
+                    color: cat.color,
+                    isLabel: true,
+                });
+
+                // Category option with pre-calculated count
+                options.push({
+                    value: `cat_${cat.id}`,
+                    label: `${cat.name || 'Unknown'} (${cat.count || 0})`,
+                    icon: cat.category_icon,
+                    color: cat.color,
+                    isCategory: true,
+                });
+
+                // Subcategories with pre-calculated counts
+                if (cat.subcategories && Array.isArray(cat.subcategories) && cat.subcategories.length > 0) {
+                    const sortedSubcategories = [...cat.subcategories].sort((a, b) =>
+                        (a?.name || '').localeCompare(b?.name || '')
+                    );
+
+                    sortedSubcategories.forEach(sub => {
+                        if (!sub) return;
+
+                        options.push({
+                            value: `sub_${sub.id}`,
+                            label: `${sub.name || 'Unknown'} (${sub.count || 0})`,
+                            icon: sub.subcat_icon,
+                            color: sub.color,
+                            isSubcategory: true,
+                        });
+                    });
+                }
+            });
+
+            return options;
+        }
+
+        // ✅ Normal flow when records exist - calculate counts from data
         sortedCategories.forEach((cat) => {
             if (!cat) return;
 
@@ -201,7 +309,7 @@ export default function SearchAndFilters({
             // ✅ SMART: Use pre-calculated count OR calculate from data
             const categoryCount = cat.count !== undefined
                 ? cat.count
-                : ((allRecords && allRecords.length > 0 ? allRecords : records) || []).filter(r => {
+                : recordsArray.filter(r => {
                     if (!r || !r.category) return false;
                     return Number(r.category.id) === Number(cat.id);
                 }).length;
@@ -217,7 +325,7 @@ export default function SearchAndFilters({
             // Subcategories
             if (cat.subcategories && Array.isArray(cat.subcategories) && cat.subcategories.length > 0) {
                 const sortedSubcategories = [...cat.subcategories].sort((a, b) =>
-                    (a.name || '').localeCompare(b.name || '')
+                    (a?.name || '').localeCompare(b?.name || '')
                 );
 
                 sortedSubcategories.forEach(sub => {
@@ -226,7 +334,7 @@ export default function SearchAndFilters({
                     // ✅ SMART: Use pre-calculated count OR calculate
                     const subcategoryCount = sub.count !== undefined
                         ? sub.count
-                        : ((allRecords && allRecords.length > 0 ? allRecords : records) || []).filter(r => {
+                        : recordsArray.filter(r => {
                             if (!r || !r.subcategory) return false;
                             return Number(r.subcategory.id) === Number(sub.id);
                         }).length;

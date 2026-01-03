@@ -140,26 +140,34 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // RECORDS (NEW TRANSACTION SYSTEM)
     // ========================================
     Route::controller(RecordsController::class)
-        ->prefix('wallet')
-        ->name('record.')
-        ->group(function () {
-            // Export route (BEFORE dynamic routes)
-            Route::get('/records/export/{format}', 'export')
+    ->prefix('wallet')
+    ->name('record.')
+    ->group(function () {
+        // Export route (BEFORE dynamic routes)
+        Route::get('/records/export/{format}', 'export')
             ->name('export')
             ->middleware('throttle:20,1');
 
-            // Bulk Actions
-            Route::post('/records/bulk-delete', 'bulkDelete')->name('bulk-delete');
-            Route::post('/records/bulk-status', 'bulkUpdateStatus')->name('bulk-status');
-            Route::post('/records/bulk-category', 'bulkUpdateCategory')->name('bulk-category');
+        // ✅ NEW: Track download
+        Route::post('/records/export/{id}/download', 'trackDownload')
+            ->name('export.download');
 
-            // Standard CRUD
-            Route::get('/records', 'index')->name('index');
-            Route::post('/records', 'store')->name('store');
-            Route::get('/records/{record}', 'show')->name('show');
-            Route::put('/records/{record}', 'update')->name('update');
-            Route::delete('/records/{record}', 'destroy')->name('destroy');
-        });
+        // ✅ NEW: Re-export with same filters
+        Route::post('/records/export/{id}/re-export', 'reExport')
+            ->name('export.reexport');
+
+        // Bulk Actions
+        Route::post('/records/bulk-delete', 'bulkDelete')->name('bulk-delete');
+        Route::post('/records/bulk-status', 'bulkUpdateStatus')->name('bulk-status');
+        Route::post('/records/bulk-category', 'bulkUpdateCategory')->name('bulk-category');
+
+        // Standard CRUD
+        Route::get('/records', 'index')->name('index');
+        Route::post('/records', 'store')->name('store');
+        Route::get('/records/{record}', 'show')->name('show');
+        Route::put('/records/{record}', 'update')->name('update');
+        Route::delete('/records/{record}', 'destroy')->name('destroy');
+    });
 
     // ========================================
     // TEMPLATE MANAGEMENT

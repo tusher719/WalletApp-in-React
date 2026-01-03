@@ -12,12 +12,23 @@ class ExportLog extends Model
         'user_id',
         'format',
         'record_count',
+        'page_count',
+        'download_count',
+        'last_downloaded_at',
         'filename',
         'file_size',
         'export_duration',
+        'exported_columns',
+        'preview_path',
+        'quality_score',
+        'previous_export_id',
+        'comparison_data',
+        'is_scheduled',
+        'schedule_frequency',
+        'next_scheduled_at',
         'filters',
         'columns',
-        'record_dates', // ✅ ADD THIS LINE
+        'record_dates',
         'date_range',
         'search_term',
         'ip_address',
@@ -36,11 +47,20 @@ class ExportLog extends Model
     protected $casts = [
         'filters' => 'array',
         'columns' => 'array',
-        'record_dates' => 'array', // ✅ ADD THIS LINE
+        'record_dates' => 'array',
+        'exported_columns' => 'array',
+        'comparison_data' => 'array',
         'download_completed' => 'boolean',
+        'is_scheduled' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'downloaded_at' => 'datetime',
+        'last_downloaded_at' => 'datetime',
+        'next_scheduled_at' => 'datetime',
+        'page_count' => 'integer',
+        'download_count' => 'integer',
+        'quality_score' => 'integer',
+        'export_duration' => 'decimal:2',
     ];
 
     /**
@@ -52,7 +72,78 @@ class ExportLog extends Model
     }
 
     /**
-     * ✅ Get last export for user by format
+     * Relationship: Previous export
+     */
+    public function previousExport(): BelongsTo
+    {
+        return $this->belongsTo(ExportLog::class, 'previous_export_id');
+    }
+
+    /**
+     * Calculate quality score based on various factors
+     */
+    public function calculateQualityScore(): int
+    {
+        $score = 0;
+
+        // Has filters applied (20 points)
+        if (!empty($this->filters) && count($this->filters) > 0) {
+            $score += 20;
+        }
+
+        // Has date range (15 points)
+        if (!empty($this->date_range)) {
+            $score += 15;
+        }
+
+        // Has record dates (15 points)
+        if (!empty($this->record_dates) && count($this->record_dates) > 0) {
+            $score += 15;
+        }
+
+        // Good number of records (25 points)
+        if ($this->record_count > 0) {
+            if ($this->record_count >= 100) {
+                $score += 25;
+            } elseif ($this->record_count >= 50) {
+                $score += 20;
+            } elseif ($this->record_count >= 10) {
+                $score += 15;
+            } else {
+                $score += 10;
+            }
+        }
+
+        // Fast export duration (15 points)
+        if ($this->export_duration) {
+            if ($this->export_duration < 5) {
+                $score += 15;
+            } elseif ($this->export_duration < 10) {
+                $score += 10;
+            } else {
+                $score += 5;
+            }
+        }
+
+        // Has custom columns (10 points)
+        if (!empty($this->exported_columns) && count($this->exported_columns) > 0) {
+            $score += 10;
+        }
+
+        return min($score, 100);
+    }
+
+    /**
+     * Increment download count
+     */
+    public function incrementDownloadCount(): void
+    {
+        $this->increment('download_count');
+        $this->update(['last_downloaded_at' => now()]);
+    }
+
+    /**
+     * Get last export for user by format
      */
     public static function getLastExport($userId, $format = null)
     {
@@ -67,7 +158,7 @@ class ExportLog extends Model
     }
 
     /**
-     * ✅ Get comprehensive export stats for user
+     * Get comprehensive export stats for user
      */
     public static function getExportStats($userId)
     {
@@ -105,7 +196,7 @@ class ExportLog extends Model
                 ->sum('record_count'),
         ];
 
-        // ✅ Most used format
+        // Most used format
         $mostUsed = static::where('user_id', $userId)
             ->where('status', 'success')
             ->select('format', DB::raw('count(*) as count'))
@@ -122,114 +213,7 @@ class ExportLog extends Model
     }
 
     /**
-     * ✅ Get recent export history
-     */
-    public static function getRecentHistory($userId, $limit = 10)
-    {
-        return static::where('user_id', $userId)
-            ->where('status', 'success')
-            ->latest()
-            ->limit($limit)
-            ->get();
-    }
-
-    /**
-     * ✅ Get export trends (last 30 days)
-     */
-    public static function getExportTrends($userId, $days = 30)
-    {
-        return static::where('user_id', $userId)
-            ->where('status', 'success')
-            ->where('created_at', '>=', now()->subDays($days))
-            ->select(
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('COUNT(*) as count'),
-                'format'
-            )
-            ->groupBy('date', 'format')
-            ->orderBy('date')
-            ->get();
-    }
-
-    /**
-     * ✅ Get popular filters
-     */
-    public static function getPopularFilters($userId, $limit = 5)
-    {
-        $logs = static::where('user_id', $userId)
-            ->where('status', 'success')
-            ->whereNotNull('filters')
-            ->get();
-
-        $filterCombinations = [];
-
-        foreach ($logs as $log) {
-            if (!empty($log->filters)) {
-                $key = json_encode($log->filters);
-                if (!isset($filterCombinations[$key])) {
-                    $filterCombinations[$key] = [
-                        'filters' => $log->filters,
-                        'date_range' => $log->date_range,
-                        'count' => 0,
-                    ];
-                }
-                $filterCombinations[$key]['count']++;
-            }
-        }
-
-        // Sort by usage count
-        usort($filterCombinations, function($a, $b) {
-            return $b['count'] - $a['count'];
-        });
-
-        return array_slice($filterCombinations, 0, $limit);
-    }
-
-    /**
-     * ✅ Get device statistics
-     */
-    public static function getDeviceStats($userId)
-    {
-        return [
-            'by_device' => static::where('user_id', $userId)
-                ->where('status', 'success')
-                ->select('device_type', DB::raw('count(*) as count'))
-                ->groupBy('device_type')
-                ->get(),
-            'by_browser' => static::where('user_id', $userId)
-                ->where('status', 'success')
-                ->select('browser', DB::raw('count(*) as count'))
-                ->groupBy('browser')
-                ->get(),
-            'by_os' => static::where('user_id', $userId)
-                ->where('status', 'success')
-                ->select('operating_system', DB::raw('count(*) as count'))
-                ->groupBy('operating_system')
-                ->get(),
-        ];
-    }
-
-    /**
-     * ✅ Get time-based statistics
-     */
-    public static function getTimeStats($userId)
-    {
-        return [
-            'by_time_of_day' => static::where('user_id', $userId)
-                ->where('status', 'success')
-                ->select('time_of_day', DB::raw('count(*) as count'))
-                ->groupBy('time_of_day')
-                ->get(),
-            'by_day_of_week' => static::where('user_id', $userId)
-                ->where('status', 'success')
-                ->select('day_of_week', DB::raw('count(*) as count'))
-                ->groupBy('day_of_week')
-                ->get(),
-        ];
-    }
-
-    /**
-     * ✅ Detect device type from user agent
+     * Detect device type from user agent
      */
     public static function detectDeviceType($userAgent)
     {
@@ -242,7 +226,7 @@ class ExportLog extends Model
     }
 
     /**
-     * ✅ Detect browser from user agent
+     * Detect browser from user agent
      */
     public static function detectBrowser($userAgent)
     {
@@ -255,7 +239,7 @@ class ExportLog extends Model
     }
 
     /**
-     * ✅ Detect OS from user agent
+     * Detect OS from user agent
      */
     public static function detectOS($userAgent)
     {
@@ -268,7 +252,7 @@ class ExportLog extends Model
     }
 
     /**
-     * ✅ Get time of day
+     * Get time of day
      */
     public static function getTimeOfDay()
     {
@@ -281,7 +265,7 @@ class ExportLog extends Model
     }
 
     /**
-     * ✅ Format file size
+     * Format file size
      */
     public function getFormattedFileSizeAttribute()
     {

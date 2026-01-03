@@ -47,6 +47,12 @@ export default function PageHeader({
     exportStats = null,
     exportHistory = [],
 }: PageHeaderProps) {
+        // ✅ ADD DEBUG
+    console.log('=== PAGE HEADER DEBUG ===');
+    console.log('exportStats:', exportStats);
+    console.log('exportHistory:', exportHistory);
+    console.log('exportHistory.length:', exportHistory?.length);
+
     const [isExporting, setIsExporting] = useState(false);
     const [showExportMenu, setShowExportMenu] = useState(false);
     const [showExportHistory, setShowExportHistory] = useState(false);
@@ -180,11 +186,17 @@ export default function PageHeader({
                             onShowHistory={() => setShowExportHistory(true)}
                             exportHistoryCount={exportHistory.length}
                             isExporting={isExporting}
+                            exportStats={exportStats} // ✅ ADD THIS
+                            totalRecords={totalRecords} // ✅ ADD THIS
                         />
 
                         <ExportHistoryModal
                             isOpen={showExportHistory}
                             onClose={() => setShowExportHistory(false)}
+                            onBack={() => { // ✅ ADD THIS
+                                setShowExportHistory(false);
+                                setShowExportMenu(true);
+                            }}
                             exportHistory={exportHistory}
                         />
                     </div>
@@ -373,11 +385,17 @@ export default function PageHeader({
                                 onShowHistory={() => setShowExportHistory(true)}
                                 exportHistoryCount={exportHistory.length}
                                 isExporting={isExporting}
+                                exportStats={exportStats}
+                                totalRecords={totalRecords}
                             />
 
                             <ExportHistoryModal
                                 isOpen={showExportHistory}
                                 onClose={() => setShowExportHistory(false)}
+                                onBack={() => { // ✅ ADD THIS
+                                    setShowExportHistory(false);
+                                    setShowExportMenu(true);
+                                }}
                                 exportHistory={exportHistory}
                             />
                         </div>

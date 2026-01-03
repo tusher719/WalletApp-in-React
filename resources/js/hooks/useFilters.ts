@@ -1,5 +1,5 @@
 // resources/js/hooks/useFilters.ts
-// VERSION: 5.0 - PRODUCTION: Clean, no debug logs, localStorage includes dates
+// VERSION: 5.1 - FIXED: Save dates to localStorage for proper sync
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { router } from '@inertiajs/react';
@@ -41,7 +41,8 @@ export function useFilters(initialFilters: Filters) {
             try {
                 const savedFilters = JSON.parse(saved);
 
-                // ✅ Try to restore dates from DateRangePicker storage if not in savedFilters
+                // ✅ FIXED: Dates should already be in savedFilters now
+                // But keep fallback for backward compatibility
                 if (!savedFilters.start_date || !savedFilters.end_date) {
                     const datePickerStorage = localStorage.getItem('date_picker_range');
                     if (datePickerStorage) {
@@ -70,11 +71,25 @@ export function useFilters(initialFilters: Filters) {
     const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const filterTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-    // ✅ Save to localStorage (debounced, INCLUDING dates)
+    // ✅ FIXED: Save to localStorage (debounced, INCLUDING dates)
     useEffect(() => {
         const timeoutId = setTimeout(() => {
-            // ✅ FIXED: Save ALL filters including dates
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(localFilters));
+            // ✅ CRITICAL: Save ALL filters including dates
+            const filtersToSave = {
+                type: localFilters.type,
+                status: localFilters.status,
+                account_id: localFilters.account_id,
+                category_id: localFilters.category_id,
+                subcategory_id: localFilters.subcategory_id,
+                tag_ids: localFilters.tag_ids,
+                payment_method: localFilters.payment_method,
+                amount_min: localFilters.amount_min,
+                amount_max: localFilters.amount_max,
+                sort_by: localFilters.sort_by,
+                start_date: localFilters.start_date, // ✅ NOW SAVED
+                end_date: localFilters.end_date,     // ✅ NOW SAVED
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(filtersToSave));
         }, 500);
 
         return () => clearTimeout(timeoutId);

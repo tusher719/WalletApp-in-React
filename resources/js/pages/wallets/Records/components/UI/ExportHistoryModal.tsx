@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/components/UI/ExportHistoryModal.tsx
-// VERSION: 3.0 - With Back Button to Export Options
+// VERSION: 4.0 - Complete with All Fixes
 
 import React from 'react';
 import {
@@ -12,7 +12,9 @@ import {
     Filter as FilterIcon,
     Tag,
     DollarSign,
-    ArrowLeft
+    ArrowLeft,
+    FileType,
+    HardDrive
 } from 'lucide-react';
 
 interface ExportHistoryModalProps {
@@ -31,11 +33,11 @@ export default function ExportHistoryModal({
     if (!isOpen || exportHistory.length === 0) return null;
 
     const formatFileSize = (bytes: number) => {
-        if (!bytes) return 'Unknown';
+        if (!bytes || bytes === 0) return 'Unknown';
         const kb = bytes / 1024;
         const mb = kb / 1024;
-        if (mb >= 1) return `${mb.toFixed(2)} MB`;
-        return `${kb.toFixed(2)} KB`;
+        if (mb >= 1) return `${mb.toFixed(1)} MB`;
+        return `${kb.toFixed(0)} KB`;
     };
 
     const getFormatIcon = (format: string) => {
@@ -52,6 +54,22 @@ export default function ExportHistoryModal({
         }
     };
 
+    const getMonthLabel = (exportedAt: string, count: number) => {
+        const exportDate = new Date(exportedAt);
+        const now = new Date();
+
+        const isCurrentMonth =
+            exportDate.getMonth() === now.getMonth() &&
+            exportDate.getFullYear() === now.getFullYear();
+
+        if (isCurrentMonth) {
+            return `${count}x this month`;
+        } else {
+            const monthName = exportDate.toLocaleDateString('en-US', { month: 'long' });
+            return `${count}x in ${monthName}`;
+        }
+    };
+
     return (
         <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-50 overflow-hidden">
             {/* Header with Back Button */}
@@ -59,8 +77,12 @@ export default function ExportHistoryModal({
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                         <button
-                            onClick={onBack}
-                            className="p-1 hover:bg-white/50 dark:hover:bg-gray-700 rounded transition-colors"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onBack();
+                            }}
+                            className="p-1.5 hover:bg-purple-100 dark:hover:bg-purple-900/30 rounded transition-colors"
                             title="Back to Export Options"
                         >
                             <ArrowLeft className="h-4 w-4 text-purple-600 dark:text-purple-400" />
@@ -103,10 +125,10 @@ export default function ExportHistoryModal({
                                                 {item.format.toUpperCase()}
                                             </span>
                                             <span className="text-xs px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full">
-                                                {item.count}x this month
+                                                {getMonthLabel(item.exported_at, item.count)}
                                             </span>
                                         </div>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
+                                        <p className="text-xs text-gray-600 dark:text-gray-400 mb-1.5">
                                             {new Date(item.exported_at).toLocaleString('en-US', {
                                                 month: 'short',
                                                 day: 'numeric',
@@ -117,18 +139,29 @@ export default function ExportHistoryModal({
                                             })}
                                         </p>
                                         {/* File Info */}
-                                        <div className="flex items-center gap-3 text-[10px] text-gray-500 dark:text-gray-400">
-                                            <span>📄 {item.record_count || 0} records</span>
+                                        <div className="flex flex-wrap items-center gap-2 text-[10px] text-gray-500 dark:text-gray-400">
+                                            <span className="flex items-center gap-1">
+                                                <FileType className="h-3 w-3" />
+                                                {item.record_count || 0} records
+                                            </span>
                                             {item.file_size && (
-                                                <span>💾 {formatFileSize(item.file_size)}</span>
+                                                <span className="flex items-center gap-1">
+                                                    <HardDrive className="h-3 w-3" />
+                                                    {formatFileSize(item.file_size)}
+                                                </span>
+                                            )}
+                                            {item.format.toLowerCase() === 'pdf' && item.page_count && (
+                                                <span className="flex items-center gap-1">
+                                                    <FileText className="h-3 w-3" />
+                                                    {item.page_count} page{item.page_count > 1 ? 's' : ''}
+                                                </span>
                                             )}
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Right: Download Button */}
-
-                                    <a
+                                <a
                                     href={item.file_path}
                                     download
                                     className="flex-shrink-0 px-3 py-1.5 bg-green-600 hover:bg-green-700 dark:bg-green-600 dark:hover:bg-green-700 text-white text-xs font-medium rounded-md transition-colors flex items-center gap-1.5"

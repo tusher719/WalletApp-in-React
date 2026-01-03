@@ -6,26 +6,25 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('export_logs', function (Blueprint $table) {
-            $table->json('record_dates')
-                ->nullable()
-                ->after('columns')
-                ->comment('Transaction dates in export');
+            // Add record_dates column if it doesn't exist
+            if (!Schema::hasColumn('export_logs', 'record_dates')) {
+                $table->json('record_dates')
+                    ->nullable()
+                    ->after('columns')
+                    ->comment('Array of unique transaction dates in export');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('export_logs', function (Blueprint $table) {
-            $table->dropColumn('record_dates');
+            if (Schema::hasColumn('export_logs', 'record_dates')) {
+                $table->dropColumn('record_dates');
+            }
         });
     }
 };

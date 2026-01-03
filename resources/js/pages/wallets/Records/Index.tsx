@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/Index.tsx
-// VERSION: 21.0 - PHASE 1: Complete Responsive + Dark Mode + Export History
+// VERSION: 22.0 - FIXED: Safe array handling for filters navigation
 
 import React, { useState, lazy, Suspense, useCallback } from 'react';
 import { Head, router } from '@inertiajs/react';
@@ -162,6 +162,19 @@ export default function Index({
         localFilters.amount_max ? 1 : 0,
     ].reduce((a, b) => a + b, 0);
 
+    // ✅ SAFE: Get records array with fallback
+    const getRecordsArray = () => {
+        if (Array.isArray(records?.data)) {
+            return records.data;
+        }
+        if (Array.isArray(records)) {
+            return records;
+        }
+        return [];
+    };
+
+    const recordsData = getRecordsArray();
+
     return (
         <AppLayout>
             <Head title="Transactions" />
@@ -237,8 +250,8 @@ export default function Index({
                                     accounts={accounts}
                                     categories={categories}
                                     tags={tags}
-                                    records={records?.data || []}
-                                    allRecords={records?.data || []}
+                                    records={recordsData}
+                                    allRecords={recordsData}
                                     onFilterChange={handleFilterChange}
                                     onSearchChange={handleSearchChange}
                                     onClearSearch={handleClearSearch}
@@ -258,8 +271,8 @@ export default function Index({
                         accounts={accounts}
                         categories={categories}
                         tags={tags}
-                        records={records?.data || []}
-                        allRecords={records?.data || []}
+                        records={recordsData}
+                        allRecords={recordsData}
                         onFilterChange={handleFilterChange}
                         onSearchChange={handleSearchChange}
                         onClearSearch={handleClearSearch}
@@ -310,7 +323,7 @@ export default function Index({
                         {selectedRecords.length > 0 && (
                             <BulkActionToolbar
                                 selectedCount={selectedRecords.length}
-                                totalCount={records?.data?.length || 0}
+                                totalCount={recordsData.length}
                                 onSelectAll={handleSelectAll}
                                 onClearSelection={clearSelection}
                                 onBulkDelete={bulkDelete}

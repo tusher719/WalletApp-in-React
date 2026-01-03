@@ -2,13 +2,13 @@
 // VERSION: 3.0 - Added Type field (income/expense/transfer)
 // LAST UPDATED: 2025-01-13
 
-import IconPicker from './IconPicker';
+import IconPicker from '../Category/IconPicker';
 import ColorPicker from '../subcategory/ColorPicker';
 import { toastMixin } from '../../../utils/toast';
 import { useForm } from '@inertiajs/react';
 import { Check, Layers, Pencil, Plus, RotateCcw, Save, X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
-import IconDisplay from './IconDisplay';
+import IconDisplay from '../Category/IconDisplay';
 
 interface Category {
     id: number;

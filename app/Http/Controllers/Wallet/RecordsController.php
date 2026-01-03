@@ -147,14 +147,27 @@ class RecordsController extends Controller
                     ];
                 });
 
-            // ✅ GET EXPORT HISTORY WITH DATES
+            // ✅ GET NOTE SUGGESTIONS (THIS WAS MISSING!)
+            $noteSuggestions = Record::where('user_id', $userId)
+                ->whereNotNull('note')
+                ->where('note', '!=', '')
+                ->distinct()
+                ->pluck('note')
+                ->take(10);
+
+            // ✅ GET EXPORT STATS
+            $exportStats = ExportLog::getExportStats($userId);
+
+            // ✅ GET EXPORT HISTORY
             $exportHistory = ExportLog::where('user_id', $userId)
                 ->where('status', 'success')
+                ->with('previousExport')
                 ->latest('downloaded_at')
                 ->take(10)
                 ->get()
                 ->map(function($item) use ($userId) {
                     return [
+                        'id' => $item->id,
                         'format' => $item->format,
                         'file_path' => asset('storage/exports/' . $item->filename),
                         'exported_at' => $item->downloaded_at ?? $item->created_at,
@@ -166,10 +179,23 @@ class RecordsController extends Controller
                             ->count(),
                         'filters' => $item->filters,
                         'record_dates' => $item->record_dates ?? [],
+                        'record_count' => $item->record_count ?? 0,
+                        'file_size' => $item->file_size ?? 0,
+                        'page_count' => $item->page_count ?? null,
+                        'download_count' => $item->download_count ?? 0,
+                        'export_duration' => $item->export_duration ?? null,
+                        'exported_columns' => $item->exported_columns ?? [],
+                        'preview_path' => $item->preview_path ? asset($item->preview_path) : null,
+                        'quality_score' => $item->quality_score ?? null,
+                        'comparison_data' => $item->comparison_data ?? null,
+                        'is_scheduled' => $item->is_scheduled ?? false,
+                        'schedule_frequency' => $item->schedule_frequency ?? null,
+                        'previous_export' => $item->previousExport ? [
+                            'record_count' => $item->previousExport->record_count,
+                            'exported_at' => $item->previousExport->created_at,
+                        ] : null,
                     ];
                 });
-
-            $exportStats = ExportLog::getExportStats($userId);
 
             return Inertia::render('wallets/Records/Index', [
                 'records' => $records,
@@ -177,18 +203,20 @@ class RecordsController extends Controller
                 'categories' => $categories,
                 'tags' => $tags,
                 'templates' => $templates,
-                'noteSuggestions' => Record::where('user_id', $userId)
-                    ->whereNotNull('note')
-                    ->distinct()
-                    ->pluck('note')
-                    ->take(50)
-                    ->values(),
-                'filters' => $filters,
+                'noteSuggestions' => $noteSuggestions,
+                'filters' => $request->only([
+                    'search', 'type', 'account_id', 'status', 'category_id',
+                    'subcategory_id', 'tag_ids', 'payment_method', 'amount_min',
+                    'amount_max', 'sort_by', 'per_page', 'start_date', 'end_date'
+                ]),
                 'exportStats' => $exportStats,
-                'exportHistory' => $exportHistory, // ✅ ADD THIS
+                'exportHistory' => $exportHistory->toArray(),
             ]);
 
         } catch (\Exception $e) {
+            Log::error('Records index error: ' . $e->getMessage());
+            Log::error('Stack trace: ' . $e->getTraceAsString());
+
             return Inertia::render('wallets/Records/Index', [
                 'records' => ['data' => [], 'total' => 0],
                 'accounts' => collect([]),
@@ -217,10 +245,11 @@ class RecordsController extends Controller
                     'pdf' => ['count' => 0, 'last' => null],
                     'total' => 0,
                 ],
-                'exportHistory' => [], // ✅ ADD THIS
+                'exportHistory' => [],
             ]);
         }
     }
+
     public function show(Record $record)
     {
         $this->authorize('view', $record);
@@ -511,250 +540,339 @@ public function bulkUpdateCategory(Request $request)
 }
 
     public function export(Request $request, $format)
-{
-    $startTime = microtime(true);
+    {
+        $startTime = microtime(true);
 
-    if (!in_array($format, ['csv', 'excel', 'pdf'])) {
-        abort(404);
-    }
-
-    $userId = auth()->id();
-
-    try {
-        // Get column selection
-        $columnsParam = $request->get('columns', '');
-
-        if (is_string($columnsParam) && !empty($columnsParam)) {
-            $columns = explode(',', $columnsParam);
-        } else {
-            $columns = [
-                'date', 'time', 'type', 'category', 'subcategory', 'account',
-                'to_account', 'amount', 'payment_method', 'reference_number',
-                'transfer_fee', 'status', 'note', 'tags'
-            ];
+        if (!in_array($format, ['csv', 'excel', 'pdf'])) {
+            abort(404);
         }
 
-        // Get filters
-        $filters = $request->only([
-            'search', 'type', 'account_id', 'status', 'category_id',
-            'subcategory_id', 'tag_ids', 'payment_method', 'amount_min',
-            'amount_max', 'sort_by', 'start_date', 'end_date'
-        ]);
+        $userId = auth()->id();
 
-        // Build query
-        $query = Record::with(['account', 'toAccount', 'category', 'subcategory', 'tags'])
-            ->where('user_id', $userId);
+        try {
+            // Get column selection
+            $columnsParam = $request->get('columns', '');
 
-        // Apply filters
-        if (!empty($filters['search'])) {
-            $query->where('note', 'like', '%' . $filters['search'] . '%');
+            if (is_string($columnsParam) && !empty($columnsParam)) {
+                $columns = explode(',', $columnsParam);
+            } else {
+                $columns = [
+                    'date', 'time', 'type', 'category', 'subcategory', 'account',
+                    'to_account', 'amount', 'payment_method', 'reference_number',
+                    'transfer_fee', 'status', 'note', 'tags'
+                ];
+            }
+
+            // Get filters
+            $filters = $request->only([
+                'search', 'type', 'account_id', 'status', 'category_id',
+                'subcategory_id', 'tag_ids', 'payment_method', 'amount_min',
+                'amount_max', 'sort_by', 'start_date', 'end_date'
+            ]);
+
+            // Build query
+            $query = Record::with(['account', 'toAccount', 'category', 'subcategory', 'tags'])
+                ->where('user_id', $userId);
+
+            // Apply filters (existing code remains same)
+            if (!empty($filters['search'])) {
+                $query->where('note', 'like', '%' . $filters['search'] . '%');
+            }
+
+            if (!empty($filters['type'])) {
+                $types = is_array($filters['type']) ? $filters['type'] : explode(',', $filters['type']);
+                $query->whereIn('type', $types);
+            }
+
+            if (!empty($filters['account_id'])) {
+                $accountIds = is_array($filters['account_id']) ? $filters['account_id'] : explode(',', $filters['account_id']);
+                $query->whereIn('account_id', $accountIds);
+            }
+
+            if (!empty($filters['status'])) {
+                $statuses = is_array($filters['status']) ? $filters['status'] : explode(',', $filters['status']);
+                $query->whereIn('status', $statuses);
+            }
+
+            if (!empty($filters['category_id'])) {
+                $categoryIds = is_array($filters['category_id']) ? $filters['category_id'] : explode(',', $filters['category_id']);
+                $query->whereIn('category_id', $categoryIds);
+            }
+
+            if (!empty($filters['subcategory_id'])) {
+                $subcategoryIds = is_array($filters['subcategory_id']) ? $filters['subcategory_id'] : explode(',', $filters['subcategory_id']);
+                $query->whereIn('subcategory_id', $subcategoryIds);
+            }
+
+            if (!empty($filters['tag_ids'])) {
+                $tagIds = is_array($filters['tag_ids']) ? $filters['tag_ids'] : explode(',', $filters['tag_ids']);
+                $query->whereHas('tags', function ($q) use ($tagIds) {
+                    $q->whereIn('tags.id', $tagIds);
+                });
+            }
+
+            if (!empty($filters['payment_method'])) {
+                $methods = is_array($filters['payment_method']) ? $filters['payment_method'] : explode(',', $filters['payment_method']);
+                $query->whereIn('payment_method', $methods);
+            }
+
+            if (!empty($filters['amount_min'])) {
+                $query->where('amount', '>=', $filters['amount_min']);
+            }
+
+            if (!empty($filters['amount_max'])) {
+                $query->where('amount', '<=', $filters['amount_max']);
+            }
+
+            if (!empty($filters['start_date'])) {
+                $query->where('transaction_date', '>=', $filters['start_date']);
+            }
+
+            if (!empty($filters['end_date'])) {
+                $query->where('transaction_date', '<=', $filters['end_date']);
+            }
+
+            // Apply sorting
+            $sortBy = $filters['sort_by'] ?? 'time_newest';
+            switch ($sortBy) {
+                case 'time_oldest':
+                    $query->orderBy('transaction_date', 'asc')->orderBy('transaction_time', 'asc');
+                    break;
+                case 'amount_lowest':
+                    $query->orderBy('amount', 'asc');
+                    break;
+                case 'amount_highest':
+                    $query->orderBy('amount', 'desc');
+                    break;
+                case 'absolute_lowest':
+                    $query->orderByRaw('ABS(amount) asc');
+                    break;
+                case 'absolute_highest':
+                    $query->orderByRaw('ABS(amount) desc');
+                    break;
+                default:
+                    $query->orderBy('transaction_date', 'desc')->orderBy('transaction_time', 'desc');
+            }
+
+            // Get records
+            $records = $query->get();
+
+            // Collect unique transaction dates
+            $recordDates = $records->pluck('transaction_date')
+                ->unique()
+                ->sort()
+                ->values()
+                ->toArray();
+
+            // ✅ Find previous similar export
+            $previousExport = ExportLog::where('user_id', $userId)
+                ->where('format', $format)
+                ->where('status', 'success')
+                ->latest('created_at')
+                ->first();
+
+            // ✅ Calculate comparison data
+            $comparisonData = null;
+            if ($previousExport) {
+                $comparisonData = [
+                    'record_count_change' => $records->count() - ($previousExport->record_count ?? 0),
+                    'record_count_change_percentage' => $previousExport->record_count > 0
+                        ? round((($records->count() - $previousExport->record_count) / $previousExport->record_count) * 100, 2)
+                        : 0,
+                    'days_since_last_export' => now()->diffInDays($previousExport->created_at),
+                ];
+            }
+
+            // ✅ Calculate page count for PDF
+            $pageCount = null;
+            if ($format === 'pdf') {
+                // Estimate: ~25 records per page
+                $pageCount = (int) ceil($records->count() / 25);
+            }
+
+            // Generate filename
+            $filename = $this->generateExportFilename($format, $filters, $records->count());
+
+            // Human-readable date range
+            $dateRange = null;
+            if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
+                if ($filters['start_date'] === $filters['end_date']) {
+                    $dateRange = date('M d, Y', strtotime($filters['start_date']));
+                } else {
+                    $dateRange = date('M d, Y', strtotime($filters['start_date'])) . ' - ' . date('M d, Y', strtotime($filters['end_date']));
+                }
+            }
+
+            // Detect device info
+            $userAgent = $request->userAgent();
+            $deviceType = ExportLog::detectDeviceType($userAgent);
+            $browser = ExportLog::detectBrowser($userAgent);
+            $os = ExportLog::detectOS($userAgent);
+            $timeOfDay = ExportLog::getTimeOfDay();
+            $dayOfWeek = now()->format('l');
+
+            // Export file
+            $response = $this->exportService->export($records, $format, $filename, $columns, $filters);
+
+            // Calculate duration
+            $exportDuration = microtime(true) - $startTime;
+
+            // Estimate file size
+            $estimatedFileSize = $records->count() * 150;
+
+            // ✅ CREATE EXPORT LOG WITH NEW FIELDS
+            $exportLog = ExportLog::create([
+                'user_id' => $userId,
+                'format' => $format,
+                'record_count' => $records->count(),
+                'page_count' => $pageCount,
+                'download_count' => 1, // First download
+                'last_downloaded_at' => now(),
+                'filename' => $filename,
+                'file_size' => $estimatedFileSize,
+                'export_duration' => round($exportDuration, 2),
+                'exported_columns' => $columns,
+                'preview_path' => null, // Can be implemented later
+                'previous_export_id' => $previousExport?->id,
+                'comparison_data' => $comparisonData,
+                'is_scheduled' => false,
+                'filters' => $filters,
+                'columns' => $columns,
+                'record_dates' => $recordDates,
+                'date_range' => $dateRange,
+                'search_term' => $filters['search'] ?? null,
+                'ip_address' => $request->ip(),
+                'user_agent' => $userAgent,
+                'device_type' => $deviceType,
+                'browser' => $browser,
+                'operating_system' => $os,
+                'status' => 'success',
+                'download_completed' => true,
+                'downloaded_at' => now(),
+                'time_of_day' => $timeOfDay,
+                'day_of_week' => $dayOfWeek,
+            ]);
+
+            // ✅ Calculate and save quality score
+            $exportLog->update([
+                'quality_score' => $exportLog->calculateQualityScore()
+            ]);
+
+            return $response;
+
+        } catch (\Exception $e) {
+            // Log failed export
+            $exportDuration = microtime(true) - $startTime;
+
+            ExportLog::create([
+                'user_id' => $userId,
+                'format' => $format,
+                'record_count' => 0,
+                'filename' => '',
+                'export_duration' => round($exportDuration, 2),
+                'filters' => $filters ?? [],
+                'columns' => $columns ?? [],
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'device_type' => ExportLog::detectDeviceType($request->userAgent()),
+                'browser' => ExportLog::detectBrowser($request->userAgent()),
+                'operating_system' => ExportLog::detectOS($request->userAgent()),
+                'status' => 'failed',
+                'error_message' => $e->getMessage(),
+                'download_completed' => false,
+                'time_of_day' => ExportLog::getTimeOfDay(),
+                'day_of_week' => now()->format('l'),
+            ]);
+
+            throw $e;
+        }
+    }
+
+    private function generateExportFilename($format, $filters, $recordCount)
+    {
+        $parts = ['records'];
+
+        if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
+            if ($filters['start_date'] === $filters['end_date']) {
+                $parts[] = date('Y-m-d', strtotime($filters['start_date']));
+            } else {
+                $parts[] = date('Y-m-d', strtotime($filters['start_date'])) . '_to_' . date('Y-m-d', strtotime($filters['end_date']));
+            }
+        } elseif (!empty($filters['start_date'])) {
+            $parts[] = 'from_' . date('Y-m-d', strtotime($filters['start_date']));
+        } elseif (!empty($filters['end_date'])) {
+            $parts[] = 'until_' . date('Y-m-d', strtotime($filters['end_date']));
         }
 
         if (!empty($filters['type'])) {
             $types = is_array($filters['type']) ? $filters['type'] : explode(',', $filters['type']);
-            $query->whereIn('type', $types);
-        }
-
-        if (!empty($filters['account_id'])) {
-            $accountIds = is_array($filters['account_id']) ? $filters['account_id'] : explode(',', $filters['account_id']);
-            $query->whereIn('account_id', $accountIds);
+            if (count($types) === 1) {
+                $parts[] = $types[0];
+            }
         }
 
         if (!empty($filters['status'])) {
             $statuses = is_array($filters['status']) ? $filters['status'] : explode(',', $filters['status']);
-            $query->whereIn('status', $statuses);
-        }
-
-        if (!empty($filters['category_id'])) {
-            $categoryIds = is_array($filters['category_id']) ? $filters['category_id'] : explode(',', $filters['category_id']);
-            $query->whereIn('category_id', $categoryIds);
-        }
-
-        if (!empty($filters['subcategory_id'])) {
-            $subcategoryIds = is_array($filters['subcategory_id']) ? $filters['subcategory_id'] : explode(',', $filters['subcategory_id']);
-            $query->whereIn('subcategory_id', $subcategoryIds);
-        }
-
-        if (!empty($filters['tag_ids'])) {
-            $tagIds = is_array($filters['tag_ids']) ? $filters['tag_ids'] : explode(',', $filters['tag_ids']);
-            $query->whereHas('tags', function ($q) use ($tagIds) {
-                $q->whereIn('tags.id', $tagIds);
-            });
-        }
-
-        if (!empty($filters['payment_method'])) {
-            $methods = is_array($filters['payment_method']) ? $filters['payment_method'] : explode(',', $filters['payment_method']);
-            $query->whereIn('payment_method', $methods);
-        }
-
-        if (!empty($filters['amount_min'])) {
-            $query->where('amount', '>=', $filters['amount_min']);
-        }
-
-        if (!empty($filters['amount_max'])) {
-            $query->where('amount', '<=', $filters['amount_max']);
-        }
-
-        if (!empty($filters['start_date'])) {
-            $query->where('transaction_date', '>=', $filters['start_date']);
-        }
-
-        if (!empty($filters['end_date'])) {
-            $query->where('transaction_date', '<=', $filters['end_date']);
-        }
-
-        // Apply sorting
-        $sortBy = $filters['sort_by'] ?? 'time_newest';
-        switch ($sortBy) {
-            case 'time_oldest':
-                $query->orderBy('transaction_date', 'asc')->orderBy('transaction_time', 'asc');
-                break;
-            case 'amount_lowest':
-                $query->orderBy('amount', 'asc');
-                break;
-            case 'amount_highest':
-                $query->orderBy('amount', 'desc');
-                break;
-            case 'absolute_lowest':
-                $query->orderByRaw('ABS(amount) asc');
-                break;
-            case 'absolute_highest':
-                $query->orderByRaw('ABS(amount) desc');
-                break;
-            default:
-                $query->orderBy('transaction_date', 'desc')->orderBy('transaction_time', 'desc');
-        }
-
-        // Get records
-        $records = $query->get();
-
-        // ✅ COLLECT UNIQUE TRANSACTION DATES
-        $recordDates = $records->pluck('transaction_date')
-            ->unique()
-            ->sort()
-            ->values()
-            ->toArray();
-
-        // Generate filename
-        $filename = $this->generateExportFilename($format, $filters, $records->count());
-
-        // Human-readable date range
-        $dateRange = null;
-        if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
-            if ($filters['start_date'] === $filters['end_date']) {
-                $dateRange = date('M d, Y', strtotime($filters['start_date']));
-            } else {
-                $dateRange = date('M d, Y', strtotime($filters['start_date'])) . ' - ' . date('M d, Y', strtotime($filters['end_date']));
+            if (count($statuses) === 1) {
+                $parts[] = $statuses[0];
             }
         }
 
-        // Detect device info
-        $userAgent = $request->userAgent();
-        $deviceType = ExportLog::detectDeviceType($userAgent);
-        $browser = ExportLog::detectBrowser($userAgent);
-        $os = ExportLog::detectOS($userAgent);
-        $timeOfDay = ExportLog::getTimeOfDay();
-        $dayOfWeek = now()->format('l');
+        $parts[] = $recordCount . '_records';
+        $parts[] = date('YmdHis');
 
-        // Export file
-        $response = $this->exportService->export($records, $format, $filename, $columns, $filters);
+        $filename = implode('_', $parts);
 
-        // Calculate duration
-        $exportDuration = microtime(true) - $startTime;
+        return $filename . '.' . ($format === 'excel' ? 'csv' : $format);
+    }
 
-        // Estimate file size
-        $estimatedFileSize = $records->count() * 150;
+    /**
+     * Track export download
+     */
+    public function trackDownload(Request $request, $exportId)
+    {
+        $export = ExportLog::findOrFail($exportId);
 
-        // ✅ LOG EXPORT WITH RECORD DATES
-        ExportLog::create([
-            'user_id' => $userId,
-            'format' => $format,
-            'record_count' => $records->count(),
-            'filename' => $filename,
-            'file_size' => $estimatedFileSize,
-            'export_duration' => round($exportDuration, 2),
-            'filters' => $filters,
-            'columns' => $columns,
-            'record_dates' => $recordDates, // ✅ ADD THIS
-            'date_range' => $dateRange,
-            'search_term' => $filters['search'] ?? null,
-            'ip_address' => $request->ip(),
-            'user_agent' => $userAgent,
-            'device_type' => $deviceType,
-            'browser' => $browser,
-            'operating_system' => $os,
-            'status' => 'success',
-            'download_completed' => true,
-            'downloaded_at' => now(),
-            'time_of_day' => $timeOfDay,
-            'day_of_week' => $dayOfWeek,
+        // Verify ownership
+        if ($export->user_id !== auth()->id()) {
+            abort(403, 'Unauthorized');
+        }
+
+        $export->incrementDownloadCount();
+
+        return response()->json([
+            'success' => true,
+            'download_count' => $export->download_count,
+            'message' => 'Download tracked successfully'
         ]);
-
-        return $response;
-
-    } catch (\Exception $e) {
-        // Log failed export
-        $exportDuration = microtime(true) - $startTime;
-
-        ExportLog::create([
-            'user_id' => $userId,
-            'format' => $format,
-            'record_count' => 0,
-            'filename' => '',
-            'export_duration' => round($exportDuration, 2),
-            'filters' => $filters ?? [],
-            'columns' => $columns ?? [],
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'device_type' => ExportLog::detectDeviceType($request->userAgent()),
-            'browser' => ExportLog::detectBrowser($request->userAgent()),
-            'operating_system' => ExportLog::detectOS($request->userAgent()),
-            'status' => 'failed',
-            'error_message' => $e->getMessage(),
-            'download_completed' => false,
-            'time_of_day' => ExportLog::getTimeOfDay(),
-            'day_of_week' => now()->format('l'),
-        ]);
-
-        throw $e;
     }
-}
 
-private function generateExportFilename($format, $filters, $recordCount)
-{
-    $parts = ['records'];
+    /**
+     * Re-export with same filters
+     */
+    public function reExport(Request $request, $exportId)
+    {
+        $originalExport = ExportLog::findOrFail($exportId);
 
-    if (!empty($filters['start_date']) && !empty($filters['end_date'])) {
-        if ($filters['start_date'] === $filters['end_date']) {
-            $parts[] = date('Y-m-d', strtotime($filters['start_date']));
-        } else {
-            $parts[] = date('Y-m-d', strtotime($filters['start_date'])) . '_to_' . date('Y-m-d', strtotime($filters['end_date']));
+        // Verify ownership
+        if ($originalExport->user_id !== auth()->id()) {
+            abort(403, 'Unauthorized');
         }
-    } elseif (!empty($filters['start_date'])) {
-        $parts[] = 'from_' . date('Y-m-d', strtotime($filters['start_date']));
-    } elseif (!empty($filters['end_date'])) {
-        $parts[] = 'until_' . date('Y-m-d', strtotime($filters['end_date']));
+
+        // Merge original filters
+        $filters = array_merge(
+            $originalExport->filters ?? [],
+            $request->only(['columns']) // Allow column override
+        );
+
+        // Create new request with original filters
+        $newRequest = new Request($filters);
+        $newRequest->setMethod('GET');
+
+        // Add format to request
+        $format = $originalExport->format;
+
+        // Call export method
+        return $this->export($newRequest, $format);
     }
-
-    if (!empty($filters['type'])) {
-        $types = is_array($filters['type']) ? $filters['type'] : explode(',', $filters['type']);
-        if (count($types) === 1) {
-            $parts[] = $types[0];
-        }
-    }
-
-    if (!empty($filters['status'])) {
-        $statuses = is_array($filters['status']) ? $filters['status'] : explode(',', $filters['status']);
-        if (count($statuses) === 1) {
-            $parts[] = $statuses[0];
-        }
-    }
-
-    $parts[] = $recordCount . '_records';
-    $parts[] = date('YmdHis');
-
-    $filename = implode('_', $parts);
-
-    return $filename . '.' . ($format === 'excel' ? 'csv' : $format);
-}
 }
