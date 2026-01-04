@@ -1,7 +1,7 @@
 // resources/js/pages/wallets/Records/Index.tsx
-// VERSION: 22.0 - FIXED: Safe array handling for filters navigation
+// VERSION: 23.0 - ADDED: Template auto-open with preview/edit capability
 
-import React, { useState, lazy, Suspense, useCallback } from 'react';
+import React, { useState, lazy, Suspense, useCallback, useEffect } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Toaster } from 'react-hot-toast';
@@ -55,6 +55,29 @@ export default function Index({
     const [showStatusBreakdown, setShowStatusBreakdown] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+    // ✅ NEW: Auto-open create modal with template
+    useEffect(() => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const templateId = urlParams.get('template_id');
+        const shouldOpenCreate = urlParams.get('open_create');
+
+        if (templateId && shouldOpenCreate === '1') {
+            // Find template from list
+            const template = templates.find(t => t.id === parseInt(templateId));
+
+            if (template) {
+                setSelectedTemplate(template);
+                setModalMode('create');
+
+                // Clean URL params after opening modal
+                const cleanUrl = window.location.pathname;
+                window.history.replaceState({}, '', cleanUrl);
+
+                toast.success(`Template "${template.name}" loaded! 💫`);
+            }
+        }
+    }, []); // Run once on mount
 
     const {
         stats,

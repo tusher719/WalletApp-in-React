@@ -182,6 +182,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('/{template}', 'update')->name('update');
             Route::delete('/{template}', 'destroy')->name('destroy');
             Route::post('/{template}/favorite', 'toggleFavorite')->name('favorite');
+            Route::post('/{template}/use', 'useTemplate')->name('use');
         });
 
     // ========================================

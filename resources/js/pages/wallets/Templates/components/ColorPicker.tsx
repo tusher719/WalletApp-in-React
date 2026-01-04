@@ -1,10 +1,9 @@
 // resources/js/pages/wallets/Templates/components/ColorPicker.tsx
-// VERSION: 7.0 - ULTIMATE FIX: Works inside nested modals
+// VERSION: 10.0 - Modern Minimal Glass UI with Dark Mode
 
-import React, { useState, useRef, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
+import React, { useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Check, Palette } from 'lucide-react';
+import { Check, ChevronDown, Pipette } from 'lucide-react';
 
 interface Props {
     value: string;
@@ -29,18 +28,16 @@ const COLOR_PALETTE = [
     { name: 'Sky', value: '#0ea5e9' },
     { name: 'Cyan', value: '#06b6d4' },
     { name: 'Teal', value: '#14b8a6' },
-    { name: 'Gray', value: '#6b7280' },
     { name: 'Slate', value: '#64748b' },
+    { name: 'Gray', value: '#6b7280' },
     { name: 'Zinc', value: '#71717a' },
 ];
 
 export default function ColorPicker({ value, onChange }: Props) {
     const [isOpen, setIsOpen] = useState(false);
     const [customColor, setCustomColor] = useState(value);
-    const hexInputRef = useRef<HTMLInputElement>(null);
 
-
-    const selectedColor = COLOR_PALETTE.find(c => c.value === value);
+    const selectedColor = COLOR_PALETTE.find(c => c.value.toLowerCase() === value.toLowerCase());
 
     const handleColorSelect = (colorValue: string) => {
         onChange(colorValue);
@@ -48,166 +45,100 @@ export default function ColorPicker({ value, onChange }: Props) {
         setIsOpen(false);
     };
 
-    const handleCustomColorApply = () => {
-        if (/^#[0-9A-F]{6}$/i.test(customColor)) {
-            handleColorSelect(customColor);
+    const handleCustomColorChange = (colorValue: string) => {
+        setCustomColor(colorValue);
+        if (/^#[0-9A-Fa-f]{6}$/.test(colorValue)) {
+            onChange(colorValue);
         }
     };
 
     return (
-        <div className="w-full">
-            <Popover
-                open={isOpen}
-                onOpenChange={(open) => {
-                    setIsOpen(open);
-                    if (open) setCustomColor(value);
-                }}
-                modal={true}
-            >
-                <PopoverTrigger asChild>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="w-full h-12 justify-start gap-3 hover:bg-gray-50 dark:hover:bg-gray-800"
-                    >
-                        <div className="flex items-center gap-2 flex-1">
-                            <div
-                                className="h-8 w-8 rounded-lg border-2 border-white dark:border-gray-900 shadow-sm flex-shrink-0"
-                                style={{ backgroundColor: value }}
-                            />
-                            <div className="text-left flex-1">
-                                <p className="text-sm font-medium text-gray-900 dark:text-white">
-                                    {selectedColor?.name || 'Custom'}
-                                </p>
-                                <p className="text-xs font-mono text-gray-500 dark:text-gray-400">{value}</p>
-                            </div>
-                        </div>
-                        <Palette className="h-4 w-4 text-gray-400" />
-                    </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                    className="w-80 p-0"
-                    align="start"
-                    sideOffset={5}
-                    style={{ zIndex: 9999 }}
+        <Popover open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (open) setCustomColor(value); }} modal={true}>
+            <PopoverTrigger asChild>
+                <button
+                    type="button"
+                    className="w-full h-11 px-3 bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm border border-zinc-200/60 dark:border-zinc-700/60 rounded-xl flex items-center justify-between hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-white dark:hover:bg-zinc-800 transition-all duration-200 group"
                 >
-                    <div className="p-4 border-b dark:border-gray-700 bg-purple-50 dark:bg-purple-900/20">
-                        <h4 className="text-xs font-semibold text-purple-700 dark:text-purple-300 mb-1">
-                            Choose a Color
-                        </h4>
-                        <p className="text-xs text-gray-600 dark:text-gray-400">
-                            Select a color for your template
-                        </p>
-                    </div>
-
-                    <div className="p-4 space-y-4">
-                        <div>
-                            <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-3">
-                                Preset Colors
-                            </p>
-                            <div className="grid grid-cols-10 gap-2">
-                                {COLOR_PALETTE.map(color => {
-                                    const isSelected = value === color.value;
-                                    return (
-                                        <button
-                                            key={color.value}
-                                            type="button"
-                                            onPointerDown={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                e.stopPropagation()
-                                                handleColorSelect(color.value);
-                                            }}
-                                            className={`relative h-10 w-10 rounded-lg border-2 transition-all hover:scale-110 shadow-sm cursor-pointer ${
-                                                isSelected
-                                                    ? 'border-gray-900 dark:border-white scale-110 shadow-md'
-                                                    : 'border-transparent hover:border-gray-300 dark:hover:border-gray-600'
-                                            }`}
-                                            style={{ backgroundColor: color.value }}
-                                            title={color.name}
-                                        >
-                                            {isSelected && (
-                                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                                    <Check className="h-5 w-5 text-white drop-shadow-md" strokeWidth={3} />
-                                                </div>
-                                            )}
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                    <div className="flex items-center gap-2.5">
+                        <div
+                            className="w-8 h-8 rounded-lg shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+                            style={{ backgroundColor: value }}
+                        />
+                        <div className="text-left">
+                            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300 block leading-tight">
+                                {selectedColor?.name || 'Custom'}
+                            </span>
+                            <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase">{value}</span>
                         </div>
+                    </div>
+                    <ChevronDown className="h-4 w-4 text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors" />
+                </button>
+            </PopoverTrigger>
 
-                        <div className="pt-3 border-t dark:border-gray-700">
-                            <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-3">
-                                Custom Color
-                            </p>
-                            <div className="flex items-center gap-2">
-                                <div className="relative">
-                                    <input
-                                        type="color"
-                                        value={customColor}
-                                        onChange={(e) => {
-                                            setCustomColor(e.target.value);
-                                        }}
-                                        onMouseDown={(e) => e.stopPropagation()}
-                                        onClick={(e) => e.stopPropagation()}
-                                        className="h-10 w-10 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer"
-                                    />
-                                </div>
-                                <input
-                                    ref={hexInputRef}
-                                    type="text"
-                                    value={customColor}
-                                    onChange={(e) => {
-                                        setCustomColor(e.target.value);
-                                    }}
-                                    onMouseDown={(e) => {
-                                        e.stopPropagation();
-                                    }}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        e.currentTarget.focus();
-                                    }}
-                                    onFocus={(e) => {
-                                        e.stopPropagation();
-                                    }}
-                                    onKeyDown={(e) => {
-                                        e.stopPropagation();
-                                    }}
-                                    placeholder="#000000"
-                                    className="flex h-10 flex-1 rounded-md border border-input bg-transparent px-3 py-1 text-sm font-mono shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                                    maxLength={7}
-                                    autoComplete="off"
-                                />
-                                <Button
+            <PopoverContent
+                className="w-64 p-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border-zinc-200/60 dark:border-zinc-700/60 shadow-2xl shadow-zinc-900/10 dark:shadow-black/30 rounded-2xl overflow-hidden"
+                align="start"
+                sideOffset={8}
+                style={{ zIndex: 9999 }}
+            >
+                {/* Color Grid */}
+                <div className="p-3">
+                    <div className="grid grid-cols-10 gap-1.5">
+                        {COLOR_PALETTE.map(color => {
+                            const isSelected = value.toLowerCase() === color.value.toLowerCase();
+                            return (
+                                <button
+                                    key={color.value}
                                     type="button"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        handleCustomColorApply();
-                                    }}
-                                    size="sm"
-                                    disabled={!/^#[0-9A-F]{6}$/i.test(customColor)}
-                                    className="bg-green-600 hover:bg-green-700 text-white px-4 disabled:opacity-50"
+                                    onClick={() => handleColorSelect(color.value)}
+                                    className={`relative w-5 h-5 rounded-full transition-all duration-150 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 ${
+                                        isSelected ? 'ring-2 ring-zinc-900 dark:ring-zinc-100 scale-125' : 'hover:scale-125 active:scale-110'
+                                    }`}
+                                    style={{ backgroundColor: color.value }}
+                                    title={color.name}
                                 >
-                                    <Check className="h-4 w-4" />
-                                </Button>
-                            </div>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                                Enter hex color code (e.g., #FF5733)
-                            </p>
-                        </div>
+                                    {isSelected && (
+                                        <Check className="absolute inset-0 m-auto h-2.5 w-2.5 text-white drop-shadow-sm" strokeWidth={3} />
+                                    )}
+                                </button>
+                            );
+                        })}
                     </div>
+                </div>
 
-                    <div className="p-2 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-                        <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                            Selected: {value}
-                        </p>
+                {/* Custom Color */}
+                <div className="px-3 pb-3">
+                    <div className="h-px bg-zinc-100 dark:bg-zinc-800 mb-3" />
+                    <div className="flex items-center gap-2">
+                        <div className="relative">
+                            <input
+                                type="color"
+                                value={customColor}
+                                onChange={(e) => handleCustomColorChange(e.target.value)}
+                                className="w-9 h-9 rounded-lg cursor-pointer border-0 p-0 bg-transparent [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-lg [&::-webkit-color-swatch]:border-0"
+                            />
+                            <Pipette className="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 text-white/80 pointer-events-none drop-shadow-sm" />
+                        </div>
+                        <input
+                            type="text"
+                            value={customColor}
+                            onChange={(e) => handleCustomColorChange(e.target.value)}
+                            onKeyDown={(e) => e.stopPropagation()}
+                            placeholder="#000000"
+                            maxLength={7}
+                            className="flex-1 h-9 px-2.5 text-xs font-mono bg-zinc-50/80 dark:bg-zinc-800/80 border border-zinc-200/60 dark:border-zinc-700/60 rounded-lg text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-zinc-100/10 transition-all uppercase"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => { if (/^#[0-9A-Fa-f]{6}$/i.test(customColor)) handleColorSelect(customColor); }}
+                            disabled={!/^#[0-9A-Fa-f]{6}$/i.test(customColor)}
+                            className="h-9 px-3 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 rounded-lg disabled:opacity-40 transition-colors"
+                        >
+                            <Check className="h-3.5 w-3.5" />
+                        </button>
                     </div>
-                </PopoverContent>
-            </Popover>
-        </div>
+                </div>
+            </PopoverContent>
+        </Popover>
     );
 }

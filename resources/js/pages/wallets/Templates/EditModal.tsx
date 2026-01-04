@@ -1,9 +1,9 @@
 // resources/js/pages/wallets/Templates/EditModal.tsx
-// VERSION: 2.1 - FIXED: Added key prop to prevent form re-initialization
+// VERSION: 11.0 - Modern Minimal Glass UI with Dark Mode (Single Close Button)
 
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Edit2, TrendingUp, Calendar, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
 import TemplateForm from './components/TemplateForm';
@@ -11,12 +11,16 @@ import TemplateForm from './components/TemplateForm';
 interface Account {
     id: number;
     name: string;
+    icon?: string;
+    color?: string;
 }
 
 interface Category {
     id: number;
     name: string;
     type: string;
+    icon?: string;
+    color?: string;
     subcategories?: any[];
 }
 
@@ -60,7 +64,6 @@ export default function EditModal({ isOpen, onClose, template, accounts, categor
 
     const handleSubmit = (data: any) => {
         setIsSubmitting(true);
-
         router.put(route('template.update', template.id), data, {
             preserveScroll: true,
             onSuccess: () => {
@@ -68,27 +71,17 @@ export default function EditModal({ isOpen, onClose, template, accounts, categor
                 onClose();
             },
             onError: (errors) => {
-                console.error('Template update error:', errors);
-
-                if (errors.name) {
-                    toast.error(`Name: ${errors.name}`);
-                } else if (errors.account_id) {
-                    toast.error(`Account: ${errors.account_id}`);
-                } else if (errors.category_id) {
-                    toast.error(`Category: ${errors.category_id}`);
-                } else {
-                    toast.error('Failed to update template. Please check your inputs.');
-                }
+                if (errors.name) toast.error(`Name: ${errors.name}`);
+                else if (errors.account_id) toast.error(`Account: ${errors.account_id}`);
+                else if (errors.category_id) toast.error(`Category: ${errors.category_id}`);
+                else toast.error('Failed to update template');
             },
-            onFinish: () => {
-                setIsSubmitting(false);
-            }
+            onFinish: () => setIsSubmitting(false)
         });
     };
 
     const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', {
+        return new Date(dateString).toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'short',
             day: 'numeric'
@@ -97,59 +90,78 @@ export default function EditModal({ isOpen, onClose, template, accounts, categor
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0">
-                <DialogHeader className="px-6 pt-6 pb-4 border-b dark:border-gray-700 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
-                    <div className="flex items-start justify-between gap-4">
-                        <div className="flex items-center gap-3 flex-1">
-                            <div
-                                className="flex h-10 w-10 items-center justify-center rounded-lg shadow-md"
-                                style={{ backgroundColor: template.color }}
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border-zinc-200/60 dark:border-zinc-700/60 rounded-2xl sm:rounded-3xl shadow-2xl [&>button]:hidden">
+                {/* Header */}
+                <div className="relative px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b border-zinc-100 dark:border-zinc-800 flex-shrink-0">
+                    {/* Gradient Background */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-violet-500/5 rounded-t-2xl sm:rounded-t-3xl" />
+
+                    <div className="relative">
+                        <div className="flex items-center justify-between mb-3 sm:mb-4">
+                            <div className="flex items-center gap-3 sm:gap-4">
+                                <div
+                                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg"
+                                    style={{
+                                        backgroundColor: template.color,
+                                        boxShadow: `0 8px 24px ${template.color}40`
+                                    }}
+                                >
+                                    <Edit2 className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                                </div>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h2 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100">Edit Template</h2>
+                                        {template.is_favorite && (
+                                            <div className="w-5 h-5 sm:w-6 sm:h-6 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center">
+                                                <Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-white fill-white" />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Update "{template.name}"</p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={onClose}
+                                className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                             >
-                                <Edit2 className="h-5 w-5 text-white" />
-                            </div>
-                            <div className="flex-1">
-                                <DialogTitle className="text-xl font-bold text-gray-900 dark:text-white">
-                                    Edit Template
-                                </DialogTitle>
-                                <DialogDescription className="text-sm text-gray-600 dark:text-gray-400">
-                                    Update "{template.name}"
-                                </DialogDescription>
-                            </div>
+                                <svg className="h-4 w-4 sm:h-5 sm:w-5 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
                         </div>
 
-                        {template.is_favorite && (
-                            <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800">
-                                <Star className="h-3 w-3 text-yellow-600 dark:text-yellow-400 fill-yellow-600 dark:fill-yellow-400" />
-                                <span className="text-xs font-medium text-yellow-700 dark:text-yellow-300">Favorite</span>
+                        {/* Stats */}
+                        <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                            <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-white/80 dark:bg-zinc-800/80 border border-zinc-200/60 dark:border-zinc-700/60">
+                                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                                    <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-600 dark:text-blue-400" />
+                                </div>
+                                <div>
+                                    <p className="text-[9px] sm:text-[10px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Usage</p>
+                                    <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                        {template.usage_count} times
+                                    </p>
+                                </div>
                             </div>
-                        )}
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-2 gap-3">
-                        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-                            <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                            <div className="flex-1">
-                                <p className="text-xs text-gray-500 dark:text-gray-400">Usage Count</p>
-                                <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                                    {template.usage_count} {template.usage_count === 1 ? 'time' : 'times'}
-                                </p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-                            <Calendar className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                            <div className="flex-1">
-                                <p className="text-xs text-gray-500 dark:text-gray-400">Created</p>
-                                <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                                    {formatDate(template.created_at)}
-                                </p>
+                            <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-white/80 dark:bg-zinc-800/80 border border-zinc-200/60 dark:border-zinc-700/60">
+                                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-violet-500/10 flex items-center justify-center">
+                                    <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-violet-600 dark:text-violet-400" />
+                                </div>
+                                <div>
+                                    <p className="text-[9px] sm:text-[10px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Created</p>
+                                    <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                        {formatDate(template.created_at)}
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </DialogHeader>
+                </div>
 
-                <div className="overflow-y-auto px-6 py-4 flex-1">
+                {/* Body */}
+                <div className="overflow-y-auto flex-1 custom-scroll">
                     <TemplateForm
-                        key={`edit-template-${template.id}`}
+                        key={`edit-${template.id}`}
                         initialData={template}
                         accounts={accounts}
                         categories={categories}

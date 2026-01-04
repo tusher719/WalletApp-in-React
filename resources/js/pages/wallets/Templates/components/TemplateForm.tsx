@@ -1,14 +1,9 @@
 // resources/js/pages/wallets/Templates/components/TemplateForm.tsx
-// VERSION: 4.0 - FIXED: Removed key props to prevent account/category deselection
+// VERSION: 11.0 - Modern Minimal Glass UI with Dark Mode & Icons
 
 import React, { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { Check, TrendingUp, TrendingDown, ArrowRightLeft, X, Banknote, CreditCard, Building2, Smartphone, FileCheck, MoreHorizontal, AlertCircle } from 'lucide-react';
+import { Check, TrendingUp, TrendingDown, ArrowRightLeft, X, Banknote, CreditCard, Building2, Smartphone, FileCheck, MoreHorizontal, AlertCircle, Loader2, Star, ChevronDown } from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
 import IconPicker from './IconPicker';
 import ColorPicker from './ColorPicker';
 
@@ -23,7 +18,16 @@ interface Category {
     id: number;
     name: string;
     type: string;
-    subcategories?: any[];
+    icon?: string;
+    color?: string;
+    subcategories?: Subcategory[];
+}
+
+interface Subcategory {
+    id: number;
+    name: string;
+    icon?: string;
+    color?: string;
 }
 
 interface Tag {
@@ -54,6 +58,11 @@ const PAYMENT_METHODS = [
     { value: 'other', label: 'Other', icon: MoreHorizontal },
 ];
 
+// Helper to get Lucide icon component
+const getIconComponent = (iconName: string) => {
+    return (LucideIcons as any)[iconName] || LucideIcons.Circle;
+};
+
 export default function TemplateForm({
     initialData,
     accounts,
@@ -82,13 +91,10 @@ export default function TemplateForm({
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
-    const [subcategories, setSubcategories] = useState<any[]>([]);
+    const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
 
-    // Initialize form with data (for edit mode) - Only run once!
     useEffect(() => {
         if (initialData && initialData.id) {
-            console.log('🔄 Loading initialData:', initialData);
-
             const newFormData: any = {
                 name: initialData.name || '',
                 icon: initialData.icon || 'Star',
@@ -99,42 +105,25 @@ export default function TemplateForm({
                 is_favorite: initialData.is_favorite || false,
                 tags: initialData.tags?.map((t: Tag) => t.id) || [],
             };
-
-            // Only set if exists in initialData
-            if (initialData.account?.id) {
-                newFormData.account_id = initialData.account.id.toString();
-            }
-            if (initialData.category?.id) {
-                newFormData.category_id = initialData.category.id.toString();
-            }
-            if (initialData.subcategory?.id) {
-                newFormData.subcategory_id = initialData.subcategory.id.toString();
-            }
-            if (initialData.to_account?.id) {
-                newFormData.to_account_id = initialData.to_account.id.toString();
-            }
-            if (initialData.payment_method) {
-                newFormData.payment_method = initialData.payment_method;
-            }
-
-            console.log('✅ Setting formData:', newFormData);
+            if (initialData.account?.id) newFormData.account_id = initialData.account.id.toString();
+            if (initialData.category?.id) newFormData.category_id = initialData.category.id.toString();
+            if (initialData.subcategory?.id) newFormData.subcategory_id = initialData.subcategory.id.toString();
+            if (initialData.to_account?.id) newFormData.to_account_id = initialData.to_account.id.toString();
+            if (initialData.payment_method) newFormData.payment_method = initialData.payment_method;
             setFormData(prev => ({ ...prev, ...newFormData }));
         }
-    }, [initialData?.id]); // Only re-run if template ID changes
+    }, [initialData?.id]);
 
     const filteredCategories = categories.filter(cat => {
         if (formData.type === 'transfer') return true;
         return cat.type === formData.type;
     });
 
-    // Update subcategories when category changes
     useEffect(() => {
         if (formData.category_id) {
             const category = categories.find(c => c.id === Number(formData.category_id));
             const subs = category?.subcategories || [];
             setSubcategories(subs);
-
-            // Clear subcategory_id ONLY if it's not valid for new category
             if (formData.subcategory_id && !subs.find(s => s.id === Number(formData.subcategory_id))) {
                 setFormData(prev => ({ ...prev, subcategory_id: '' }));
             }
@@ -144,26 +133,11 @@ export default function TemplateForm({
                 setFormData(prev => ({ ...prev, subcategory_id: '' }));
             }
         }
-    }, [formData.category_id]); // Remove 'categories' from dependency!
+    }, [formData.category_id]);
 
     const handleChange = (field: string, value: any) => {
-        // CRITICAL: Prevent empty string updates during component initialization
-        // This happens when Select components transition from uncontrolled to controlled
-        if (value === '' && (field === 'account_id' || field === 'category_id' || field === 'payment_method' || field === 'subcategory_id' || field === 'to_account_id')) {
-            console.log(`⚠️ Blocked empty ${field} update during initialization`);
-            return;
-        }
-
-        console.log(`${field} updated:`, value);
-        setFormData(prev => {
-            const updated = { ...prev, [field]: value };
-            return updated;
-        });
-
-        if (errors[field]) {
-            setErrors(prev => ({ ...prev, [field]: '' }));
-        }
-
+        setFormData(prev => ({ ...prev, [field]: value }));
+        if (errors[field]) setErrors(prev => ({ ...prev, [field]: '' }));
         if (field === 'type' && value !== 'transfer') {
             setFormData(prev => ({ ...prev, to_account_id: '' }));
         }
@@ -180,27 +154,22 @@ export default function TemplateForm({
 
     const validateForm = () => {
         const newErrors: Record<string, string> = {};
-
         if (!formData.name.trim()) newErrors.name = 'Template name is required';
         if (!formData.account_id) newErrors.account_id = 'Account is required';
         if (!formData.category_id) newErrors.category_id = 'Category is required';
         if (formData.type === 'transfer' && !formData.to_account_id) {
-            newErrors.to_account_id = 'Destination account is required for transfers';
+            newErrors.to_account_id = 'Destination account is required';
         }
         if (formData.type === 'transfer' && formData.account_id === formData.to_account_id) {
-            newErrors.to_account_id = 'Source and destination accounts must be different';
+            newErrors.to_account_id = 'Accounts must be different';
         }
-
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-
-        if (!validateForm()) {
-            return;
-        }
+        if (!validateForm()) return;
 
         const submitData: any = {
             name: formData.name.trim(),
@@ -223,377 +192,346 @@ export default function TemplateForm({
     };
 
     const typeConfig = {
-        income: {
-            icon: TrendingUp,
-            color: 'bg-green-600 hover:bg-green-700 border-green-600',
-            textColor: 'text-green-600 dark:text-green-400',
-            label: 'Income'
-        },
-        expense: {
-            icon: TrendingDown,
-            color: 'bg-red-600 hover:bg-red-700 border-red-600',
-            textColor: 'text-red-600 dark:text-red-400',
-            label: 'Expense'
-        },
-        transfer: {
-            icon: ArrowRightLeft,
-            color: 'bg-blue-600 hover:bg-blue-700 border-blue-600',
-            textColor: 'text-blue-600 dark:text-blue-400',
-            label: 'Transfer'
-        },
+        income: { icon: TrendingUp, label: 'Income', activeClass: 'border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-emerald-500/10' },
+        expense: { icon: TrendingDown, label: 'Expense', activeClass: 'border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-400 shadow-rose-500/10' },
+        transfer: { icon: ArrowRightLeft, label: 'Transfer', activeClass: 'border-blue-500/50 bg-blue-500/10 text-blue-600 dark:text-blue-400 shadow-blue-500/10' },
     };
 
-    return (
-        <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Section 1: Basic Info */}
-            <div className="space-y-4 p-4 rounded-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-center text-gray-400 dark:text-white">Basic Information</h3>
+    const inputClass = "w-full h-11 px-4 text-sm bg-white/60 dark:bg-zinc-800/60 backdrop-blur-sm border border-zinc-200/60 dark:border-zinc-700/60 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-zinc-100/10 focus:border-zinc-300 dark:focus:border-zinc-600 transition-all";
+    const selectClass = "w-full h-11 px-4 text-sm bg-white/60 dark:bg-zinc-800/60 backdrop-blur-sm border border-zinc-200/60 dark:border-zinc-700/60 rounded-xl text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-zinc-100/10 focus:border-zinc-300 dark:focus:border-zinc-600 transition-all appearance-none cursor-pointer";
+    const labelClass = "text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider";
+    const errorClass = "text-[11px] text-rose-500 dark:text-rose-400 flex items-center gap-1 mt-1.5";
 
-                <div className="space-y-2 mt-2">
-                    <Label htmlFor="name" className="flex items-center gap-1">
-                        Template Name <span className="text-red-500">*</span>
-                    </Label>
-                    <Input
-                        id="name"
-                        value={formData.name}
-                        onChange={(e) => handleChange('name', e.target.value)}
-                        placeholder="e.g., Monthly Salary, Grocery Shopping"
-                        className={errors.name ? "border-red-500 focus-visible:ring-red-500" : ""}
-                    />
-                    {errors.name && (
-                        <p className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
-                            <AlertCircle className="h-3 w-3" />
-                            {errors.name}
-                        </p>
-                    )}
+    // Get selected account/category for display
+    const selectedAccount = accounts.find(a => a.id.toString() === formData.account_id);
+    const selectedToAccount = accounts.find(a => a.id.toString() === formData.to_account_id);
+    const selectedCategory = categories.find(c => c.id.toString() === formData.category_id);
+    const selectedSubcategory = subcategories.find(s => s.id.toString() === formData.subcategory_id);
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-6 p-6">
+            {/* Section: Basic Info */}
+            <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-zinc-200 dark:via-zinc-700 to-transparent" />
+                    <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Basic Info</span>
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-zinc-200 dark:via-zinc-700 to-transparent" />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <label className={labelClass}>Template Name <span className="text-rose-400">*</span></label>
+                    <input
+                        type="text"
+                        value={formData.name}
+                        onChange={(e) => handleChange('name', e.target.value)}
+                        placeholder="e.g., Monthly Salary"
+                        className={`${inputClass} ${errors.name ? 'border-rose-500/50 focus:border-rose-500' : ''}`}
+                    />
+                    {errors.name && <p className={errorClass}><AlertCircle className="h-3 w-3" /> {errors.name}</p>}
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                        <Label className="flex items-center gap-1">
-                            Icon <span className="text-red-500">*</span>
-                        </Label>
-                        <IconPicker
-                            value={formData.icon}
-                            onChange={(icon) => handleChange('icon', icon)}
-                        />
+                        <label className={labelClass}>Icon</label>
+                        <IconPicker value={formData.icon} onChange={(icon) => handleChange('icon', icon)} />
                     </div>
                     <div className="space-y-2">
-                        <Label className="flex items-center gap-1">
-                            Color <span className="text-red-500">*</span>
-                        </Label>
-                        <ColorPicker
-                            value={formData.color}
-                            onChange={(color) => handleChange('color', color)}
-                        />
+                        <label className={labelClass}>Color</label>
+                        <ColorPicker value={formData.color} onChange={(color) => handleChange('color', color)} />
                     </div>
                 </div>
             </div>
 
-            {/* Section 2: Transaction Type */}
-            <div className="space-y-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-center text-gray-400 dark:text-white">Transaction Details</h3>
+            {/* Section: Transaction */}
+            <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-zinc-200 dark:via-zinc-700 to-transparent" />
+                    <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Transaction</span>
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-zinc-200 dark:via-zinc-700 to-transparent" />
+                </div>
 
-                <div className="space-y-2">
-                    <Label className="flex items-center gap-1">
-                        Transaction Type <span className="text-red-500">*</span>
-                        {isEditing && <span className="text-xs text-gray-500">(cannot be changed)</span>}
-                    </Label>
-                    <div className="grid grid-cols-3 gap-2">
-                        {(['income', 'expense', 'transfer'] as const).map(type => {
-                            const config = typeConfig[type];
-                            const TypeIcon = config.icon;
-                            const isActive = formData.type === type;
-                            return (
-                                <Button
-                                    key={type}
-                                    type="button"
-                                    variant="outline"
-                                    disabled={isEditing}
-                                    onClick={() => handleChange('type', type)}
-                                    className={`h-12 flex items-center justify-between gap-1 transition-all ${
-                                        isActive
-                                            ? `${config.color} text-white dark:text-white border-transparent shadow-md`
-                                            : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
-                                    }`}
-                                >
-                                    <TypeIcon className={`h-5 w-5 ${isActive ? "text-white" : config.textColor}`} />
-                                    <span className={`text-xs font-medium ${isActive ? "text-white" : config.textColor}`}>{config.label}</span>
-                                </Button>
-                            );
-                        })}
-                    </div>
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                    {(['income', 'expense', 'transfer'] as const).map(type => {
+                        const config = typeConfig[type];
+                        const TypeIcon = config.icon;
+                        const isActive = formData.type === type;
+                        return (
+                            <button
+                                key={type}
+                                type="button"
+                                disabled={isEditing}
+                                onClick={() => handleChange('type', type)}
+                                className={`h-10 sm:h-12 rounded-xl border-2 flex items-center justify-center gap-1 sm:gap-2 transition-all duration-200 ${
+                                    isActive
+                                        ? `${config.activeClass} shadow-lg`
+                                        : 'border-zinc-200/60 dark:border-zinc-700/60 text-zinc-400 dark:text-zinc-500 hover:border-zinc-300 dark:hover:border-zinc-600 hover:text-zinc-600 dark:hover:text-zinc-300 bg-white/40 dark:bg-zinc-800/40'
+                                } ${isEditing ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
+                            >
+                                <TypeIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                <span className="text-[10px] sm:text-xs font-semibold">{config.label}</span>
+                            </button>
+                        );
+                    })}
                 </div>
 
                 <div className="space-y-2">
-                    <Label htmlFor="amount">Default Amount (Optional)</Label>
+                    <label className={labelClass}>Default Amount <span className="text-zinc-400 dark:text-zinc-500 normal-case">(optional)</span></label>
                     <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">৳</span>
-                        <Input
-                            id="amount"
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 text-sm font-medium">৳</span>
+                        <input
                             type="number"
                             step="0.01"
                             min="0"
                             value={formData.default_amount}
                             onChange={(e) => handleChange('default_amount', e.target.value)}
                             placeholder="0.00"
-                            className={`pl-8 text-right ${
-                                formData.type === 'income'
-                                    ? 'focus:border-green-500 focus:ring-green-500'
-                                    : formData.type === 'expense'
-                                    ? 'focus:border-red-500 focus:ring-red-500'
-                                    : 'focus:border-blue-500 focus:ring-blue-500'
-                            }`}
+                            className={`${inputClass} pl-8 text-right font-mono`}
                         />
                     </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Leave empty if amount varies each time
-                    </p>
                 </div>
             </div>
 
-            {/* Section 3: Accounts */}
-            <div className="space-y-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-center text-gray-400 dark:text-white">Accounts</h3>
+            {/* Section: Accounts */}
+            <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-zinc-200 dark:via-zinc-700 to-transparent" />
+                    <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Accounts</span>
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-zinc-200 dark:via-zinc-700 to-transparent" />
+                </div>
 
                 <div className="space-y-2">
-                    <Label className="flex items-center gap-1">
-                        {formData.type === 'transfer' ? 'From Account' : 'Account'} <span className="text-red-500">*</span>
-                    </Label>
-                    <Select value={formData.account_id} onValueChange={(v) => handleChange('account_id', v)}>
-                        <SelectTrigger className={errors.account_id ? "border-red-500" : ""}>
-                            <SelectValue placeholder="Select account" />
-                        </SelectTrigger>
-                        <SelectContent>
+                    <label className={labelClass}>{formData.type === 'transfer' ? 'From Account' : 'Account'} <span className="text-rose-400">*</span></label>
+                    <div className="relative">
+                        <select
+                            value={formData.account_id}
+                            onChange={(e) => handleChange('account_id', e.target.value)}
+                            className={`${selectClass} ${selectedAccount?.icon ? 'pl-11' : ''} ${errors.account_id ? 'border-rose-500/50' : ''}`}
+                        >
+                            <option value="">Select account</option>
                             {accounts.map(acc => (
-                                <SelectItem key={acc.id} value={acc.id.toString()}>
-                                    {acc.name}
-                                </SelectItem>
+                                <option key={acc.id} value={acc.id.toString()}>{acc.name}</option>
                             ))}
-                        </SelectContent>
-                    </Select>
-                    {errors.account_id && (
-                        <p className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
-                            <AlertCircle className="h-3 w-3" />
-                            {errors.account_id}
-                        </p>
-                    )}
+                        </select>
+                        {selectedAccount?.icon && (
+                            <div className="absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${selectedAccount.color}20` }}>
+                                {React.createElement(getIconComponent(selectedAccount.icon), { className: "h-3.5 w-3.5", style: { color: selectedAccount.color } })}
+                            </div>
+                        )}
+                        <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 pointer-events-none" />
+                    </div>
+                    {errors.account_id && <p className={errorClass}><AlertCircle className="h-3 w-3" /> {errors.account_id}</p>}
                 </div>
 
                 {formData.type === 'transfer' && (
                     <div className="space-y-2">
-                        <Label className="flex items-center gap-1">
-                            To Account <span className="text-red-500">*</span>
-                        </Label>
-                        <Select value={formData.to_account_id || undefined} onValueChange={(v) => handleChange('to_account_id', v)}>
-                            <SelectTrigger className={errors.to_account_id ? "border-red-500" : ""}>
-                                <SelectValue placeholder="Select destination account" />
-                            </SelectTrigger>
-                            <SelectContent>
+                        <label className={labelClass}>To Account <span className="text-rose-400">*</span></label>
+                        <div className="relative">
+                            <select
+                                value={formData.to_account_id}
+                                onChange={(e) => handleChange('to_account_id', e.target.value)}
+                                className={`${selectClass} ${selectedToAccount?.icon ? 'pl-11' : ''} ${errors.to_account_id ? 'border-rose-500/50' : ''}`}
+                            >
+                                <option value="">Select destination</option>
                                 {accounts.filter(acc => acc.id.toString() !== formData.account_id).map(acc => (
-                                    <SelectItem key={acc.id} value={acc.id.toString()}>
-                                        {acc.name}
-                                    </SelectItem>
+                                    <option key={acc.id} value={acc.id.toString()}>{acc.name}</option>
                                 ))}
-                            </SelectContent>
-                        </Select>
-                        {errors.to_account_id && (
-                            <p className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
-                                <AlertCircle className="h-3 w-3" />
-                                {errors.to_account_id}
-                            </p>
-                        )}
+                            </select>
+                            {selectedToAccount?.icon && (
+                                <div className="absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${selectedToAccount.color}20` }}>
+                                    {React.createElement(getIconComponent(selectedToAccount.icon), { className: "h-3.5 w-3.5", style: { color: selectedToAccount.color } })}
+                                </div>
+                            )}
+                            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 pointer-events-none" />
+                        </div>
+                        {errors.to_account_id && <p className={errorClass}><AlertCircle className="h-3 w-3" /> {errors.to_account_id}</p>}
                     </div>
                 )}
             </div>
 
-            {/* Section 4: Category */}
-            <div className="space-y-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-center text-gray-400 dark:text-white">Category</h3>
+            {/* Section: Category */}
+            <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-zinc-200 dark:via-zinc-700 to-transparent" />
+                    <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Category</span>
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-zinc-200 dark:via-zinc-700 to-transparent" />
+                </div>
 
                 <div className="space-y-2">
-                    <Label className="flex items-center gap-1">
-                        Category <span className="text-red-500">*</span>
-                    </Label>
-                    <Select value={formData.category_id} onValueChange={(v) => handleChange('category_id', v)}>
-                        <SelectTrigger className={errors.category_id ? "border-red-500" : ""}>
-                            <SelectValue placeholder="Select category" />
-                        </SelectTrigger>
-                        <SelectContent>
+                    <label className={labelClass}>Category <span className="text-rose-400">*</span></label>
+                    <div className="relative">
+                        <select
+                            value={formData.category_id}
+                            onChange={(e) => handleChange('category_id', e.target.value)}
+                            className={`${selectClass} ${selectedCategory?.icon ? 'pl-11' : ''} ${errors.category_id ? 'border-rose-500/50' : ''}`}
+                        >
+                            <option value="">Select category</option>
                             {filteredCategories.map(cat => (
-                                <SelectItem key={cat.id} value={cat.id.toString()}>
-                                    {cat.name}
-                                </SelectItem>
+                                <option key={cat.id} value={cat.id.toString()}>{cat.name}</option>
                             ))}
-                        </SelectContent>
-                    </Select>
-                    {errors.category_id && (
-                        <p className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
-                            <AlertCircle className="h-3 w-3" />
-                            {errors.category_id}
-                        </p>
-                    )}
+                        </select>
+                        {selectedCategory?.icon && (
+                            <div className="absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${selectedCategory.color}20` }}>
+                                {React.createElement(getIconComponent(selectedCategory.icon), { className: "h-3.5 w-3.5", style: { color: selectedCategory.color } })}
+                            </div>
+                        )}
+                        <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 pointer-events-none" />
+                    </div>
+                    {errors.category_id && <p className={errorClass}><AlertCircle className="h-3 w-3" /> {errors.category_id}</p>}
                 </div>
 
                 {subcategories.length > 0 && (
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <Label>Subcategory (Optional)</Label>
+                            <label className={labelClass}>Subcategory</label>
                             {formData.subcategory_id && (
-                                <button
-                                    type="button"
-                                    onClick={() => handleChange('subcategory_id', '')}
-                                    className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 flex items-center gap-1"
-                                >
-                                    <X className="h-3 w-3" /> Clear
+                                <button type="button" onClick={() => handleChange('subcategory_id', '')} className="text-[10px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 flex items-center gap-0.5">
+                                    <X className="h-2.5 w-2.5" /> Clear
                                 </button>
                             )}
                         </div>
-                        <Select
-                            value={formData.subcategory_id || undefined}
-                            onValueChange={(v) => handleChange('subcategory_id', v)}
-                        >
-                            <SelectTrigger>
-                                <SelectValue placeholder="None selected" />
-                            </SelectTrigger>
-                            <SelectContent>
+                        <div className="relative">
+                            <select
+                                value={formData.subcategory_id}
+                                onChange={(e) => handleChange('subcategory_id', e.target.value)}
+                                className={`${selectClass} ${selectedSubcategory?.icon ? 'pl-11' : ''}`}
+                            >
+                                <option value="">Optional</option>
                                 {subcategories.map(sub => (
-                                    <SelectItem key={sub.id} value={sub.id.toString()}>
-                                        {sub.name}
-                                    </SelectItem>
+                                    <option key={sub.id} value={sub.id.toString()}>{sub.name}</option>
                                 ))}
-                            </SelectContent>
-                        </Select>
+                            </select>
+                            {selectedSubcategory?.icon && (
+                                <div className="absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${selectedSubcategory.color}20` }}>
+                                    {React.createElement(getIconComponent(selectedSubcategory.icon), { className: "h-3.5 w-3.5", style: { color: selectedSubcategory.color } })}
+                                </div>
+                            )}
+                            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 pointer-events-none" />
+                        </div>
                     </div>
                 )}
 
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                        <Label>Payment Method (Optional)</Label>
+                        <label className={labelClass}>Payment Method</label>
                         {formData.payment_method && (
-                            <button
-                                type="button"
-                                onClick={() => handleChange('payment_method', '')}
-                                className="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 flex items-center gap-1"
-                            >
-                                <X className="h-3 w-3" /> Clear
+                            <button type="button" onClick={() => handleChange('payment_method', '')} className="text-[10px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 flex items-center gap-0.5">
+                                <X className="h-2.5 w-2.5" /> Clear
                             </button>
                         )}
                     </div>
-                    <Select
-                        value={formData.payment_method || undefined}
-                        onValueChange={(v) => handleChange('payment_method', v)}
-                    >
-                        <SelectTrigger>
-                            <SelectValue placeholder="None selected" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {PAYMENT_METHODS.map(method => {
-                                const MethodIcon = method.icon;
-                                return (
-                                    <SelectItem key={method.value} value={method.value}>
-                                        <div className="flex items-center gap-2">
-                                            <MethodIcon className="h-4 w-4" />
-                                            {method.label}
-                                        </div>
-                                    </SelectItem>
-                                );
-                            })}
-                        </SelectContent>
-                    </Select>
+                    <div className="relative">
+                        <select
+                            value={formData.payment_method}
+                            onChange={(e) => handleChange('payment_method', e.target.value)}
+                            className={selectClass}
+                        >
+                            <option value="">Optional</option>
+                            {PAYMENT_METHODS.map(method => (
+                                <option key={method.value} value={method.value}>{method.label}</option>
+                            ))}
+                        </select>
+                        <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 pointer-events-none" />
+                    </div>
                 </div>
             </div>
 
-            {/* Section 5: Additional Details */}
-            <div className="space-y-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-center text-gray-400 dark:text-white">Additional Details</h3>
+            {/* Section: Additional */}
+            <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-zinc-200 dark:via-zinc-700 to-transparent" />
+                    <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Additional</span>
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-zinc-200 dark:via-zinc-700 to-transparent" />
+                </div>
 
                 <div className="space-y-2">
-                    <Label htmlFor="note">Default Note</Label>
-                    <Textarea
-                        id="note"
+                    <label className={labelClass}>Default Note</label>
+                    <textarea
                         value={formData.default_note}
                         onChange={(e) => handleChange('default_note', e.target.value)}
-                        placeholder="e.g., Monthly salary payment from company"
-                        rows={3}
-                        className="resize-none"
+                        placeholder="Add a default note..."
+                        rows={2}
+                        className="w-full px-4 py-3 text-sm bg-white/60 dark:bg-zinc-800/60 backdrop-blur-sm border border-zinc-200/60 dark:border-zinc-700/60 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-zinc-100/10 focus:border-zinc-300 dark:focus:border-zinc-600 transition-all resize-none"
                     />
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                        This note will be pre-filled when using this template
-                    </p>
                 </div>
 
                 {tags.length > 0 && (
                     <div className="space-y-2">
-                        <Label>Tags ({formData.tags.length} selected)</Label>
-                        <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3">
+                        <label className={labelClass}>Tags <span className="text-zinc-400 dark:text-zinc-500 normal-case">({formData.tags.length})</span></label>
+                        <div className="flex flex-wrap gap-1.5 p-3 rounded-sm border border-zinc-200/60 dark:border-zinc-700/60 bg-white/40 dark:bg-zinc-800/40 max-h-28 overflow-y-auto">
                             {tags.map(tag => {
                                 const isSelected = formData.tags.includes(tag.id);
+                                const TagIcon = getIconComponent(tag.icon);
                                 return (
-                                    <Badge
+                                    <button
                                         key={tag.id}
-                                        variant={isSelected ? 'default' : 'outline'}
-                                        className="cursor-pointer transition-all hover:scale-105"
+                                        type="button"
                                         onClick={() => handleTagToggle(tag.id)}
-                                        style={isSelected ? {
-                                            backgroundColor: tag.color,
-                                            borderColor: tag.color,
-                                            color: 'white'
-                                        } : {
-                                            borderColor: tag.color + '60',
-                                            color: tag.color,
-                                            backgroundColor: tag.color + '10'
-                                        }}
+                                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[8px] font-medium transition-all duration-200 ${
+                                            isSelected
+                                                ? 'text-white shadow-lg scale-105'
+                                                : 'bg-white/80 dark:bg-zinc-800/80 border border-zinc-200/60 dark:border-zinc-700/60 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-600 hover:scale-105'
+                                        }`}
+                                        style={isSelected ? { backgroundColor: tag.color, boxShadow: `0 4px 14px ${tag.color}40` } : {}}
                                     >
-                                        {isSelected && <Check className="mr-1 h-3 w-3" />}
+                                        <TagIcon className="h-2.5 w-2.5" style={!isSelected ? { color: tag.color } : {}} />
+                                        {isSelected && <Check className="h-2.5 w-2.5" />}
                                         {tag.name}
-                                    </Badge>
+                                    </button>
                                 );
                             })}
                         </div>
                     </div>
                 )}
 
-                <div className="flex items-center gap-2 pt-2">
+                {/* Favorite Toggle */}
+                <label className="flex items-center gap-4 p-4 rounded-xl border border-zinc-200/60 dark:border-zinc-700/60 bg-white/60 dark:bg-zinc-800/60 backdrop-blur-sm cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-600 transition-all group">
                     <input
                         type="checkbox"
-                        id="favorite"
                         checked={formData.is_favorite}
                         onChange={(e) => handleChange('is_favorite', e.target.checked)}
-                        className="h-4 w-4 rounded border-gray-300 text-yellow-600 focus:ring-yellow-500 cursor-pointer"
+                        className="sr-only peer"
                     />
-                    <Label htmlFor="favorite" className="cursor-pointer flex items-center gap-1.5">
-                        <span className="text-lg">⭐</span>
-                        <span>Mark as Favorite</span>
-                    </Label>
-                </div>
+                    <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all duration-200 ${
+                        formData.is_favorite
+                            ? 'border-amber-400 bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg shadow-amber-500/30'
+                            : 'border-zinc-300 dark:border-zinc-600 group-hover:border-amber-300 dark:group-hover:border-amber-600'
+                    }`}>
+                        {formData.is_favorite && <Star className="h-3.5 w-3.5 text-white fill-white" />}
+                    </div>
+                    <div>
+                        <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Mark as Favorite</span>
+                        <p className="text-xs text-zinc-400 dark:text-zinc-500">Quick access from favorites section</p>
+                    </div>
+                </label>
             </div>
 
-            {/* Form Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t dark:border-gray-700">
-                <Button
+            {/* Footer */}
+            <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t border-zinc-200/60 dark:border-zinc-700/60">
+                <button
                     type="button"
-                    variant="outline"
                     onClick={onCancel}
                     disabled={isSubmitting}
-                    className="min-w-[100px]"
+                    className="w-full sm:w-auto h-11 px-6 text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
                 >
                     Cancel
-                </Button>
-                <Button
+                </button>
+                <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="min-w-[120px] bg-green-600 hover:bg-green-700 text-white shadow-sm"
+                    className="w-full sm:w-auto h-11 px-6 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-semibold rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-lg shadow-zinc-900/20 dark:shadow-zinc-100/20 flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                     {isSubmitting ? (
                         <>
-                            <span className="animate-spin mr-2">⏳</span>
+                            <Loader2 className="h-4 w-4 animate-spin" />
                             Saving...
                         </>
                     ) : (
-                        submitLabel
+                        <>
+                            <Check className="h-4 w-4" />
+                            {submitLabel}
+                        </>
                     )}
-                </Button>
+                </button>
             </div>
         </form>
     );

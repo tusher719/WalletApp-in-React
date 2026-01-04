@@ -1,13 +1,10 @@
 // resources/js/pages/wallets/Templates/Index.tsx
-// VERSION: 3.0 - Complete bug-free version with enhanced UI
+// VERSION: 11.0 - Modern Minimal Glass UI with Dark Mode & Responsive
 
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Search, Star, TrendingUp, TrendingDown, ArrowRightLeft, Sparkles, Filter, X } from 'lucide-react';
+import { Plus, Search, Star, TrendingUp, TrendingDown, ArrowRightLeft, Sparkles, Filter, X, LayoutGrid } from 'lucide-react';
 import CreateModal from './CreateModal';
 import EditModal from './EditModal';
 import TemplateCard from './components/TemplateCard';
@@ -25,12 +22,16 @@ const breadcrumbs: BreadcrumbItem[] = [
 interface Account {
     id: number;
     name: string;
+    icon?: string;
+    color?: string;
 }
 
 interface Category {
     id: number;
     name: string;
     type: string;
+    icon?: string;
+    color?: string;
     subcategories?: any[];
 }
 
@@ -108,12 +109,8 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
         if (confirm(`Are you sure you want to delete "${template.name}"?\nThis template has been used ${template.usage_count} times.`)) {
             router.delete(route('template.destroy', template.id), {
                 preserveScroll: true,
-                onSuccess: () => {
-                    toast.success('Template deleted successfully');
-                },
-                onError: () => {
-                    toast.error('Failed to delete template');
-                }
+                onSuccess: () => toast.success('Template deleted successfully'),
+                onError: () => toast.error('Failed to delete template')
             });
         }
     };
@@ -121,9 +118,7 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
     const handleToggleFavorite = (template: Template) => {
         router.post(route('template.favorite', template.id), {}, {
             preserveScroll: true,
-            onSuccess: () => {
-                toast.success(template.is_favorite ? 'Removed from favorites' : 'Added to favorites');
-            }
+            onSuccess: () => toast.success(template.is_favorite ? 'Removed from favorites' : 'Added to favorites')
         });
     };
 
@@ -133,240 +128,216 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
     };
 
     return (
-        <AppLayout  breadcrumbs={breadcrumbs}>
+        <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Transaction Templates" />
 
-            <div className="mx-6 my-6 space-y-6">
-                {/* Header Section */}
-                <div className="flex flex-col gap-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <div>
-                            <div className="flex items-center gap-2 mb-1">
-                                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-                                    Transaction Templates
-                                </h1>
-                                <Sparkles className="h-6 w-6 text-yellow-500 animate-pulse" />
+            <div className="min-h-screen bg-gradient-to-br from-zinc-50 via-white to-zinc-100 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+                {/* Decorative Background */}
+                <div className="fixed inset-0 overflow-hidden pointer-events-none">
+                    <div className="absolute top-0 right-0 w-[300px] sm:w-[500px] h-[300px] sm:h-[500px] bg-gradient-to-br from-emerald-500/5 to-cyan-500/5 rounded-full blur-3xl" />
+                    <div className="absolute bottom-0 left-0 w-[300px] sm:w-[500px] h-[300px] sm:h-[500px] bg-gradient-to-tr from-violet-500/5 to-pink-500/5 rounded-full blur-3xl" />
+                </div>
+
+                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-8">
+                    {/* Header */}
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6">
+                        <div className="flex items-start gap-3 sm:gap-4">
+                            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-zinc-100 dark:to-zinc-300 flex items-center justify-center shadow-xl shadow-zinc-900/20 dark:shadow-zinc-100/10">
+                                <LayoutGrid className="h-6 w-6 sm:h-7 sm:w-7 text-white dark:text-zinc-900" />
                             </div>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Create reusable templates for quick transaction entry
-                            </p>
+                            <div>
+                                <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 sm:gap-3">
+                                    Templates
+                                    <Sparkles className="h-5 w-5 sm:h-6 sm:w-6 text-amber-500" />
+                                </h1>
+                                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 sm:mt-1">
+                                    Create reusable templates for quick transactions
+                                </p>
+                            </div>
                         </div>
-                        <Button
+
+                        <button
                             onClick={() => setShowCreateModal(true)}
-                            className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-md hover:shadow-lg transition-all"
-                            size="lg"
+                            className="h-10 cursor-pointer sm:h-12 px-4 sm:px-6 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-zinc-800 dark:hover:bg-zinc-200 shadow-xl shadow-zinc-900/20 dark:shadow-zinc-100/10 transition-all hover:scale-105"
                         >
-                            <Plus className="mr-2 h-5 w-5" />
-                            Create Template
-                        </Button>
+                            <Plus className="text-white h-4 w-4 sm:h-5 sm:w-5" />
+                            <span className="text-white dark:text-gray-800 xs:inline">Create Template</span>
+                        </button>
                     </div>
 
                     {/* Stats Cards */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                        <div className="flex items-center justify-between rounded-sm border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800 p-4 shadow-sm">
-                            <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Total</p>
-                            <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{stats.total}</p>
-                        </div>
-                        <div className="flex items-center justify-between rounded-sm border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800 p-4 shadow-sm">
-                            <div className="flex items-center gap-1 mb-1">
-                                <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" />
-                                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Favorites</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4">
+                        {[
+                            { label: 'Total', value: stats.total, icon: LayoutGrid, gradient: 'from-violet-500 to-purple-500', bg: 'violet' },
+                            { label: 'Favorites', value: stats.favorites, icon: Star, gradient: 'from-amber-400 to-orange-500', bg: 'amber' },
+                            { label: 'Income', value: stats.income, icon: TrendingUp, gradient: 'from-emerald-500 to-green-500', bg: 'emerald' },
+                            { label: 'Expense', value: stats.expense, icon: TrendingDown, gradient: 'from-rose-500 to-pink-500', bg: 'rose' },
+                            { label: 'Transfer', value: stats.transfer, icon: ArrowRightLeft, gradient: 'from-blue-500 to-cyan-500', bg: 'blue' },
+                        ].map((stat, idx) => (
+                            <div
+                                key={idx}
+                                className={`relative overflow-hidden bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl rounded-xl sm:rounded-2xl border border-zinc-200/60 dark:border-zinc-700/60 p-3 sm:p-4 hover:shadow-xl hover:shadow-zinc-900/5 dark:hover:shadow-black/20 transition-all group ${idx === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
+                            >
+                                <div className={`absolute top-0 right-0 w-16 sm:w-20 h-16 sm:h-20 bg-gradient-to-br ${stat.gradient} opacity-10 rounded-full blur-2xl group-hover:opacity-20 transition-opacity`} />
+                                <div className="relative flex items-center justify-between">
+                                    <div>
+                                        <p className="text-[10px] sm:text-xs font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">{stat.label}</p>
+                                        <p className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 mt-0.5 sm:mt-1">{stat.value}</p>
+                                    </div>
+                                    <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center shadow-lg`}>
+                                        <stat.icon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
+                                    </div>
+                                </div>
                             </div>
-                            <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{stats.favorites}</p>
-                        </div>
-                        <div className="flex items-center justify-between rounded-sm border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-green-50 to-white dark:from-green-900/20 dark:to-gray-800 p-4 shadow-sm">
-                            <div className="flex items-center gap-1 mb-1">
-                                <TrendingUp className="h-3 w-3 text-green-600 dark:text-green-400" />
-                                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Income</p>
-                            </div>
-                            <p className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.income}</p>
-                        </div>
-                        <div className="flex items-center justify-between rounded-sm border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-red-50 to-white dark:from-red-900/20 dark:to-gray-800 p-4 shadow-sm">
-                            <div className="flex items-center gap-1 mb-1">
-                                <TrendingDown className="h-3 w-3 text-red-600 dark:text-red-400" />
-                                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Expense</p>
-                            </div>
-                            <p className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.expense}</p>
-                        </div>
-                        <div className="flex items-center justify-between rounded-sm border border-gray-200 dark:border-gray-700 bg-gradient-to-br from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-800 p-4 shadow-sm col-span-2 sm:col-span-1">
-                            <div className="flex items-center gap-1 mb-1">
-                                <ArrowRightLeft className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-                                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">Transfer</p>
-                            </div>
-                            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.transfer}</p>
-                        </div>
+                        ))}
                     </div>
-                </div>
 
-                {/* Search & Filters */}
-                <div className="space-y-3">
-                    <div className="flex flex-col sm:flex-row gap-3">
+                    {/* Search & Filters */}
+                    <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
                         <div className="relative flex-1">
-                            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                            <Input
+                            <Search className="absolute left-3 sm:left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                            <input
                                 type="text"
-                                placeholder="Search templates by name, category, or note..."
+                                placeholder="Search templates..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="pl-10 pr-10"
+                                className="w-full h-10 sm:h-12 pl-9 sm:pl-11 pr-9 sm:pr-11 text-sm bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl border border-zinc-200/60 dark:border-zinc-700/60 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-zinc-100/10 focus:border-zinc-300 dark:focus:border-zinc-600 transition-all"
                             />
                             {searchQuery && (
                                 <button
                                     onClick={() => setSearchQuery('')}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                                    className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
                                 >
                                     <X className="h-4 w-4" />
                                 </button>
                             )}
                         </div>
 
-                        <div className="flex items-center gap-2">
-                            <Select value={filterType} onValueChange={setFilterType}>
-                                <SelectTrigger className="w-full sm:w-48">
-                                    <SelectValue placeholder="All types" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">
-                                        <div className="flex items-center gap-2">
-                                            <Filter className="h-4 w-4" />
-                                            All types
-                                        </div>
-                                    </SelectItem>
-                                    <SelectItem value="income">
-                                        <div className="flex items-center gap-2">
-                                            <TrendingUp className="h-4 w-4 text-green-600" />
-                                            Income
-                                        </div>
-                                    </SelectItem>
-                                    <SelectItem value="expense">
-                                        <div className="flex items-center gap-2">
-                                            <TrendingDown className="h-4 w-4 text-red-600" />
-                                            Expense
-                                        </div>
-                                    </SelectItem>
-                                    <SelectItem value="transfer">
-                                        <div className="flex items-center gap-2">
-                                            <ArrowRightLeft className="h-4 w-4 text-blue-600" />
-                                            Transfer
-                                        </div>
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
+                        <div className="flex items-center gap-2 sm:gap-3">
+                            <div className="relative flex-1 sm:flex-none">
+                                <select
+                                    value={filterType}
+                                    onChange={(e) => setFilterType(e.target.value)}
+                                    className="w-full sm:w-auto h-10 sm:h-12 pl-3 sm:pl-4 pr-8 sm:pr-10 text-sm bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl border border-zinc-200/60 dark:border-zinc-700/60 rounded-xl text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-zinc-100/10 appearance-none cursor-pointer min-w-[120px] sm:min-w-[160px]"
+                                >
+                                    <option value="all">All Types</option>
+                                    <option value="income">Income</option>
+                                    <option value="expense">Expense</option>
+                                    <option value="transfer">Transfer</option>
+                                </select>
+                                <Filter className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 pointer-events-none" />
+                            </div>
 
                             {hasActiveFilters && (
-                                <Button
+                                <button
                                     onClick={clearFilters}
-                                    variant="outline"
-                                    size="sm"
-                                    className="whitespace-nowrap"
+                                    className="h-10 sm:h-12 px-3 sm:px-4 text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 border border-zinc-200/60 dark:border-zinc-700/60 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all flex items-center gap-1 sm:gap-2"
                                 >
-                                    <X className="h-4 w-4 mr-1" />
-                                    Clear
-                                </Button>
+                                    <X className="h-4 w-4" />
+                                    <span className="hidden sm:inline">Clear</span>
+                                </button>
                             )}
                         </div>
                     </div>
 
+                    {/* Results Info */}
                     {hasActiveFilters && (
-                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                            <Filter className="h-4 w-4" />
+                        <div className="flex items-center gap-2 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+                            <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             <span>
                                 Showing {filteredFavorites.length + filteredRegular.length} of {templates.length} templates
                             </span>
                         </div>
                     )}
-                </div>
 
-                {/* Favorites Section */}
-                {filteredFavorites.length > 0 && (
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2 pb-2 border-b border-gray-200 dark:border-gray-700">
-                            <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
-                            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                                Favorites
-                            </h2>
-                            <span className="text-sm text-gray-500 dark:text-gray-400">
-                                ({filteredFavorites.length})
-                            </span>
+                    {/* Favorites Section */}
+                    {filteredFavorites.length > 0 && (
+                        <div className="space-y-3 sm:space-y-4">
+                            <div className="flex items-center gap-2 sm:gap-3">
+                                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                                    <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-white fill-white" />
+                                </div>
+                                <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">Favorites</h2>
+                                <span className="text-xs sm:text-sm text-zinc-400 dark:text-zinc-500">({filteredFavorites.length})</span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+                                {filteredFavorites.map(template => (
+                                    <TemplateCard
+                                        key={template.id}
+                                        template={template}
+                                        onEdit={handleEdit}
+                                        onDelete={handleDelete}
+                                        onToggleFavorite={handleToggleFavorite}
+                                    />
+                                ))}
+                            </div>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-                            {filteredFavorites.map(template => (
-                                <TemplateCard
-                                    key={template.id}
-                                    template={template}
-                                    onEdit={handleEdit}
-                                    onDelete={handleDelete}
-                                    onToggleFavorite={handleToggleFavorite}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
+                    )}
 
-                {/* All Templates Section */}
-                {filteredRegular.length > 0 && (
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2 pb-2 border-b border-gray-200 dark:border-gray-700">
-                            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                                {filteredFavorites.length > 0 ? 'All Templates' : 'Templates'}
-                            </h2>
-                            <span className="text-sm text-gray-500 dark:text-gray-400">
-                                ({filteredRegular.length})
-                            </span>
+                    {/* All Templates Section */}
+                    {filteredRegular.length > 0 && (
+                        <div className="space-y-3 sm:space-y-4">
+                            <div className="flex items-center gap-2 sm:gap-3">
+                                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-zinc-600 to-zinc-800 dark:from-zinc-300 dark:to-zinc-500 flex items-center justify-center shadow-lg">
+                                    <LayoutGrid className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-white dark:text-zinc-900" />
+                                </div>
+                                <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                                    {filteredFavorites.length > 0 ? 'All Templates' : 'Templates'}
+                                </h2>
+                                <span className="text-xs sm:text-sm text-zinc-400 dark:text-zinc-500">({filteredRegular.length})</span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+                                {filteredRegular.map(template => (
+                                    <TemplateCard
+                                        key={template.id}
+                                        template={template}
+                                        onEdit={handleEdit}
+                                        onDelete={handleDelete}
+                                        onToggleFavorite={handleToggleFavorite}
+                                    />
+                                ))}
+                            </div>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                            {filteredRegular.map(template => (
-                                <TemplateCard
-                                    key={template.id}
-                                    template={template}
-                                    onEdit={handleEdit}
-                                    onDelete={handleDelete}
-                                    onToggleFavorite={handleToggleFavorite}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
+                    )}
 
-                {/* Empty State */}
-                {filteredFavorites.length === 0 && filteredRegular.length === 0 && (
-                    <div className="flex flex-col items-center justify-center py-16 text-center">
-                        <div className="rounded-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 p-8 mb-6 shadow-inner">
+                    {/* Empty State */}
+                    {filteredFavorites.length === 0 && filteredRegular.length === 0 && (
+                        <div className="flex flex-col items-center justify-center py-12 sm:py-20 text-center">
+                            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-zinc-100 to-zinc-200 dark:from-zinc-800 dark:to-zinc-700 flex items-center justify-center mb-4 sm:mb-6 shadow-inner">
+                                {hasActiveFilters ? (
+                                    <Search className="h-8 w-8 sm:h-10 sm:w-10 text-zinc-400 dark:text-zinc-500" />
+                                ) : (
+                                    <Sparkles className="h-8 w-8 sm:h-10 sm:w-10 text-zinc-400 dark:text-zinc-500" />
+                                )}
+                            </div>
+                            <h3 className="text-lg sm:text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+                                {hasActiveFilters ? 'No templates found' : 'No templates yet'}
+                            </h3>
+                            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mb-4 sm:mb-6 max-w-md px-4">
+                                {hasActiveFilters
+                                    ? 'Try adjusting your search or filters'
+                                    : 'Create your first template to quickly add recurring transactions'}
+                            </p>
                             {hasActiveFilters ? (
-                                <Search className="h-16 w-16 text-gray-400" />
+                                <button
+                                    onClick={clearFilters}
+                                    className="h-10 sm:h-11 px-5 sm:px-6 text-sm font-medium text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all flex items-center gap-2"
+                                >
+                                    <X className="h-4 w-4" />
+                                    Clear Filters
+                                </button>
                             ) : (
-                                <Sparkles className="h-16 w-16 text-gray-400" />
+                                <button
+                                    onClick={() => setShowCreateModal(true)}
+                                    className="h-10 sm:h-11 px-5 sm:px-6 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-zinc-800 dark:hover:bg-zinc-200 shadow-xl shadow-zinc-900/20 dark:shadow-zinc-100/10 transition-all"
+                                >
+                                    <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
+                                    Create Your First Template
+                                </button>
                             )}
                         </div>
-                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                            {hasActiveFilters ? 'No templates found' : 'No templates yet'}
-                        </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-6 max-w-md">
-                            {hasActiveFilters
-                                ? 'Try adjusting your search or filters to find what you\'re looking for'
-                                : 'Create your first template to quickly add recurring transactions with just one click'}
-                        </p>
-                        {hasActiveFilters ? (
-                            <Button
-                                onClick={clearFilters}
-                                variant="outline"
-                                className="min-w-[160px]"
-                            >
-                                <X className="mr-2 h-4 w-4" />
-                                Clear Filters
-                            </Button>
-                        ) : (
-                            <Button
-                                onClick={() => setShowCreateModal(true)}
-                                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-md min-w-[200px]"
-                                size="lg"
-                            >
-                                <Plus className="mr-2 h-5 w-5" />
-                                Create Your First Template
-                            </Button>
-                        )}
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
 
             {/* Modals */}
@@ -385,12 +356,35 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
                         setShowEditModal(false);
                         setSelectedTemplate(null);
                     }}
-                    template={selectedTemplate}  // ❌ Reference changes!
+                    template={selectedTemplate}
                     accounts={accounts}
                     categories={categories}
                     tags={tags}
                 />
             )}
+
+            {/* Custom Scrollbar Styles */}
+            <style>{`
+                .custom-scroll::-webkit-scrollbar {
+                    width: 6px;
+                }
+                .custom-scroll::-webkit-scrollbar-track {
+                    background: transparent;
+                }
+                .custom-scroll::-webkit-scrollbar-thumb {
+                    background: rgba(0, 0, 0, 0.1);
+                    border-radius: 3px;
+                }
+                .custom-scroll::-webkit-scrollbar-thumb:hover {
+                    background: rgba(0, 0, 0, 0.2);
+                }
+                .dark .custom-scroll::-webkit-scrollbar-thumb {
+                    background: rgba(255, 255, 255, 0.1);
+                }
+                .dark .custom-scroll::-webkit-scrollbar-thumb:hover {
+                    background: rgba(255, 255, 255, 0.2);
+                }
+            `}</style>
         </AppLayout>
     );
 }
