@@ -1,11 +1,11 @@
 // resources/js/pages/wallets/Records/components/Bulk/BulkActionToolbar.tsx
-// VERSION: 1.0 - Bulk Actions Toolbar
-// ✅ Features: Select All, Delete, Status Change, Category Change
+// VERSION: 4.0 - FINAL CLEAN: Shows selected income/expense totals
+// ✅ Features: Select All, Delete, Status Change, Category Change, Income/Expense Display
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Trash2, CheckCircle, XCircle, Clock, FolderOpen } from 'lucide-react';
+import { Trash2, CheckCircle, XCircle, Clock, FolderOpen, TrendingUp, TrendingDown } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 interface Category {
@@ -16,9 +16,17 @@ interface Category {
     subcategories?: any[];
 }
 
+interface Record {
+    id: number;
+    type: 'income' | 'expense' | 'transfer';
+    amount: number;
+}
+
 interface Props {
     selectedCount: number;
     totalCount: number;
+    selectedRecords: number[];
+    allRecords: Record[];
     onSelectAll: () => void;
     onClearSelection: () => void;
     onBulkDelete: () => void;
@@ -31,6 +39,8 @@ interface Props {
 export default function BulkActionToolbar({
     selectedCount,
     totalCount,
+    selectedRecords,
+    allRecords,
     onSelectAll,
     onClearSelection,
     onBulkDelete,
@@ -41,6 +51,25 @@ export default function BulkActionToolbar({
 }: Props) {
     const [selectedCategory, setSelectedCategory] = useState<string>('');
     const allSelected = selectedCount === totalCount;
+
+    // ✅ Calculate selected records income/expense totals
+    const selectedTotals = useMemo(() => {
+        const selected = allRecords.filter(record => selectedRecords.includes(record.id));
+
+        const income = selected
+            .filter(r => r.type === 'income')
+            .reduce((sum, r) => sum + Number(r.amount), 0);
+
+        const expense = selected
+            .filter(r => r.type === 'expense')
+            .reduce((sum, r) => sum + Number(r.amount), 0);
+
+        return { income, expense };
+    }, [selectedRecords, allRecords]);
+
+    const formatCurrency = (amount: number) => {
+        return `৳${Math.abs(amount).toLocaleString('en-BD', { maximumFractionDigits: 0 })}`;
+    };
 
     const handleBulkDelete = () => {
         Swal.fire({
@@ -121,6 +150,52 @@ export default function BulkActionToolbar({
                     >
                         Clear
                     </Button>
+
+                    {/* ✅ Income/Expense Totals */}
+                    <div className="hidden sm:flex items-center gap-2">
+                        {/* Income Badge */}
+                        {selectedTotals.income > 0 && (
+                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/30 border border-emerald-400/50 rounded-lg">
+                                <TrendingUp className="w-3.5 h-3.5 text-emerald-100" />
+                                <span className="text-xs font-bold text-white">
+                                    {formatCurrency(selectedTotals.income)}
+                                </span>
+                            </div>
+                        )}
+
+                        {/* Separator */}
+                        {selectedTotals.income > 0 && selectedTotals.expense > 0 && (
+                            <span className="text-white/60 text-sm">|</span>
+                        )}
+
+                        {/* Expense Badge */}
+                        {selectedTotals.expense > 0 && (
+                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-rose-500/30 border border-rose-400/50 rounded-lg">
+                                <TrendingDown className="w-3.5 h-3.5 text-rose-100" />
+                                <span className="text-xs font-bold text-white">
+                                    {formatCurrency(selectedTotals.expense)}
+                                </span>
+                            </div>
+                        )}
+
+                        {/* Separator */}
+                        {selectedTotals.income > 0 && selectedTotals.expense > 0 && (
+                            <span className="text-white/60 text-sm">|</span>
+                        )}
+
+                        {/* Net Total Badge */}
+                        <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white/20 border border-white/30 rounded-lg">
+                            {selectedTotals.income - selectedTotals.expense >= 0 ? (
+                                <TrendingUp className="w-3.5 h-3.5 text-emerald-100" />
+                            ) : (
+                                <TrendingDown className="w-3.5 h-3.5 text-rose-100" />
+                            )}
+                            <span className="text-xs font-bold text-white">
+                                {formatCurrency(selectedTotals.income - selectedTotals.expense)}
+                            </span>
+                        </div>
+
+                    </div>
                 </div>
 
                 {/* Right: Actions */}

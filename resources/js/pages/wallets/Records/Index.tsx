@@ -347,13 +347,15 @@ export default function Index({
                             <BulkActionToolbar
                                 selectedCount={selectedRecords.length}
                                 totalCount={recordsData.length}
+                                selectedRecords={selectedRecords}
+                                allRecords={recordsData}
                                 onSelectAll={handleSelectAll}
                                 onClearSelection={clearSelection}
                                 onBulkDelete={bulkDelete}
                                 onBulkUpdateStatus={bulkUpdateStatus}
                                 onBulkUpdateCategory={bulkUpdateCategory}
                                 categories={categories}
-                                isLoading={recordsLoading}
+                                isLoading={recordsLoading}  // ✅ ADD THIS!
                             />
                         )}
 
