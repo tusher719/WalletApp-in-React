@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { ConfigProvider, theme } from 'antd';
+import { Plus } from 'lucide-react';
+import { useTransactionModal } from '@/contexts/TransactionModalContext';
 import AuthenticatedLayout from '@/layouts/app-layout';
 import SummaryCards from './SummaryCards';
 import SpendingChart from './SpendingChart';
@@ -65,6 +67,8 @@ export default function DashboardIndex({
     topCategories = [],
     budgets = [],
 }: Props) {
+    const { openModal } = useTransactionModal();
+
     const [isDarkMode, setIsDarkMode] = useState(() => {
         if (typeof window !== 'undefined') {
             return document.documentElement.classList.contains('dark');
@@ -147,21 +151,36 @@ export default function DashboardIndex({
                 <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
                     <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 space-y-4">
 
-                        {/* Header with Date Picker */}
-                        <div className="flex items-center justify-between">
+                        {/* ✅ UPDATED: Header with Date Picker & Add Transaction Button */}
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
                                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
                                 <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
                                     Financial overview and insights
                                 </p>
                             </div>
-                            {dateRange && (
-                                <DateRangePicker
-                                    value={dateRangeValue}
-                                    onChange={handleDateRangeChange}
-                                    placeholder="Select date range"
-                                />
-                            )}
+
+                            {/* ✅ NEW: Action Buttons */}
+                            <div className="flex items-center justify-between gap-2 sm:gap-3">
+                                {/* Date Picker */}
+                                {dateRange && (
+                                    <DateRangePicker
+                                        value={dateRangeValue}
+                                        onChange={handleDateRangeChange}
+                                        placeholder="Select date range"
+                                    />
+                                )}
+
+                                {/* Add Transaction Button */}
+                                <button
+                                    onClick={() => openModal()}
+                                    className="h-10 px-4 sm:px-5 bg-gradient-to-r from-emerald-600 to-green-600 dark:from-emerald-500 dark:to-green-500 text-white rounded-lg font-semibold text-sm flex items-center justify-center gap-2 hover:from-emerald-700 hover:to-green-700 dark:hover:from-emerald-600 dark:hover:to-green-600 shadow-lg shadow-emerald-900/20 dark:shadow-emerald-500/20 transition-all hover:scale-105"
+                                >
+                                    <Plus className="h-4 w-4" />
+                                    <span className="hidden sm:inline">Add Transaction</span>
+                                    <span className="sm:hidden">Add</span>
+                                </button>
+                            </div>
                         </div>
 
                         {/* Loading State */}

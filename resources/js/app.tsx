@@ -4,6 +4,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { initializeTheme } from './hooks/use-appearance';
+import { TransactionModalProvider } from '@/contexts/TransactionModalContext';
 import axios from 'axios';
 
 axios.defaults.xsrfCookieName = 'XSRF-TOKEN';
@@ -17,7 +18,11 @@ createInertiaApp({
     setup({ el, App, props }) {
         const root = createRoot(el);
 
-        root.render(<App {...props} />);
+        root.render(
+            <TransactionModalProvider>
+                <App {...props} />
+            </TransactionModalProvider>
+        );
     },
     progress: {
         color: '#4B5563',

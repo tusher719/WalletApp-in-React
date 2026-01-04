@@ -49,7 +49,38 @@ class HandleInertiaRequests extends Middleware
             'ziggy' => fn (): array => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
-            ]
+            ],
+
+            // ✅ FIXED: Global transaction modal data with correct model namespaces
+            'globalTransactionData' => fn () => $request->user() ? [
+                'accounts' => \App\Models\Account::where('user_id', $request->user()->id)
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'icon', 'color', 'amount', 'account_type']),
+
+                'categories' => \App\Models\WalletCat::where('user_id', $request->user()->id)
+                    ->with('subcategories:id,category_id,name,subcat_icon,color')
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'type', 'category_icon', 'color']),
+
+                'tags' => \App\Models\Tag::where('user_id', $request->user()->id)
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'color', 'icon']),
+
+                'templates' => \App\Models\RecordTemplate::where('user_id', $request->user()->id)
+                    ->with(['account:id,name', 'category:id,name', 'subcategory:id,name', 'toAccount:id,name', 'tags:id,name,color,icon'])
+                    ->orderByDesc('is_favorite')
+                    ->orderByDesc('usage_count')
+                    ->get(),
+
+                'noteSuggestions' => \App\Models\Record::where('user_id', $request->user()->id)
+                    ->whereNotNull('note')
+                    ->where('note', '!=', '')
+                    ->distinct()
+                    ->orderByDesc('transaction_date')
+                    ->limit(50)
+                    ->pluck('note')
+                    ->toArray(),
+            ] : null,
         ];
     }
 }

@@ -1,10 +1,10 @@
 // resources/js/pages/wallets/Templates/EditModal.tsx
-// VERSION: 11.0 - Modern Minimal Glass UI with Dark Mode (Single Close Button)
+// VERSION: 12.0 - Final: Single Close Button, Dark Mode, Responsive
 
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Edit2, TrendingUp, Calendar, Star } from 'lucide-react';
+import { Edit2, TrendingUp, Calendar, Star, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import TemplateForm from './components/TemplateForm';
 
@@ -93,7 +93,6 @@ export default function EditModal({ isOpen, onClose, template, accounts, categor
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border-zinc-200/60 dark:border-zinc-700/60 rounded-2xl sm:rounded-3xl shadow-2xl [&>button]:hidden">
                 {/* Header */}
                 <div className="relative px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b border-zinc-100 dark:border-zinc-800 flex-shrink-0">
-                    {/* Gradient Background */}
                     <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-violet-500/5 rounded-t-2xl sm:rounded-t-3xl" />
 
                     <div className="relative">
@@ -124,9 +123,7 @@ export default function EditModal({ isOpen, onClose, template, accounts, categor
                                 onClick={onClose}
                                 className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                             >
-                                <svg className="h-4 w-4 sm:h-5 sm:w-5 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+                                <X className="h-4 w-4 sm:h-5 sm:w-5 text-zinc-400 dark:text-zinc-500" />
                             </button>
                         </div>
 

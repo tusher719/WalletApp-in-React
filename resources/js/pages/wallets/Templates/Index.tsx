@@ -1,10 +1,11 @@
 // resources/js/pages/wallets/Templates/Index.tsx
-// VERSION: 11.0 - Modern Minimal Glass UI with Dark Mode & Responsive
+// VERSION: 12.0 - ADDED: Global Add Transaction button
 
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import { Plus, Search, Star, TrendingUp, TrendingDown, ArrowRightLeft, Sparkles, Filter, X, LayoutGrid } from 'lucide-react';
+import { Plus, Search, Star, TrendingUp, TrendingDown, ArrowRightLeft, Sparkles, Filter, X, LayoutGrid, Receipt } from 'lucide-react';
+import { useTransactionModal } from '@/contexts/TransactionModalContext';
 import CreateModal from './CreateModal';
 import EditModal from './EditModal';
 import TemplateCard from './components/TemplateCard';
@@ -69,6 +70,7 @@ interface Props {
 }
 
 export default function Index({ templates, accounts, categories, tags }: Props) {
+    const { openModal } = useTransactionModal();
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
@@ -156,13 +158,28 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
                             </div>
                         </div>
 
-                        <button
-                            onClick={() => setShowCreateModal(true)}
-                            className="h-10 cursor-pointer sm:h-12 px-4 sm:px-6 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-zinc-800 dark:hover:bg-zinc-200 shadow-xl shadow-zinc-900/20 dark:shadow-zinc-100/10 transition-all hover:scale-105"
-                        >
-                            <Plus className="text-white h-4 w-4 sm:h-5 sm:w-5" />
-                            <span className="text-white dark:text-gray-800 xs:inline">Create Template</span>
-                        </button>
+                        {/* ✅ NEW: Action Buttons */}
+                        <div className="flex items-center gap-2 sm:gap-3">
+                            {/* Add Transaction Button */}
+                            <button
+                                onClick={() => openModal()}
+                                className="h-10 sm:h-12 px-4 sm:px-6 bg-gradient-to-r from-emerald-600 to-green-600 dark:from-emerald-500 dark:to-green-500 text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:from-emerald-700 hover:to-green-700 dark:hover:from-emerald-600 dark:hover:to-green-600 shadow-xl shadow-emerald-900/20 dark:shadow-emerald-500/20 transition-all hover:scale-105"
+                            >
+                                <Receipt className="h-4 w-4 sm:h-5 sm:w-5" />
+                                <span className="hidden sm:inline">Add Transaction</span>
+                                <span className="sm:hidden">Add</span>
+                            </button>
+
+                            {/* Create Template Button */}
+                            <button
+                                onClick={() => setShowCreateModal(true)}
+                                className="h-10 sm:h-12 px-4 sm:px-6 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-zinc-800 dark:hover:bg-zinc-200 shadow-xl shadow-zinc-900/20 dark:shadow-zinc-100/10 transition-all hover:scale-105"
+                            >
+                                <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
+                                <span className="hidden sm:inline">Create Template</span>
+                                <span className="sm:hidden">Create</span>
+                            </button>
+                        </div>
                     </div>
 
                     {/* Stats Cards */}
