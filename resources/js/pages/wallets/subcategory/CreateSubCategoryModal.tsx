@@ -4,10 +4,10 @@
 
 import IconDisplay from '@/pages/wallets/Category/IconDisplay';
 import IconPicker from '@/pages/wallets/Category/IconPicker';
-import { toastMixin } from '../../../utils/toast';
 import { useForm } from '@inertiajs/react';
-import { Check, Layers, Plus, RotateCcw, X } from 'lucide-react';
+import { Check, Plus, RotateCcw, X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { toastMixin } from '../../../utils/toast';
 import ColorPicker from './ColorPicker';
 import type { SubCategoryCreateModalProps } from './types';
 
@@ -96,8 +96,8 @@ export default function CreateSubCategoryModal({ isOpen, onClose, categories, se
 
             <div className="relative w-full max-w-3xl rounded-xl bg-white shadow-2xl dark:bg-neutral-800" onClick={(e) => e.stopPropagation()}>
                 {/* Header */}
-                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 p-4">
-                    <div className="absolute right-0 top-0 h-32 w-32 translate-x-8 -translate-y-8 rounded-full bg-white/10" />
+                <div className="relative overflow-hidden rounded-t-xl bg-gray-600 p-4">
+                    <div className="absolute top-0 right-0 h-32 w-32 translate-x-8 -translate-y-8 rounded-full bg-white/10" />
 
                     <div className="relative flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
@@ -106,10 +106,14 @@ export default function CreateSubCategoryModal({ isOpen, onClose, categories, se
                             </div>
                             <div>
                                 <h3 className="text-lg font-bold text-white">Create Subcategory</h3>
-                                <p className="text-xs text-purple-100">Add new item to your wallet</p>
+                                <p className="text-xs text-gray-100">Add new item to your wallet</p>
                             </div>
                         </div>
-                        <button type="button" onClick={onClose} className="cursor-pointer rounded-lg p-1.5 text-white/80 transition-colors hover:bg-white/20">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="cursor-pointer rounded-lg p-1.5 text-white/80 transition-colors hover:bg-white/20"
+                        >
                             <X className="h-5 w-5" />
                         </button>
                     </div>
@@ -127,7 +131,10 @@ export default function CreateSubCategoryModal({ isOpen, onClose, categories, se
                                 <div className="h-4 w-px bg-white/30" />
 
                                 {/* Icon */}
-                                <div className="flex h-9 w-9 items-center justify-center rounded-lg shadow-lg" style={{ backgroundColor: data.color }}>
+                                <div
+                                    className="flex h-9 w-9 items-center justify-center rounded-lg shadow-lg"
+                                    style={{ backgroundColor: data.color }}
+                                >
                                     <IconDisplay iconName={data.subcat_icon} size="sm" className="text-white" />
                                 </div>
 
@@ -137,9 +144,11 @@ export default function CreateSubCategoryModal({ isOpen, onClose, categories, se
                                         <span className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-semibold ${previewBadgeColor}`}>
                                             {data.nature.toUpperCase()}
                                         </span>
-                                        <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-semibold ${
-                                            data.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                                        }`}>
+                                        <span
+                                            className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-semibold ${
+                                                data.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                                            }`}
+                                        >
                                             <span className="h-1 w-1 rounded-full bg-current" />
                                             {data.status}
                                         </span>
@@ -162,7 +171,7 @@ export default function CreateSubCategoryModal({ isOpen, onClose, categories, se
                                 <select
                                     value={data.category_id}
                                     onChange={(e) => setData('category_id', parseInt(e.target.value))}
-                                    className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                    className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-gray-500 focus:ring-2 focus:ring-gray-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                                 >
                                     {categories.map((cat) => (
                                         <option key={cat.id} value={cat.id}>
@@ -182,7 +191,7 @@ export default function CreateSubCategoryModal({ isOpen, onClose, categories, se
                                     value={data.name}
                                     onChange={(e) => setData('name', e.target.value)}
                                     placeholder="e.g., Groceries, Rent, Salary"
-                                    className="w-full rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                    className="w-full rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-gray-500 focus:ring-2 focus:ring-gray-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                                 />
                                 {errors.name && <p className="mt-0.5 text-xs text-red-600">{errors.name}</p>}
                             </div>
@@ -197,7 +206,7 @@ export default function CreateSubCategoryModal({ isOpen, onClose, categories, se
                                 <select
                                     value={data.nature}
                                     onChange={(e) => setData('nature', e.target.value as any)}
-                                    className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                    className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-gray-500 focus:ring-2 focus:ring-gray-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                                 >
                                     <option value="none">None</option>
                                     <option value="want">Want</option>
@@ -221,7 +230,9 @@ export default function CreateSubCategoryModal({ isOpen, onClose, categories, se
                                         <span className="h-1.5 w-1.5 rounded-full bg-current" />
                                         {data.status === 'active' ? 'Active' : 'Inactive'}
                                     </span>
-                                    <div className={`relative h-5 w-9 rounded-full transition-colors ${data.status === 'active' ? 'bg-green-600' : 'bg-red-600'}`}>
+                                    <div
+                                        className={`relative h-5 w-9 rounded-full transition-colors ${data.status === 'active' ? 'bg-green-600' : 'bg-red-600'}`}
+                                    >
                                         <div
                                             className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
                                                 data.status === 'active' ? 'translate-x-4' : 'translate-x-0.5'
@@ -262,14 +273,14 @@ export default function CreateSubCategoryModal({ isOpen, onClose, categories, se
                                 type="button"
                                 onClick={(e) => handleSubmit(e, true)}
                                 disabled={processing}
-                                className="cursor-pointer rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-3 py-1.5 text-xs font-medium text-white transition-all hover:from-indigo-700 hover:to-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="cursor-pointer rounded-lg bg-gray-500 px-3 py-1.5 text-xs font-medium transition-all hover:from-indigo-700 hover:to-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 Create & Add Another
                             </button>
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-1.5 text-xs font-medium text-white shadow-lg transition-all hover:from-purple-700 hover:to-pink-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gray-500 px-3 py-1.5 text-xs font-medium text-white shadow-lg transition-all hover:from-gray-700 hover:to-pink-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {processing ? (
                                     <>

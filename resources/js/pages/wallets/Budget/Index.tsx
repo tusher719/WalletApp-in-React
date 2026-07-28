@@ -196,9 +196,9 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
                         <div className="flex gap-1">
                             <button
                                 onClick={() => setActiveTab('active')}
-                                className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
+                                className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t transition-colors cursor-pointer ${
                                     activeTab === 'active'
-                                        ? 'bg-gray-50 dark:bg-gray-900 text-indigo-600 dark:text-indigo-400'
+                                        ? 'bg-gray-400 dark:bg-gray-900 text-indigo-800 dark:text-indigo-400'
                                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                                 }`}
                             >
@@ -207,9 +207,9 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
                             </button>
                             <button
                                 onClick={() => setActiveTab('archived')}
-                                className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
+                                className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t transition-colors cursor-pointer ${
                                     activeTab === 'archived'
-                                        ? 'bg-gray-50 dark:bg-gray-900 text-indigo-600 dark:text-indigo-400'
+                                        ? 'bg-gray-400 dark:bg-gray-900 text-indigo-600 dark:text-indigo-400'
                                         : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                                 }`}
                             >

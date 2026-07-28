@@ -33,6 +33,6 @@ class Transaction extends Model
 
     public function histories(): HasMany
 {
-    return $this->hasMany(TransactionHistory::class);
+    return $this->hasMany(TransactionHistory::class)->orderBy('date', 'desc');
 }
 }

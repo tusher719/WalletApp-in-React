@@ -275,7 +275,7 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Transactions" />
 
-            <div className="min-h-screen bg-neutral-900 p-4 sm:p-6">
+            <div className="min-h-screen bg-neutral-500 p-4 sm:p-6">
                 <div className="mx-auto max-w-[1600px] space-y-4">
                     {/* Header */}
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

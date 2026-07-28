@@ -163,7 +163,7 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
                             {/* Add Transaction Button */}
                             <button
                                 onClick={() => openModal()}
-                                className="h-10 sm:h-12 px-4 sm:px-6 bg-gradient-to-r from-emerald-600 to-green-600 dark:from-emerald-500 dark:to-green-500 text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:from-emerald-700 hover:to-green-700 dark:hover:from-emerald-600 dark:hover:to-green-600 shadow-xl shadow-emerald-900/20 dark:shadow-emerald-500/20 transition-all hover:scale-105"
+                                className="h-10 sm:h-12 px-4 sm:px-6 bg-gradient-to-r from-emerald-600 to-green-600 dark:from-emerald-500 dark:to-green-500 !text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:from-emerald-700 hover:to-green-700 dark:hover:from-emerald-600 dark:hover:to-green-600 shadow-xl shadow-emerald-900/20 dark:shadow-emerald-500/20 transition-all hover:scale-105"
                             >
                                 <Receipt className="h-4 w-4 sm:h-5 sm:w-5" />
                                 <span className="hidden sm:inline">Add Transaction</span>
@@ -173,7 +173,7 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
                             {/* Create Template Button */}
                             <button
                                 onClick={() => setShowCreateModal(true)}
-                                className="h-10 sm:h-12 px-4 sm:px-6 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-zinc-800 dark:hover:bg-zinc-200 shadow-xl shadow-zinc-900/20 dark:shadow-zinc-100/10 transition-all hover:scale-105"
+                                className="h-10 sm:h-12 px-4 sm:px-6 bg-zinc-900 dark:bg-zinc-100 !text-white dark:text-zinc-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-zinc-800 dark:hover:bg-zinc-200 shadow-xl shadow-zinc-900/20 dark:shadow-zinc-100/10 transition-all hover:scale-105"
                             >
                                 <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
                                 <span className="hidden sm:inline">Create Template</span>

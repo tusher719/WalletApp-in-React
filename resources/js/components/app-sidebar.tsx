@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, FolderOpen, LayoutGrid, Wallet, ArrowLeftRight, Tag, FolderTree, Palette, ClipboardList, PiggyBank, Star } from 'lucide-react'; // ✅ Added Star
+import { BookOpen, Folder, FolderOpen, LayoutGrid, Wallet, ArrowLeftRight, Tag, FolderTree, Palette, ClipboardList, PiggyBank, Star, Activity, TimerIcon, TimerReset, BadgeDollarSign, FileText } from 'lucide-react'; // ✅ Added Star
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -24,7 +24,7 @@ const compoItems: NavItem[] = [
     {
         title: 'Categories',
         href: '/walletcat',
-        icon: Folder,
+        icon: FileText,
     },
     {
         title: 'Subcategory',
@@ -52,12 +52,12 @@ const walletItems: NavItem[] = [
     {
         title: 'Accounts',
         href: '/account/index',
-        icon: Folder,
+        icon: Activity,
     },
     {
         title: 'Records',
         href: '/wallet/records',
-        icon: Folder,
+        icon: TimerReset,
     },
     // ✅ NEW: Templates
     {
@@ -68,7 +68,7 @@ const walletItems: NavItem[] = [
     {
         title: 'Budgets',
         href: '/wallet/budgets',
-        icon: PiggyBank,
+        icon: BadgeDollarSign,
     },
 ];
 

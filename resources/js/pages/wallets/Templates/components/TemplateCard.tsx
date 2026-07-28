@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Templates/components/TemplateCard.tsx
-// VERSION: 14.0 - FINAL: Global modal integration - instant preview/edit
+// VERSION: 15.0 - Redesigned: Refined luxury-minimal aesthetic
 
 import { useTransactionModal } from '@/contexts/TransactionModalContext';
 import * as LucideIcons from 'lucide-react';
@@ -62,201 +62,265 @@ const getIconComponent = (iconName: string) => {
     return (LucideIcons as any)[iconName] || LucideIcons.Circle;
 };
 
+const typeConfig = {
+    income: {
+        icon: TrendingUp,
+        label: 'Income',
+        textColor: 'text-emerald-500',
+        dotColor: 'bg-emerald-400',
+        sign: '+',
+        amountClass: 'text-emerald-500 dark:text-emerald-400',
+        accentBg: 'bg-emerald-500/8 dark:bg-emerald-400/10',
+        accentBorder: 'border-emerald-500/20 dark:border-emerald-400/20',
+    },
+    expense: {
+        icon: TrendingDown,
+        label: 'Expense',
+        textColor: 'text-rose-500',
+        dotColor: 'bg-rose-400',
+        sign: '−',
+        amountClass: 'text-rose-500 dark:text-rose-400',
+        accentBg: 'bg-rose-500/8 dark:bg-rose-400/10',
+        accentBorder: 'border-rose-500/20 dark:border-rose-400/20',
+    },
+    transfer: {
+        icon: ArrowRightLeft,
+        label: 'Transfer',
+        textColor: 'text-sky-500',
+        dotColor: 'bg-sky-400',
+        sign: '',
+        amountClass: 'text-sky-500 dark:text-sky-400',
+        accentBg: 'bg-sky-500/8 dark:bg-sky-400/10',
+        accentBorder: 'border-sky-500/20 dark:border-sky-400/20',
+    },
+};
+
 export default function TemplateCard({ template, onEdit, onDelete, onToggleFavorite }: Props) {
     const { openModal } = useTransactionModal();
 
     const TemplateIcon = getIconComponent(template.icon);
     const AccountIcon = template.account.icon ? getIconComponent(template.account.icon) : null;
     const CategoryIcon = template.category.icon ? getIconComponent(template.category.icon) : null;
-    const SubcategoryIcon = template.subcategory?.icon ? getIconComponent(template.subcategory.icon) : null;
     const ToAccountIcon = template.to_account?.icon ? getIconComponent(template.to_account.icon) : null;
 
-    const typeConfig = {
-        income: {
-            icon: TrendingUp,
-            label: 'Income',
-            color: 'text-emerald-600 dark:text-emerald-400',
-            bg: 'bg-emerald-500/10',
-            sign: '+',
-        },
-        expense: {
-            icon: TrendingDown,
-            label: 'Expense',
-            color: 'text-rose-600 dark:text-rose-400',
-            bg: 'bg-rose-500/10',
-            sign: '-',
-        },
-        transfer: {
-            icon: ArrowRightLeft,
-            label: 'Transfer',
-            color: 'text-blue-600 dark:text-blue-400',
-            bg: 'bg-blue-500/10',
-            sign: '',
-        },
-    };
+    const cfg = typeConfig[template.type];
+    const TypeIcon = cfg.icon;
 
-    const config = typeConfig[template.type];
-    const TypeIcon = config.icon;
-
-    /**
-     * ✅ Open global modal with template - instant preview/edit!
-     */
     const handleUseTemplate = () => {
         openModal(template);
     };
 
     return (
-        <div className="group relative bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl rounded-2xl border border-zinc-200/60 dark:border-zinc-700/60 p-3 sm:p-4 hover:border-zinc-300 dark:hover:border-zinc-600 hover:shadow-xl hover:shadow-zinc-900/5 dark:hover:shadow-black/20 transition-all duration-300">
-            {/* Favorite Badge */}
+        <div className="group relative flex flex-col bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-zinc-900/10 dark:hover:shadow-black/40 hover:-translate-y-0.5">
+
+            {/* Color accent top bar */}
+            <div
+                className="h-0.5 w-full flex-shrink-0 transition-all duration-300 group-hover:h-1"
+                style={{ background: `linear-gradient(90deg, ${template.color}cc, ${template.color}40)` }}
+            />
+
+            {/* Favorite star */}
             {template.is_favorite && (
-                <div className="absolute -top-1.5 -right-1.5 sm:-top-2 sm:-right-2 w-6 h-6 sm:w-7 sm:h-7 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg shadow-amber-500/30">
-                    <LucideIcons.Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-white fill-white" />
+                <div className="absolute top-3 right-3 z-10">
+                    <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200/60 dark:border-amber-700/40">
+                        <LucideIcons.Star className="h-2.5 w-2.5 text-amber-500 fill-amber-400" />
+                        <span className="text-[9px] font-semibold text-amber-600 dark:text-amber-400 tracking-wide">FAV</span>
+                    </div>
                 </div>
             )}
 
-            {/* Header */}
-            <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
+            <div className="flex flex-col flex-1 p-4 gap-3.5">
+
+                {/* Header Row */}
+                <div className="flex items-start gap-3 pr-12">
+                    {/* Icon */}
                     <div
-                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
+                        className="relative w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ring-1 ring-inset"
                         style={{
-                            backgroundColor: `${template.color}15`,
-                            boxShadow: `0 8px 24px ${template.color}20`
+                            backgroundColor: `${template.color}12`,
+                            ringColor: `${template.color}25`,
                         }}
                     >
-                        <TemplateIcon className="h-4 w-4 sm:h-5 sm:w-5" style={{ color: template.color }} />
+                        <TemplateIcon className="h-5 w-5" style={{ color: template.color }} />
                     </div>
-                    <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 truncate text-sm">{template.name}</h3>
-                        <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5">
-                            <div className={`inline-flex items-center gap-0.5 sm:gap-1 px-1.5 py-0.5 rounded-md text-[8px] sm:text-[9px] font-semibold ${config.bg} ${config.color}`}>
-                                <TypeIcon className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
-                                {config.label}
-                            </div>
-                            <span className="text-[8px] sm:text-[9px] text-zinc-400 dark:text-zinc-500">{template.usage_count}× used</span>
+
+                    {/* Name + type + uses */}
+                    <div className="flex-1 min-w-0 pt-0.5">
+                        <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 text-sm leading-tight truncate mb-1">
+                            {template.name}
+                        </h3>
+                        <div className="flex items-center gap-2">
+                            {/* Type badge */}
+                            <span className={`inline-flex items-center gap-1 text-[9px] font-bold tracking-widest uppercase ${cfg.textColor}`}>
+                                <span className={`w-1.5 h-1.5 rounded-full ${cfg.dotColor}`} />
+                                {cfg.label}
+                            </span>
+                            <span className="text-zinc-300 dark:text-zinc-700">·</span>
+                            <span className="text-[9px] text-zinc-400 dark:text-zinc-500 tracking-wide">
+                                {template.usage_count}× used
+                            </span>
                         </div>
                     </div>
                 </div>
 
                 {/* Amount */}
-                <div className="text-right flex-shrink-0 ml-2">
-                    <p className={`text-sm sm:text-base font-bold ${config.color}`}>
-                        {config.sign}৳{Number(template.default_amount).toLocaleString('en-BD')}
-                    </p>
+                <div className={`flex items-baseline gap-1.5 px-3 py-2.5 rounded-xl ${cfg.accentBg} border ${cfg.accentBorder}`}>
+                    <TypeIcon className={`h-3.5 w-3.5 ${cfg.textColor} flex-shrink-0 mb-0.5`} />
+                    <span className={`text-xl font-bold tracking-tight ${cfg.amountClass} tabular-nums`}>
+                        {cfg.sign}৳{Number(template.default_amount).toLocaleString('en-BD')}
+                    </span>
                 </div>
-            </div>
 
-            {/* Details */}
-            <div className="space-y-1 sm:space-y-1.5 mb-3 text-[10px] sm:text-[11px]">
-                <div className="flex items-center justify-between py-1 sm:py-1.5 border-b border-zinc-100 dark:border-zinc-800">
-                    <span className="text-zinc-400 dark:text-zinc-500">Account</span>
-                    <div className="flex items-center gap-1 sm:gap-1.5">
-                        {AccountIcon && (
-                            <div className="w-4 h-4 rounded flex items-center justify-center" style={{ backgroundColor: `${template.account.color || '#6b7280'}20` }}>
-                                <AccountIcon className="h-2 w-2 sm:h-2.5 sm:w-2.5" style={{ color: template.account.color || '#6b7280' }} />
-                            </div>
-                        )}
-                        <span className="font-medium text-zinc-700 dark:text-zinc-300">{template.account.name}</span>
-                    </div>
-                </div>
-                <div className="flex items-center justify-between py-1 sm:py-1.5 border-b border-zinc-100 dark:border-zinc-800">
-                    <span className="text-zinc-400 dark:text-zinc-500">Category</span>
-                    <div className="flex items-center gap-1 sm:gap-1.5">
-                        {CategoryIcon && (
-                            <div className="w-4 h-4 rounded flex items-center justify-center" style={{ backgroundColor: `${template.category.color || '#6b7280'}20` }}>
-                                <CategoryIcon className="h-2 w-2 sm:h-2.5 sm:w-2.5" style={{ color: template.category.color || '#6b7280' }} />
-                            </div>
-                        )}
-                        <span className="font-medium text-zinc-700 dark:text-zinc-300">
-                            {template.category.name}
-                            {template.subcategory && (
-                                <span className="text-zinc-400 dark:text-zinc-500"> / {template.subcategory.name}</span>
-                            )}
-                        </span>
-                    </div>
-                </div>
-                {template.type === 'transfer' && template.to_account && (
-                    <div className="flex items-center justify-between py-1 sm:py-1.5 border-b border-zinc-100 dark:border-zinc-800">
-                        <span className="text-zinc-400 dark:text-zinc-500">To Account</span>
-                        <div className="flex items-center gap-1 sm:gap-1.5">
-                            {ToAccountIcon && (
-                                <div className="w-4 h-4 rounded flex items-center justify-center" style={{ backgroundColor: `${template.to_account.color || '#6b7280'}20` }}>
-                                    <ToAccountIcon className="h-2 w-2 sm:h-2.5 sm:w-2.5" style={{ color: template.to_account.color || '#6b7280' }} />
+                {/* Info rows */}
+                <div className="space-y-2">
+                    {/* Account */}
+                    <div className="flex items-center justify-between">
+                        <span className="text-[10px] uppercase tracking-widest font-medium text-zinc-400 dark:text-zinc-600">Account</span>
+                        <div className="flex items-center gap-1.5">
+                            {AccountIcon && (
+                                <div
+                                    className="w-4 h-4 rounded flex items-center justify-center"
+                                    style={{ backgroundColor: `${template.account.color || '#6b7280'}18` }}
+                                >
+                                    <AccountIcon className="h-2.5 w-2.5" style={{ color: template.account.color || '#6b7280' }} />
                                 </div>
                             )}
-                            <span className="font-medium text-zinc-700 dark:text-zinc-300">{template.to_account.name}</span>
+                            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 truncate max-w-[120px]">
+                                {template.account.name}
+                            </span>
                         </div>
+                    </div>
+
+                    {/* Category */}
+                    <div className="flex items-center justify-between">
+                        <span className="text-[10px] uppercase tracking-widest font-medium text-zinc-400 dark:text-zinc-600">Category</span>
+                        <div className="flex items-center gap-1.5">
+                            {CategoryIcon && (
+                                <div
+                                    className="w-4 h-4 rounded flex items-center justify-center"
+                                    style={{ backgroundColor: `${template.category.color || '#6b7280'}18` }}
+                                >
+                                    <CategoryIcon className="h-2.5 w-2.5" style={{ color: template.category.color || '#6b7280' }} />
+                                </div>
+                            )}
+                            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 truncate max-w-[120px]">
+                                {template.category.name}
+                                {template.subcategory && (
+                                    <span className="text-zinc-400 dark:text-zinc-500"> / {template.subcategory.name}</span>
+                                )}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Transfer: To Account */}
+                    {template.type === 'transfer' && template.to_account && (
+                        <div className="flex items-center justify-between">
+                            <span className="text-[10px] uppercase tracking-widest font-medium text-zinc-400 dark:text-zinc-600">To</span>
+                            <div className="flex items-center gap-1.5">
+                                {ToAccountIcon && (
+                                    <div
+                                        className="w-4 h-4 rounded flex items-center justify-center"
+                                        style={{ backgroundColor: `${template.to_account.color || '#6b7280'}18` }}
+                                    >
+                                        <ToAccountIcon className="h-2.5 w-2.5" style={{ color: template.to_account.color || '#6b7280' }} />
+                                    </div>
+                                )}
+                                <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 truncate max-w-[120px]">
+                                    {template.to_account.name}
+                                </span>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Tags */}
+                {template.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                        {template.tags.slice(0, 3).map((tag) => {
+                            const TagIcon = getIconComponent(tag.icon);
+                            return (
+                                <span
+                                    key={tag.id}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wide"
+                                    style={{
+                                        backgroundColor: `${tag.color}12`,
+                                        color: tag.color,
+                                        border: `1px solid ${tag.color}25`,
+                                    }}
+                                >
+                                    <TagIcon className="h-2 w-2 flex-shrink-0" />
+                                    {tag.name}
+                                </span>
+                            );
+                        })}
+                        {template.tags.length > 3 && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
+                                +{template.tags.length - 3} more
+                            </span>
+                        )}
+                    </div>
+                )}
+
+                {/* Note */}
+                {template.default_note && (
+                    <div className="flex gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-100 dark:border-zinc-800">
+                        <LucideIcons.Quote className="h-3 w-3 text-zinc-300 dark:text-zinc-600 flex-shrink-0 mt-0.5" />
+                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 italic leading-relaxed line-clamp-2">
+                            {template.default_note}
+                        </p>
                     </div>
                 )}
             </div>
 
-            {/* Tags - Smaller font */}
-            {template.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1 mb-3">
-                    {template.tags.slice(0, 3).map((tag) => {
-                        const TagIcon = getIconComponent(tag.icon);
-                        return (
-                            <span
-                                key={tag.id}
-                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[7px] sm:text-[8px] font-medium"
-                                style={{
-                                    backgroundColor: `${tag.color}15`,
-                                    color: tag.color,
-                                }}
-                            >
-                                <TagIcon className="h-2 w-2" />
-                                {tag.name}
-                            </span>
-                        );
-                    })}
-                    {template.tags.length > 3 && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[7px] sm:text-[8px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
-                            +{template.tags.length - 3}
-                        </span>
-                    )}
-                </div>
-            )}
-
-            {/* Note */}
-            {template.default_note && (
-                <div className="mb-3 p-2 rounded-lg sm:rounded-xl bg-zinc-50/80 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-700/50">
-                    <p className="text-[9px] sm:text-[10px] text-zinc-500 dark:text-zinc-400 italic line-clamp-2">"{template.default_note}"</p>
-                </div>
-            )}
+            {/* Divider */}
+            <div className="mx-4 border-t border-zinc-100 dark:border-zinc-800" />
 
             {/* Actions */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 p-3">
+                {/* Favorite */}
                 <button
                     onClick={(e) => { e.stopPropagation(); onToggleFavorite(template); }}
-                    className="w-8 h-8 rounded-lg sm:rounded-xl flex items-center justify-center border border-zinc-200/60 dark:border-zinc-700/60 hover:border-rose-300 dark:hover:border-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-all"
+                    title={template.is_favorite ? 'Remove from favorites' : 'Add to favorites'}
+                    className={`
+                        w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-200
+                        ${template.is_favorite
+                            ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-500 border border-rose-200/60 dark:border-rose-800/60'
+                            : 'text-zinc-400 dark:text-zinc-600 border border-zinc-200 dark:border-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-500 hover:border-rose-200 dark:hover:border-rose-800/60'
+                        }
+                    `}
                 >
-                    <Heart className={`h-3.5 w-3.5 transition-colors ${
-                        template.is_favorite
-                            ? 'fill-rose-500 text-rose-500'
-                            : 'text-zinc-400 dark:text-zinc-500 hover:text-rose-500'
-                    }`} />
+                    <Heart className={`h-3.5 w-3.5 transition-all ${template.is_favorite ? 'fill-rose-500' : ''}`} />
                 </button>
 
+                {/* Use */}
                 <button
                     onClick={handleUseTemplate}
-                    className="flex-1 h-8 bg-gradient-to-r from-zinc-900 to-zinc-800 dark:from-zinc-100 dark:to-zinc-200 text-white dark:text-zinc-900 rounded-lg sm:rounded-xl font-medium text-[10px] sm:text-xs flex items-center justify-center gap-1 hover:shadow-lg hover:shadow-zinc-900/20 dark:hover:shadow-zinc-100/20 transition-all"
+                    className="flex-1 h-8 rounded-xl font-semibold text-[11px] tracking-wide flex items-center justify-center gap-1.5 text-white transition-all duration-200 hover:shadow-lg hover:brightness-110 active:scale-95"
+                    style={{
+                        background: `linear-gradient(135deg, ${template.color}dd, ${template.color}99)`,
+                        boxShadow: `0 4px 14px ${template.color}30`,
+                    }}
                 >
-                    <Play className="h-3 w-3" />
-                    Use
+                    <Play className="h-3 w-3 fill-white" />
+                    Use Template
                 </button>
 
+                {/* Edit */}
                 <button
                     onClick={(e) => { e.stopPropagation(); onEdit(template); }}
-                    className="w-8 h-8 rounded-lg sm:rounded-xl flex items-center justify-center border border-zinc-200/60 dark:border-zinc-700/60 hover:border-blue-300 dark:hover:border-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all"
+                    title="Edit template"
+                    className="w-8 h-8 rounded-xl flex items-center justify-center text-zinc-400 dark:text-zinc-600 border border-zinc-200 dark:border-zinc-800 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-blue-500 hover:border-blue-200 dark:hover:border-blue-800/60 transition-all duration-200"
                 >
-                    <Edit2 className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500 hover:text-blue-500" />
+                    <Edit2 className="h-3.5 w-3.5" />
                 </button>
 
+                {/* Delete */}
                 <button
                     onClick={(e) => { e.stopPropagation(); onDelete(template); }}
-                    className="w-8 h-8 rounded-lg sm:rounded-xl flex items-center justify-center border border-zinc-200/60 dark:border-zinc-700/60 hover:border-rose-300 dark:hover:border-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-all"
+                    title="Delete template"
+                    className="w-8 h-8 rounded-xl flex items-center justify-center text-zinc-400 dark:text-zinc-600 border border-zinc-200 dark:border-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-500 hover:border-rose-200 dark:hover:border-rose-800/60 transition-all duration-200"
                 >
-                    <Trash2 className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500 hover:text-rose-500" />
+                    <Trash2 className="h-3.5 w-3.5" />
                 </button>
             </div>
         </div>

@@ -511,7 +511,7 @@ export default function TemplateForm({
                 <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full sm:w-auto h-10 sm:h-11 px-5 sm:px-6 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-semibold rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-lg shadow-zinc-900/20 dark:shadow-zinc-100/20 flex items-center justify-center gap-2 disabled:opacity-60"
+                    className="w-full sm:w-auto h-10 sm:h-11 px-5 sm:px-6 bg-zinc-900 dark:bg-zinc-100 !text-white dark:text-zinc-900 text-sm font-semibold rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-lg shadow-zinc-900/20 dark:shadow-zinc-100/20 flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                     {isSubmitting ? (
                         <>

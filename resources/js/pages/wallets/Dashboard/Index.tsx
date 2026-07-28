@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
+import type { DateRangeOutput } from '@/components/DateRangePicker/index';
+import DateRangePicker from '@/components/DateRangePicker/index';
+import { useTransactionModal } from '@/contexts/TransactionModalContext';
+import AuthenticatedLayout from '@/layouts/app-layout';
 import { Head, router } from '@inertiajs/react';
 import { ConfigProvider, theme } from 'antd';
 import { Plus } from 'lucide-react';
-import { useTransactionModal } from '@/contexts/TransactionModalContext';
-import AuthenticatedLayout from '@/layouts/app-layout';
-import SummaryCards from './SummaryCards';
-import SpendingChart from './SpendingChart';
-import ComparisonChart from './ComparisonChart';
-import BudgetGrid from './BudgetGrid';
-import RecentActivity from './RecentActivity';
+import React, { useState } from 'react';
 import AccountsGrid from './AccountsGrid';
+import BudgetGrid from './BudgetGrid';
 import CategorySpendingChart from './CategorySpendingChart';
-import DateRangePicker from '@/components/DateRangePicker/index';
-import type { DateRangeOutput } from '@/components/DateRangePicker/index';
+import ComparisonChart from './ComparisonChart';
+import RecentActivity from './RecentActivity';
+import SpendingChart from './SpendingChart';
+import SummaryCards from './SummaryCards';
 
 interface Props {
     auth: any;
@@ -88,7 +88,7 @@ export default function DashboardIndex({
 
         observer.observe(document.documentElement, {
             attributes: true,
-            attributeFilter: ['class']
+            attributeFilter: ['class'],
         });
 
         return () => observer.disconnect();
@@ -115,13 +115,17 @@ export default function DashboardIndex({
         }
 
         // Navigate to dashboard with new date range
-        router.get('/dashboard', {
-            start_date: range.start_date,
-            end_date: range.end_date,
-        }, {
-            preserveState: false,
-            preserveScroll: false,
-        });
+        router.get(
+            '/dashboard',
+            {
+                start_date: range.start_date,
+                end_date: range.end_date,
+            },
+            {
+                preserveState: false,
+                preserveScroll: false,
+            },
+        );
     };
 
     // Convert backend dateRange to DateRangePicker format
@@ -149,32 +153,25 @@ export default function DashboardIndex({
                 <Head title="Dashboard" />
 
                 <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-                    <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 space-y-4">
-
+                    <div className="space-y-4 py-4 sm:px-4">
                         {/* ✅ UPDATED: Header with Date Picker & Add Transaction Button */}
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
-                                    Financial overview and insights
-                                </p>
+                                <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">Financial overview and insights</p>
                             </div>
 
                             {/* ✅ NEW: Action Buttons */}
                             <div className="flex items-center justify-between gap-2 sm:gap-3">
                                 {/* Date Picker */}
                                 {dateRange && (
-                                    <DateRangePicker
-                                        value={dateRangeValue}
-                                        onChange={handleDateRangeChange}
-                                        placeholder="Select date range"
-                                    />
+                                    <DateRangePicker value={dateRangeValue} onChange={handleDateRangeChange} placeholder="Select date range" />
                                 )}
 
                                 {/* Add Transaction Button */}
                                 <button
                                     onClick={() => openModal()}
-                                    className="h-10 px-4 sm:px-5 bg-gradient-to-r from-emerald-600 to-green-600 dark:from-emerald-500 dark:to-green-500 text-white rounded-lg font-semibold text-sm flex items-center justify-center gap-2 hover:from-emerald-700 hover:to-green-700 dark:hover:from-emerald-600 dark:hover:to-green-600 shadow-lg shadow-emerald-900/20 dark:shadow-emerald-500/20 transition-all hover:scale-105"
+                                    className="flex items-center justify-center gap-2 rounded-sm bg-gradient-to-r from-emerald-600 to-green-600 px-4 text-sm font-semibold text-white shadow-lg shadow-emerald-900/20 transition-all hover:scale-105 hover:from-emerald-700 hover:to-green-700 sm:px-5 dark:from-emerald-500 dark:to-green-500 dark:shadow-emerald-500/20 dark:hover:from-emerald-600 dark:hover:to-green-600"
                                 >
                                     <Plus className="h-4 w-4" />
                                     <span className="hidden sm:inline">Add Transaction</span>
@@ -185,32 +182,25 @@ export default function DashboardIndex({
 
                         {/* Loading State */}
                         {!summary || !dateRange ? (
-                            <div className="flex items-center justify-center h-64">
+                            <div className="flex h-64 items-center justify-center">
                                 <div className="text-center">
-                                    <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                                    <div className="inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-indigo-600"></div>
                                     <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Loading dashboard...</p>
                                 </div>
                             </div>
                         ) : (
                             <>
                                 {/* Summary Cards */}
-                                <SummaryCards
-                                    summary={summary}
-                                    accountCount={accounts?.length || 0}
-                                />
+                                <SummaryCards summary={summary} accountCount={accounts?.length || 0} />
 
                                 {/* Main Charts Row */}
-                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                                     {/* Spending Chart - Takes 2 columns */}
                                     <div className="lg:col-span-2">
                                         {trendData && trendData.length > 0 ? (
-                                            <SpendingChart
-                                                trendData={trendData}
-                                                selectedPeriod={period}
-                                                dateRange={dateRange}
-                                            />
+                                            <SpendingChart trendData={trendData} selectedPeriod={period} dateRange={dateRange} />
                                         ) : (
-                                            <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-sm border border-gray-100 dark:border-gray-700">
+                                            <div className="rounded-xl border border-gray-100 bg-white p-8 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                                                 <p className="text-center text-gray-500 dark:text-gray-400">No spending data available</p>
                                             </div>
                                         )}
@@ -223,15 +213,10 @@ export default function DashboardIndex({
                                 </div>
 
                                 {/* Comparison Chart - Full Width */}
-                                {comparison && (
-                                    <ComparisonChart
-                                        comparison={comparison}
-                                        dateRange={dateRange}
-                                    />
-                                )}
+                                {comparison && <ComparisonChart comparison={comparison} dateRange={dateRange} />}
 
                                 {/* Category Spending & Recent Activity Row */}
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                                     {/* Category Spending Chart */}
                                     <CategorySpendingChart
                                         topCategories={topCategories || []}
@@ -240,10 +225,7 @@ export default function DashboardIndex({
                                     />
 
                                     {/* Recent Activity (Transactions + Categories) */}
-                                    <RecentActivity
-                                        recentTransactions={recentTransactions || []}
-                                        topCategories={topCategories || []}
-                                    />
+                                    <RecentActivity recentTransactions={recentTransactions || []} topCategories={topCategories || []} />
                                 </div>
 
                                 {/* Accounts Grid - Full Width */}

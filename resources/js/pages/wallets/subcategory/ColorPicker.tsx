@@ -62,7 +62,7 @@ export default function ColorPicker({ value, onChange, recentColors = [] }: Colo
             <button
                 type="button"
                 onClick={() => setShowPicker(true)}
-                className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-neutral-300 bg-white p-2 transition-all hover:border-purple-500 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-800"
+                className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-neutral-300 bg-white p-2 transition-all hover:border-gray-500 focus:border-gray-500 focus:ring-2 focus:ring-gray-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-800"
             >
                 <div
                     className="h-10 w-16 flex-shrink-0 rounded-lg border-2 border-neutral-200 shadow-sm dark:border-neutral-600"
@@ -85,8 +85,8 @@ export default function ColorPicker({ value, onChange, recentColors = [] }: Colo
                     <div className="animate-slideUp relative z-10 w-full max-w-md rounded-xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-800">
                         <div className="flex items-center justify-between border-b border-neutral-200 p-4 dark:border-neutral-700">
                             <div className="flex items-center gap-2">
-                                <div className="rounded-lg bg-purple-100 p-2 dark:bg-purple-900">
-                                    <Palette className="h-5 w-5 text-purple-600 dark:text-purple-300" />
+                                <div className="rounded-lg bg-gray-100 p-2 dark:bg-gray-900">
+                                    <Palette className="h-5 w-5 text-gray-600 dark:text-gray-300" />
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-neutral-900 dark:text-white">Choose Color</h3>
@@ -115,7 +115,7 @@ export default function ColorPicker({ value, onChange, recentColors = [] }: Colo
                                         onChange={(e) => handleCustomColorChange(e.target.value.toUpperCase())}
                                         placeholder="#A855F7"
                                         maxLength={7}
-                                        className="flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 font-mono text-sm uppercase transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                        className="flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 font-mono text-sm uppercase transition-all focus:border-gray-500 focus:ring-2 focus:ring-gray-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                                     />
                                     <input
                                         type="color"
@@ -260,7 +260,7 @@ export default function ColorPicker({ value, onChange, recentColors = [] }: Colo
                                 <button
                                     type="button"
                                     onClick={() => setShowPicker(false)}
-                                    className="cursor-pointer rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-1.5 text-sm font-medium text-white shadow-lg transition-all hover:from-purple-700 hover:to-pink-700"
+                                    className="cursor-pointer rounded-lg bg-gradient-to-r from-gray-600 to-pink-600 px-3 py-1.5 text-sm font-medium text-white shadow-lg transition-all hover:from-gray-700 hover:to-pink-700"
                                 >
                                     Done
                                 </button>

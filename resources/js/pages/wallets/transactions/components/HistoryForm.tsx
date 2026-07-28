@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
 import InputError from '@/components/input-error';
 
 interface TransactionHistory {
@@ -148,6 +149,22 @@ export default function HistoryForm({
                         className="h-8 border-neutral-700 bg-neutral-900 text-sm text-white"
                     />
                 </div>
+
+                {/* Note */}
+                                    <div>
+                                        <Label htmlFor="note" className="text-[10px] text-neutral-400">
+                                            Additional Notes
+                                        </Label>
+                                        <Textarea
+                                            id="note"
+                                            value={data.note}
+                                            onChange={(e) => setData('note', e.target.value)}
+                                            className="mt-1 min-h-[60px] border-neutral-600 bg-neutral-700/50 text-sm text-white"
+                                            placeholder="Add any details..."
+                                            rows={2}
+                                        />
+                                        <InputError message={errors.note} className="mt-1" />
+                                    </div>
 
                 <Button
                     type="submit"

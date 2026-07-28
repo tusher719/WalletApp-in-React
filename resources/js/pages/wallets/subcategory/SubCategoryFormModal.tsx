@@ -158,13 +158,13 @@ export default function CategoryFormModal({
 
     const headerConfig = isEditMode
         ? {
-            gradient: 'from-violet-500 via-purple-500 to-fuchsia-500',
+            gradient: 'from-violet-500 via-gray-500 to-fuchsia-500',
             icon: Pencil,
             title: 'Edit Category',
             subtitle: 'Update category details'
           }
         : {
-            gradient: 'from-purple-500 via-pink-500 to-rose-500',
+            gradient: 'from-gray-500 via-pink-500 to-rose-500',
             icon: Plus,
             title: 'Create Category',
             subtitle: 'Add new wallet category'
@@ -235,7 +235,7 @@ export default function CategoryFormModal({
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
                                 placeholder="e.g., Food & Dining, Salary, Investment"
-                                className="w-full cursor-text rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                className="w-full cursor-text rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-gray-500 focus:ring-2 focus:ring-gray-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                             />
                             {errors.name && <p className="mt-0.5 text-xs text-red-600">{errors.name}</p>}
                         </div>
@@ -250,7 +250,7 @@ export default function CategoryFormModal({
                                 <select
                                     value={data.type}
                                     onChange={(e) => setData('type', e.target.value as any)}
-                                    className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                    className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-gray-500 focus:ring-2 focus:ring-gray-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                                 >
                                     <option value="income">Income</option>
                                     <option value="expense">Expense</option>
@@ -267,7 +267,7 @@ export default function CategoryFormModal({
                                 <select
                                     value={data.category_nature}
                                     onChange={(e) => setData('category_nature', e.target.value as any)}
-                                    className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                    className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-gray-500 focus:ring-2 focus:ring-gray-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                                 >
                                     <option value="none">None</option>
                                     <option value="want">Want</option>
@@ -284,7 +284,7 @@ export default function CategoryFormModal({
                             <select
                                 value={data.status}
                                 onChange={(e) => setData('status', e.target.value as any)}
-                                className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm transition-all focus:border-gray-500 focus:ring-2 focus:ring-gray-500/20 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                             >
                                 <option value="active">Active</option>
                                 <option value="inactive">Inactive</option>
@@ -326,7 +326,7 @@ export default function CategoryFormModal({
                                     type="button"
                                     onClick={(e) => handleSubmit(e, true)}
                                     disabled={processing}
-                                    className="cursor-pointer rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-3 py-1.5 text-xs font-medium text-white transition-all hover:from-indigo-700 hover:to-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="cursor-pointer rounded-lg bg-gradient-to-r from-indigo-600 to-gray-600 px-3 py-1.5 text-xs font-medium text-white transition-all hover:from-indigo-700 hover:to-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     Create & Add Another
                                 </button>
@@ -335,7 +335,7 @@ export default function CategoryFormModal({
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-1.5 text-xs font-medium text-white shadow-lg transition-all hover:from-purple-700 hover:to-pink-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-r from-gray-600 to-pink-600 px-3 py-1.5 text-xs font-medium text-white shadow-lg transition-all hover:from-gray-700 hover:to-pink-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {processing ? (
                                     <>

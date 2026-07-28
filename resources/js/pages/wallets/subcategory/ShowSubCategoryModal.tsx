@@ -95,7 +95,7 @@ export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: S
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-r from-indigo-600 to-purple-600 p-6">
+                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-r from-indigo-600 to-gray-600 p-6">
                     <div className="absolute right-0 top-0 h-32 w-32 translate-x-8 -translate-y-8 rounded-full bg-white/10"></div>
 
                     <div className="relative flex items-start justify-between">
@@ -260,7 +260,7 @@ export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: S
                     <div className="flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-700">
                         <button
                             onClick={onClose}
-                            className="cursor-pointer rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-2.5 text-sm font-medium text-white shadow-lg transition-all hover:from-indigo-700 hover:to-purple-700 hover:shadow-xl"
+                            className="cursor-pointer rounded-lg bg-gradient-to-r from-indigo-600 to-gray-600 px-6 py-2.5 text-sm font-medium text-white shadow-lg transition-all hover:from-indigo-700 hover:to-gray-700 hover:shadow-xl"
                         >
                             Close
                         </button>

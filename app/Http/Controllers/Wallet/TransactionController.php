@@ -52,12 +52,12 @@ public function index()
 
         case 'this_month':
             $query->whereMonth('created_at', now()->month)
-                  ->whereYear('created_at', now()->year);
+                ->whereYear('created_at', now()->year);
             break;
 
         case 'last_month':
             $query->whereMonth('created_at', now()->subMonth()->month)
-                  ->whereYear('created_at', now()->subMonth()->year);
+                ->whereYear('created_at', now()->subMonth()->year);
             break;
 
         case 'this_year':
@@ -76,7 +76,7 @@ public function index()
         $search = request('search');
         $query->where(function ($q) use ($search) {
             $q->where('name', 'like', "%{$search}%")
-              ->orWhere('note', 'like', "%{$search}%");
+            ->orWhere('note', 'like', "%{$search}%");
         });
     }
 

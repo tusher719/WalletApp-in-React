@@ -88,7 +88,7 @@ export default function SubCategoryEditModal({ isOpen, subcategory, onClose, cat
 
             <div className="relative w-full max-w-3xl rounded-xl bg-white shadow-2xl dark:bg-neutral-800" onClick={(e) => e.stopPropagation()}>
                 {/* Header */}
-                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 p-4">
+                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-br from-violet-500 via-gray-500 to-fuchsia-500 p-4">
                     <div className="absolute right-0 top-0 h-32 w-32 translate-x-8 -translate-y-8 rounded-full bg-white/10" />
 
                     <div className="relative flex items-center justify-between">
