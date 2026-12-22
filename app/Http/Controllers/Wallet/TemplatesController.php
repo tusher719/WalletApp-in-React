@@ -1,19 +1,16 @@
 <?php
 // app/Http/Controllers/Wallet/TemplatesController.php
-// VERSION: 1.1 - FIXED: Improved validation and error messages
 
 namespace App\Http\Controllers\Wallet;
 
 use App\Http\Controllers\Controller;
 use App\Models\RecordTemplate;
-use App\Models\Account;
 use App\Models\Record;
-use App\Models\WalletCat;
-use App\Models\WalletSubCat;
-use App\Models\Tag;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Inertia\Inertia;
 
@@ -21,285 +18,85 @@ class TemplatesController extends Controller
 {
     use AuthorizesRequests;
 
-    /**
-     * Display all templates for the authenticated user
-     */
+    /** The form takes its accounts, categories and tags from the shared `globalTransactionData`. */
     public function index()
     {
-        $userId = auth()->id();
-
-        // Get all templates with relationships
-        $templates = RecordTemplate::forUser($userId)
-            ->with([
-                'account:id,name',
-                'category:id,name,type',
-                'subcategory:id,name',
-                'toAccount:id,name',
-                'tags:id,name,color,icon'
-            ])
-            ->orderBy('is_favorite', 'desc')
-            ->orderBy('usage_count', 'desc')
-            ->orderBy('name')
-            ->get();
-
-        // Get accounts, categories, and tags for creating/editing
-        $accounts = Account::where('user_id', $userId)
-            ->select('id', 'name', 'amount', 'account_type')
-            ->orderBy('name')
-            ->get();
-
-        $categories = WalletCat::where('user_id', $userId)
-            ->with(['subcategories' => function($query) use ($userId) {
-                $query->where('user_id', $userId)
-                      ->where('status', 'active')
-                      ->select('id', 'category_id', 'name', 'subcat_icon', 'color');
-            }])
-            ->where('status', 'active')
-            ->select('id', 'name', 'type', 'category_icon', 'color')
-            ->orderBy('name')
-            ->get();
-
-        $tags = Tag::where('user_id', $userId)
-            ->where('status', 'active')
-            ->select('id', 'name', 'color', 'icon')
-            ->orderBy('name')
-            ->get();
-
         return Inertia::render('wallets/Templates/Index', [
-            'templates' => $templates,
-            'accounts' => $accounts,
-            'categories' => $categories,
-            'tags' => $tags,
+            'templates' => RecordTemplate::forUser(auth()->id())
+                ->with([
+                    'account:id,name',
+                    'toAccount:id,name',
+                    'category:id,name',
+                    'subcategory:id,name',
+                    'tags:id,name,color,icon',
+                ])
+                ->get(),
         ]);
     }
 
-    /**
-     * Store a new template
-     */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'icon' => 'required|string|max:50',
-            'color' => 'required|string|max:9|regex:/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/',
-            'type' => 'required|in:income,expense,transfer',
-            'default_amount' => 'nullable|numeric|min:0',
-            'account_id' => 'required|exists:accounts,id',
-            'category_id' => 'required|exists:wallet_cats,id',
-            'subcategory_id' => 'nullable|exists:wallet_sub_cats,id',
-            'to_account_id' => 'nullable|exists:accounts,id',
-            'default_note' => 'nullable|string|max:1000',
-            'payment_method' => 'nullable|in:cash,card,bank_transfer,mobile_banking,check,other',
-            'is_favorite' => 'boolean',
-            'tags' => 'array',
-            'tags.*' => 'exists:tags,id',
-        ], [
-            'name.required' => 'Template name is required',
-            'account_id.required' => 'Please select an account',
-            'account_id.exists' => 'Selected account is invalid',
-            'category_id.required' => 'Please select a category',
-            'category_id.exists' => 'Selected category is invalid',
-            'color.regex' => 'Color must be a valid hex code (e.g., #FF5733)',
-            'to_account_id.exists' => 'Selected destination account is invalid',
-        ]);
+        [$values, $tags] = $this->validated($request);
 
-        try {
-            DB::beginTransaction();
+        DB::transaction(function () use ($values, $tags) {
+            RecordTemplate::create($values + ['user_id' => auth()->id(), 'usage_count' => 0])->tags()->attach($tags);
+        });
 
-            // Verify account ownership
-            $account = Account::where('id', $validated['account_id'])
-                ->where('user_id', auth()->id())
-                ->first();
-
-            if (!$account) {
-                throw new \Exception('You do not have permission to use this account');
-            }
-
-            // Verify category ownership
-            $category = WalletCat::where('id', $validated['category_id'])
-                ->where('user_id', auth()->id())
-                ->first();
-
-            if (!$category) {
-                throw new \Exception('You do not have permission to use this category');
-            }
-
-            // Verify subcategory ownership if provided
-            if (isset($validated['subcategory_id'])) {
-                $subcategory = WalletSubCat::where('id', $validated['subcategory_id'])
-                    ->where('user_id', auth()->id())
-                    ->where('category_id', $validated['category_id'])
-                    ->first();
-
-                if (!$subcategory) {
-                    throw new \Exception('Selected subcategory does not belong to the chosen category');
-                }
-            }
-
-            // Verify to_account ownership if provided
-            if (isset($validated['to_account_id'])) {
-                $toAccount = Account::where('id', $validated['to_account_id'])
-                    ->where('user_id', auth()->id())
-                    ->first();
-
-                if (!$toAccount) {
-                    throw new \Exception('You do not have permission to use the destination account');
-                }
-
-                // Prevent same account transfer
-                if ($validated['account_id'] === $validated['to_account_id']) {
-                    throw new \Exception('Source and destination accounts must be different');
-                }
-            }
-
-            // Verify tags ownership if provided
-            if (!empty($validated['tags'])) {
-                $tagCount = Tag::where('user_id', auth()->id())
-                    ->whereIn('id', $validated['tags'])
-                    ->count();
-
-                if ($tagCount !== count($validated['tags'])) {
-                    throw new \Exception('One or more selected tags are invalid');
-                }
-            }
-
-            // Create template
-            $template = RecordTemplate::create([
-                'user_id' => auth()->id(),
-                'name' => $validated['name'],
-                'icon' => $validated['icon'],
-                'color' => $validated['color'],
-                'type' => $validated['type'],
-                'default_amount' => $validated['default_amount'] ?? null,
-                'account_id' => $validated['account_id'],
-                'category_id' => $validated['category_id'],
-                'subcategory_id' => $validated['subcategory_id'] ?? null,
-                'to_account_id' => $validated['to_account_id'] ?? null,
-                'default_note' => $validated['default_note'] ?? null,
-                'payment_method' => $validated['payment_method'] ?? null,
-                'is_favorite' => $validated['is_favorite'] ?? false,
-                'usage_count' => 0,
-            ]);
-
-            // Attach tags
-            if (!empty($validated['tags'])) {
-                $template->tags()->attach($validated['tags']);
-            }
-
-            DB::commit();
-
-            return redirect()
-                ->route('template.index')
-                ->with('success', 'Template created successfully');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Template creation failed: ' . $e->getMessage(), [
-                'user_id' => auth()->id(),
-                'data' => $validated ?? [],
-            ]);
-
-            return redirect()
-                ->back()
-                ->withErrors(['error' => $e->getMessage()])
-                ->withInput();
-        }
+        return redirect()->route('template.index')->with('success', 'Template created successfully');
     }
 
-    /**
-     * Update an existing template
-     */
     public function update(Request $request, RecordTemplate $template)
     {
         $this->authorize('update', $template);
+        [$values, $tags] = $this->validated($request);
 
-        $validated = $request->validate([
+        DB::transaction(function () use ($template, $values, $tags) {
+            $template->update($values);
+            $template->tags()->sync($tags);
+        });
+
+        return redirect()->route('template.index')->with('success', 'Template updated successfully');
+    }
+
+    /** Everything a template points to must belong to the user. Returns the template's values and its tag ids. */
+    private function validated(Request $request): array
+    {
+        $own = fn (string $table) => Rule::exists($table, 'id')->where('user_id', auth()->id());
+
+        $values = $request->validate([
             'name' => 'required|string|max:255',
             'icon' => 'required|string|max:50',
-            'color' => 'required|string|max:9|regex:/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/',
-            'type' => 'sometimes|in:income,expense,transfer',
-            'default_amount' => 'nullable|numeric|min:0',
-            'account_id' => 'required|exists:accounts,id',
-            'category_id' => 'required|exists:wallet_cats,id',
-            'subcategory_id' => 'nullable|exists:wallet_sub_cats,id',
-            'to_account_id' => 'nullable|exists:accounts,id',
+            'color' => ['required', 'regex:/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/'],
+            'type' => 'required|in:income,expense,transfer',
+            'default_amount' => 'nullable|numeric|min:0|max:9999999999999.99',
+            'account_id' => ['required', $own('accounts')],
+            'to_account_id' => ['nullable', 'required_if:type,transfer', 'different:account_id', $own('accounts')],
+            'category_id' => ['required', $own('wallet_cats')],
+            'subcategory_id' => ['nullable', $own('wallet_sub_cats')->where('category_id', $request->input('category_id'))],
             'default_note' => 'nullable|string|max:1000',
             'payment_method' => 'nullable|in:cash,card,bank_transfer,mobile_banking,check,other',
             'is_favorite' => 'boolean',
             'tags' => 'array',
-            'tags.*' => 'exists:tags,id',
+            'tags.*' => [$own('tags')],
         ], [
-            'name.required' => 'Template name is required',
-            'account_id.required' => 'Please select an account',
-            'category_id.required' => 'Please select a category',
-            'color.regex' => 'Color must be a valid hex code (e.g., #FF5733)',
+            'name.required' => 'Enter a name',
+            'color.regex' => 'Choose a valid color',
+            'account_id.*' => 'Choose one of your accounts',
+            'to_account_id.different' => 'Choose another account than the one the money comes from',
+            'to_account_id.*' => 'Choose where the money goes',
+            'category_id.*' => 'Choose one of your categories',
+            'subcategory_id.*' => 'This subcategory is not part of the category',
+            'tags.*.exists' => 'One of the tags no longer exists',
         ]);
 
-        try {
-            DB::beginTransaction();
-
-            // Verify ownership of all related entities (same as store method)
-            $account = Account::where('id', $validated['account_id'])
-                ->where('user_id', auth()->id())
-                ->first();
-
-            if (!$account) {
-                throw new \Exception('You do not have permission to use this account');
-            }
-
-            $category = WalletCat::where('id', $validated['category_id'])
-                ->where('user_id', auth()->id())
-                ->first();
-
-            if (!$category) {
-                throw new \Exception('You do not have permission to use this category');
-            }
-
-            if (isset($validated['to_account_id']) && $validated['account_id'] === $validated['to_account_id']) {
-                throw new \Exception('Source and destination accounts must be different');
-            }
-
-            // Update template
-            $template->update([
-                'name' => $validated['name'],
-                'icon' => $validated['icon'],
-                'color' => $validated['color'],
-                'type' => $validated['type'] ?? $template->type,
-                'default_amount' => $validated['default_amount'] ?? null,
-                'account_id' => $validated['account_id'],
-                'category_id' => $validated['category_id'],
-                'subcategory_id' => $validated['subcategory_id'] ?? null,
-                'to_account_id' => $validated['to_account_id'] ?? null,
-                'default_note' => $validated['default_note'] ?? null,
-                'payment_method' => $validated['payment_method'] ?? null,
-                'is_favorite' => $validated['is_favorite'] ?? false,
-            ]);
-
-            // Sync tags
-            if (isset($validated['tags'])) {
-                $template->tags()->sync($validated['tags']);
-            } else {
-                $template->tags()->detach();
-            }
-
-            DB::commit();
-
-            return redirect()
-                ->route('template.index')
-                ->with('success', 'Template updated successfully');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Template update failed: ' . $e->getMessage(), [
-                'template_id' => $template->id,
-                'user_id' => auth()->id(),
-            ]);
-
-            return redirect()
-                ->back()
-                ->withErrors(['error' => $e->getMessage()])
-                ->withInput();
+        // Fields left empty are cleared, and an amount of 0 means that it is entered each time.
+        $values += array_fill_keys(['default_amount', 'to_account_id', 'subcategory_id', 'default_note', 'payment_method'], null);
+        $values['default_amount'] = (float) $values['default_amount'] ?: null;
+        if ($values['type'] !== 'transfer') {
+            $values['to_account_id'] = null;
         }
+
+        return [Arr::except($values, 'tags'), $values['tags'] ?? []];
     }
 
     /**

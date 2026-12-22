@@ -9,6 +9,31 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.90.0] - 2026-12-23
+
+The Templates page keeps its cards and its favorites on top, with a cleaner look and a much shorter form. Details: [GuideLine/TEMPLATES_README.md](GuideLine/TEMPLATES_README.md)
+
+### Added
+
+- The calculator in the amount box of a template.
+- Sort by most used, last used or name. The search also finds accounts, subcategories and tags.
+- Each card shows when the template was last used.
+- The type of an existing template can be changed.
+
+### Changed
+
+- Title, search, filters and buttons are in one row. The five boxes with counts are gone: the total is under the title, and the count of each type is in the Type menu.
+- A star on the card shows and changes a favorite. Before, a badge and a heart said the same thing.
+- The form has two fields per row instead of six sections, with icons in the menus. It does not close by clicking outside.
+- A template without an amount says "Enter when used" instead of −৳0.
+- Deleting asks in the app's own dialog and says what happens to the transactions.
+
+### Fixed
+
+- A template could be saved with an account, category or tag of another user, or with a subcategory of another category.
+- A transfer could be saved without a destination account.
+- The search icon was invisible, and the link in the page header led to another page.
+
 ## [0.89.0] - 2026-12-23
 
 The Records page has a new list with one card per transaction, and a new form that shows what happens to your balance. Its totals are correct, and nothing overlaps. Details: [GuideLine/RECORDS_README.md](GuideLine/RECORDS_README.md)

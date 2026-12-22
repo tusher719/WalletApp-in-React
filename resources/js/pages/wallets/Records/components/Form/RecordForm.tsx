@@ -40,7 +40,7 @@ const TYPES = [
     { value: 'income', label: 'Income', icon: ArrowDownLeft },
     { value: 'transfer', label: 'Transfer', icon: ArrowRightLeft },
 ] as const;
-const PAYMENT_METHODS = [
+export const PAYMENT_METHODS = [
     { value: 'cash', label: 'Cash' }, { value: 'card', label: 'Card' }, { value: 'bank_transfer', label: 'Bank transfer' },
     { value: 'mobile_banking', label: 'Mobile banking' }, { value: 'check', label: 'Check' }, { value: 'other', label: 'Other' },
 ];

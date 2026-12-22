@@ -1,36 +1,4 @@
-export interface Account {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-    [key: string]: any;
-}
-
-export interface Subcategory {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-    [key: string]: any;
-}
-
-export interface Category {
-    id: number;
-    name: string;
-    type?: string;
-    icon?: string;
-    color?: string;
-    subcategories?: Subcategory[];
-    [key: string]: any;
-}
-
-export interface Tag {
-    id: number;
-    name: string;
-    color: string;
-    icon: string;
-    [key: string]: any;
-}
+import type { Named } from '../Records/types';
 
 export interface Template {
     id: number;
@@ -38,16 +6,17 @@ export interface Template {
     icon: string;
     color: string;
     type: 'income' | 'expense' | 'transfer';
-    default_amount: number;
-    account: Account;
-    category: Category;
-    subcategory?: any;
-    to_account?: Account;
-    default_note?: string;
-    payment_method?: string;
+    default_amount: number | string | null;
+    account: Named;
+    to_account?: Named | null;
+    category: Named;
+    subcategory?: Named | null;
+    default_note?: string | null;
+    payment_method?: string | null;
     is_favorite: boolean;
     usage_count: number;
-    tags: Tag[];
-    created_at?: string;
-    [key: string]: any;
+    last_used_at?: string | null;
+    tags: Named[];
 }
+
+export const TYPE_LABEL = { expense: 'Expense', income: 'Income', transfer: 'Transfer' };
