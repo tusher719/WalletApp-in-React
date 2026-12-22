@@ -7,10 +7,9 @@ import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { SearchableSelect } from '@/components/ui/searchable-select';
+import '../Modals/transaction-modal.css';
+import TransactionSelect from './TransactionSelect';
 import { Check, TrendingUp, TrendingDown, ArrowRightLeft, Star, Clock, Sparkles, Hash, DollarSign, CreditCard } from 'lucide-react';
 import * as Icon from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -371,7 +370,7 @@ export default function RecordForm({
     const showReferenceNumber = formData.payment_method && formData.payment_method !== 'cash';
 
     return (
-        <div className="space-y-4">
+        <div className="record-form space-y-4">
             {/* Template Selector */}
             {!isEditing && templates.length > 0 && (
                 <div className="space-y-2">
@@ -406,7 +405,7 @@ export default function RecordForm({
             )}
 
             {/* Type Selector */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="transaction-types grid grid-cols-3 gap-2">
                 {(['income', 'expense', 'transfer'] as const).map(type => {
                     const config = typeConfig[type];
                     const TypeIcon = config.icon;
@@ -415,6 +414,8 @@ export default function RecordForm({
                         <Button
                             key={type}
                             type="button"
+                            aria-pressed={isActive}
+                            data-type={type}
                             variant="outline"
                             size="sm"
                             onClick={() => handleChange('type', type)}
@@ -433,11 +434,11 @@ export default function RecordForm({
             </div>
 
             {/* 2 Column Grid */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="transaction-fields grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Left Column */}
-<div className="space-y-3">
+<div className="transaction-fields-left space-y-3">
     {/* Amount */}
-<div className="space-y-1.5">
+<div className="transaction-field--amount space-y-1.5">
     <Label htmlFor="amount" className="text-xs">Amount *</Label>
     <div className="relative">
         <span className={`absolute left-3 top-2.5 text-sm font-semibold ${
@@ -471,22 +472,16 @@ export default function RecordForm({
 </div>
 
     {/* Account */}
-    <div className="space-y-1.5">
+    <div className="transaction-field--account space-y-1.5">
         <Label className="text-xs">
             {formData.type === 'transfer' ? 'From Account *' : 'Account *'}
         </Label>
-        <SearchableSelect
+        <TransactionSelect
+            label="Account"
             options={accounts.map(acc => ({
                 value: acc.id,
                 label: acc.name,
-                icon: acc.icon || 'Wallet',
-                color: acc.color || '#6B7280',
-                secondary: `৳${acc.amount.toLocaleString('en-BD')} • ${acc.account_type}`,
-                secondaryColor: acc.amount > 0
-                    ? 'text-green-600 dark:text-green-400 font-semibold'
-                    : acc.amount < 0
-                        ? 'text-red-600 dark:text-red-400 font-semibold'
-                        : 'text-gray-500 dark:text-gray-400 font-semibold'
+                description: `৳${Number(acc.amount).toLocaleString('en-BD')} · ${acc.account_type}`,
             }))}
             value={formData.account_id}
             onChange={(value) => handleChange('account_id', value.toString())}
@@ -498,22 +493,16 @@ export default function RecordForm({
 
     {/* To Account (Transfer only) */}
     {formData.type === 'transfer' && (
-        <div className="space-y-1.5">
+        <div className="transaction-field--destination space-y-1.5">
             <Label className="text-xs">To Account *</Label>
-            <SearchableSelect
+            <TransactionSelect
+                label="Destination account"
                 options={accounts
                     .filter(acc => acc.id.toString() !== formData.account_id)
                     .map(acc => ({
                         value: acc.id,
                         label: acc.name,
-                        icon: acc.icon || 'Wallet',
-                        color: acc.color || '#6B7280',
-                        secondary: `৳${acc.amount.toLocaleString('en-BD')} • ${acc.account_type}`,
-                        secondaryColor: acc.amount > 0
-                            ? 'text-green-600 dark:text-green-400 font-semibold'
-                            : acc.amount < 0
-                                ? 'text-red-600 dark:text-red-400 font-semibold'
-                                : 'text-gray-500 dark:text-gray-400 font-semibold'
+                        description: `৳${Number(acc.amount).toLocaleString('en-BD')} · ${acc.account_type}`,
                     }))}
                 value={formData.to_account_id || ''}
                 onChange={(value) => handleChange('to_account_id', value.toString())}
@@ -525,9 +514,10 @@ export default function RecordForm({
     )}
 
     {/* Category */}
-    <div className="space-y-1.5">
+    <div className="transaction-field--category space-y-1.5">
         <Label className="text-xs">Category *</Label>
-        <SearchableSelect
+        <TransactionSelect
+            label="Category"
             options={filteredCategories.map(cat => ({
                 value: cat.id,
                 label: cat.name,
@@ -544,9 +534,10 @@ export default function RecordForm({
 
     {/* Subcategory */}
     {subcategories.length > 0 && (
-        <div className="space-y-1.5">
+        <div className="transaction-field--subcategory space-y-1.5">
             <Label className="text-xs">Subcategory</Label>
-            <SearchableSelect
+            <TransactionSelect
+                label="Subcategory"
                 options={subcategories.map(sub => ({
                     value: sub.id,
                     label: sub.name,
@@ -564,10 +555,10 @@ export default function RecordForm({
 </div>
 
                 {/* Right Column */}
-                <div className="space-y-3">
+                <div className="transaction-fields-right space-y-3">
                     {/* Date & Time */}
-                    <div className="grid grid-cols-2 gap-2">
-                        <div className="space-y-1.5">
+                    <div className="transaction-field--datetime grid grid-cols-2 gap-2">
+                        <div className="transaction-date-field space-y-1.5">
                             <Label className="text-xs">Date *</Label>
                             <TransactionDatePicker
                                 value={formData.transaction_date}
@@ -575,11 +566,8 @@ export default function RecordForm({
                                 className="w-full"
                             />
                         </div>
-                        <div className="space-y-1.5">
-                            <Label className="text-xs flex items-center gap-1">
-                                <Clock className="h-3 w-3" />
-                                Time *
-                            </Label>
+                        <div className="transaction-time-field space-y-1.5">
+                            <Label className="text-xs">Time *</Label>
                             <TransactionTimePicker
                                 value={formData.transaction_time}
                                 onChange={(time) => handleChange('transaction_time', time)}
@@ -589,39 +577,19 @@ export default function RecordForm({
                     </div>
 
                     {/* Status */}
-                    <div className="space-y-1.5">
+                    <div className="transaction-field--status space-y-1.5">
                         <Label className="text-xs">Status *</Label>
-                        <Select value={formData.status} onValueChange={(v) => handleChange('status', v)}>
-                            <SelectTrigger className="h-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="completed">Completed</SelectItem>
-                                <SelectItem value="pending">Pending</SelectItem>
-                                <SelectItem value="cancelled">Cancelled</SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <TransactionSelect label="Status" value={formData.status} onChange={(v) => handleChange('status', v)}
+                            placeholder="Select status" searchPlaceholder="Search status..."
+                            options={[{ value: 'completed', label: 'Completed' }, { value: 'pending', label: 'Pending' }, { value: 'cancelled', label: 'Cancelled' }]} />
                     </div>
 
                     {/* Payment Method */}
-                    <div className="space-y-1.5">
-                        <Label className="text-xs flex items-center gap-1">
-                            <CreditCard className="h-3 w-3" />
-                            Payment Method
-                        </Label>
-                        <Select value={formData.payment_method} onValueChange={(v) => handleChange('payment_method', v)}>
-                            <SelectTrigger className="h-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                                <SelectValue placeholder="Select payment method" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {PAYMENT_METHODS.map(method => (
-                                    <SelectItem key={method.value} value={method.value}>
-                                        <span className="mr-2">{method.icon}</span>
-                                        {method.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                    <div className="transaction-field--payment space-y-1.5">
+                        <Label className="text-xs">Payment Method</Label>
+                        <TransactionSelect label="Payment method" value={formData.payment_method} onChange={(v) => handleChange('payment_method', v)}
+                            placeholder="Select payment method" searchPlaceholder="Search payment methods..."
+                            options={PAYMENT_METHODS.map(({ value, label }) => ({ value, label }))} />
                     </div>
 
                     {/* Transaction/Transfer Fee */}
@@ -671,15 +639,26 @@ export default function RecordForm({
                         </div>
                     )}
 
+                    {tags.length > 0 && (
+                        <div className="transaction-tags space-y-1.5">
+                            <Label className="text-xs">Tags</Label>
+                            <TransactionSelect label="Tags" multiple value={formData.tags.map(String)}
+                                onChange={(id) => handleTagToggle(Number(id))}
+                                onClear={() => handleChange('tags', [])}
+                                placeholder="Select tags" searchPlaceholder="Search tags..."
+                                options={tags.map((tag) => ({ value: tag.id, label: tag.name }))} />
+                        </div>
+                    )}
+
                     {/* Note with Smart Autocomplete */}
-                    <div className="space-y-1.5 relative">
+                    <div className="transaction-field--note space-y-1.5 relative">
                         <Label className="text-xs">Note</Label>
                         <Textarea
                             value={formData.note}
                             onChange={handleNoteChange}
                             onBlur={() => setTimeout(() => setShowNoteSuggestions(false), 300)}
                             rows={3}
-                            placeholder="Type at least 2 characters to see suggestions..."
+                            placeholder="Add a note (optional)"
                             className="resize-none bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                         />
 
@@ -722,37 +701,8 @@ export default function RecordForm({
                 </div>
             </div>
 
-            {/* Tags */}
-            {tags.length > 0 && (
-                <div className="space-y-2">
-                    <Label className="text-xs">Tags ({formData.tags.length} selected)</Label>
-                    <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-2">
-                        {tags.map(tag => {
-                            const isSelected = formData.tags.includes(tag.id);
-                            const TagIcon = (Icon as any)[tag.icon] || Icon.Tag;
-                            return (
-                                <Badge
-                                    key={tag.id}
-                                    variant={isSelected ? 'default' : 'outline'}
-                                    className="cursor-pointer transition-all hover:scale-105"
-                                    onClick={() => handleTagToggle(tag.id)}
-                                    style={isSelected
-                                        ? { backgroundColor: tag.color, borderColor: tag.color, color: 'white' }
-                                        : { borderColor: tag.color + '40', color: tag.color, backgroundColor: 'transparent' }
-                                    }
-                                >
-                                    {isSelected && <Check className="mr-1 h-3 w-3" />}
-                                    <TagIcon className="mr-1 h-3 w-3" />
-                                    {tag.name}
-                                </Badge>
-                            );
-                        })}
-                    </div>
-                </div>
-            )}
-
             {/* Action Buttons */}
-            <div className="flex items-center justify-end gap-2 border-t border-gray-200 dark:border-gray-700 pt-3">
+            <div className="transaction-actions flex items-center justify-end gap-2 border-t border-gray-200 dark:border-gray-700 pt-3">
                 {onCancel && (
                     <Button
                         type="button"

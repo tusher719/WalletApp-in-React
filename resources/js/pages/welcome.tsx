@@ -14,13 +14,12 @@ export default function Welcome() {
                     rel="stylesheet"
                 />
                 <style>{`
-                    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-                    body { background: #0D1117; }
 
                     .wa-root {
+                        color-scheme: light;
                         min-height: 100vh;
-                        background: #0D1117;
-                        color: #E6EDF3;
+                        background: #f8fafc;
+                        color: #0f172a;
                         font-family: 'Inter', sans-serif;
                         display: flex;
                         flex-direction: column;
@@ -32,10 +31,10 @@ export default function Welcome() {
                         align-items: center;
                         justify-content: space-between;
                         padding: 24px 48px;
-                        border-bottom: 1px solid #21262D;
+                        border-bottom: 1px solid #e2e8f0;
                         position: sticky;
                         top: 0;
-                        background: #0d1117d9;
+                        background: #f8fafceF;
                         backdrop-filter: blur(12px);
                         z-index: 10;
                     }
@@ -48,7 +47,7 @@ export default function Welcome() {
                     .wa-logo-icon {
                         width: 32px;
                         height: 32px;
-                        background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+                        background: linear-gradient(135deg, #2563eb 0%, #1D4ED8 100%);
                         border-radius: 8px;
                         display: flex;
                         align-items: center;
@@ -58,16 +57,16 @@ export default function Welcome() {
                     .wa-logo-text {
                         font-size: 18px;
                         font-weight: 600;
-                        color: #E6EDF3;
+                        color: #0f172a;
                         letter-spacing: -0.3px;
                     }
                     .wa-nav-actions { display: flex; align-items: center; gap: 12px; }
                     .wa-btn-ghost {
                         padding: 8px 18px;
                         border-radius: 6px;
-                        border: 1px solid #30363D;
+                        border: 1px solid #cbd5e1;
                         background: transparent;
-                        color: #8B949E;
+                        color: #475569;
                         font-family: 'Inter', sans-serif;
                         font-size: 14px;
                         font-weight: 500;
@@ -75,12 +74,12 @@ export default function Welcome() {
                         cursor: pointer;
                         transition: border-color 0.15s, color 0.15s;
                     }
-                    .wa-btn-ghost:hover { border-color: #8B949E; color: #E6EDF3; }
+                    .wa-btn-ghost:hover { border-color: #475569; color: #0f172a; }
                     .wa-btn-primary {
                         padding: 8px 18px;
                         border-radius: 6px;
-                        border: 1px solid #3B82F6;
-                        background: #3B82F6;
+                        border: 1px solid #2563eb;
+                        background: #2563eb;
                         color: #fff;
                         font-family: 'Inter', sans-serif;
                         font-size: 14px;
@@ -120,11 +119,11 @@ export default function Welcome() {
                         gap: 6px;
                         padding: 5px 14px;
                         border-radius: 20px;
-                        border: 1px solid #21262D;
-                        background: #161B22;
+                        border: 1px solid #e2e8f0;
+                        background: #ffffff;
                         font-size: 12px;
                         font-weight: 500;
-                        color: #3B82F6;
+                        color: #2563eb;
                         letter-spacing: 0.4px;
                         text-transform: uppercase;
                         margin-bottom: 32px;
@@ -133,7 +132,7 @@ export default function Welcome() {
                         width: 6px;
                         height: 6px;
                         border-radius: 50%;
-                        background: #3B82F6;
+                        background: #2563eb;
                     }
                     .wa-hero-title {
                         font-family: 'DM Serif Display', Georgia, serif;
@@ -141,19 +140,19 @@ export default function Welcome() {
                         font-weight: 400;
                         line-height: 1.08;
                         letter-spacing: -1.5px;
-                        color: #E6EDF3;
+                        color: #0f172a;
                         max-width: 700px;
                         margin-bottom: 24px;
                     }
                     .wa-hero-title em {
                         font-style: italic;
-                        color: #3B82F6;
+                        color: #2563eb;
                     }
                     .wa-hero-sub {
                         font-size: 17px;
                         font-weight: 300;
                         line-height: 1.7;
-                        color: #8B949E;
+                        color: #475569;
                         max-width: 480px;
                         margin-bottom: 48px;
                     }
@@ -167,8 +166,8 @@ export default function Welcome() {
                     .wa-btn-cta-primary {
                         padding: 13px 32px;
                         border-radius: 8px;
-                        border: 1px solid #3B82F6;
-                        background: #3B82F6;
+                        border: 1px solid #2563eb;
+                        background: #2563eb;
                         color: #fff;
                         font-family: 'Inter', sans-serif;
                         font-size: 15px;
@@ -184,9 +183,9 @@ export default function Welcome() {
                     .wa-btn-cta-secondary {
                         padding: 13px 32px;
                         border-radius: 8px;
-                        border: 1px solid #30363D;
+                        border: 1px solid #cbd5e1;
                         background: transparent;
-                        color: #E6EDF3;
+                        color: #0f172a;
                         font-family: 'Inter', sans-serif;
                         font-size: 15px;
                         font-weight: 500;
@@ -194,16 +193,16 @@ export default function Welcome() {
                         cursor: pointer;
                         transition: border-color 0.15s, background 0.15s;
                     }
-                    .wa-btn-cta-secondary:hover { border-color: #8B949E; background: #161B22; }
+                    .wa-btn-cta-secondary:hover { border-color: #475569; background: #ffffff; }
 
                     /* ── STATS ROW ── */
                     .wa-stats {
                         display: flex;
                         align-items: center;
                         gap: 0;
-                        border: 1px solid #21262D;
+                        border: 1px solid #e2e8f0;
                         border-radius: 12px;
-                        background: #161B22;
+                        background: #ffffff;
                         margin: 72px auto 0;
                         max-width: 680px;
                         width: 100%;
@@ -213,20 +212,20 @@ export default function Welcome() {
                         flex: 1;
                         padding: 28px 32px;
                         text-align: center;
-                        border-right: 1px solid #21262D;
+                        border-right: 1px solid #e2e8f0;
                     }
                     .wa-stat:last-child { border-right: none; }
                     .wa-stat-value {
                         font-family: 'DM Serif Display', serif;
                         font-size: 32px;
-                        color: #E6EDF3;
+                        color: #0f172a;
                         letter-spacing: -0.5px;
                         margin-bottom: 4px;
                     }
                     .wa-stat-label {
                         font-size: 12px;
                         font-weight: 500;
-                        color: #484F58;
+                        color: #64748b;
                         text-transform: uppercase;
                         letter-spacing: 0.6px;
                     }
@@ -243,14 +242,14 @@ export default function Welcome() {
                         font-weight: 600;
                         letter-spacing: 1.2px;
                         text-transform: uppercase;
-                        color: #3B82F6;
+                        color: #2563eb;
                         margin-bottom: 16px;
                     }
                     .wa-section-title {
                         font-family: 'DM Serif Display', serif;
                         font-size: clamp(28px, 4vw, 40px);
                         font-weight: 400;
-                        color: #E6EDF3;
+                        color: #0f172a;
                         letter-spacing: -0.8px;
                         margin-bottom: 64px;
                         max-width: 480px;
@@ -259,45 +258,45 @@ export default function Welcome() {
                         display: grid;
                         grid-template-columns: repeat(3, 1fr);
                         gap: 1px;
-                        background: #21262D;
-                        border: 1px solid #21262D;
+                        background: #e2e8f0;
+                        border: 1px solid #e2e8f0;
                         border-radius: 12px;
                         overflow: hidden;
                     }
                     .wa-card {
-                        background: #0D1117;
+                        background: #f8fafc;
                         padding: 36px 32px;
                         transition: background 0.15s;
                     }
-                    .wa-card:hover { background: #161B22; }
+                    .wa-card:hover { background: #ffffff; }
                     .wa-card-icon {
                         width: 40px;
                         height: 40px;
                         border-radius: 10px;
-                        background: #161B22;
-                        border: 1px solid #21262D;
+                        background: #ffffff;
+                        border: 1px solid #e2e8f0;
                         display: flex;
                         align-items: center;
                         justify-content: center;
                         margin-bottom: 20px;
                     }
-                    .wa-card-icon svg { width: 20px; height: 20px; color: #3B82F6; }
+                    .wa-card-icon svg { width: 20px; height: 20px; color: #2563eb; }
                     .wa-card-title {
                         font-size: 15px;
                         font-weight: 600;
-                        color: #E6EDF3;
+                        color: #0f172a;
                         margin-bottom: 10px;
                     }
                     .wa-card-desc {
                         font-size: 14px;
                         font-weight: 300;
                         line-height: 1.65;
-                        color: #8B949E;
+                        color: #475569;
                     }
 
                     /* ── FOOTER ── */
                     .wa-footer {
-                        border-top: 1px solid #21262D;
+                        border-top: 1px solid #e2e8f0;
                         padding: 28px 48px;
                         display: flex;
                         align-items: center;
@@ -305,33 +304,63 @@ export default function Welcome() {
                     }
                     .wa-footer-copy {
                         font-size: 13px;
-                        color: #484F58;
+                        color: #64748b;
                     }
                     .wa-footer-link {
                         font-size: 13px;
-                        color: #484F58;
+                        color: #64748b;
                         text-decoration: none;
                         transition: color 0.15s;
                     }
-                    .wa-footer-link:hover { color: #8B949E; }
+                    .wa-footer-link:hover { color: #475569; }
                     .wa-footer-links {
                         display: flex;
                         gap: 24px;
                     }
 
+                    .wa-root .wa-hero-sub {
+                        margin-bottom: 32px !important;
+                    }
+                    .wa-root .wa-hero-title {
+                        padding-bottom: 20px;
+                    }
+                    .wa-root .wa-section-label {
+                        margin-bottom: 12px !important;
+                    }
+                    .wa-root .wa-section-title {
+                        padding-bottom: 32px;
+                        margin-bottom: 0;
+                    }
+                    .wa-root a:focus-visible {
+                        outline: 2px solid #2563eb;
+                        outline-offset: 3px;
+                    }
+                    @media (min-width: 769px) and (max-width: 1024px) {
+                        .wa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                    }
                     @media (max-width: 768px) {
                         .wa-nav { padding: 16px 20px; }
                         .wa-hero { padding: 64px 20px 56px; }
                         .wa-stats { flex-direction: column; }
-                        .wa-stat { border-right: none; border-bottom: 1px solid #21262D; }
+                        .wa-stat { border-right: none; border-bottom: 1px solid #e2e8f0; }
                         .wa-stat:last-child { border-bottom: none; }
                         .wa-features { padding: 64px 20px; }
                         .wa-grid { grid-template-columns: 1fr; }
                         .wa-footer { flex-direction: column; gap: 12px; padding: 24px 20px; }
                     }
+                    @media (max-width: 420px) {
+                        .wa-nav { padding: 12px; gap: 8px; }
+                        .wa-logo { gap: 6px; }
+                        .wa-logo-text { font-size: 15px; }
+                        .wa-nav-actions { gap: 6px; }
+                        .wa-nav-actions a { padding: 9px 10px; font-size: 12px; }
+                        .wa-hero-cta { width: 100%; }
+                        .wa-hero-cta a { text-align: center; justify-content: center; }
+                        .wa-card { padding: 24px 20px; }
+                    }
 
                     @media (prefers-reduced-motion: reduce) {
-                        *, *::before, *::after { transition: none !important; }
+                        .wa-root *, .wa-root *::before, .wa-root *::after { transition: none !important; }
                     }
                 `}</style>
             </Head>

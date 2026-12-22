@@ -67,7 +67,7 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
         <header
             className="w-full border-b border-neutral-200/80 bg-white/95 backdrop-blur-md transition-colors dark:border-neutral-800/80 dark:bg-neutral-900/95 sticky top-0 z-40"
         >
-            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+            <div className="workspace-body flex h-16 w-full items-center justify-between">
                 {/* Left: Mobile Menu & Logo */}
                 <div className="flex items-center gap-4">
                     {/* Mobile Drawer Trigger */}
@@ -381,8 +381,8 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
 
             {/* Breadcrumb sub-bar */}
             {breadcrumbs && breadcrumbs.length > 0 && (
-                <div className="border-t border-neutral-200/60 bg-neutral-50/70 px-4 py-2 dark:border-neutral-800/60 dark:bg-neutral-900/60 sm:px-6">
-                    <div className="mx-auto max-w-7xl">
+                <div className="workspace-body border-t border-neutral-200/60 bg-neutral-50/70 py-2 dark:border-neutral-800/60 dark:bg-neutral-900/60">
+                    <div className="w-full">
                         <Breadcrumbs breadcrumbs={breadcrumbs} />
                     </div>
                 </div>

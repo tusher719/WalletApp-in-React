@@ -430,3 +430,22 @@ html[data-radius="pill"] .rounded-2xl {
 
 
 
+
+
+/* Keep authentication forms readable when the system theme is dark. */
+.auth-form-panel {
+    color-scheme: light;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --color-foreground: var(--foreground);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-input: var(--input);
+    --color-border: var(--border);
+}
+
+.auth-form-panel button[data-slot="button"] {
+    color: #ffffff;
+}

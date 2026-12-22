@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { Activity } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, ComposedChart } from 'recharts';
 
 interface Props {
@@ -58,19 +59,18 @@ export default function SpendingChart({ trendData, selectedPeriod, dateRange }: 
     };
 
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="dashboard-panel h-full rounded-xl p-4 sm:p-5">
             {/* Header */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="detail-title mb-4">
+                <span className="detail-icon"><Activity size={17} /></span>
                 <div>
-                    <h3 className="text-base font-bold text-gray-900 dark:text-white">Spending Trend</h3>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                        {dateRange.label} • {trendData.length} data points
-                    </p>
+                    <h3 className="text-sm font-semibold">Spending trend</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">{dateRange.label} · Income and expenses</p>
                 </div>
             </div>
 
             {/* Chart */}
-            {trendData.length > 0 ? (
+            {trendData.some((point) => Number(point.income) !== 0 || Number(point.expense) !== 0) ? (
                 <ResponsiveContainer width="100%" height={280}>
                     <ComposedChart data={trendData} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
                         <defs>
@@ -92,10 +92,10 @@ export default function SpendingChart({ trendData, selectedPeriod, dateRange }: 
                             tick={{ fill: '#6b7280', fontSize: 11 }}
                             tickLine={false}
                             axisLine={{ stroke: '#e5e7eb' }}
-                            angle={-45}
-                            textAnchor="end"
-                            height={60}
-                            interval="preserveStartEnd"
+                            angle={0}
+                            textAnchor="middle"
+                            height={32}
+                            interval="preserveStartEnd" minTickGap={28}
                         />
 
                         <YAxis
@@ -113,7 +113,7 @@ export default function SpendingChart({ trendData, selectedPeriod, dateRange }: 
 
                         {/* Income Area */}
                         <Area
-                            type="monotone"
+                            type="linear"
                             dataKey="income"
                             fill="url(#incomeGradient)"
                             stroke="none"
@@ -121,7 +121,7 @@ export default function SpendingChart({ trendData, selectedPeriod, dateRange }: 
 
                         {/* Expense Area */}
                         <Area
-                            type="monotone"
+                            type="linear"
                             dataKey="expense"
                             fill="url(#expenseGradient)"
                             stroke="none"
@@ -129,7 +129,7 @@ export default function SpendingChart({ trendData, selectedPeriod, dateRange }: 
 
                         {/* Income Line */}
                         <Line
-                            type="monotone"
+                            type="linear"
                             dataKey="income"
                             stroke="#10b981"
                             strokeWidth={2}
@@ -139,7 +139,7 @@ export default function SpendingChart({ trendData, selectedPeriod, dateRange }: 
                                     <circle
                                         cx={cx}
                                         cy={cy}
-                                        r={payload.isFuture ? 0 : 3}
+                                        r={payload.isFuture || !payload.income ? 0 : 3}
                                         fill={payload.isFuture ? '#9ca3af' : '#10b981'}
                                         opacity={payload.isFuture ? 0.3 : 1}
                                     />
@@ -150,7 +150,7 @@ export default function SpendingChart({ trendData, selectedPeriod, dateRange }: 
 
                         {/* Expense Line */}
                         <Line
-                            type="monotone"
+                            type="linear"
                             dataKey="expense"
                             stroke="#ef4444"
                             strokeWidth={2}
@@ -160,7 +160,7 @@ export default function SpendingChart({ trendData, selectedPeriod, dateRange }: 
                                     <circle
                                         cx={cx}
                                         cy={cy}
-                                        r={payload.isFuture ? 0 : 3}
+                                        r={payload.isFuture || !payload.expense ? 0 : 3}
                                         fill={payload.isFuture ? '#9ca3af' : '#ef4444'}
                                         opacity={payload.isFuture ? 0.3 : 1}
                                     />
@@ -171,8 +171,9 @@ export default function SpendingChart({ trendData, selectedPeriod, dateRange }: 
                     </ComposedChart>
                 </ResponsiveContainer>
             ) : (
-                <div className="h-[280px] flex items-center justify-center">
-                    <p className="text-sm text-gray-500 dark:text-gray-400">No data available</p>
+                <div className="flex min-h-[280px] flex-col items-center justify-center gap-2 text-center">
+                    <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-200">No activity in this period</p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">Choose another date range to view your trend.</p>
                 </div>
             )}
 

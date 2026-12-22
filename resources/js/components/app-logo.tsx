@@ -1,15 +1,14 @@
 import { Wallet } from 'lucide-react';
-import AppLogoIcon from './app-logo-icon';
 
 export default function AppLogo() {
     return (
         <>
-            <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-md">
-                <Wallet className='size-5'/>
-                {/* <AppLogoIcon className="size-5 fill-current text-white dark:text-black" /> */}
+            <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-9 shrink-0 items-center justify-center rounded-lg">
+                <Wallet className="size-5" />
             </div>
-            <div className="ml-1 grid flex-1 text-left text-sm">
-                <span className="mb-0.5 truncate leading-none font-semibold">Wallet App</span>
+            <div className="grid min-w-0 flex-1 gap-1 text-left">
+                <span className="truncate text-sm leading-none font-semibold">Wallet App</span>
+                <span className="text-sidebar-foreground/60 truncate text-[11px] leading-none">Workspace</span>
             </div>
         </>
     );

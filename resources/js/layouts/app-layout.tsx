@@ -62,7 +62,7 @@ export default function AppLayout({ children, breadcrumbs = [], ...props }: AppL
                         breadcrumbs={breadcrumbs}
                         onOpenCustomizer={() => setCustomizerOpen(true)}
                     />
-                    <main id="main-content" tabIndex={-1} className="flex-1 w-full mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 focus:outline-none">
+                    <main id="main-content" tabIndex={-1} className="workspace-body flex-1 w-full py-6 focus:outline-none">
                         {children}
                     </main>
                 </div>
@@ -76,7 +76,7 @@ export default function AppLayout({ children, breadcrumbs = [], ...props }: AppL
                             onOpenCustomizer={() => setCustomizerOpen(true)}
                         />
                         <div className="flex-1 w-full bg-neutral-50/60 dark:bg-neutral-950/60 text-neutral-900 dark:text-neutral-100 transition-colors">
-                            <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 w-full focus:outline-none">
+                            <main id="main-content" tabIndex={-1} className="workspace-body py-6 w-full focus:outline-none">
                                 {children}
                             </main>
                         </div>

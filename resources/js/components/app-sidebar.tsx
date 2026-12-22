@@ -100,8 +100,8 @@ const footerNavItems: NavItem[] = [
 
 export function AppSidebar() {
     return (
-        <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+        <Sidebar collapsible="icon" variant="sidebar">
+            <SidebarHeader className="workspace-sidebar-header">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
@@ -113,15 +113,14 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarContent className="workspace-sidebar-content">
                 <NavMain items={mainNavItems} />
                 <NavMain items={compoItems} title="Components" />
-                <hr />
                 <NavMain items={walletItems} title="Wallets" />
                 <NavMain items={taskItems} title="Todos" />
             </SidebarContent>
 
-            <SidebarFooter>
+            <SidebarFooter className="workspace-sidebar-footer">
                 <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>

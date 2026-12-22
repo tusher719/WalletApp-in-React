@@ -1,3 +1,4 @@
+import '../../../../css/dashboard.css';
 import type { DateRangeOutput } from '@/components/DateRangePicker/index';
 import DateRangePicker from '@/components/DateRangePicker/index';
 import { useTransactionModal } from '@/contexts/TransactionModalContext';
@@ -104,18 +105,18 @@ export default function DashboardIndex({
         <AuthenticatedLayout user={auth.user} breadcrumbs={[{ title: 'Dashboard', href: '/dashboard' }]}>
             <Head title="Dashboard" />
 
-            <div className="space-y-6">
+            <div className="dashboard-view space-y-5 pb-6">
                 {/* Header with Date Picker & Add Transaction Button */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="dashboard-toolbar flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">Dashboard</h1>
+                        <h1 className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">Dashboard</h1>
                         <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
                             Financial overview &middot; {dateRange?.label || 'Current Period'}
                         </p>
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                    <div className="dashboard-actions flex flex-wrap items-center gap-2 sm:gap-3">
                         {/* Date Picker */}
                         {dateRange && (
                             <DateRangePicker value={dateRangeValue} onChange={handleDateRangeChange} placeholder="Select date range" />
@@ -147,9 +148,9 @@ export default function DashboardIndex({
                         <SummaryCards summary={summary} accountCount={accounts?.length || 0} />
 
                         {/* Main Charts Row */}
-                        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+                        <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
                             {/* Spending Chart - Takes 2 columns */}
-                            <div className="lg:col-span-2">
+                            <div className="min-w-0">
                                 {trendData && trendData.length > 0 ? (
                                     <SpendingChart trendData={trendData} selectedPeriod={period} dateRange={dateRange} />
                                 ) : (
@@ -160,16 +161,15 @@ export default function DashboardIndex({
                             </div>
 
                             {/* Budget Grid - Takes 1 column */}
-                            <div className="lg:col-span-1">
+                            <div className="min-w-0">
                                 <BudgetGrid budgets={budgets || []} />
                             </div>
                         </div>
 
-                        {/* Comparison Chart - Full Width */}
-                        {comparison && <ComparisonChart comparison={comparison} dateRange={dateRange} />}
+
 
                         {/* Category Spending & Recent Activity Row */}
-                        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                        <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-2">
                             {/* Category Spending Chart */}
                             <CategorySpendingChart
                                 topCategories={topCategories || []}
@@ -182,7 +182,9 @@ export default function DashboardIndex({
                         </div>
 
                         {/* Accounts Grid - Full Width with populated recentTransactions */}
-                        <AccountsGrid accounts={accounts || []} recentTransactions={recentTransactions || []} />
+                        <AccountsGrid accounts={accounts || []} />
+
+                        {comparison && <ComparisonChart comparison={comparison} dateRange={dateRange} />}
                     </>
                 )}
             </div>
