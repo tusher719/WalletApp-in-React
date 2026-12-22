@@ -158,6 +158,19 @@
     white-space: nowrap;
 }
 
+/* Safe to spend: daily limit, today, month-end outlook */
+.dash-safe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 16px; }
+.dash-safe > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-inline: 20px; }
+.dash-safe > div + div { border-left: 1px solid var(--dash-line); }
+.dash-safe h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.4; }
+.dash-safe h3 { color: var(--dash-muted); font-size: 0.875rem; font-weight: 400; line-height: 1.6; }
+.dash-safe p { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.6; }
+.dash-safe .dash-safe-main { font-size: 1.625rem; letter-spacing: -0.035em; line-height: 1.2; }
+.dash-safe-main > span:last-child { color: var(--dash-muted); font-size: 0.875rem; font-weight: 400; letter-spacing: 0; }
+.dash-safe small { margin-top: auto; color: var(--dash-muted); font-size: 0.8125rem; }
+.dash-safe .dash-budget-track { --status: var(--dash-in); }
+.dash-safe .dash-budget-track[data-over='true'] { --status: var(--dash-out); }
+
 /* Overview: accounts + income, expenses and savings */
 .dash-overview {
     display: grid;
@@ -561,6 +574,11 @@
 
 /* Phones */
 @container dash (max-width: 600px) {
+    .dash-safe { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+    .dash-safe > div { padding-inline: 16px; }
+    .dash-safe > div:first-child { grid-column: 1 / -1; }
+    .dash-safe > div:nth-child(2) { border-left: 0; }
+    .dash-safe p { font-size: 1rem; }
     .dash-details,
     .dash-compare-body { grid-template-columns: minmax(0, 1fr); }
     .dash-compare-body { gap: 14px; }

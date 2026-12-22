@@ -1,6 +1,6 @@
 # Dashboard Guide
 
-Version 0.81.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.82.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Dashboard-এ কাজ করার আগে এই file টা পড়ুন। কোন card কোন file-এ, হিসাব কীভাবে হয়, আর কোন design নিয়ম মানতে হবে, সব এখানে আছে।
 
@@ -9,6 +9,8 @@ Dashboard-এ কাজ করার আগে এই file টা পড়ু�
 ```
 ┌───────────────────────────────────────────────┐
 │ December 2026        [date range] [+ Add]     │  Index.tsx
+├───────────────────────────────────────────────┤
+│ Safe to spend | Today | Expected at month end │  SafeToSpendPanel
 ├──────────────┬────────────────────────────────┤
 │ Accounts     │ Income | Expenses | Net savings│  WalletPanel, IncomeExpensePanel
 ├──────────────┼────────────────────────────────┤
@@ -26,6 +28,7 @@ Frontend folder: `resources/js/pages/wallets/Dashboard/`
 | কী বদলাতে চান | File |
 |---|---|
 | Card-এর জায়গা বা ক্রম, date range | `Index.tsx` |
+| Safe to spend card | `SafeToSpendPanel.tsx`, হিসাব `getSafeToSpend()` |
 | সবুজ Accounts card | `WalletPanel.tsx` |
 | Income / Expenses / Net savings chart | `IncomeExpensePanel.tsx` |
 | Gauge-এর চেহারা | `HealthPanel.tsx` |
@@ -57,6 +60,16 @@ window.dispatchEvent(new CustomEvent('wallet-open-help'));
 ## হিসাবের নিয়ম
 
 শুধু `completed` record গোনা হয়।
+
+### Safe to spend
+
+সবসময় চলতি মাসের হিসাব, উপরে যে date range-ই বাছা থাকুক।
+
+- **প্রতিদিনের সীমা** = (এই মাসের income − এই মাসের expense + আজকের খরচ) ÷ আজসহ মাসের বাকি দিন। আজকের খরচ আবার যোগ হয়, তাই সীমাটা দিনের মাঝে বদলায় না।
+- Account-এ যত টাকা আছে তার বেশি কখনো দেখায় না। তখন card-এ "Limited by your balance" লেখা আসে।
+- এই মাসে income যোগ না করলে সীমা ০ দেখায়, আর card-এ সেটা লেখা থাকে।
+- **মাস শেষে কত থাকবে** = এখন যা বাকি − (এ মাসের গড় দৈনিক খরচ × আজকের পরের দিনগুলো)।
+- Recurring bill ধরা হয় না, কারণ app-এ এখনো bill যোগ করার page নেই। সেটা হলে `getSafeToSpend()`-এ বাকি bill বাদ দিতে হবে।
 
 ### Money check gauge
 
@@ -103,7 +116,7 @@ Layout screen-এর নয়, content-এর width দেখে বদলা�
 | 960px-এর বেশি | উপরের ছবির মতো |
 | 960px বা কম | Latest transactions পুরো width, নিচে ২টা card |
 | 820px বা কম | Accounts/chart এবং Money check/Compared উপর-নিচে |
-| 600px বা কম | সব card একটার নিচে একটা, শুধু ৩টা gauge পাশাপাশি |
+| 600px বা কম | সব card একটার নিচে একটা; ৩টা gauge আর Safe to spend-এর নিচের ২টা অংশ পাশাপাশি |
 
 ## কাজ শেষে যা check করবেন
 
@@ -125,7 +138,7 @@ Page হঠাৎ সাদা বা কালো হয়ে গেলে, �
 
 ## নতুন version দেওয়ার নিয়ম
 
-Version হলো `0.<commit number>.0`। মাঝের সংখ্যাটা project-এর মোট commit, তাই 81 নম্বর commit মানে version 0.81.0। নিচের উদাহরণ পরের commit (82)-এর জন্য।
+Version হলো `0.<commit number>.0`। মাঝের সংখ্যাটা project-এর মোট commit, তাই 82 নম্বর commit মানে version 0.82.0। নিচের উদাহরণ পরের commit (83)-এর জন্য।
 
 1. এখন মোট কয়টা commit আছে দেখুন। নতুন version-এর মাঝের সংখ্যা হবে তার চেয়ে ১ বেশি:
 
@@ -137,14 +150,14 @@ git rev-list --count HEAD
 3. Version বদলান। এটা `package.json` ও `package-lock.json` দুটোই বদলায়:
 
 ```powershell
-npm version 0.82.0 --no-git-tag-version
+npm version 0.83.0 --no-git-tag-version
 ```
 
 4. Dashboard-এর গঠন বা হিসাব বদলালে এই guide-ও update করুন।
 5. Commit করে tag দিন:
 
 ```powershell
-git tag -a v0.82.0 -m "Version 0.82.0"
+git tag -a v0.83.0 -m "Version 0.83.0"
 ```
 
 ## জানা সমস্যা
@@ -157,7 +170,6 @@ git tag -a v0.82.0 -m "Version 0.82.0"
 
 ## এরপর যা করা যায়
 
-- Safe to spend: মাসের বাকি দিনে প্রতিদিন কত খরচ করা যাবে।
-- Upcoming bills: `recurring_transactions` table আগে থেকেই আছে।
+- Upcoming bills: `recurring_transactions` table আগে থেকেই আছে, কিন্তু bill যোগ করার page আগে বানাতে হবে।
 - Help-এর form দুটো বাদ দেওয়া বা আসলেই কাজ করানো।
 - সব page-এ button-এর রঙের সমস্যা একবারে ঠিক করা।

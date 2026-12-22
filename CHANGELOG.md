@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.82.0] - 2026-12-23
+
+### Added
+
+- **Safe to spend** card at the top of the dashboard: how much can be spent per day until the end of the month, how much of today's limit is left, and what will remain at the current pace. Calculated in `DashboardController::getSafeToSpend()`.
+
 ## [0.81.0] - 2026-12-23
 
 Dashboard redesign. Details: [GuideLine/DASHBOARD_README.md](GuideLine/DASHBOARD_README.md)

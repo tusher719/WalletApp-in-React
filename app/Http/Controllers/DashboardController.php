@@ -303,6 +303,7 @@ class DashboardController extends Controller
         'recentTransactions' => $recentTransactions,
         'topCategories' => $topCategories,
         'budgets' => $budgets,
+        'safeToSpend' => $this->getSafeToSpend($userId, $now, (float) $totalBalance),
     ]);
 }
 
@@ -649,6 +650,47 @@ private function getDailyComparisonData($userId, $startDate, $endDate, $type = '
         }
 
         return $trendData;
+    }
+
+    /**
+     * What can be spent per day until the end of the current month.
+     *
+     * This month's income minus its expenses, never more than the account balance, shared over
+     * the days left. Today's spending is added back first, so the daily limit stays the same
+     * during the day. Always the current month, whatever date range the page shows.
+     */
+    private function getSafeToSpend(int $userId, Carbon $now, float $balance): array
+    {
+        $today = $now->toDateString();
+        $monthEnd = $now->copy()->endOfMonth();
+        $daysLeft = $monthEnd->day - $now->day + 1;
+
+        $totals = Record::where('user_id', $userId)
+            ->where('status', 'completed')
+            ->whereDate('transaction_date', '>=', $now->copy()->startOfMonth()->toDateString())
+            ->whereDate('transaction_date', '<=', $monthEnd->toDateString())
+            ->toBase()
+            ->selectRaw('COALESCE(SUM(CASE WHEN type = "income" THEN amount END), 0) as income')
+            ->selectRaw('COALESCE(SUM(CASE WHEN type = "expense" THEN amount END), 0) as expense')
+            ->selectRaw('COALESCE(SUM(CASE WHEN type = "expense" AND DATE(transaction_date) = ? THEN amount END), 0) as today', [$today])
+            ->selectRaw('COALESCE(SUM(CASE WHEN type = "expense" AND DATE(transaction_date) <= ? THEN amount END), 0) as to_date', [$today])
+            ->first();
+
+        $unspent = (float) $totals->income - (float) $totals->expense;
+        $available = min($unspent, $balance);
+        $average = (float) $totals->to_date / $now->day;
+
+        return [
+            'income' => (float) $totals->income,
+            'available' => round($available, 2),
+            'limited_by_balance' => $balance < $unspent,
+            'per_day' => max(0, floor(($available + (float) $totals->today) / $daysLeft)),
+            'spent_today' => (float) $totals->today,
+            'average' => round($average, 2),
+            'projected' => round($available - $average * ($daysLeft - 1), 2),
+            'days_left' => $daysLeft,
+            'month_end' => $monthEnd->toDateString(),
+        ];
     }
 
     private function calculatePercentageChange($oldValue, $newValue): float
