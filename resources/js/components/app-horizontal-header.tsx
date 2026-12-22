@@ -13,6 +13,7 @@ import { UserMenuContent } from '@/components/user-menu-content';
 import { type BreadcrumbItem as BreadcrumbItemType, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
+    HelpCircle,
     Sliders,
     Menu,
     ChevronDown,
@@ -362,6 +363,17 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
                     >
                         <Sliders className="h-4 w-4" />
                         <span className="sr-only">Open Workspace Studio</span>
+                    </Button>
+
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => window.dispatchEvent(new CustomEvent('wallet-open-help'))}
+                        className="h-9 w-9 rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
+                        title="Help"
+                        aria-label="Help"
+                    >
+                        <HelpCircle className="h-4 w-4" />
                     </Button>
 
                     <AppearanceToggleDropdown />

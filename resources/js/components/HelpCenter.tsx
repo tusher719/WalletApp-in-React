@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-    HelpCircle,
     X,
     ChevronDown,
     Send,
@@ -13,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import toast from 'react-hot-toast';
+import { version } from '../../../package.json';
 
 interface FaqItem {
     question: string;
@@ -34,11 +34,12 @@ const FAQS: FaqItem[] = [
     },
     {
         question: 'Can I customize workspace themes and navigation modes?',
-        answer: 'Absolutely! Use the floating theme studio button on the right edge to toggle between Vertical Sidebar or Horizontal Top-bar layouts, custom accent colors, and dark or light modes.',
+        answer: 'Absolutely! Use the sliders button in the top bar to toggle between Vertical Sidebar or Horizontal Top-bar layouts, custom accent colors, and dark or light modes.',
     },
 ];
 
-export default function FloatingContactButton() {
+/** Help dialog, opened from the navigation with a `wallet-open-help` event. */
+export default function HelpCenter() {
     const [isOpen, setIsOpen] = useState(false);
     const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -51,6 +52,12 @@ export default function FloatingContactButton() {
     const [contactEmail, setContactEmail] = useState('');
     const [contactMessage, setContactMessage] = useState('');
     const [sendingContact, setSendingContact] = useState(false);
+
+    useEffect(() => {
+        const handleOpen = () => setIsOpen(true);
+        window.addEventListener('wallet-open-help', handleOpen);
+        return () => window.removeEventListener('wallet-open-help', handleOpen);
+    }, []);
 
     const toggleFaq = (index: number) => {
         setOpenFaq(openFaq === index ? null : index);
@@ -89,17 +96,6 @@ export default function FloatingContactButton() {
 
     return (
         <>
-            {/* Floating Trigger Button */}
-            <button
-                type="button"
-                onClick={() => setIsOpen(true)}
-                className="fixed bottom-20 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xl transition-all hover:scale-105 active:scale-95 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 group"
-                title="Help, FAQ & Contact Support"
-                aria-label="Help and Contact"
-            >
-                <HelpCircle className="h-5 w-5 transition-transform group-hover:scale-110" />
-            </button>
-
             {/* Modal Dialog */}
             {isOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
@@ -115,7 +111,7 @@ export default function FloatingContactButton() {
                                         Help Center & Contact Support
                                     </h2>
                                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                                        Browse frequent questions or message our team
+                                        Browse frequent questions or message our team · Version {version}
                                     </p>
                                 </div>
                             </div>

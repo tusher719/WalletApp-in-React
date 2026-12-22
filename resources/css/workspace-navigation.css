@@ -218,3 +218,17 @@
         display: none;
     }
 }
+
+/* Tablets with the sidebar open: the full search box pushed the page wider than the screen. */
+@media (max-width: 900px) {
+    .workspace-search {
+        width: 38px;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .workspace-search-label,
+    .workspace-search kbd {
+        display: none;
+    }
+}

@@ -1,59 +1,63 @@
-import { useState } from 'react';
+import IconDisplay from '@/pages/wallets/Category/IconDisplay';
 import { Link } from '@inertiajs/react';
-import { ArrowDownLeft, ArrowRight, ArrowRightLeft, ArrowUpRight, Clock } from 'lucide-react';
+import type { CSSProperties } from 'react';
+import { dayTitle, Money } from './format';
 
-interface Transaction {
+export interface Transaction {
     id: number;
     type: 'income' | 'expense' | 'transfer';
     amount: number;
     transaction_date: string;
-    category?: { name: string } | null;
+    category?: { name: string; category_icon?: string; color?: string } | null;
+    subcategory?: { name: string } | null;
     account?: { name: string } | null;
 }
-interface Category { id: number; name: string; total: number; count: number; percentage: number; color: string }
-interface Props { recentTransactions: Transaction[]; topCategories: Category[] }
 
-const money = (value: number) => `৳${Math.abs(value).toLocaleString('en-BD', { maximumFractionDigits: 0 })}`;
+export default function RecentActivity({ transactions }: { transactions: Transaction[] }) {
+    const days: Array<{ date: string; items: Transaction[] }> = [];
+    for (const item of transactions.slice(0, 6)) {
+        const date = item.transaction_date.slice(0, 10);
+        const last = days[days.length - 1];
+        if (last?.date === date) last.items.push(item);
+        else days.push({ date, items: [item] });
+    }
 
-export default function RecentActivity({ recentTransactions, topCategories }: Props) {
-    const [view, setView] = useState<'transactions' | 'categories'>('transactions');
     return (
-        <section className="dashboard-panel detail-panel rounded-xl">
-            <div className="detail-header">
-                <div className="detail-title">
-                    <span className="detail-icon"><Clock size={17} /></span>
-                    <div><h3>Recent activity</h3><p>Latest completed records</p></div>
+        <section className="dash-panel dash-activity">
+            <header className="dash-head">
+                <h2>Latest transactions</h2>
+                <Link href="/wallet/records">See all</Link>
+            </header>
+
+            {days.length > 0 ? (
+                <div className="dash-days">
+                    {days.map(({ date, items }) => (
+                        <div key={date} className="dash-day">
+                            <h3>{dayTitle(date)}</h3>
+                            <ul>
+                                {items.map((item) => (
+                                    <li key={item.id} style={{ '--row-color': item.category?.color || '#6b7f76' } as CSSProperties}>
+                                        <IconDisplay
+                                            iconName={item.type === 'transfer' ? 'ArrowRightLeft' : item.category?.category_icon || 'Wallet'}
+                                            size="sm"
+                                            showTooltip={false}
+                                        />
+                                        <span className="dash-row-name">
+                                            {item.category?.name || (item.type === 'transfer' ? 'Transfer' : 'Uncategorised')}
+                                            <small>{[item.subcategory?.name, item.account?.name].filter(Boolean).join(', ')}</small>
+                                        </span>
+                                        <span className={item.type === 'income' ? 'is-good' : undefined}>
+                                            <Money value={item.amount} sign={item.type === 'income' ? '+' : item.type === 'expense' ? '−' : 'none'} />
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
                 </div>
-                <Link className="budget-view-link" href="/wallet/records">View all <ArrowRight size={14} /></Link>
-            </div>
-            <div className="detail-body">
-                <div className="detail-tabs mb-3" aria-label="Activity view">
-                    <button type="button" aria-pressed={view === 'transactions'} onClick={() => setView('transactions')}>Transactions</button>
-                    <button type="button" aria-pressed={view === 'categories'} onClick={() => setView('categories')}>Top categories</button>
-                </div>
-                {view === 'transactions' ? (
-                    recentTransactions.length ? <div className="detail-rows">
-                        {recentTransactions.slice(0, 6).map((item) => {
-                            const Icon = item.type === 'income' ? ArrowDownLeft : item.type === 'expense' ? ArrowUpRight : ArrowRightLeft;
-                            return <div key={item.id} className="activity-row">
-                                <span className={`activity-icon activity-icon--${item.type}`}><Icon size={17} /></span>
-                                <span className="activity-name">{item.category?.name || 'Transfer'}<small>{item.account?.name || 'Account'} · {item.transaction_date}</small></span>
-                                <strong className={item.type === 'income' ? 'detail-positive' : item.type === 'expense' ? 'detail-negative' : ''}>
-                                    {item.type === 'income' ? '+' : item.type === 'expense' ? '−' : ''}{money(item.amount)}
-                                </strong>
-                            </div>;
-                        })}
-                    </div> : <p className="detail-empty">No recent transactions.</p>
-                ) : (
-                    topCategories.length ? <div className="detail-rows">
-                        {topCategories.map((item) => <div key={item.id} className="activity-row">
-                            <span className="category-dot" style={{ backgroundColor: item.color }} />
-                            <span className="activity-name">{item.name}<small>{item.count} transactions · {item.percentage}%</small></span>
-                            <strong>{money(item.total)}</strong>
-                        </div>)}
-                    </div> : <p className="detail-empty">No category spending in this period.</p>
-                )}
-            </div>
+            ) : (
+                <p className="dash-empty">Your transactions will show up here once you add one.</p>
+            )}
         </section>
     );
 }

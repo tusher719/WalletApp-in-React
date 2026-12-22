@@ -1,0 +1,83 @@
+# Changelog
+
+All notable changes to WalletApp. Newest first.
+
+**Version rule:** `0.<commit number>.0`. The middle number is the number of commits in the project,
+so version 0.81.0 is commit 81. The first number becomes 1 at the first stable release.
+
+The current version lives in `package.json` and is shown in the Help dialog.
+Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
+Each one is numbered by the last commit of its period.
+
+## [0.81.0] - 2026-12-23
+
+Dashboard redesign. Details: [GuideLine/DASHBOARD_README.md](GuideLine/DASHBOARD_README.md)
+
+### Added
+
+- **Money check** card: three gauges (Balance, Cash flow, Spending) with a needle and a one-line reason.
+- **Accounts** card: total, share of each account, and the six largest accounts.
+- **Income / Expenses / Net savings** card: click a figure to change the chart.
+- Closing balance for every day or month in `DashboardController::withBalances()`.
+- **Help** in the sidebar, and in the top bar of the horizontal layout.
+- App version in `package.json` and in the Help dialog.
+- This changelog and the dashboard guide.
+
+### Changed
+
+- "Compared with before" shows running totals, and the current line stops at today.
+- Latest transactions are grouped by day, with category icons and highlighted dates.
+- Rising expenses are red and rising income is green (before, both used the card's own color).
+- The page title is the selected period, for example "December 2026".
+- Changing the date range keeps the scroll position.
+- Back to top is a labelled pill that appears only at the end of a page.
+- Savings Goals cards use the full width.
+
+### Fixed
+
+- The page scrolled sideways on tablets because the header search box did not shrink.
+- The dashboard's green button had black text in light mode.
+- The date range text wrapped onto two lines on phones.
+- Floating buttons covered amounts.
+
+### Removed
+
+- Floating theme button (use the sliders icon in the top bar) and floating help button.
+- Old dashboard components: `SummaryCards`, `SpendingChart`, `CategorySpendingChart`, `AccountsGrid`, `BudgetGrid`, `ComparisonChart`.
+
+## [0.80.0] - 2026-07-28 to 2026-12-22 (commits 76–80)
+
+- Theme update (`f44bed0`)
+- Database index migration and controller updates (`5ff449f`)
+- New login, landing page, navigation, transaction form and first dashboard redesign; demo data seeder (`03740a5`)
+- Shared UI for categories, subcategories and tags (`68965b5`)
+- Savings Goals (`/transactions`) redesign (`93ca3fc`)
+
+## [0.75.0] - 2026-01-02 to 2026-01-05 (commits 70–75)
+
+- Record export and export history (`6555e99`, `291ca89`)
+- Template icons, colors and UI (`050b4b1`, `0ba3d1c`)
+- Global transaction button (`873fb0e`) and bulk action totals (`1bd6054`)
+
+## [0.69.0] - 2025-12-02 to 2025-12-31 (commits 52–69)
+
+- Budgets (`c0e7c83`, `cbd2201`, `eeb8539`)
+- Record templates (`86ff269`, `50bbe04`, `5fe03e0`)
+- Records and Budget controllers split into services and repositories (`89cc034`, `f75bac8`)
+- Account archive, date timezone fix, balance race condition fix (`55b3fd5`)
+- Faster queries, pagination and loading skeletons (`6876f7e`, `6255f5f`, `63bb68d`)
+- PDF export and period comparison (`5201786`, `93277b0`)
+- Vercel deployment config (`3ff0791`)
+
+## [0.51.0] - 2025-09-19 to 2025-11-30 (commits 21–51)
+
+- Accounts and account activity (`6d3b7ef`, `ff9f516`, `ca3aed9`)
+- Records: create, edit, delete, search and filters (`684f4fd`, `b9bd3eb`, `a6ce863`)
+- Date range picker (`ea30003`)
+- UI updates for categories, subcategories, tags and tasks
+
+## [0.20.0] - 2025-03-27 to 2025-08-08 (commits 1–20)
+
+- Project start: login, sidebar, categories, subcategories, tags and colors
+- Transactions and transaction history
+- Task lists and tasks

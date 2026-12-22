@@ -3,18 +3,15 @@ import { ArrowUp } from 'lucide-react';
 
 /**
  * Scroll Back To Top Button
- * Appears when user scrolls past 300px and smoothly scrolls back to the top
+ * Appears only at the end of a long page, so it never covers content mid-scroll
  */
 export default function ScrollToTopButton() {
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
         const toggleVisibility = () => {
-            if (window.scrollY > 300) {
-                setVisible(true);
-            } else {
-                setVisible(false);
-            }
+            const distanceToEnd = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+            setVisible(window.scrollY > 300 && distanceToEnd < 24);
         };
 
         window.addEventListener('scroll', toggleVisibility, { passive: true });
@@ -26,21 +23,16 @@ export default function ScrollToTopButton() {
     const scrollToTop = () => {
         window.scrollTo({
             top: 0,
-            behavior: 'smooth',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
         });
     };
 
-    if (!visible) return null;
-
     return (
-        <button
-            type="button"
-            onClick={scrollToTop}
-            className="fixed bottom-6 right-6 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-neutral-900/90 dark:bg-white/90 text-white dark:text-neutral-900 shadow-xl backdrop-blur-md transition-all hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-500 hover:bg-emerald-600 dark:hover:bg-emerald-400 dark:hover:text-white"
-            aria-label="Scroll back to top"
-            title="Back to top"
-        >
-            <ArrowUp className="h-5 w-5" />
+        <button type="button" onClick={scrollToTop} className="back-to-top" data-visible={visible} aria-hidden={!visible} tabIndex={visible ? 0 : -1}>
+            <span className="back-to-top-icon">
+                <ArrowUp size={15} strokeWidth={2.5} aria-hidden="true" />
+            </span>
+            Back to top
         </button>
     );
 }

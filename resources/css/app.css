@@ -286,11 +286,10 @@ h1, h2, h3, h4, h5, h6 {
     nav,
     aside,
     [role="navigation"],
-    .floating-settings-btn,
     .no-print,
     button:not(.print-include),
     [aria-label="Cookie consent"],
-    [aria-label="Scroll back to top"],
+    .back-to-top,
     [role="progressbar"] {
         display: none !important;
     }

@@ -1,0 +1,163 @@
+# Dashboard Guide
+
+Version 0.81.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+
+Dashboard-এ কাজ করার আগে এই file টা পড়ুন। কোন card কোন file-এ, হিসাব কীভাবে হয়, আর কোন design নিয়ম মানতে হবে, সব এখানে আছে।
+
+## Page layout
+
+```
+┌───────────────────────────────────────────────┐
+│ December 2026        [date range] [+ Add]     │  Index.tsx
+├──────────────┬────────────────────────────────┤
+│ Accounts     │ Income | Expenses | Net savings│  WalletPanel, IncomeExpensePanel
+├──────────────┼────────────────────────────────┤
+│ Money check  │ Compared with before           │  HealthPanel (1/3), ComparisonPanel (2/3)
+├──────────────┴─┬──────────────┬───────────────┤
+│ Latest         │ Where it     │ Budgets       │  RecentActivity, CategoryPanel, BudgetPanel
+│ transactions   │ went         │               │
+└────────────────┴──────────────┴───────────────┘
+```
+
+## কোন কাজের জন্য কোন file
+
+Frontend folder: `resources/js/pages/wallets/Dashboard/`
+
+| কী বদলাতে চান | File |
+|---|---|
+| Card-এর জায়গা বা ক্রম, date range | `Index.tsx` |
+| সবুজ Accounts card | `WalletPanel.tsx` |
+| Income / Expenses / Net savings chart | `IncomeExpensePanel.tsx` |
+| Gauge-এর চেহারা | `HealthPanel.tsx` |
+| Gauge-এর হিসাব ও সীমা | `health.ts` |
+| আগের period-এর সাথে তুলনা | `ComparisonPanel.tsx` |
+| Latest transactions | `RecentActivity.tsx` |
+| Category donut | `CategoryPanel.tsx` |
+| Budgets | `BudgetPanel.tsx` |
+| টাকা, শতাংশ ও তারিখ দেখানোর নিয়ম | `format.tsx` |
+| রং, spacing, responsive | `resources/css/dashboard.css` |
+| Data ও query | `app/Http/Controllers/DashboardController.php` |
+
+Dashboard-এর বাইরে, সব page-এ চলে:
+
+| জিনিস | File |
+|---|---|
+| Help dialog | `resources/js/components/HelpCenter.tsx` |
+| Sidebar-এর Help button | `resources/js/components/nav-footer.tsx` |
+| Horizontal layout-এর Help button | `resources/js/components/app-horizontal-header.tsx` |
+| Back to top | `resources/js/components/ScrollToTopButton.tsx`, style `resources/css/custom.css` |
+| উপরের header | `resources/css/workspace-navigation.css` |
+
+Help যেকোনো জায়গা থেকে খোলা যায়:
+
+```ts
+window.dispatchEvent(new CustomEvent('wallet-open-help'));
+```
+
+## হিসাবের নিয়ম
+
+শুধু `completed` record গোনা হয়।
+
+### Money check gauge
+
+কাঁটা ডান দিকে মানে ভালো, বাম দিকে মানে খারাপ। সীমা বদলাতে `health.ts`-এর `place(...)`-এর চারটা সংখ্যা বদলান।
+
+| Gauge | কীসের হিসাব | লাল | হলুদ | সবুজ |
+|---|---|---|---|---|
+| Balance | এই গতিতে খরচ হলে টাকা কত মাস চলবে | ১ মাসের কম | ১–৩ মাস | ৩ মাস বা বেশি |
+| Cash flow | Income-এর কত % রয়ে গেছে | ০%-এর কম | ০–২০% | ২০% বা বেশি |
+| Spending | আগের period-এর তুলনায় খরচ | ১০%-এর বেশি বাড়তি | ১০% কম থেকে ১০% বেশি | ১০%-এর বেশি কম |
+
+তুলনা করার মতো data না থাকলে কাঁটা মাঝখানে থাকে, আর নিচে কারণ লেখা থাকে।
+
+### পুরোনো দিনের balance
+
+প্রতিদিনের balance database-এ রাখা হয় না। `withBalances()` আজকের total থেকে শুরু করে record গুলো পেছন দিকে বাদ দিয়ে হিসাব করে।
+
+- Transfer fee balance থেকে বাদ যায়।
+- শুধু active account গোনা হয়।
+- ভবিষ্যৎ তারিখের record আজকের ধরা হয়, কারণ app সেটা সাথে সাথেই balance-এ যোগ করে।
+- **মনে রাখবেন:** `RecordService::updateAccountBalances()`-এর নিয়ম বদলালে এখানেও বদলাতে হবে।
+- Record ছাড়া account-এর টাকা হাতে edit করলে পুরোনো দিনের balance-ও বদলে যাবে।
+
+### আগের period
+
+একই সংখ্যক দিন পেছনে যায়। যেমন December (৩১ দিন)-এর আগের period হলো ৩১ October থেকে ৩০ November। চলতি মাস শেষ না হলেও তুলনা হয় পুরো আগের period-এর সাথে।
+
+## Design নিয়ম
+
+1. **প্রতিটা card-এর নিজের কাজ থাকবে।** একই সংখ্যা বড় করে দুই জায়গায় নয়।
+2. **সাজানোর জন্য কিছু নয়।** Gradient, প্রতিটা title-এর পাশে icon box, বা সব card একই রকম করা যাবে না।
+3. **রঙের মানে আছে।** সবুজ ভালো, লাল খারাপ। খরচ বাড়লে লাল।
+4. **ফাঁকা জায়গা রাখা যাবে না।** পাশাপাশি card-এর height সমান থাকবে।
+5. **রং variable থেকে নিন** (`--primary`, `--dash-*`), যাতে theme ও dark mode নিজে থেকেই কাজ করে।
+6. **টাকা সবসময় `<Money />` দিয়ে দেখান।** App-এর font-এ ৳ নেই, তাই এটা আলাদা font ব্যবহার করে।
+7. **Content-এর উপর ভাসমান button নয়।**
+
+### Responsive
+
+Layout screen-এর নয়, content-এর width দেখে বদলায় (`@container dash`), তাই sidebar খোলা বা বন্ধ দুটোতেই ঠিক থাকে।
+
+| Content width | কী হয় |
+|---|---|
+| 960px-এর বেশি | উপরের ছবির মতো |
+| 960px বা কম | Latest transactions পুরো width, নিচে ২টা card |
+| 820px বা কম | Accounts/chart এবং Money check/Compared উপর-নিচে |
+| 600px বা কম | সব card একটার নিচে একটা, শুধু ৩টা gauge পাশাপাশি |
+
+## কাজ শেষে যা check করবেন
+
+```powershell
+npx tsc --noEmit
+```
+
+```powershell
+npx eslint resources/js/pages/wallets/Dashboard
+```
+
+```powershell
+npm run build
+```
+
+Browser-এ 320px, 375px, 768px ও desktop দেখুন, light ও dark দুটোতেই। এমন একটা date range-ও দেখুন যেখানে কোনো data নেই।
+
+Page হঠাৎ সাদা বা কালো হয়ে গেলে, আর console-এ `does not provide an export` বা `Element type is invalid` থাকলে, Vite file-এর অসম্পূর্ণ copy cache করেছে। File টা আবার save করুন বা `npm run dev` নতুন করে চালান।
+
+## নতুন version দেওয়ার নিয়ম
+
+Version হলো `0.<commit number>.0`। মাঝের সংখ্যাটা project-এর মোট commit, তাই 81 নম্বর commit মানে version 0.81.0। নিচের উদাহরণ পরের commit (82)-এর জন্য।
+
+1. এখন মোট কয়টা commit আছে দেখুন। নতুন version-এর মাঝের সংখ্যা হবে তার চেয়ে ১ বেশি:
+
+```powershell
+git rev-list --count HEAD
+```
+
+2. `CHANGELOG.md`-এর উপরে নতুন version আর কী বদলেছে লিখুন।
+3. Version বদলান। এটা `package.json` ও `package-lock.json` দুটোই বদলায়:
+
+```powershell
+npm version 0.82.0 --no-git-tag-version
+```
+
+4. Dashboard-এর গঠন বা হিসাব বদলালে এই guide-ও update করুন।
+5. Commit করে tag দিন:
+
+```powershell
+git tag -a v0.82.0 -m "Version 0.82.0"
+```
+
+## জানা সমস্যা
+
+- Help-এর "Send Message" ও "Subscribe" form কিছুই পাঠায় না, শুধু success message দেখায়।
+- Ant Design-এর `reset.css` Tailwind-এর button রং ও font size চাপা দেয়, তাই light mode-এ অন্য page-এর সবুজ button-এ কালো লেখা আসতে পারে। Dashboard-এর button `dashboard.css`-এ ঠিক করা আছে।
+- Expense বা transfer fee শুধু balance থেকে কাটে, Expenses-এর মোটে যোগ হয় না।
+- সব account-এর টাকা ৳ ধরে যোগ হয়, অন্য currency convert হয় না।
+- "Dashboard Demo" account ও তার record `DashboardDemoSeeder`-এর নমুনা data।
+
+## এরপর যা করা যায়
+
+- Safe to spend: মাসের বাকি দিনে প্রতিদিন কত খরচ করা যাবে।
+- Upcoming bills: `recurring_transactions` table আগে থেকেই আছে।
+- Help-এর form দুটো বাদ দেওয়া বা আসলেই কাজ করানো।
+- সব page-এ button-এর রঙের সমস্যা একবারে ঠিক করা।
