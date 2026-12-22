@@ -131,7 +131,7 @@ export default function HistoryList({ histories, totalCount, onEdit, onDelete }:
 
                                 <div className="flex items-center gap-2">
                                     <div className="text-right">
-                                        <p className="text-base font-bold text-neutral-900 dark:text-white">${parseFloat(history.amount).toLocaleString()}</p>
+                                        <p className="text-base font-bold text-neutral-900 dark:text-white">&#x09f3;{parseFloat(history.amount).toLocaleString()}</p>
                                         {history.charge && parseFloat(history.charge) > 0 && (
                                             <p className="text-[10px] text-rose-500">
                                                 Fee: ${parseFloat(history.charge).toLocaleString()}

@@ -82,7 +82,7 @@ export default function StatsCards({ target, totalSaved, gift, balance }: StatsC
                         <div className="text-right">
                             <p className="text-[10px] text-neutral-500 dark:text-neutral-400">{card.label}</p>
                             <p className="text-base font-bold text-neutral-900 dark:text-white">
-                                $<AnimatedNumber value={card.value} />
+                                &#x09f3;<AnimatedNumber value={card.value} />
                             </p>
                         </div>
                     </div>

@@ -1,7 +1,3 @@
-// resources/js/pages/wallets/transactions/StatsHeader.tsx
-// VERSION: 2.0 - Smaller & modern design
-// LAST UPDATED: 2025-01-13
-
 import { ArrowDownCircle, ArrowUpCircle, PiggyBank } from 'lucide-react';
 
 interface StatsHeaderProps {
@@ -10,44 +6,31 @@ interface StatsHeaderProps {
     totalSavings: number;
 }
 
+const styles = {
+    income: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/35 dark:text-emerald-400',
+    expense: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/35 dark:text-rose-400',
+    savings: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950/35 dark:text-sky-400',
+};
+
 export default function StatsHeader({ totalIncome, totalExpense, totalSavings }: StatsHeaderProps) {
+    const stats = [
+        { label: 'Total income', value: totalIncome, icon: ArrowUpCircle, style: styles.income },
+        { label: 'Total expense', value: totalExpense, icon: ArrowDownCircle, style: styles.expense },
+        { label: 'Net savings', value: totalSavings, icon: PiggyBank, style: styles.savings },
+    ];
     return (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {/* Total Income */}
-            <div className="group relative overflow-hidden rounded-lg border border-green-500/30 bg-gradient-to-br from-green-500/10 to-green-600/5 p-3 backdrop-blur-sm transition-all hover:border-green-500/50">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wide text-green-400/70">Total Income</p>
-                        <p className="mt-0.5 text-xl font-bold text-white">${totalIncome.toLocaleString()}</p>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+            {stats.map(({ label, value, icon: Icon, style }) => (
+                <div key={label} className={`flex min-w-0 items-start justify-between gap-3 rounded-xl border p-2.5 sm:p-4 ${style}`}>
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 sm:block">
+                        <p className="text-sm font-medium">{label}</p>
+                        <p className="break-all text-lg sm:mt-1 sm:text-xl font-bold tracking-tight text-foreground tabular-nums">
+                            ৳{value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                        </p>
                     </div>
-                    <ArrowUpCircle className="h-8 w-8 text-green-400/30 transition-all group-hover:text-green-400/50" />
+                    <Icon aria-hidden className="hidden size-6 shrink-0 sm:block" />
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-r from-green-500/0 via-green-500/5 to-green-500/0 opacity-0 transition-opacity group-hover:opacity-100" />
-            </div>
-
-            {/* Total Expense */}
-            <div className="group relative overflow-hidden rounded-lg border border-red-500/30 bg-gradient-to-br from-red-500/10 to-red-600/5 p-3 backdrop-blur-sm transition-all hover:border-red-500/50">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wide text-red-400/70">Total Expense</p>
-                        <p className="mt-0.5 text-xl font-bold text-white">${totalExpense.toLocaleString()}</p>
-                    </div>
-                    <ArrowDownCircle className="h-8 w-8 text-red-400/30 transition-all group-hover:text-red-400/50" />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-r from-red-500/0 via-red-500/5 to-red-500/0 opacity-0 transition-opacity group-hover:opacity-100" />
-            </div>
-
-            {/* Total Savings */}
-            <div className="group relative overflow-hidden rounded-lg border border-blue-500/30 bg-gradient-to-br from-blue-500/10 to-blue-600/5 p-3 backdrop-blur-sm transition-all hover:border-blue-500/50">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wide text-blue-400/70">Total Savings</p>
-                        <p className="mt-0.5 text-xl font-bold text-white">${totalSavings.toLocaleString()}</p>
-                    </div>
-                    <PiggyBank className="h-8 w-8 text-blue-400/30 transition-all group-hover:text-blue-400/50" />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-blue-500/5 to-blue-500/0 opacity-0 transition-opacity group-hover:opacity-100" />
-            </div>
+            ))}
         </div>
     );
 }

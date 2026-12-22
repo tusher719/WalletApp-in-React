@@ -220,7 +220,7 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
                                             })} />
                                             <p className="text-[10px] text-neutral-500 dark:text-neutral-400">{stat.label}</p>
                                             <p className="text-sm font-bold text-neutral-900 dark:text-white">
-                                                $<AnimatedNumber value={stat.value} />
+                                                &#x09f3;<AnimatedNumber value={stat.value} />
                                             </p>
                                         </div>
                                     ))}
@@ -341,8 +341,8 @@ export default function HistoryListModal({ isOpen, onClose, transactions, select
                                         />
                                     </div>
                                     <div className="mt-1.5 flex items-center justify-between text-[10px] text-neutral-500 dark:text-neutral-400">
-                                        <span>${parseFloat(selectedTransaction.saved_amount || '0').toLocaleString()}</span>
-                                        <span>${parseFloat(selectedTransaction.target_amount || '0').toLocaleString()}</span>
+                                        <span>&#x09f3;{parseFloat(selectedTransaction.saved_amount || '0').toLocaleString()}</span>
+                                        <span>&#x09f3;{parseFloat(selectedTransaction.target_amount || '0').toLocaleString()}</span>
                                     </div>
                                 </div>
 

@@ -1,0 +1,18 @@
+/* Keep workspace controls in the document flow on narrow transaction screens. */
+@media (max-width: 639px) {
+    body:has([data-transactions-page]) .floating-settings-btn,
+    body:has([data-transactions-page]) button[aria-label="Help and Contact"],
+    body:has([data-transactions-page]) button[aria-label="Scroll back to top"] {
+        position: static;
+        display: inline-flex;
+        margin: 8px 4px 12px 8px;
+        vertical-align: middle;
+    }
+}
+
+/* Reserve room for the floating workspace controls beside the cards. */
+@media (min-width: 640px) {
+    [data-transactions-page] {
+        padding-right: 56px;
+    }
+}

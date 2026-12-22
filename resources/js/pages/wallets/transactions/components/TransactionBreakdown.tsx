@@ -122,7 +122,7 @@ export default function TransactionBreakdown({
                                 {item.label} ({item.count})
                             </span>
                             <span className="font-bold text-neutral-900 dark:text-white">
-                                $<AnimatedNumber value={item.value} />
+                                &#x09f3;<AnimatedNumber value={item.value} />
                             </span>
                         </div>
                         <div className="relative h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">

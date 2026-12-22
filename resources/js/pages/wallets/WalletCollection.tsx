@@ -26,7 +26,7 @@ export function useWalletCollection<T extends Item>(items: T[], extraText?: (ite
 
 type CollectionControls = ReturnType<typeof useWalletCollection>;
 
-function CollectionDropdown({ label, value, onChange, options }: {
+export function CollectionDropdown({ label, value, onChange, options }: {
     label: string; value: string; onChange: (value: string) => void; options: { value: string; label: string }[];
 }) {
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -55,17 +55,18 @@ function CollectionDropdown({ label, value, onChange, options }: {
     </DropdownMenu>;
 }
 
-export function WalletCollectionHeader({ title, description, createLabel, onCreate }: {
-    title: string; description: string; createLabel: string; onCreate: () => void;
+export function WalletCollectionHeader({ title, description, createLabel, onCreate, actions }: {
+    title: string; description: string; createLabel: string; onCreate: () => void; actions?: ReactNode;
 }) {
     return <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">{title}</h1>
             <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{description}</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">{actions}
         <button type="button" onClick={onCreate} className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
             <Plus className="h-4 w-4" />{createLabel}
-        </button>
+        </button></div>
     </div>;
 }
 

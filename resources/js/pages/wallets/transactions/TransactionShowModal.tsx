@@ -63,8 +63,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
             .filter((h) => h.type === 'gift')
             .reduce((s, h) => s + parseFloat(h.amount || '0'), 0);
 
-        const historyNet = (income + gift) - expense;
-        const totalSaved = Math.max(0, historyNet > 0 ? historyNet : saved);
+        const totalSaved = Math.max(0, saved);
         const balance = Math.max(0, target - totalSaved);
         const percent = target > 0 ? Math.min(100, Math.round((totalSaved / target) * 100)) : 0;
 
@@ -185,7 +184,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
 
     return (
         <Dialog open={true} onOpenChange={onClose}>
-            <DialogContent showCloseButton={false} className="max-h-[95vh] max-w-[95vw] overflow-hidden border-neutral-200 bg-white p-0 text-neutral-900 shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-white md:max-w-[1400px]">
+            <DialogContent showCloseButton={false} className="max-h-[95vh] max-w-[95vw] overflow-hidden border-neutral-200 bg-white p-0 text-neutral-900 shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-white sm:max-w-[95vw] xl:max-w-[1200px]">
                 {/* Hidden Accessibility Elements */}
                 <VisuallyHidden>
                     <DialogTitle>{transaction.name}</DialogTitle>
@@ -194,9 +193,9 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
 
                 {/* Header */}
                 <div className="relative overflow-hidden border-b border-neutral-200 bg-neutral-50/90 p-4 dark:border-neutral-800 dark:bg-neutral-900/90">
-                    <div className="relative z-10 flex items-center justify-between">
+                    <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 className="text-2xl font-bold">{transaction.name}</h2>
+                            <h2 className="break-words text-xl font-bold sm:text-2xl">{transaction.name}</h2>
                             <p className="text-xs text-neutral-500 dark:text-neutral-400">{transaction.note || 'No description'}</p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -214,7 +213,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => onEdit(transaction)}
+                                aria-label="Edit transaction" onClick={() => onEdit(transaction)}
                                 className="h-8 w-8 p-0 text-neutral-500 hover:bg-neutral-200/60 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
                             >
                                 <Pencil className="h-4 w-4" />
@@ -222,7 +221,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={onClose}
+                                aria-label="Close transaction details" onClick={onClose}
                                 className="h-8 w-8 p-0 text-neutral-500 hover:bg-neutral-200/60 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
                             >
                                 <X className="h-4 w-4" />

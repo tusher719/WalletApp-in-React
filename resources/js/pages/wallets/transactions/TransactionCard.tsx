@@ -1,151 +1,70 @@
-// resources/js/pages/wallets/transactions/TransactionCard.tsx
-// VERSION: 5.1 - Responsive Actions & Enhanced Null-Safety
+import { Eye, History, Pencil, Trash2 } from 'lucide-react';
+import IconDisplay from '../Category/IconDisplay';
+import { type Transaction } from './types';
 
-import { Eye, Gift, Pencil, RefreshCw, Scale, Target, Trash2 } from 'lucide-react';
-import clsx from 'clsx';
-import { Transaction } from './types';
-
-interface TransactionCardProps {
+interface Props {
     transaction: Transaction;
-    onView: (transaction: any) => void;
-    onEdit: (transaction: any) => void;
-    onDelete: (transaction: any) => void;
-    onHistory: (transaction: any) => void;
+    onView: (transaction: Transaction) => void;
+    onEdit: (transaction: Transaction) => void;
+    onDelete: (transaction: Transaction) => void;
+    onHistory: (transaction: Transaction) => void;
     index: number;
 }
 
-export default function TransactionCard({
-    transaction,
-    onView,
-    onEdit,
-    onDelete,
-    onHistory,
-}: TransactionCardProps) {
-    const saved = parseFloat(transaction?.saved_amount || '0');
-    const target = parseFloat(transaction?.target_amount || '0');
-    const totalGift = transaction?.histories
-        ? transaction.histories
-              .filter((h: any) => h.type === 'gift')
-              .reduce((sum: number, h: any) => sum + parseFloat(h.amount || '0'), 0)
-        : 0;
-    const totalSaved = saved + totalGift;
-    const remaining = Math.max(0, target - totalSaved);
-    const percent = target > 0 ? Math.min(100, Math.round((totalSaved / target) * 100)) : 0;
-    const isGoalReached = target > 0 && totalSaved >= target;
-    const initial = ((transaction?.name || 'G').trim().charAt(0) || 'G').toUpperCase();
-    const colorHex = (transaction as any)?.color?.code || (transaction as any)?.color_code || '#10b981';
+export default function TransactionCard({ transaction, onView, onEdit, onDelete, onHistory }: Props) {
+    const status = transaction.status || 'active';
+    const target = Number(transaction.target_amount) || 0;
+    const gifts = (transaction.histories || []).filter(h => h.type === 'gift' && h.status === 'completed')
+        .reduce((sum, h) => sum + (Number(h.amount) || 0), 0);
+    const saved = Number(transaction.saved_amount) || 0;
+    const remaining = Math.max(0, target - saved);
+    const percent = target > 0 ? Math.max(0, Math.min(100, Math.round(saved / target * 100))) : 0;
+    const rawColor = transaction.color?.color_code || String(transaction.color_id || '');
+    const color = /^#[0-9a-f]{6}$/i.test(rawColor) ? rawColor : '#10b981';
+    const metrics = [
+        ['Target goal', target], ['Total saved', saved], ['Remaining', remaining], ['Gifts / bonus', gifts],
+    ];
+    const action = 'inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center gap-1 rounded-md bg-muted px-2 text-xs font-semibold text-muted-foreground opacity-70 group-hover:opacity-100 group-focus-within:opacity-100 transition-[color,background-color,opacity] hover:bg-emerald-500/15 hover:text-emerald-600 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring dark:hover:text-emerald-400';
 
-    return (
-        <div className="group relative overflow-hidden rounded-xl border border-neutral-200/80 bg-white p-4 shadow-xs transition-all duration-200 hover:border-emerald-500/40 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900">
-            {/* Header */}
-            <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3 min-w-0">
-                    <div
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg font-bold shadow-xs text-white"
-                        style={{ backgroundColor: colorHex }}
-                    >
-                        {initial}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-bold text-neutral-900 dark:text-white truncate">
-                            {transaction?.name || 'Unnamed Goal'}
-                        </h3>
-                        <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
-                            {transaction?.note || 'Savings Goal'}
-                        </p>
-                    </div>
-                </div>
-
-                {/* Actions: Always visible on mobile, reveal on hover for desktop */}
-                <div className="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                    <button
-                        type="button"
-                        onClick={() => onEdit(transaction)}
-                        className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white cursor-pointer"
-                        title="Edit"
-                    >
-                        <Pencil className="h-4 w-4" />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => onView(transaction)}
-                        className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white cursor-pointer"
-                        title="View"
-                    >
-                        <Eye className="h-4 w-4" />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => onHistory(transaction)}
-                        className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white cursor-pointer"
-                        title="History"
-                    >
-                        <RefreshCw className="h-4 w-4" />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => onDelete(transaction)}
-                        className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-neutral-400 dark:hover:bg-rose-950/30 dark:hover:text-rose-400 cursor-pointer"
-                        title="Delete"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </button>
-                </div>
-            </div>
-
-            {/* Stats Grid */}
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
-                <div className="flex items-center gap-2 rounded-lg border border-neutral-100 bg-neutral-50/80 p-2.5 dark:border-neutral-800 dark:bg-neutral-800/50">
-                    <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                        <p className="text-[10px] text-neutral-500 dark:text-neutral-400">Target Goal</p>
-                        <p className="truncate text-sm font-bold text-neutral-900 dark:text-white">৳{target.toLocaleString()}</p>
-                    </div>
-                    <span className={clsx('text-[10px] font-bold rounded-full px-1.5 py-0.5', isGoalReached ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400' : 'bg-neutral-200/70 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300')}>
-                        {percent}%
+    return <article className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-[border-color,box-shadow] hover:border-emerald-500/30 hover:shadow-md">
+        <div className="relative h-14" style={{ background: `linear-gradient(135deg, ${color}dd, ${color}88)` }}>
+                    <span className={`absolute right-3 top-2 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold capitalize ${status === 'active' ? 'bg-emerald-700 text-white' : 'bg-neutral-700 text-white'}`}>
+                        <span className="size-1.5 rounded-full bg-current" />{status}
                     </span>
-                </div>
-
-                <div className="flex items-center gap-2 rounded-lg border border-neutral-100 bg-neutral-50/80 p-2.5 dark:border-neutral-800 dark:bg-neutral-800/50">
-                    <RefreshCw className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                        <p className="text-[10px] text-neutral-500 dark:text-neutral-400">Total Saved</p>
-                        <p className="truncate text-sm font-bold text-neutral-900 dark:text-white">৳{totalSaved.toLocaleString()}</p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-2 rounded-lg border border-neutral-100 bg-neutral-50/80 p-2.5 dark:border-neutral-800 dark:bg-neutral-800/50">
-                    <Scale className="h-4 w-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                        <p className="text-[10px] text-neutral-500 dark:text-neutral-400">Remaining</p>
-                        <p className="truncate text-sm font-bold text-neutral-900 dark:text-white">৳{remaining.toLocaleString()}</p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-2 rounded-lg border border-neutral-100 bg-neutral-50/80 p-2.5 dark:border-neutral-800 dark:bg-neutral-800/50">
-                    <Gift className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                        <p className="text-[10px] text-neutral-500 dark:text-neutral-400">Gifts / Bonus</p>
-                        <p className="truncate text-sm font-bold text-neutral-900 dark:text-white">৳{totalGift.toLocaleString()}</p>
-                    </div>
-                </div>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="mt-4">
-                <div className="mb-1.5 flex items-center justify-between">
-                    <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                        {isGoalReached ? '🎉 Goal Achieved!' : 'Progress to Goal'}
-                    </span>
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{percent}%</span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-                    <div
-                        className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                        style={{ width: `${percent}%`, backgroundColor: colorHex }}
-                    />
-                </div>
-            </div>
         </div>
-    );
+        <div className="space-y-3 px-3 pb-3">
+            <div className="relative z-10 -mt-[18px] flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl border-2 border-card text-white shadow-sm transition-shadow group-hover:shadow-md" style={{ backgroundColor: color }}>
+                    <IconDisplay iconName={transaction.icon || 'Wallet'} showTooltip={false} size="md" />
+                </span>
+                <div className="min-w-0 flex-1">
+                    <h3 className="break-words text-base font-bold leading-tight text-foreground">{transaction.name || 'Unnamed goal'}</h3>
+                    {transaction.note && <p className="line-clamp-2 text-xs text-muted-foreground">{transaction.note}</p>}
+                </div>
+                <div className="ml-auto flex shrink-0 items-center gap-1 transition-opacity [@media(hover:hover)]:pointer-events-none [@media(hover:hover)]:opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+                    <button type="button" className={action} aria-label={"View " + transaction.name} onClick={() => onView(transaction)}><Eye size={15} /></button>
+                    <button type="button" className={action} onClick={() => onHistory(transaction)} aria-label={`History for ${transaction.name}`} title="History"><History size={16} /></button>
+                    <button type="button" className={action} onClick={() => onEdit(transaction)} aria-label={`Edit ${transaction.name}`} title="Edit"><Pencil size={16} /></button>
+                    <button type="button" className={action + ' hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400'} onClick={() => onDelete(transaction)} aria-label={`Delete ${transaction.name}`} title="Delete"><Trash2 size={16} /></button>
+                </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+                {metrics.map(([label, amount]) => <div key={label} className="min-w-0 rounded-lg bg-muted/60 px-3 py-2">
+                    <p className="text-xs text-muted-foreground">{label}</p>
+                    <p className="break-all text-sm font-semibold text-foreground">&#x09f3;{Number(amount).toLocaleString()}</p>
+                </div>)}
+            </div>
+            <div>
+                <div className="mb-1.5 flex justify-between gap-2 text-xs text-muted-foreground">
+                    <span>{target > 0 && saved >= target ? 'Goal achieved' : 'Goal progress'}</span>
+                    <span className="font-semibold text-foreground">{percent}%</span>
+                </div>
+                <div role="progressbar" aria-label="Goal progress" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}
+                    className="h-2 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full rounded-full transition-[width]" style={{ width: `${percent}%`, backgroundColor: color }} />
+                </div>
+            </div>
+
+        </div>
+    </article>;
 }
