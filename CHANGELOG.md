@@ -9,6 +9,24 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.84.0] - 2026-12-23
+
+### Changed
+
+- **Ctrl+K search** rebuilt with `cmdk` on the shared dialog. It accepts missing or swapped letters, other names for a page (`bkash`, `khoroch`, `transactions`), and lists every page in the sidebar. It also has new actions: create a budget, switch theme, open Help. Follows the accent color.
+- The page list lives in `resources/js/lib/navigation.ts`, shared by the sidebar and the search.
+
+### Fixed
+
+- Search links to Budgets and Templates led to pages that do not exist.
+- "Quick Add Transaction" in the search did nothing.
+- New transactions and savings entries added between midnight and 6 am got the previous day's date, because the form used UTC.
+
+### Removed
+
+- Shortcut hints in the search (`G D`, `N` and others) that were never connected to anything.
+- `axios` lines in `app.tsx`: they repeated axios defaults, and the package was never listed in `package.json`.
+
 ## [0.83.0] - 2026-12-23
 
 Appearance settings rebuilt. Details: [GuideLine/APPEARANCE_README.md](GuideLine/APPEARANCE_README.md)

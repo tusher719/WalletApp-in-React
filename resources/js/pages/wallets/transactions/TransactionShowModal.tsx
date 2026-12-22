@@ -2,6 +2,7 @@
 // VERSION: FINAL - All Issues Fixed
 // FILE: TransactionShowModal.tsx
 
+import dayjs from 'dayjs';
 import { useState, useMemo } from 'react';
 import { useForm, router } from '@inertiajs/react';
 import { X, CheckCircle, XCircle, Pencil } from 'lucide-react';
@@ -43,7 +44,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
         charge: '',
         transaction_ref: '',
         status: 'completed' as 'pending' | 'completed' | 'failed' | '',
-        date: new Date().toISOString().split('T')[0],
+        date: dayjs().format('YYYY-MM-DD'),
         time: '',
         note: '',
     });

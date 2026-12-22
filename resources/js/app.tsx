@@ -12,10 +12,6 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import { MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { mantineTheme, syncedColorSchemeManager } from '@/lib/mantine';
-import axios from 'axios';
-
-axios.defaults.xsrfCookieName = 'XSRF-TOKEN';
-axios.defaults.xsrfHeaderName = 'X-XSRF-TOKEN';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 

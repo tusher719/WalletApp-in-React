@@ -1,6 +1,7 @@
 // resources/js/pages/wallets/Records/Form/RecordForm.tsx
 // VERSION: 24.0 - COMPLETE: SearchableSelect for Account, Category, Subcategory + All Fixes
 
+import dayjs from 'dayjs';
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
@@ -134,7 +135,7 @@ export default function RecordForm({
         to_account_id: loadedTemplate?.to_account?.id?.toString() || initialData?.to_account_id || '',
         category_id: getLastUsedCategory(),
         subcategory_id: loadedTemplate?.subcategory?.id?.toString() || initialData?.subcategory_id || '',
-        transaction_date: initialData?.transaction_date || new Date().toISOString().split('T')[0],
+        transaction_date: initialData?.transaction_date || dayjs().format('YYYY-MM-DD'),
         transaction_time: initialData?.transaction_time || new Date().toTimeString().split(' ')[0].substring(0, 5),
         note: loadedTemplate?.default_note || initialData?.note || '',
         payment_method: getLastUsedPaymentMethod(),
