@@ -6,90 +6,57 @@ use App\Http\Controllers\Controller;
 use App\Models\Color;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ColorController extends Controller
 {
-    //
     public function ColorIndex()
     {
-        $user = Auth::user();
         return inertia('wallets/colors/Index', [
-            // 'colors' => Color::with('user')->get(),
-            'colors' => Color::where('user_id', $user->id)->with('user')->get(),
+            'colors' => Color::where('user_id', Auth::id())->latest('id')->get(['id', 'color_name', 'color_code']),
         ]);
     }
 
     public function ColorStore(Request $request)
     {
-        $validated = $request->validate([
-            'color_name' => 'nullable|string|max:255',
-            'color_code' => 'required|string', // Hex code like #FF0000
-        ]);
-
-        $color = new Color();
+        $color = new Color($this->validated($request));
         $color->user_id = Auth::id();
-        $color->color_name = $validated['color_name'];
-        $color->color_code = $validated['color_code'];
         $color->save();
 
         return redirect()->route('colors.index')->with('success', 'Color created successfully');
     }
 
-    public function ColorEdit($id)
-    {
-        $user = Auth::user();
-        $color = Color::where('user_id', $user->id)->findOrFail($id);
-        return inertia('wallets/colors/Edit', [
-            'color' => $color,
-        ]);
-    }
-
     public function ColorUpdate(Request $request, $id)
     {
-        $validated = $request->validate([
-            'color_name' => 'nullable|string|max:255',
-            'color_code' => 'required|string', // Hex code like #FF0000
-        ]);
-
         $color = Color::where('user_id', Auth::id())->findOrFail($id);
-        $color->color_name = $validated['color_name'];
-        $color->color_code = $validated['color_code'];
-        $color->save();
+        $color->update($this->validated($request, $color));
 
         return redirect()->route('colors.index')->with('success', 'Color updated successfully');
     }
 
     public function destroy($id)
     {
-        $color = Color::where('user_id', Auth::id())->findOrFail($id);
-        $color->delete();
+        Color::where('user_id', Auth::id())->findOrFail($id)->delete();
 
         return redirect()->route('colors.index')->with('success', 'Color deleted successfully');
     }
 
-    public function ColorShow($id)
+    /** Codes are kept in lower case, so that the same color can't be saved twice. */
+    private function validated(Request $request, ?Color $color = null): array
     {
-        $user = Auth::user();
-        $color = Color::where('user_id', $user->id)->findOrFail($id);
-        return inertia('wallets/colors/Show', [
-            'color' => $color,
-        ]);
-    }
+        if (is_string($request->input('color_code'))) {
+            $request->merge(['color_code' => strtolower($request->input('color_code'))]);
+        }
 
-    public function search(Request $request)
-    {
-        $query = $request->input('query');
-        $user = Auth::user();
-
-        $colors = Color::where('user_id', $user->id)
-            ->where(function ($q) use ($query) {
-                $q->where('color_name', 'LIKE', "%{$query}%")
-                    ->orWhere('color_code', 'LIKE', "%{$query}%");
-            })
-            ->get();
-
-        return inertia('wallets/colors/Index', [
-            'colors' => $colors,
+        return $request->validate([
+            'color_name' => 'required|string|max:255',
+            'color_code' => [
+                'required', 'string', 'regex:/^#[0-9a-f]{6}$/D',
+                Rule::unique('colors')->where('user_id', Auth::id())->ignore($color?->id),
+            ],
+        ], [
+            'color_code.regex' => 'Use a code like #1a6b1d.',
+            'color_code.unique' => 'You already saved this color.',
         ]);
     }
 }

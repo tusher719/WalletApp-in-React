@@ -1,0 +1,34 @@
+/* Colors page. Toolbar and action buttons come from collection.css. */
+.color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+
+/* With only one filter, it fits beside the search at every width. */
+.color-page .col-search { flex-basis: 0; }
+
+@container (max-width: 680px) {
+    /* Wide enough that the search always starts the second row. */
+    .color-page .col-title { flex-basis: calc(100% - 130px); }
+    .color-page .col-bar .col-dropdown { min-height: 42px; flex: 0 0 auto; gap: 8px; }
+    .color-page .col-bar .col-dropdown small { display: inline; margin-right: 6px; font-size: 0.875rem; }
+}
+
+.color-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background: var(--card); }
+
+.color-swatch { display: flex; width: 100%; height: 88px; align-items: flex-end; justify-content: space-between; padding: 12px 14px; font-size: 0.875rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+.color-swatch svg { width: 16px; height: 16px; opacity: 0.75; }
+.color-swatch:hover svg { opacity: 1; }
+.color-swatch:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+
+.color-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 14px; }
+.color-card-foot h2 { min-width: 0; overflow: hidden; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 480px) {
+    .color-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .color-swatch { height: 76px; padding: 10px; }
+    .color-card-foot { padding: 4px 6px 4px 10px; gap: 2px; }
+    .color-card-foot .col-item-actions { margin-right: 0; }
+    .color-card-foot .col-item-actions button { width: 32px; }
+}
+
+/* The color button lines up with the name beside it. */
+.wallet-form-pairs .wallet-color-field > label { margin-bottom: 7.8px; }
+.wallet-form-pairs .wallet-color-trigger { min-height: 40px; }

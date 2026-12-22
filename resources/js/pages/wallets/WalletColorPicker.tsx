@@ -9,9 +9,8 @@ const palette = [
     '#f44336', '#ec407a', '#ad1457', '#6a1b9a', '#ab47bc', '#ba68c8', '#00695c',
     '#00897b', '#4db6ac', '#2e7d32', '#43a047', '#64dd17', '#212121', '#607d8b',
 ];
-const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-function hexToHsv(hex: string): HSV {
+export function hexToHsv(hex: string): HSV {
     const clean = /^#[\da-f]{6}$/i.test(hex) ? hex.slice(1) : 'a855f7';
     const [r, g, b] = [0, 2, 4].map(i => parseInt(clean.slice(i, i + 2), 16) / 255);
     const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;

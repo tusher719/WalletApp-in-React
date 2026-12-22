@@ -9,6 +9,31 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.87.0] - 2026-12-23
+
+The Colors page now looks and works like Categories and Tags. Details: [GuideLine/COLORS_README.md](GuideLine/COLORS_README.md)
+
+### Added
+
+- Clicking a color copies its code.
+- Sort by newest, name or shade.
+
+### Changed
+
+- The table is now a grid of color cards, two per row on phones.
+- Adding and editing use the same form and color picker as the other pages. A name is now required.
+- Deleting asks in the app's own dialog instead of the browser's.
+
+### Fixed
+
+- The search box did nothing. It now looks at names and codes.
+- Any text was accepted as a color code, and the same color could be saved twice.
+- The "Colors" link in the header led to a page that doesn't exist.
+
+### Removed
+
+- The View dialog, which only repeated the name and code, and three addresses that only gave an error (`/colors/create`, `/colors/{id}`, `/colors/{id}/edit`).
+
 ## [0.86.0] - 2026-12-23
 
 The Savings Goals page is now Loans, because that is what it was used for. Same address, all entries kept. Details: [GuideLine/LOANS_README.md](GuideLine/LOANS_README.md)

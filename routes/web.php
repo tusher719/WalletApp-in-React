@@ -90,10 +90,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('colors.')
         ->group(function () {
             Route::get('/all', 'ColorIndex')->name('index');
-            Route::get('/create', 'ColorCreate')->name('create');
             Route::post('/store', 'ColorStore')->name('store');
-            Route::get('/{id}/edit', 'ColorEdit')->name('edit');
-            Route::get('/{id}', 'ColorShow')->name('show');
             Route::post('/{id}/update', 'ColorUpdate')->name('update');
             Route::delete('/{id}', 'destroy')->name('destroy');
         });
