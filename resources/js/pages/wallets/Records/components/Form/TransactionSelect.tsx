@@ -33,11 +33,11 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
         setOpen(false);
         setQuery('');
         setActive(0);
-        if (restoreFocus) trigger.current?.focus();
+        if (restoreFocus) trigger.current?.focus({ preventScroll: true });
     };
     const show = () => {
         const rect = root.current?.getBoundingClientRect();
-        const scrollArea = root.current?.closest('.transaction-modal-body')?.getBoundingClientRect();
+        const scrollArea = root.current?.closest('.transaction-modal-body, .wallet-form-body')?.getBoundingClientRect();
         if (rect) {
             const top = scrollArea?.top ?? 0;
             const bottom = scrollArea?.bottom ?? window.innerHeight;
@@ -48,7 +48,7 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
 
     useEffect(() => {
         if (!open) return;
-        search.current?.focus();
+        search.current?.focus({ preventScroll: true });
         const outside = (event: PointerEvent) => {
             if (!root.current?.contains(event.target as Node)) {
                 setOpen(false);
@@ -66,7 +66,7 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
         else {
             setQuery('');
             setActive(0);
-            search.current?.focus();
+            search.current?.focus({ preventScroll: true });
         }
     };
 
@@ -84,7 +84,7 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
             </button>
             {selectedOptions.length > 0 && onClear && (
                 <button type="button" className="transaction-select-clear" aria-label={`Clear ${label}`}
-                    onClick={() => { onClear(); close(); trigger.current?.focus(); }}>
+                    onClick={() => { onClear(); close(); trigger.current?.focus({ preventScroll: true }); }}>
                     <X size={14} aria-hidden="true" />
                 </button>
             )}

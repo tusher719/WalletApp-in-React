@@ -1,264 +1,52 @@
-// resources/js/pages/wallets/subcategory/ShowSubCategoryModal.tsx
-// VERSION: 3.0 - Added archive status support
-// LAST UPDATED: 2025-01-13
-
-import IconDisplay from '@/pages/wallets/Category/IconDisplay';
-import { toastMixin } from '../../../utils/toast';
 import { router } from '@inertiajs/react';
-import { Calendar, Eye, FolderTree, Hash, Palette, Sparkles, Tag, User, X } from 'lucide-react';
 import { useState } from 'react';
+import { toastMixin } from '../../../utils/toast';
+import IconDisplay from '../Category/IconDisplay';
+import { DetailColor, DetailField, DetailGrid, detailDate, WalletDetails } from '../WalletDetails';
 import type { SubCategory } from './types';
 
-interface SubCategoryShowModalProps {
+interface Props {
     isOpen: boolean;
     subcategory: SubCategory | null;
     onClose: () => void;
 }
 
-export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: SubCategoryShowModalProps) {
-    const [status, setStatus] = useState(subcategory?.status || 'active');
-    const [isUpdating, setIsUpdating] = useState(false);
-
+export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: Props) {
     if (!isOpen || !subcategory) return null;
+    return <SubcategoryDetails key={subcategory.id} subcategory={subcategory} onClose={onClose} />;
+}
 
-    const getNatureBadge = (nature: string) => {
-        switch (nature) {
-            case 'must':
-                return 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900/30 dark:text-red-400';
-            case 'need':
-                return 'bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-400';
-            case 'want':
-                return 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900/30 dark:text-green-400';
-            default:
-                return 'bg-neutral-100 text-neutral-800 border-neutral-300 dark:bg-neutral-700 dark:text-neutral-300';
-        }
-    };
-
-    const getStatusBadge = (status: string) => {
-        switch (status) {
-            case 'active':
-                return 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900/30 dark:text-green-400';
-            case 'archive':
-                return 'bg-neutral-100 text-neutral-800 border-neutral-300 dark:bg-neutral-700 dark:text-neutral-300';
-            default:
-                return 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900/30 dark:text-red-400';
-        }
-    };
-
+function SubcategoryDetails({ subcategory: sub, onClose }: { subcategory: SubCategory; onClose: () => void }) {
+    const [status, setStatus] = useState(sub.status);
+    const [updating, setUpdating] = useState(false);
+    const nextStatus = ({ active: 'inactive', inactive: 'archive', archive: 'active' } as const)[status];
     const cycleStatus = () => {
-        const statusCycle = { active: 'inactive', inactive: 'archive', archive: 'active' };
-        const newStatus = statusCycle[status as keyof typeof statusCycle] as 'active' | 'inactive' | 'archive';
-        setIsUpdating(true);
-
-        router.put(
-            `/walletsubcat/${subcategory.id}`,
-            {
-                category_id: subcategory.category_id,
-                name: subcategory.name,
-                nature: subcategory.nature,
-                subcat_icon: subcategory.subcat_icon,
-                color: subcategory.color,
-                status: newStatus,
-            },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                onSuccess: () => {
-                    setStatus(newStatus);
-                    setIsUpdating(false);
-                    toastMixin.fire({
-                        icon: 'success',
-                        title: `Status changed to ${newStatus}`,
-                        animation: false,
-                    });
-                },
-                onError: (errors) => {
-                    setIsUpdating(false);
-                    toastMixin.fire({
-                        icon: 'error',
-                        title: 'Failed to update status',
-                        animation: false,
-                        text: Object.values(errors).join(', '),
-                    });
-                },
-            },
-        );
+        setUpdating(true);
+        router.put(`/walletsubcat/${sub.id}`, {
+            category_id: sub.category_id, name: sub.name, nature: sub.nature,
+            subcat_icon: sub.subcat_icon, color: sub.color, status: nextStatus,
+        }, {
+            preserveScroll: true, preserveState: true,
+            onSuccess: () => { setStatus(nextStatus); toastMixin.fire({ icon: 'success', title: `Status changed to ${nextStatus}`, animation: false }); },
+            onError: (errors) => { toastMixin.fire({ icon: 'error', title: 'Failed to update status', animation: false, text: Object.values(errors).join(', ') }); },
+            onFinish: () => setUpdating(false),
+        });
     };
-
-    return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-            onClick={onClose}
-        >
-            <div
-                className="relative w-full max-w-2xl rounded-xl bg-white shadow-2xl dark:bg-neutral-800"
-                onClick={(e) => e.stopPropagation()}
-            >
-                {/* Header */}
-                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-r from-emerald-600 to-teal-700 p-5 sm:p-6 dark:from-emerald-700 dark:to-teal-800">
-                    <div className="absolute right-0 top-0 h-32 w-32 translate-x-8 -translate-y-8 rounded-full bg-white/10"></div>
-
-                    <div className="relative flex items-start justify-between">
-                        <div className="flex items-center gap-3 sm:gap-4">
-                            <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm shadow-inner">
-                                <IconDisplay
-                                    iconName={subcategory.subcat_icon || 'Layers'}
-                                    size="lg"
-                                    className="text-white"
-                                />
-                            </div>
-                            <div>
-                                <h3 className="text-xl sm:text-2xl font-bold text-white">{subcategory.name}</h3>
-                                <p className="mt-0.5 text-xs sm:text-sm text-emerald-100">Subcategory Details</p>
-                            </div>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="cursor-pointer rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
-                            title="Close modal"
-                            aria-label="Close"
-                        >
-                            <X className="h-5 w-5" />
-                        </button>
-                    </div>
-                </div>
-
-                {/* Body */}
-                <div className="space-y-6 p-6">
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        {/* Parent Category */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <FolderTree className="h-4 w-4" />
-                                Parent Category
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <IconDisplay
-                                    iconName={subcategory.category?.category_icon || 'Folder'}
-                                    size="sm"
-                                    className="text-neutral-700 dark:text-neutral-300"
-                                />
-                                <p className="font-semibold text-neutral-900 dark:text-white">
-                                    {subcategory.category?.name || 'N/A'}
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Nature */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <Sparkles className="h-4 w-4" />
-                                Nature
-                            </div>
-                            <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold ${getNatureBadge(subcategory.nature)}`}>
-                                <span className="h-2 w-2 rounded-full bg-current"></span>
-                                {subcategory.nature.toUpperCase()}
-                            </span>
-                        </div>
-
-                        {/* Status - Clickable Cycle */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <Tag className="h-4 w-4" />
-                                Status
-                            </div>
-                            <button
-                                type="button"
-                                onClick={cycleStatus}
-                                disabled={isUpdating}
-                                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold transition-all hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50 ${getStatusBadge(status)}`}
-                            >
-                                <span className="h-2 w-2 rounded-full bg-current"></span>
-                                {isUpdating ? 'Updating...' : status.toUpperCase()}
-                            </button>
-                            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                                Click to cycle: Active → Inactive → Archive
-                            </p>
-                        </div>
-
-                        {/* Color */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <Palette className="h-4 w-4" />
-                                Color
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <div
-                                    className="h-10 w-16 rounded-lg border-2 border-neutral-300 shadow-sm dark:border-neutral-600"
-                                    style={{ backgroundColor: subcategory.color || '#e5e7eb' }}
-                                />
-                                <p className="font-mono text-sm font-semibold text-neutral-900 dark:text-white">
-                                    {subcategory.color || 'None'}
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Icon */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <Eye className="h-4 w-4" />
-                                Icon
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-neutral-200 dark:bg-neutral-800">
-                                    <IconDisplay
-                                        iconName={subcategory.subcat_icon || 'Layers'}
-                                        size="lg"
-                                        className="text-neutral-700 dark:text-neutral-300"
-                                    />
-                                </div>
-                                <div>
-                                    <p className="font-medium text-neutral-900 dark:text-white">
-                                        {subcategory.subcat_icon || 'None'}
-                                    </p>
-                                    <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                                        {subcategory.subcat_icon ? 'Lucide Icon' : 'No icon'}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Created By */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <User className="h-4 w-4" />
-                                Created By
-                            </div>
-                            <p className="font-medium text-neutral-900 dark:text-white">{subcategory.user?.name || 'Unknown'}</p>
-                            <p className="text-xs text-neutral-500 dark:text-neutral-400">{subcategory.user?.email || 'N/A'}</p>
-                        </div>
-
-                        {/* Slug & Date */}
-                        <div className="md:col-span-2 rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <div className="mb-1 flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
-                                        <Hash className="h-3 w-3" />
-                                        Slug
-                                    </div>
-                                    <p className="font-mono text-xs text-neutral-900 dark:text-white">
-                                        {subcategory.subcat_slug || 'N/A'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <div className="mb-1 flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
-                                        <Calendar className="h-3 w-3" />
-                                        Created
-                                    </div>
-                                    <p className="text-xs text-neutral-900 dark:text-white">
-                                        {subcategory.created_at ? new Date(subcategory.created_at).toLocaleDateString('en-US', {
-                                            year: 'numeric',
-                                            month: 'short',
-                                            day: 'numeric',
-                                        }) : 'N/A'}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+    return <WalletDetails open onClose={onClose} title={sub.name} description="Subcategory details" color={sub.color} status={status}
+        icon={<IconDisplay iconName={sub.subcat_icon || 'Layers'} showTooltip={false} className="text-white" />}>
+        <DetailGrid>
+            <DetailField label="Parent category">{sub.category?.name || 'N/A'}</DetailField>
+            <DetailField label="Nature"><span className="capitalize">{sub.nature}</span></DetailField>
+            <DetailField label="Color"><DetailColor color={sub.color} /></DetailField>
+            <DetailField label="Icon">{sub.subcat_icon || 'None'}</DetailField>
+            <DetailField label="Created by">{sub.user?.name || 'N/A'}</DetailField>
+            <DetailField label="Created">{detailDate(sub.created_at)}</DetailField>
+            <DetailField label="Slug">{sub.subcat_slug || 'N/A'}</DetailField>
+            <DetailField label="Status">
+                <button type="button" disabled={updating} onClick={cycleStatus} className="rounded-md border border-border px-2 py-1 text-xs hover:bg-muted disabled:opacity-50">
+                    {updating ? 'Updating…' : `Change to ${nextStatus}`}
+                </button>
+            </DetailField>
+        </DetailGrid>
+    </WalletDetails>;
 }

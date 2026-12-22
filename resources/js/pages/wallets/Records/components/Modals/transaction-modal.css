@@ -15,9 +15,9 @@
 }
 
 .dark .transaction-modal {
-    --tm-surface: #191c1b;
-    --tm-field: #202422;
-    --tm-border: #343b37;
+    --tm-surface: var(--popover);
+    --tm-field: var(--secondary);
+    --tm-border: var(--border);
 }
 
 .transaction-modal-header, .transaction-modal-heading {

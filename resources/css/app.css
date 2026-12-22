@@ -120,37 +120,37 @@
 
 /* Dark Mode Variables */
 .dark {
-    --background: oklch(0.145 0 0);
+    --background: #1a1a1a;
     --foreground: oklch(0.985 0 0);
-    --card: oklch(0.18 0 0);
+    --card: #242424;
     --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.18 0 0);
+    --popover: #2e2e2e;
     --popover-foreground: oklch(0.985 0 0);
     --primary: #10b981;
     --primary-foreground: #ffffff;
-    --secondary: oklch(0.269 0 0);
+    --secondary: #242424;
     --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
+    --muted: #242424;
     --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
+    --accent: #2e2e2e;
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.396 0.141 25.723);
     --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
+    --border: #3b3b3b;
+    --input: #3b3b3b;
     --ring: #10b981;
     --chart-1: #10b981;
     --chart-2: #34d399;
     --chart-3: #059669;
     --chart-4: #6ee7b7;
     --chart-5: #047857;
-    --sidebar: oklch(0.16 0 0);
+    --sidebar: #242424;
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: #10b981;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: oklch(0.22 0 0);
+    --sidebar-accent: #2e2e2e;
     --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.25 0 0);
+    --sidebar-border: #3b3b3b;
     --sidebar-ring: #10b981;
 }
 
@@ -342,4 +342,100 @@ h1, h2, h3, h4, h5, h6 {
         border-bottom: 2px solid #000;
         padding-bottom: 0.5rem;
     }
+}
+/* Wallet filters use the current theme's primary color. */
+.wallet-filter-option[data-state="checked"] {
+    background-color: color-mix(in srgb, var(--primary) 16%, transparent);
+    color: var(--foreground);
+}
+
+.wallet-filter-menu {
+    transform-origin: top left;
+}
+
+.wallet-filter-menu[data-side="top"] {
+    transform-origin: bottom left;
+}
+
+.wallet-filter-menu[data-state="open"] {
+    animation: wallet-filter-open 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.wallet-filter-menu[data-state="closed"] {
+    animation: wallet-filter-close 170ms cubic-bezier(0.4, 0, 0.8, 0.4) both;
+}
+
+.wallet-filter-menu[data-side="top"] {
+    --wallet-filter-offset: 4px;
+    --wallet-filter-hidden: inset(100% 0 0 0);
+}
+
+.wallet-filter-menu[data-side="bottom"] {
+    --wallet-filter-offset: -4px;
+    --wallet-filter-hidden: inset(0 0 100% 0);
+}
+
+@keyframes wallet-filter-open {
+    from { opacity: 0; clip-path: var(--wallet-filter-hidden, inset(0 0 100% 0)); transform: translateY(var(--wallet-filter-offset, -4px)); }
+    to { opacity: 1; clip-path: inset(0); transform: translateY(0); }
+}
+
+@keyframes wallet-filter-close {
+    from { opacity: 1; clip-path: inset(0); transform: translateY(0); }
+    to { opacity: 0; clip-path: var(--wallet-filter-hidden, inset(0 0 100% 0)); transform: translateY(var(--wallet-filter-offset, -4px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wallet-filter-menu[data-state] {
+        animation: none;
+    }
+}
+
+.wallet-details-header {
+    background: linear-gradient(115deg, color-mix(in srgb, var(--detail-color) 19%, var(--background)), var(--background) 85%);
+}
+
+.wallet-details-header::after {
+    content: "";
+    position: absolute;
+    right: 3.5rem;
+    top: -3.5rem;
+    width: 8rem;
+    height: 8rem;
+    border: 1px solid color-mix(in srgb, var(--detail-color) 24%, transparent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--detail-color) 6%, transparent),
+                0 0 0 24px color-mix(in srgb, var(--detail-color) 4%, transparent);
+    pointer-events: none;
+}
+
+.wallet-details-icon {
+    z-index: 1;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--detail-color) 80%, white), var(--detail-color));
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--detail-color) 30%, transparent);
+}
+
+.wallet-details-active {
+    border-color: color-mix(in srgb, var(--detail-color) 30%, var(--border));
+    background: color-mix(in srgb, var(--detail-color) 16%, var(--background));
+    color: var(--foreground);
+}
+
+.wallet-detail-field-icon {
+    background: color-mix(in srgb, var(--field-color) 15%, var(--background));
+    color: color-mix(in srgb, var(--field-color) 80%, var(--foreground));
+}
+
+.wallet-detail-grid::before {
+    content: "";
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    left: 50%;
+    border-left: 1px solid var(--border);
+    pointer-events: none;
+}
+
+.wallet-detail-grid > :nth-child(n + 3) {
+    border-top: 1px solid var(--border);
 }

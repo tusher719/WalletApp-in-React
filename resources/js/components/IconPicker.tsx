@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import * as LucideIcons from 'lucide-react';
-import { Search, Sparkles } from 'lucide-react';
+import { ChevronDown, Search, Sparkles } from 'lucide-react';
 import { Modal, TextInput, Tabs, Button, Badge, ActionIcon, ScrollArea } from '@mantine/core';
 
 export interface IconPickerProps {
@@ -10,6 +10,7 @@ export interface IconPickerProps {
     onChange?: (icon: string) => void;
     label?: string;
     error?: string;
+    compact?: boolean;
 }
 
 const CATEGORIES: Record<string, string[]> = {
@@ -50,6 +51,7 @@ const ALL_ICONS: string[] = Array.from(
 );
 
 export default function IconPicker({
+    compact = false,
     selectedIcon,
     onSelectIcon,
     value,
@@ -94,8 +96,18 @@ export default function IconPicker({
             <button
                 type="button"
                 onClick={() => setOpened(true)}
-                className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-neutral-300 bg-white p-2.5 transition-all hover:border-emerald-500 hover:shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800"
+                aria-label={compact ? `Change icon, selected ${currentIcon}` : undefined}
+                className={`flex w-full cursor-pointer items-center justify-between rounded-lg border border-neutral-300 bg-white transition-all hover:border-emerald-500 hover:shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 ${compact ? 'h-10 px-3' : 'p-2.5'}`}
             >
+                {compact ? (
+                    <>
+                        <span className="flex min-w-0 items-center gap-2">
+                            <CurrentIconComponent className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                            <span className="truncate text-sm font-medium">{currentIcon}</span>
+                        </span>
+                        <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500" />
+                    </>
+                ) : <>
                 <div className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
                         <CurrentIconComponent className="h-5 w-5" />
@@ -108,6 +120,7 @@ export default function IconPicker({
                 <Badge variant="light" color="emerald" size="sm">
                     Change
                 </Badge>
+                </>}
             </button>
 
             {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
