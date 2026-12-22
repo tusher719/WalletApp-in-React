@@ -64,7 +64,7 @@ export function WalletCollectionHeader({ title, description, createLabel, onCrea
             <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{description}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">{actions}
-        <button type="button" onClick={onCreate} className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
+        <button type="button" onClick={onCreate} className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90">
             <Plus className="h-4 w-4" />{createLabel}
         </button></div>
     </div>;

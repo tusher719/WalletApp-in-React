@@ -30,9 +30,8 @@ export default function ScrollProgressBar() {
         <div
             className="fixed top-0 left-0 right-0 h-[3px] z-[100] pointer-events-none transition-all duration-150"
             style={{
-                background: 'linear-gradient(90deg, #10b981 0%, #06b6d4 50%, #3b82f6 100%)',
+                background: 'var(--primary)',
                 width: `${progress}%`,
-                boxShadow: '0 0 8px rgba(16, 185, 129, 0.6)',
             }}
             role="progressbar"
             aria-valuenow={Math.round(progress)}

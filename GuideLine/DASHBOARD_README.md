@@ -1,6 +1,6 @@
 # Dashboard Guide
 
-Version 0.82.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.83.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Dashboard-এ কাজ করার আগে এই file টা পড়ুন। কোন card কোন file-এ, হিসাব কীভাবে হয়, আর কোন design নিয়ম মানতে হবে, সব এখানে আছে।
 
@@ -47,6 +47,7 @@ Dashboard-এর বাইরে, সব page-এ চলে:
 |---|---|
 | Help dialog | `resources/js/components/HelpCenter.tsx` |
 | Sidebar-এর Help button | `resources/js/components/nav-footer.tsx` |
+| Theme, রং, layout | [APPEARANCE_README.md](APPEARANCE_README.md) |
 | Horizontal layout-এর Help button | `resources/js/components/app-horizontal-header.tsx` |
 | Back to top | `resources/js/components/ScrollToTopButton.tsx`, style `resources/css/custom.css` |
 | উপরের header | `resources/css/workspace-navigation.css` |
@@ -138,7 +139,7 @@ Page হঠাৎ সাদা বা কালো হয়ে গেলে, �
 
 ## নতুন version দেওয়ার নিয়ম
 
-Version হলো `0.<commit number>.0`। মাঝের সংখ্যাটা project-এর মোট commit, তাই 82 নম্বর commit মানে version 0.82.0। নিচের উদাহরণ পরের commit (83)-এর জন্য।
+Version হলো `0.<commit number>.0`। মাঝের সংখ্যাটা project-এর মোট commit, তাই 83 নম্বর commit মানে version 0.83.0। নিচের উদাহরণ পরের commit (84)-এর জন্য।
 
 1. এখন মোট কয়টা commit আছে দেখুন। নতুন version-এর মাঝের সংখ্যা হবে তার চেয়ে ১ বেশি:
 
@@ -150,20 +151,20 @@ git rev-list --count HEAD
 3. Version বদলান। এটা `package.json` ও `package-lock.json` দুটোই বদলায়:
 
 ```powershell
-npm version 0.83.0 --no-git-tag-version
+npm version 0.84.0 --no-git-tag-version
 ```
 
 4. Dashboard-এর গঠন বা হিসাব বদলালে এই guide-ও update করুন।
 5. Commit করে tag দিন:
 
 ```powershell
-git tag -a v0.83.0 -m "Version 0.83.0"
+git tag -a v0.84.0 -m "Version 0.84.0"
 ```
 
 ## জানা সমস্যা
 
 - Help-এর "Send Message" ও "Subscribe" form কিছুই পাঠায় না, শুধু success message দেখায়।
-- Ant Design-এর `reset.css` Tailwind-এর button রং ও font size চাপা দেয়, তাই light mode-এ অন্য page-এর সবুজ button-এ কালো লেখা আসতে পারে। Dashboard-এর button `dashboard.css`-এ ঠিক করা আছে।
+- Ant Design-এর `reset.css` Tailwind-এর button রং চাপা দেয়। `bg-primary` button-এর জন্য `custom.css`-এ ঠিক করা আছে, তাই নতুন main button-এ `bg-primary text-primary-foreground` দিন।
 - Expense বা transfer fee শুধু balance থেকে কাটে, Expenses-এর মোটে যোগ হয় না।
 - সব account-এর টাকা ৳ ধরে যোগ হয়, অন্য currency convert হয় না।
 - "Dashboard Demo" account ও তার record `DashboardDemoSeeder`-এর নমুনা data।
@@ -172,4 +173,3 @@ git tag -a v0.83.0 -m "Version 0.83.0"
 
 - Upcoming bills: `recurring_transactions` table আগে থেকেই আছে, কিন্তু bill যোগ করার page আগে বানাতে হবে।
 - Help-এর form দুটো বাদ দেওয়া বা আসলেই কাজ করানো।
-- সব page-এ button-এর রঙের সমস্যা একবারে ঠিক করা।

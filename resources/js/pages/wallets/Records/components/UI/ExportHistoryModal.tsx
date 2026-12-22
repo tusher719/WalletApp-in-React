@@ -176,7 +176,7 @@ export default function ExportHistoryModal({
                                     <a
                                         href={item.file_path}
                                         download
-                                        className="shrink-0 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
+                                        className="shrink-0 px-2.5 py-1 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-lg transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
                                     >
                                         <Download className="h-3.5 w-3.5" />
                                         <span>Download</span>

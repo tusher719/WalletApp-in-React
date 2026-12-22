@@ -111,7 +111,7 @@ export default function GlobalCommandSearch() {
             },
             {
                 id: 'action-customize',
-                title: 'Open Workspace Theme Studio',
+                title: 'Open appearance settings',
                 category: 'Tools',
                 icon: Palette,
                 action: () => {

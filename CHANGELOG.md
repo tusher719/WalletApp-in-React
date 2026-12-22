@@ -9,6 +9,39 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.83.0] - 2026-12-23
+
+Appearance settings rebuilt. Details: [GuideLine/APPEARANCE_README.md](GuideLine/APPEARANCE_README.md)
+
+### Added
+
+- **Text size**: small, default or large, for the whole app.
+- **Spacing**: comfortable or compact, to fit more on the screen.
+- **Page width**: full or centered (1320px). Shown on screens of 1600px and wider, where it makes a difference.
+- Custom accent colors accept `#abc` and `abcdef` too, show an error for an invalid code, and are remembered after choosing a preset.
+- Button text turns dark on light accent colors such as amber, so it stays readable.
+- Open tabs update together when a setting changes.
+
+### Changed
+
+- The drawer is called "Appearance". The page behind it is no longer blurred, so each change is visible as it is made, and Reset and Done stay in view.
+- The drawer closes only with the close button or Done. The page behind it is dimmed and does not react to clicks.
+- The drawer header is as tall as the app header next to it, in both layouts and on phones.
+- The drawer and Settings > Appearance share one component, `AppearanceOptions.tsx`.
+- The accent color now reaches the shared button, form buttons, the active sidebar item, the date range icon and the scroll progress bar. Green for income, active and completed stays green.
+- Corners now also change the dashboard cards and Ant Design controls.
+
+### Fixed
+
+- "Sticky Navigation Bar" did nothing. It is now "Keep the top bar visible" and works in both layouts.
+- Choosing a preset color erased the saved custom color.
+- Main buttons had black text in light mode on several pages.
+- The top bar layout scrolled sideways on 1024px screens, and "Savings Goals" wrapped onto two lines.
+
+### Removed
+
+- "Glassmorphism Blur" switch (no part of the app used it), the live preview card, and `appearance-tabs.tsx`.
+
 ## [0.82.0] - 2026-12-23
 
 ### Added

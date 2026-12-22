@@ -27,7 +27,7 @@ export default function TableColor({ Colors, onShow, onEdit }: TableColorProps) 
 
                         <button
                             type="button"
-                            className="relative mt-3 mb-4 inline-flex items-center rounded-lg bg-emerald-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-emerald-700 focus:ring-4 focus:ring-emerald-300 focus:outline-none dark:bg-emerald-600 dark:hover:bg-emerald-700 shadow-sm">
+                            className="relative mt-3 mb-4 inline-flex items-center rounded-lg bg-primary px-5 py-2.5 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90 focus:ring-4 focus:ring-primary/40 focus:outline-none dark:bg-emerald-600 dark:hover:bg-primary/90 shadow-sm">
                             <Palette className="mr-2 h-5 w-5" />
                             Colors
                             <div className="absolute -end-2 -top-2 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-emerald-700 text-xs font-bold text-white dark:border-gray-900">

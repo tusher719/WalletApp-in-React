@@ -69,6 +69,9 @@
     font-weight: 500;
 }
 
+html[data-radius='sharp'] .dash { --dash-radius: 4px; }
+html[data-radius='pill'] .dash { --dash-radius: 22px; }
+
 /* Toolbar */
 .dash-toolbar,
 .dash-actions {
@@ -99,7 +102,7 @@
 
 /* antd's unlayered reset makes buttons inherit color and font size, which beats
    Tailwind's layered utilities, so both are restated here. */
-.dash-actions .dash-add { min-height: 38px; color: #fff; font-size: 0.875rem; }
+.dash-actions .dash-add { min-height: 38px; color: var(--primary-foreground); font-size: 0.875rem; }
 .dash-actions button[aria-haspopup] svg { flex-shrink: 0; }
 .dash-actions button[aria-haspopup] { min-height: 38px; font-size: 0.8125rem; white-space: nowrap; }
 
@@ -601,6 +604,22 @@
     .dash-actions button[aria-haspopup] { flex: 1; justify-content: center; min-width: 0; gap: 5px; padding-inline: 6px; }
     .dash-actions .dash-add { width: 100%; min-height: 42px; }
 }
+
+/* Appearance > Spacing > Compact */
+html[data-density='compact'] .dash { --dash-gap: 10px; }
+html[data-density='compact'] .dash-wallet { gap: 10px; padding: 14px; }
+/* Shares out the height set by the chart next to it, instead of leaving a gap under the list. */
+html[data-density='compact'] .dash-wallet-list { display: grid; flex: 1; align-content: space-between; }
+html[data-density='compact'] .dash-wallet-list a { min-height: 32px; }
+html[data-density='compact'] .dash-safe { padding-block: 10px; }
+html[data-density='compact'] .dash-flow-metrics button { padding: 10px 14px 8px; }
+html[data-density='compact'] .dash-flow-chart,
+html[data-density='compact'] .dash-health,
+html[data-density='compact'] .dash-compare,
+html[data-density='compact'] .dash-details > section { padding: 12px 14px; }
+html[data-density='compact'] .dash-head { margin-bottom: 8px; }
+html[data-density='compact'] .dash-days { gap: 4px; }
+html[data-density='compact'] .dash-day li { padding-block: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
     .dash * { transition: none !important; }

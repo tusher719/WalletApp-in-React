@@ -66,13 +66,13 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
 
     return (
         <header
-            className="w-full border-b border-neutral-200/80 bg-white/95 backdrop-blur-md transition-colors dark:border-neutral-800/80 dark:bg-neutral-900/95 sticky top-0 z-40"
+            className="app-topbar w-full border-b border-neutral-200/80 bg-white/95 backdrop-blur-md transition-colors dark:border-neutral-800/80 dark:bg-neutral-900/95 sticky top-0 z-40"
         >
             <div className="workspace-body flex h-16 w-full items-center justify-between">
                 {/* Left: Mobile Menu & Logo */}
                 <div className="flex items-center gap-4">
                     {/* Mobile Drawer Trigger */}
-                    <div className="lg:hidden">
+                    <div className="xl:hidden">
                         <Sheet>
                             <SheetTrigger asChild>
                                 <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -180,7 +180,7 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
                     </Link>
 
                     {/* Desktop Horizontal Navigation Links */}
-                    <nav className="hidden lg:flex items-center gap-1 ml-4 text-xs font-medium">
+                    <nav className="app-topbar-nav hidden xl:flex items-center gap-1 ml-4 text-xs font-medium whitespace-nowrap">
                         <Link
                             href="/dashboard"
                             className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors ${
@@ -326,7 +326,7 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
                     </nav>
                 </div>
 
-                {/* Right: Search, Dark Mode, Studio Button, Appearance Dropdown & User Avatar */}
+                {/* Right: Search, Dark Mode, Appearance Button, Appearance Dropdown & User Avatar */}
                 <div className="flex items-center gap-2">
                     {/* Global Search Trigger */}
                     <button
@@ -336,8 +336,8 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
                         title="Search anything (Ctrl+K or ⌘K)"
                     >
                         <Search className="h-3.5 w-3.5" />
-                        <span>Search...</span>
-                        <kbd className="text-[10px] font-mono bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 px-1 py-0.5 rounded shadow-2xs">
+                        <span className="hidden 2xl:inline">Search...</span>
+                        <kbd className="hidden 2xl:inline text-[10px] font-mono bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 px-1 py-0.5 rounded shadow-2xs">
                             ⌘K
                         </kbd>
                     </button>
@@ -359,10 +359,10 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
                         size="icon"
                         onClick={onOpenCustomizer || (() => window.dispatchEvent(new CustomEvent('wallet-open-customizer')))}
                         className="h-9 w-9 rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
-                        title="Theme & Customization Studio"
+                        title="Appearance"
                     >
                         <Sliders className="h-4 w-4" />
-                        <span className="sr-only">Open Workspace Studio</span>
+                        <span className="sr-only">Open appearance settings</span>
                     </Button>
 
                     <Button

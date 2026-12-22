@@ -206,7 +206,7 @@ export function MultiSelect({
                                     <div className={cn(
                                         "w-3.5 h-3.5 rounded border-2 flex items-center justify-center transition-all",
                                         allSelected
-                                            ? "bg-emerald-600 border-emerald-600 dark:bg-emerald-500 dark:border-emerald-500"
+                                            ? "bg-primary border-primary"
                                             : "border-gray-300 dark:border-gray-600"
                                     )}>
                                         {allSelected && <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />}
@@ -280,7 +280,7 @@ export function MultiSelect({
                                                     className={cn(
                                                         "flex h-3.5 w-3.5 items-center justify-center rounded border flex-shrink-0 transition-all duration-150",
                                                         isSelected
-                                                            ? "bg-emerald-600 border-emerald-600 text-white shadow-xs"
+                                                            ? "bg-primary border-primary text-primary-foreground shadow-xs"
                                                             : "border-neutral-300 bg-white dark:border-neutral-600 dark:bg-neutral-800"
                                                     )}
                                                 >

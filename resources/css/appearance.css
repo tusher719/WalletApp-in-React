@@ -1,0 +1,240 @@
+/* Appearance settings: the drawer and Settings > Appearance share these controls. */
+.look { display: grid; gap: 22px; }
+
+.look-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+
+.look-group legend {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 0;
+    border: 0;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.look-group legend span { color: var(--muted-foreground); font-weight: 400; }
+
+/* The radio itself is hidden; its label is the visible control. */
+.look-choice input,
+.look-swatch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.look-choices { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 8px; }
+
+.look-choice {
+    position: relative;
+    display: flex;
+    min-height: 40px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 140ms, background-color 140ms;
+}
+
+.look-choice:hover { border-color: var(--muted-foreground); }
+
+.look-choice:has(:checked) {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    box-shadow: inset 0 0 0 1px var(--primary);
+    color: var(--foreground);
+    font-weight: 600;
+}
+
+.look-choice:has(:focus-visible),
+.look-swatch:has(:focus-visible) { outline: 2px solid var(--foreground); outline-offset: 2px; }
+
+/* Small drawings of what each choice does */
+.look-theme,
+.look-layout {
+    display: flex;
+    width: 100%;
+    height: 54px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.look-theme > span { display: grid; flex: 1; align-content: center; gap: 5px; padding: 0 10px; background: #fff; }
+.look-theme > span[data-side='dark'] { background: #191c1b; }
+.look-theme i { height: 5px; border-radius: 3px; background: #d5dcd8; }
+.look-theme [data-side='dark'] i { background: #434b47; }
+.look-theme i:first-child { width: 55%; background: var(--primary) !important; }
+.look-theme i:last-child { width: 75%; }
+
+.look-layout { gap: 4px; padding: 4px; }
+.look-layout i { border-radius: 3px; background: color-mix(in srgb, var(--muted-foreground) 22%, transparent); }
+.look-layout i:first-child { width: 26%; background: var(--primary); }
+.look-layout i:last-child { flex: 1; }
+.look-layout[data-mode='horizontal'] { flex-direction: column; }
+.look-layout[data-mode='horizontal'] i:first-child { width: 100%; height: 11px; }
+
+.look-letters { display: grid; height: 26px; place-items: center; color: var(--foreground); font-size: 16px; font-weight: 600; line-height: 1; }
+.look-letters[data-size='small'] { font-size: 13px; }
+.look-letters[data-size='large'] { font-size: 21px; }
+
+.look-corner { width: 26px; height: 22px; border: solid currentColor; border-width: 2px 0 0 2px; }
+.look-corner[data-corner='modern'] { border-top-left-radius: 8px; }
+.look-corner[data-corner='pill'] { border-top-left-radius: 18px; }
+
+.look-rows { display: flex; width: 100%; max-width: 110px; height: 34px; flex-direction: column; justify-content: space-between; }
+.look-rows i { height: 4px; border-radius: 2px; background: color-mix(in srgb, currentColor 45%, transparent); }
+
+.look-width { position: relative; width: 100%; max-width: 110px; height: 34px; border: 1px solid var(--border); border-radius: 5px; }
+.look-width::before { position: absolute; inset: 4px; border-radius: 2px; background: color-mix(in srgb, currentColor 35%, transparent); content: ''; }
+.look-width[data-width='centered']::before { inset-inline: 28%; }
+
+@media (max-width: 1599px) {
+    .look-wide-only { display: none; }
+}
+
+/* Accent colors */
+.look-swatches { display: grid; max-width: 380px; grid-template-columns: repeat(9, minmax(0, 32px)); justify-content: space-between; gap: 8px; }
+
+.look-swatch {
+    position: relative;
+    display: grid;
+    width: 100%;
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--swatch);
+    color: var(--primary-foreground);
+    cursor: pointer;
+}
+
+.look-swatch svg { opacity: 0; }
+.look-swatch:has(:checked) { box-shadow: 0 0 0 2px var(--look-surface, var(--background)), 0 0 0 4px var(--swatch); }
+.look-swatch:has(:checked) svg { opacity: 1; }
+
+.look-swatch-custom:not(:has(:checked)) { border: 1px dashed var(--muted-foreground); background: transparent; color: var(--foreground); }
+.look-swatch-custom svg { opacity: 1; }
+
+.look-custom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+
+.look-custom input[type='color'] {
+    width: 44px;
+    height: 38px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.look-custom input[type='text'] {
+    width: 112px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 0.875rem;
+}
+
+.look-custom input:focus-visible { border-color: var(--primary); outline: 2px solid var(--primary); outline-offset: 1px; }
+.look-custom small { color: #c0392b; font-size: 0.8125rem; }
+.dark .look-custom small { color: #ff9d8a; }
+
+/* Switch */
+.look-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: -8px;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.look-toggle small { display: block; color: var(--muted-foreground); font-size: 0.8125rem; }
+
+.look-toggle input {
+    position: relative;
+    width: 40px;
+    height: 24px;
+    flex-shrink: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 12px;
+    appearance: none;
+    background: color-mix(in srgb, var(--muted-foreground) 55%, transparent) !important;
+    cursor: pointer;
+    transition: background-color 140ms;
+}
+
+.look-toggle input::before {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    content: '';
+    transition: transform 140ms;
+}
+
+/* Flowbite paints checked boxes with currentColor !important from a layer, which nothing here can override. */
+.look-toggle input:checked { color: var(--primary); background-image: none !important; }
+.look-toggle input:checked::before { transform: translateX(16px); }
+.look-toggle input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; box-shadow: none; }
+
+/* Buttons */
+.look-reset,
+.look-done {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.look-reset:hover:not(:disabled) { border-color: var(--muted-foreground); }
+.look-reset:disabled { opacity: 0.45; cursor: default; }
+.look-done { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.look-done:hover { filter: brightness(0.94); }
+.look-reset:focus-visible,
+.look-done:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Drawer */
+.look-drawer { --look-surface: var(--card); border-left: 1px solid var(--border); box-shadow: -8px 0 28px rgb(0 0 0 / 14%) !important; display: flex; flex-direction: column; overflow: hidden !important; background: var(--card) !important; }
+/* Same height as the app header next to it, so both bottom lines meet. */
+.look-drawer-header { height: 64px; min-height: 0 !important; flex-shrink: 0; padding: 0 20px !important; border-bottom: 1px solid var(--border); background: var(--card) !important; }
+html[data-layout-mode='horizontal'] .look-drawer-header { height: calc(var(--spacing) * 16); }
+.look-drawer-header h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.35; }
+/* The cross, not its larger click area, lines up with the content edge below. */
+.look-drawer-header .mantine-Drawer-close { width: 36px; height: 36px; margin-right: -10px; }
+.look-drawer-header .mantine-Drawer-close svg { width: 22px !important; height: 22px !important; }
+.look-drawer-header small { display: block; color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
+
+@media (max-width: 700px) {
+    html[data-layout-mode='vertical'] .look-drawer-header { height: 56px; }
+}
+
+.look-drawer-body { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.look-drawer-scroll { min-height: 0; flex: 1; overflow-y: auto; padding: 18px 20px 24px; }
+.look-drawer-footer { display: flex; flex-shrink: 0; justify-content: space-between; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border); }

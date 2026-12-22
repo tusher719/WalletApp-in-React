@@ -163,7 +163,7 @@ export default function DateRangePicker({
                         onClick={() => setOpened((o) => !o)}
                         className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 transition-all hover:border-emerald-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
                     >
-                        <Calendar className="h-4 w-4 text-emerald-500" />
+                        <Calendar className="h-4 w-4 text-primary" />
                         <span>{displayText}</span>
                         {showRecordCount && (
                             <Badge size="xs" variant="light" color="emerald">

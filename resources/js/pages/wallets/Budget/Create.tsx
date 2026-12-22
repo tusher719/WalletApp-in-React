@@ -421,7 +421,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
                       type="button"
                       onClick={() => setData('overspent_alert', !data.overspent_alert)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        data.overspent_alert ? 'bg-emerald-600' : 'bg-gray-200'
+                        data.overspent_alert ? 'bg-primary' : 'bg-gray-200'
                       }`}
                     >
                       <span
@@ -501,7 +501,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                className="inline-flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                 disabled={processing}
               >
                 <Save className="w-4 h-4" />

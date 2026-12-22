@@ -130,7 +130,7 @@ export default function EditColor({ isOpen, onClose, color }: EditColorProps) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                            className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-50 transition-colors"
                         >
                             {processing ? 'Updating...' : 'Update Color'}
                         </button>

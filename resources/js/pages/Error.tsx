@@ -90,7 +90,7 @@ export default function ErrorPage({ status = 404, message }: ErrorProps) {
                     <Button
                         type="submit"
                         size="sm"
-                        className="h-10 px-4 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl"
+                        className="h-10 px-4 text-xs bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl"
                     >
                         Search
                     </Button>

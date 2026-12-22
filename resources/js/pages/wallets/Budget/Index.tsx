@@ -224,7 +224,7 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
 
                                 <Link
                                     href="/wallet/budgets/create"
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors shadow-sm"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
                                 >
                                     <Plus className="w-4 h-4" />
                                     Create
@@ -300,7 +300,7 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
                                     <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">Create your first budget to start tracking</p>
                                     <Link
                                         href="/wallet/budgets/create"
-                                        className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors shadow-sm"
+                                        className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
                                     >
                                         <Plus className="w-4 h-4" />
                                         Create First Budget

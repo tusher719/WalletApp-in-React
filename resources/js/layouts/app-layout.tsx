@@ -23,7 +23,7 @@ export interface AppLayoutProps {
 }
 
 export default function AppLayout({ children, breadcrumbs = [], ...props }: AppLayoutProps) {
-    const { actualTheme, activePrimaryHex, layoutMode } = useAppearance();
+    const { actualTheme, activePrimaryHex, layoutMode, radiusMode, animations } = useAppearance();
     const isDark = actualTheme === 'dark';
     const [customizerOpen, setCustomizerOpen] = useState(false);
 
@@ -39,7 +39,8 @@ export default function AppLayout({ children, breadcrumbs = [], ...props }: AppL
                 algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
                 token: {
                     colorPrimary: activePrimaryHex,
-                    borderRadius: 8,
+                    borderRadius: { sharp: 3, modern: 8, pill: 16 }[radiusMode] ?? 8,
+                    motion: animations !== 'reduced',
                 },
             }}
         >
@@ -49,7 +50,7 @@ export default function AppLayout({ children, breadcrumbs = [], ...props }: AppL
             {/* Accessibility: Skip to Content link */}
             <a
                 href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-2xl focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-2xl focus:outline-none focus:ring-2 focus:ring-primary/40"
             >
                 Skip to content
             </a>

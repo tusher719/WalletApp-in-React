@@ -398,16 +398,6 @@ html[data-radius="pill"] .rounded-2xl {
     border-radius: 1.75rem !important;
 }
 
-/* Glass Disable Mode */
-.glass-disabled .modern-glass-card {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    background: #ffffff !important;
-}
-.dark.glass-disabled .modern-glass-card {
-    background: #18181b !important;
-}
-
 /* Back to top: a small labelled pill that slides in at the end of a page */
 .back-to-top {
     position: fixed;
@@ -446,7 +436,7 @@ html[data-radius="pill"] .rounded-2xl {
     place-items: center;
     border-radius: 50%;
     background: var(--primary);
-    color: #fff;
+    color: var(--primary-foreground);
 }
 
 .back-to-top-icon svg { transition: transform 180ms ease; }
@@ -457,6 +447,12 @@ html[data-radius="pill"] .rounded-2xl {
 @media (prefers-reduced-motion: reduce) {
     .back-to-top,
     .back-to-top-icon svg { transition: none; }
+}
+
+/* antd's unlayered reset makes buttons inherit their text color, which beats Tailwind's utilities. */
+button.bg-primary,
+a.bg-primary {
+    color: var(--primary-foreground);
 }
 
 /* Horizontal Layout Active Tab */

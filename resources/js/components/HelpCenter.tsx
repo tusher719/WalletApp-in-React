@@ -194,7 +194,7 @@ export default function HelpCenter() {
                                             type="submit"
                                             size="sm"
                                             disabled={newsletterLoading}
-                                            className="h-9 px-4 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+                                            className="h-9 px-4 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
                                         >
                                             {newsletterLoading ? 'Joining...' : 'Subscribe'}
                                         </Button>

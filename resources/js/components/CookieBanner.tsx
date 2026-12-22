@@ -47,7 +47,7 @@ export default function CookieBanner() {
                             <Button
                                 size="sm"
                                 onClick={handleAccept}
-                                className="h-8 px-3 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg"
+                                className="h-8 px-3 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-lg"
                             >
                                 Accept All
                             </Button>

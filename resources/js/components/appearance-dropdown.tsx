@@ -30,7 +30,7 @@ export default function AppearanceToggleDropdown({ className = '', ...props }: H
                 <DropdownMenuContent align="end" className="w-36">
                     <DropdownMenuItem
                         onClick={() => updateAppearance('light')}
-                        className={`flex items-center justify-between cursor-pointer ${appearance === 'light' ? 'bg-emerald-500/10 text-emerald-600 font-semibold dark:bg-emerald-500/20 dark:text-emerald-400' : ''}`}
+                        className={`flex items-center justify-between cursor-pointer ${appearance === 'light' ? 'bg-primary/10 font-semibold' : ''}`}
                     >
                         <span className="flex items-center gap-2">
                             <Sun className="h-4 w-4" />
@@ -40,7 +40,7 @@ export default function AppearanceToggleDropdown({ className = '', ...props }: H
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         onClick={() => updateAppearance('dark')}
-                        className={`flex items-center justify-between cursor-pointer ${appearance === 'dark' ? 'bg-emerald-500/10 text-emerald-600 font-semibold dark:bg-emerald-500/20 dark:text-emerald-400' : ''}`}
+                        className={`flex items-center justify-between cursor-pointer ${appearance === 'dark' ? 'bg-primary/10 font-semibold' : ''}`}
                     >
                         <span className="flex items-center gap-2">
                             <Moon className="h-4 w-4" />
@@ -50,7 +50,7 @@ export default function AppearanceToggleDropdown({ className = '', ...props }: H
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         onClick={() => updateAppearance('system')}
-                        className={`flex items-center justify-between cursor-pointer ${appearance === 'system' ? 'bg-emerald-500/10 text-emerald-600 font-semibold dark:bg-emerald-500/20 dark:text-emerald-400' : ''}`}
+                        className={`flex items-center justify-between cursor-pointer ${appearance === 'system' ? 'bg-primary/10 font-semibold' : ''}`}
                     >
                         <span className="flex items-center gap-2">
                             <Monitor className="h-4 w-4" />
