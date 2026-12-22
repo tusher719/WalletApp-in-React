@@ -9,6 +9,35 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.88.0] - 2026-12-23
+
+The accounts list and the page of each account keep their layout, with a cleaner look and correct numbers. Details: [GuideLine/ACCOUNTS_README.md](GuideLine/ACCOUNTS_README.md)
+
+### Added
+
+- Total balance in the Accounts Overview.
+- The page of an account has a period picker and a chart of its real balance, with transfers and fees counted.
+- Archived accounts can be opened, and any icon can be chosen for an account.
+
+### Changed
+
+- No more gradients and moving effects. The side panel is only as tall as its buttons, and on phones they sit above the list.
+- Adding and editing use the same form as the other pages.
+- Deleting an archived account now says how many transactions, templates and recurring transactions will be deleted with it.
+- The Records tab groups the transactions by day.
+- The Balance Chart tab shows net change, money in and money out instead of repeating the balance, type and status.
+
+### Fixed
+
+- Renaming an account from its own page led to "not found". The address now stays the same.
+- The page said "All Time" but showed six months, and its balance chart showed income minus expenses.
+- Pending and failed transactions were counted, and transfers into the account were missing.
+- An account with a balance below zero could not be edited.
+
+### Removed
+
+- Edit, delete and view buttons in the account's transaction list that did nothing. Use "Open in records" instead.
+
 ## [0.87.0] - 2026-12-23
 
 The Colors page now looks and works like Categories and Tags. Details: [GuideLine/COLORS_README.md](GuideLine/COLORS_README.md)
