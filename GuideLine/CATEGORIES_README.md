@@ -17,7 +17,7 @@ Frontend folder: `resources/js/pages/wallets/`
 | Tags | `tags/` |
 | Data ও validation | `app/Http/Controllers/Wallet/` |
 
-Savings Goals page-ও একই form, page title আর dropdown ব্যবহার করে। এগুলো বদলালে সেটাও দেখুন।
+Loans page-ও ([LOANS_README.md](LOANS_README.md)) একই card, form, toolbar আর details popup ব্যবহার করে। এগুলো বদলালে সেটাও দেখুন।
 
 ## Delete-এর নিয়ম
 

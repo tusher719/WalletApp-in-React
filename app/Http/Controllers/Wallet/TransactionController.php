@@ -1,217 +1,124 @@
 <?php
 
 namespace App\Http\Controllers\Wallet;
+
 use App\Http\Controllers\Controller;
-use App\Http\Resources\TransactionResourceCollection;
 use App\Models\Transaction;
 use App\Models\TransactionHistory;
-use App\Models\Color;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+
+/**
+ * Loans. A `transactions` row is a person and its histories are the money that went back and forth:
+ * `expense` is money given to them, `income` (or `gift`) is money received from them.
+ *
+ * Every balance is worked out from the entries. The old target_amount and saved_amount columns
+ * are no longer read or written.
+ */
 class TransactionController extends Controller
 {
-/**
-* Display a listing of transactions
-*/
-public function index()
-{
-    $query = Transaction::with(['color', 'histories'])
-        ->where('user_id', auth()->id())
-        ->orderByDesc('created_at')
-        ->orderByDesc('id');
+    public function index()
+    {
+        $people = Transaction::with(['histories' => fn ($query) => $query->orderByDesc('id')])
+            ->where('user_id', auth()->id())
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (Transaction $person) {
+                $completed = $person->histories->where('status', 'completed');
+                $given = round((float) $completed->where('type', 'expense')->sum('amount'), 2);
+                $received = round((float) $completed->whereIn('type', ['income', 'gift'])->sum('amount'), 2);
 
-    $sort = request('sort', 'default');
-    if ($sort === 'az' || $sort === 'za') {
-        $query->reorder('name', $sort === 'az' ? 'asc' : 'desc')->orderByDesc('id');
-    } else {
-        $sort = 'default';
+                return [
+                    'id' => $person->id,
+                    'name' => $person->name,
+                    'icon' => $person->icon,
+                    'color' => $person->color_id,
+                    'status' => $person->status,
+                    'due_date' => $person->target_date ? substr($person->target_date, 0, 10) : null,
+                    'note' => $person->note,
+                    'given' => $given,
+                    'received' => $received,
+                    // Above zero they owe the user, below zero the user owes them.
+                    'balance' => round($given - $received, 2),
+                    'entries' => $person->histories->map(fn (TransactionHistory $entry) => [
+                        'id' => $entry->id,
+                        'type' => $entry->type,
+                        'amount' => (float) $entry->amount,
+                        'date' => $entry->date?->toDateString(),
+                        'time' => $entry->time?->format('H:i'),
+                        'payment_method' => $entry->payment_method,
+                        'charge' => $entry->charge,
+                        'transaction_ref' => $entry->transaction_ref,
+                        'status' => $entry->status,
+                        'note' => $entry->note,
+                    ])->values(),
+                ];
+            });
+
+        return Inertia::render('wallets/Loans/Index', ['people' => $people]);
     }
 
-    // ------------------------------
-    // DATE FILTER
-    // ------------------------------
-    $dateFilter = request('date_filter', 'all');
+    public function store(Request $request)
+    {
+        $person = $this->validatePerson($request);
+        $entry = $request->validate([
+            'amount' => 'nullable|numeric|min:0.01|max:9999999999',
+            'type' => 'required_with:amount|in:income,expense',
+            'payment_method' => 'required_with:amount|in:cash,bkash,nagad,rocket,bank,other',
+            'date' => 'nullable|required_with:amount|date',
+        ]);
 
-    switch ($dateFilter) {
-        case 'today':
-            $query->whereDate('created_at', today());
-            break;
+        DB::transaction(function () use ($person, $entry) {
+            $created = Transaction::create($person + ['user_id' => auth()->id(), 'status' => 'active']);
 
-        case 'yesterday':
-            $query->whereDate('created_at', today()->subDay());
-            break;
-
-        case 'tomorrow':
-            $query->whereDate('created_at', today()->addDay());
-            break;
-
-        case 'this_week':
-            $query->whereBetween('created_at', [
-                now()->startOfWeek(),
-                now()->endOfWeek(),
-            ]);
-            break;
-
-        case 'last_week':
-            $query->whereBetween('created_at', [
-                now()->subWeek()->startOfWeek(),
-                now()->subWeek()->endOfWeek(),
-            ]);
-            break;
-
-        case 'this_month':
-            $query->whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year);
-            break;
-
-        case 'last_month':
-            $query->whereMonth('created_at', now()->subMonthNoOverflow()->month)
-                ->whereYear('created_at', now()->subMonthNoOverflow()->year);
-            break;
-
-        case 'this_year':
-            $query->whereYear('created_at', now()->year);
-            break;
-
-        case 'last_year':
-            $query->whereYear('created_at', now()->subYear()->year);
-            break;
-    }
-
-    // ------------------------------
-    // SEARCH FILTER
-    // ------------------------------
-    if (request()->filled('search')) {
-        $search = request('search');
-        $query->where(function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-            ->orWhere('note', 'like', "%{$search}%");
+            if (! empty($entry['amount'])) {
+                $created->histories()->create($entry + ['status' => 'completed']);
+            }
         });
+
+        return redirect()->back()->with('success', 'Person added');
     }
 
-    // ------------------------------
-    // STATUS FILTER
-    // ------------------------------
-    $filter = request('filter', 'all');
+    public function update(Request $request, $id)
+    {
+        $person = Transaction::where('user_id', auth()->id())->findOrFail($id);
+        $status = $request->validate(['status' => 'required|in:active,inactive']);
 
-    if ($filter === 'active') {
-        $query->where('status', 'active');
-    } elseif ($filter === 'inactive') {
-        $query->where('status', 'inactive');
+        $person->update($this->validatePerson($request) + $status);
+
+        return redirect()->back()->with('success', 'Person updated');
     }
 
-    // ------------------------------
-    // AUTO INFINITE SCROLL PAGINATION
-    // ------------------------------
-    // Summarize completed histories for every matching goal, including later pages.
-    $matchingIds = (clone $query)->reorder()->select('transactions.id');
-    $totals = TransactionHistory::query()
-        ->whereIn('transaction_id', $matchingIds)
-        ->where('status', 'completed')
-        ->whereIn('type', ['income', 'expense'])
-        ->selectRaw('type, SUM(amount) as total')
-        ->groupBy('type')
-        ->pluck('total', 'type');
-    $income = (float) ($totals['income'] ?? 0);
-    $expense = (float) ($totals['expense'] ?? 0);
+    /** Also deletes the person's entries (cascade), so the page says how many before asking. */
+    public function destroy($id)
+    {
+        $person = Transaction::where('user_id', auth()->id())->findOrFail($id);
+        $files = $person->histories()->whereNotNull('attachment')->pluck('attachment')->all();
 
-    $transactions = $query->paginate(10)->withQueryString();
+        $person->delete();
+        Storage::disk('public')->delete($files);
 
-    $colors = Color::where('user_id', auth()->id())
-        ->orderBy('color_name', 'asc')
-        ->get();
-
-    return Inertia::render('wallets/transactions/Index', [
-        'transactions' => new TransactionResourceCollection($transactions),
-        'summary'      => [
-            'income' => $income,
-            'expense' => $expense,
-            'savings' => $income - $expense,
-        ],
-        'colors'       => $colors,
-        'filters'      => [
-            'search'     => request('search', ''),
-            'filter'     => request('filter', 'all'),
-            'dateFilter' => request('date_filter', 'all'),
-            'sort' => $sort,
-        ],
-        'flash'        => [
-            'success' => session('success'),
-            'error'   => session('error'),
-        ],
-    ]);
-}
-
-
-
-
-/**
- * Store a newly created transaction
- */
-public function store(Request $request)
-{
-    $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'icon' => 'nullable|string|max:255',
-        'color_id' => 'nullable|string|max:9',
-        'status' => 'required|in:active,inactive',
-        'target_amount' => 'nullable|numeric|min:0',
-        'saved_amount' => 'nullable|numeric|min:0',
-        'target_date' => 'nullable|date',
-        'current_date' => 'nullable|date',
-        'note' => 'nullable|string',
-    ]);
-
-
-    if (!empty($validated['color_id'])) {
-        $validated['color_id'] = '#' . ltrim($validated['color_id'], '#');
+        return redirect()->back()->with('success', 'Person deleted');
     }
 
-    Transaction::create(array_merge($validated, [
-        'user_id' => auth()->id(),
-    ]));
+    private function validatePerson(Request $request): array
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'icon' => 'nullable|string|max:255',
+            'color' => ['nullable', 'regex:/^#[0-9a-f]{6}$/i'],
+            'due_date' => 'nullable|date',
+            'note' => 'nullable|string|max:255',
+        ]);
 
-    return redirect()->route('transactions.index')->with('success', 'Transaction created successfully');
-}
-
-/**
- * Update the specified transaction
- */
-public function update(Request $request, $id)
-{
-    $transaction = Transaction::where('user_id', auth()->id())->findOrFail($id);
-
-    $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'icon' => 'nullable|string|max:255',
-        'color_id' => 'nullable|string|max:9',
-        'status' => 'required|in:active,inactive',
-        'target_amount' => 'nullable|numeric|min:0',
-        'saved_amount' => 'nullable|numeric|min:0',
-        'target_date' => 'nullable|date',
-        'current_date' => 'nullable|date',
-        'note' => 'nullable|string',
-    ]);
-
-    if (!empty($validated['color_id'])) {
-        $validated['color_id'] = '#' . ltrim($validated['color_id'], '#');
+        return [
+            'name' => $data['name'],
+            'icon' => $data['icon'] ?? null,
+            'color_id' => $data['color'] ?? null,
+            'target_date' => $data['due_date'] ?? null,
+            'note' => $data['note'] ?? null,
+        ];
     }
-
-    $transaction->update($validated);
-
-    return redirect()->route('transactions.index')->with('success', 'Transaction updated successfully');
-}
-
-/**
- * Remove the specified transaction
- */
-public function destroy($id)
-{
-    $transaction = Transaction::where('user_id', auth()->id())
-        ->findOrFail($id);
-
-    $transaction->delete();
-
-    return redirect()->route('transactions.index')->with('success', 'Transaction deleted successfully');
-}
 }

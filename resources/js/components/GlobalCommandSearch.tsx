@@ -21,7 +21,7 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     '/wallet/records': ['transactions', 'history', 'income', 'expense', 'khoroch', 'hishab'],
     '/account/index': ['balance', 'bank', 'cash', 'bkash', 'nagad', 'taka'],
     '/wallet/budgets': ['limit', 'monthly', 'plan'],
-    '/transactions': ['target', 'save', 'jomano'],
+    '/transactions': ['lend', 'borrow', 'debt', 'owe', 'dhar', 'dar', 'pawna'],
     '/wallets/templates': ['quick', 'repeat'],
     '/tasklists': ['todo', 'project'],
     '/tasks': ['todo'],

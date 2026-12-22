@@ -78,38 +78,10 @@ export function CollectionDropdown({ label, prefix, value, onChange, options }: 
     </DropdownMenu>;
 }
 
-export function WalletCollectionHeader({ title, description, createLabel, onCreate, actions }: {
-    title: string; description: string; createLabel: string; onCreate: () => void; actions?: ReactNode;
+function CollectionFilters({ controls, withType, withNature, withArchive }: {
+    controls: CollectionControls; withType: boolean; withNature: boolean; withArchive: boolean;
 }) {
-    return <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-            <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">{title}</h1>
-            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{description}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">{actions}
-            <button type="button" onClick={onCreate} className="col-create bg-primary hover:bg-primary/90">
-                <Plus className="h-4 w-4" />{createLabel}
-            </button>
-        </div>
-    </div>;
-}
-
-/** Page title, search, filters and the create button in one row; `item` is what the button adds. */
-export function WalletCollectionToolbar({ title, description, item, onCreate, controls, withType = false, withNature = false, withArchive = false, placeholder }: {
-    title: string; description: string; item: string; onCreate: () => void;
-    controls: CollectionControls; withType?: boolean; withNature?: boolean; withArchive?: boolean; placeholder: string;
-}) {
-    return <div className="col-toolbar">
-        <div className="col-bar" data-type={withType || undefined}>
-            <div className="col-title">
-                <h1>{title}</h1>
-                <p>{description}</p>
-            </div>
-            <span className="col-spacer" />
-            <label className="col-search">
-                <Search aria-hidden="true" />
-                <input type="search" value={controls.search} onChange={(event) => controls.setSearch(event.target.value)} placeholder="Search" aria-label={placeholder} />
-            </label>
+    return <>
             {withType && <CollectionDropdown label="Type" prefix="Type" value={controls.selectedType} onChange={controls.setSelectedType} options={[
                 { value: 'all', label: 'Any' }, { value: 'expense', label: 'Expense' }, { value: 'income', label: 'Income' }, { value: 'transfer', label: 'Transfer' },
             ]} />}
@@ -124,6 +96,28 @@ export function WalletCollectionToolbar({ title, description, item, onCreate, co
             <CollectionDropdown label="Sort" prefix="Sort" value={controls.sort} onChange={controls.setSort} options={[
                 { value: 'default', label: 'Newest' }, { value: 'used', label: 'Most used' }, { value: 'az', label: 'Name A–Z' }, { value: 'za', label: 'Name Z–A' },
             ]} />
+    </>;
+}
+
+type ToolbarProps = {
+    title: string; description: string; item: string; onCreate: () => void; placeholder: string;
+    withType?: boolean; withNature?: boolean; withArchive?: boolean;
+} & ({ controls: CollectionControls; filters?: undefined } | { controls: Pick<CollectionControls, 'search' | 'setSearch'>; filters: ReactNode });
+
+/** Page title, search, filters and the create button in one row; `item` is what the button adds. `filters` replaces the usual ones. */
+export function WalletCollectionToolbar({ title, description, item, onCreate, controls, filters, withType = false, withNature = false, withArchive = false, placeholder }: ToolbarProps) {
+    return <div className="col-toolbar">
+        <div className="col-bar" data-type={withType || undefined}>
+            <div className="col-title">
+                <h1>{title}</h1>
+                <p>{description}</p>
+            </div>
+            <span className="col-spacer" />
+            <label className="col-search">
+                <Search aria-hidden="true" />
+                <input type="search" value={controls.search} onChange={(event) => controls.setSearch(event.target.value)} placeholder="Search" aria-label={placeholder} />
+            </label>
+            {filters ?? <CollectionFilters controls={controls as CollectionControls} withType={withType} withNature={withNature} withArchive={withArchive} />}
             <button type="button" onClick={onCreate} aria-label={`Add ${item}`} title={`Add ${item}`} className="col-create bg-primary hover:bg-primary/90">
                 <Plus className="h-4 w-4" />Add
             </button>

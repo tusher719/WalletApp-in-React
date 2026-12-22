@@ -32,7 +32,7 @@ export const compoItems: NavItem[] = [
         icon: Tag,
     },
     {
-        title: 'Savings Goals',
+        title: 'Loans',
         href: '/transactions',
         icon: ArrowLeftRight,
     },

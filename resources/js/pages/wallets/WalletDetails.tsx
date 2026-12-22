@@ -5,10 +5,10 @@ import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ItemIcon, StatusBadge } from './WalletCollection';
 
-/** `transactionsUrl` is left out for items without transactions, where the list would be empty. */
-export function WalletDetails({ title, description, color, icon, status, fields, transactionsUrl, children, onEdit, onDelete, onClose }: {
+/** `transactionsUrl` is left out for items without transactions, where the list would be empty. `summary` stays in place while the rest scrolls. */
+export function WalletDetails({ title, description, color, icon, status, fields, summary, transactionsUrl, action, children, onEdit, onDelete, onClose }: {
     title: string; description: string; color?: string; icon?: string; status: string;
-    fields: [label: string, value: ReactNode][]; transactionsUrl?: string; children?: ReactNode;
+    fields?: [label: string, value: ReactNode][]; summary?: ReactNode; transactionsUrl?: string; action?: ReactNode; children?: ReactNode;
     onEdit: () => void; onDelete: () => void; onClose: () => void;
 }) {
     return <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -22,12 +22,14 @@ export function WalletDetails({ title, description, color, icon, status, fields,
                 <StatusBadge status={status} />
                 <button type="button" className="col-details-close" aria-label="Close" onClick={onClose}><X aria-hidden="true" /></button>
             </header>
+            {summary}
             <div className="col-details-body">
-                <dl>{fields.map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                {fields && <dl>{fields.map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
                 {children}
             </div>
             <footer>
                 {transactionsUrl && <Link href={transactionsUrl}>View transactions</Link>}
+                {action}
                 <button type="button" onClick={onDelete}>Delete</button>
                 <button type="button" onClick={onEdit}>Edit</button>
             </footer>

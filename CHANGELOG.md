@@ -9,6 +9,38 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.86.0] - 2026-12-23
+
+The Savings Goals page is now Loans, because that is what it was used for. Same address, all entries kept. Details: [GuideLine/LOANS_README.md](GuideLine/LOANS_README.md)
+
+### Added
+
+- Totals of what is owed to you, what you owe and what is overdue.
+- "Entry" button on every card. The entry form shows what the balance will be before saving.
+- A person can be added together with the first entry.
+- Filters for owes you, you owe, overdue and settled; sort by recent, largest or name. The search also looks in entry notes.
+- Setting a person to Inactive leaves them out of the totals.
+
+### Changed
+
+- One compact card per person with the open balance and how much was paid back. Clicking it opens all entries, with the balance after each one. This replaces the separate details and History dialogs.
+- "Income" and "Expense" read "You received" and "You gave".
+- The balance is always worked out from the entries. Target and saved amounts can no longer be typed in.
+
+### Fixed
+
+- Adding, editing or deleting an entry replaced the saved amount with received minus given, which for a loan became 0.
+- An open details dialog did not show an entry that was just added.
+- Entries without a reference got an invented "TXN-..." one.
+- Pending and failed entries counted towards the saved amount.
+- A note longer than 255 characters caused a server error.
+- History showed amounts with a dollar sign.
+- The hand cursor was missing on many buttons, menu items, tabs and checkboxes across the app.
+
+### Removed
+
+- The Savings Goals layout, its created-date filter and gift entries for new records. Existing gift entries still count.
+
 ## [0.85.0] - 2026-12-23
 
 Categories, Subcategories and Tags rebuilt. Details: [GuideLine/CATEGORIES_README.md](GuideLine/CATEGORIES_README.md)

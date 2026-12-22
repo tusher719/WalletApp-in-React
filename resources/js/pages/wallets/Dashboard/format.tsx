@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 
-export function amountText(value: number) {
-    return Math.abs(Number(value) || 0).toLocaleString('en-BD', { maximumFractionDigits: 0 });
+export function amountText(value: number, exact = false) {
+    return Math.abs(Number(value) || 0).toLocaleString('en-BD', { maximumFractionDigits: exact ? 2 : 0 });
 }
 
 export function shortAmount(value: number) {
@@ -10,14 +10,14 @@ export function shortAmount(value: number) {
     return `${value < 0 ? '−' : ''}${Math.round(abs)}`;
 }
 
-/** `sign="auto"` marks negatives only; pass a sign when the direction is known from context. */
-export function Money({ value, sign = 'auto' }: { value: number; sign?: 'auto' | 'none' | '+' | '−' }) {
+/** `sign="auto"` marks negatives only; pass a sign when the direction is known from context. `exact` keeps the paisa. */
+export function Money({ value, sign = 'auto', exact = false }: { value: number; sign?: 'auto' | 'none' | '+' | '−'; exact?: boolean }) {
     const prefix = sign === 'auto' ? (Number(value) < 0 ? '−' : '') : sign === 'none' ? '' : sign;
     return (
         <span className="dash-money">
             {prefix}
             <span className="dash-taka">৳</span>
-            {amountText(value)}
+            {amountText(value, exact)}
         </span>
     );
 }

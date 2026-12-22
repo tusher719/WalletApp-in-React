@@ -137,7 +137,7 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
                                         }`}
                                     >
                                         <ArrowLeftRight className="h-4 w-4" />
-                                        Savings Goals
+                                        Loans
                                     </Link>
                                     <div className="border-t border-neutral-200 dark:border-neutral-800 my-2 pt-2">
                                         <p className="px-3 text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">
@@ -250,7 +250,7 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
                             }`}
                         >
                             <ArrowLeftRight className="h-3.5 w-3.5" />
-                            Savings Goals
+                            Loans
                         </Link>
 
                         {/* Components Dropdown */}

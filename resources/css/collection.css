@@ -1,4 +1,4 @@
-/* Categories, subcategories and tags. The savings goals page shares the header and the dropdowns. */
+/* Categories, subcategories and tags. Loans use the same cards, with loans.css. */
 .col-create { display: inline-flex; min-height: 42px; align-items: center; gap: 8px; padding: 0 16px; border-radius: var(--radius); cursor: pointer; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .col-create:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
@@ -97,7 +97,7 @@
 .col-details-body dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
 .col-details-body dl > div:last-child { border-bottom: 0; }
 .col-details-body dt { flex-shrink: 0; color: var(--muted-foreground); }
-.col-details-body dd { min-width: 0; font-weight: 550; overflow-wrap: anywhere; text-align: right; }
+.col-details-body dd { min-width: 0; margin: 0; font-weight: 550; overflow-wrap: anywhere; text-align: right; }
 .col-details-body h3 { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.875rem; font-weight: 600; }
 .col-details-list { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
 .col-details-list li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; }

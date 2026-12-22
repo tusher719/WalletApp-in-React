@@ -64,10 +64,11 @@
     font-size: .9rem;
 }
 .wallet-form-preview-label, .wallet-form-section-title { font-size: .7rem; font-weight: 600; color: var(--muted-foreground); }
-.wallet-form-field { min-width: 0; display: grid; gap: 6px; }
+.wallet-form-field { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .wallet-form-label { font-size: .8rem; font-weight: 600; }
 .wallet-form-input {
     width: 100%;
+    min-width: 0;
     min-height: 40px;
     padding: 8px 11px;
     border: 1px solid var(--border);

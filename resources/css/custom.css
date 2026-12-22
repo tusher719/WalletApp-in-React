@@ -174,26 +174,6 @@
 /* ========================================
    Modal & Scroll Containers
    ======================================== */
-.modal-scroll-area {
-    max-height: calc(95vh - 100px);
-    overflow-y: auto;
-}
-
-.modal-scroll-area-compact {
-    max-height: calc(95vh - 60px);
-    overflow-y: auto;
-}
-
-.modal-scroll-60vh {
-    max-height: 60vh;
-    overflow-y: auto;
-}
-
-.scroll-container-600 {
-    max-height: 600px;
-    overflow-y: auto;
-}
-
 .scroll-container-400 {
     max-height: 400px;
     overflow-y: auto;
@@ -255,10 +235,6 @@
 .flex-gap-6 {
     display: flex;
     gap: 1.5rem;
-}
-
-.min-h-timeline {
-    min-height: 1rem;
 }
 
 .border-accent-left-3 {
@@ -493,4 +469,13 @@ a.bg-primary {
     font-family: 'Noto Sans Bengali', 'Nirmala UI', 'Kohinoor Bangla', sans-serif;
     font-size: 0.86em;
     font-weight: 500;
+}
+
+/* Everything that can be clicked shows the hand. Tailwind 4 and the menu components turn it off by default. */
+:is(button, summary, select, [role='button'], [role^='menuitem'], [role='option'], [role='tab'], [role='switch'], [role='checkbox'], [role='radio'],
+    input:is([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='file'], [type='color'], [type='range']),
+    label:has(input:is([type='checkbox'], [type='radio'], [type='file']):not(:disabled))
+):not(:disabled, [aria-disabled='true'], [data-disabled]:not([data-disabled='false'])),
+::-webkit-calendar-picker-indicator {
+    cursor: pointer;
 }

@@ -1,0 +1,68 @@
+/* Loans page. Cards, toolbar and dialogs come from collection.css. */
+.loan-summary { container-type: inline-size; border-radius: calc(var(--radius) + 2px); background: var(--card); }
+.loan-summary dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+/* Label and count on the left, the amount on the right. */
+.loan-summary dl > div { position: relative; display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 13px 18px; }
+/* Dividers, shorter than the background. */
+.loan-summary dl > div + div::before { position: absolute; inset: 14px auto 14px 0; width: 1px; background: color-mix(in srgb, var(--foreground) 18%, transparent); content: ''; }
+.loan-summary dt { font-size: 0.875rem; font-weight: 600; }
+.loan-summary dd { margin: 0; }
+.loan-summary dd:last-child { grid-row: 2; color: var(--muted-foreground); font-size: 0.8125rem; }
+.loan-summary dd:nth-child(2) { grid-row: 1 / 3; grid-column: 2; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* Too narrow for three side by side: one below the other. */
+@container (max-width: 640px) {
+    .loan-summary dl { grid-template-columns: 1fr; }
+    .loan-summary dl > div { padding: 9px 14px; }
+    .loan-summary dl > div + div::before { inset: 0 14px auto; width: auto; height: 1px; }
+    .loan-summary dd:nth-child(2) { font-size: 1.125rem; }
+}
+
+.loan-balance { display: flex; min-height: 1.875rem; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; color: var(--muted-foreground); font-size: 0.8125rem; }
+.loan-balance strong { color: var(--foreground); font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.02em; line-height: 1.5; }
+.loan-balance[data-state='settled'] { align-items: center; color: var(--primary); font-weight: 600; }
+.loan-due { margin-left: auto; }
+.loan-due[data-overdue], .loan-summary dd[data-late] { color: #c9302c; }
+.dark :is(.loan-due[data-overdue], .loan-summary dd[data-late]) { color: #f87171; }
+
+.loan-bar { height: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--foreground) 12%, transparent); }
+.loan-bar span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+
+.loan-foot { align-items: center; margin-top: auto; padding-top: 8px; }
+.loan-foot button { position: relative; z-index: 1; display: inline-flex; min-height: 36px; flex-shrink: 0; align-items: center; gap: 5px; margin: 0 -8px -6px 0; padding: 0 10px; border-radius: calc(var(--radius) - 3px); color: var(--foreground); cursor: pointer; font-weight: 600; }
+.loan-foot button:hover { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
+.loan-foot button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.loan-foot svg, .loan-add svg { width: 15px; height: 15px; }
+
+/* Details: the summary stays, the entries scroll. */
+.loan-head { display: grid; flex-shrink: 0; gap: 8px; padding: 12px 18px 14px; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--foreground) 3%, transparent); }
+.loan-head .loan-balance strong { font-size: 1.625rem; line-height: 1.3; }
+.loan-head > p { color: var(--muted-foreground); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.loan-totals { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.loan-totals b { color: var(--foreground); font-variant-numeric: tabular-nums; font-weight: 600; }
+.loan-none { padding: 24px 0 14px; color: var(--muted-foreground); font-size: 0.875rem; text-align: center; }
+
+.loan-entries li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 12px; padding: 10px 0; }
+.loan-entries li + li { border-top: 1px solid var(--border); }
+.loan-way { display: grid; width: 32px; height: 32px; flex-shrink: 0; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--foreground) 9%, transparent); color: var(--muted-foreground); }
+.loan-way svg { width: 16px; height: 16px; }
+.loan-entries li[data-received] .loan-way { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); }
+.loan-entry { min-width: 0; }
+.loan-entry p { font-size: 0.875rem; font-weight: 550; line-height: 1.45; }
+.loan-entries small { display: block; color: var(--muted-foreground); font-size: 0.8125rem; line-height: 1.45; overflow-wrap: anywhere; }
+.loan-entries .loan-note { grid-row: 2; grid-column: 2 / 4; margin-top: 2px; color: var(--foreground); }
+.loan-amount { flex-shrink: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.loan-amount strong { display: block; font-size: 0.9375rem; font-weight: 650; line-height: 1.4; }
+.loan-entries li[data-received] .loan-amount strong { color: var(--primary); }
+/* In the middle of the whole row, note included, with the dots on the line's right end. */
+.loan-more { display: grid; width: 32px; height: 36px; grid-row: 1 / 3; grid-column: 4; margin: 0 -12px 0 -8px; place-items: center; border-radius: calc(var(--radius) - 3px); color: var(--muted-foreground); cursor: pointer; }
+.loan-more:hover, .loan-more[data-state='open'] { background: color-mix(in srgb, var(--foreground) 10%, transparent); color: var(--foreground); }
+.loan-more svg { width: 16px; height: 16px; }
+
+.col-details > footer button.loan-add:first-of-type { display: inline-flex; align-items: center; gap: 6px; margin: 0 auto 0 0; border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.col-details > footer button.loan-add:first-of-type:hover { background: color-mix(in srgb, var(--primary) 88%, #000); }
+
+@media (max-width: 520px) {
+    .col-details > footer:has(.loan-add) { gap: 6px; padding-inline: 12px; }
+    .col-details > footer:has(.loan-add) button { padding: 0 10px; }
+}
