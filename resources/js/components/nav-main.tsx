@@ -85,7 +85,7 @@ export function NavMain({ items = defaultProps.items, title = defaultProps.title
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton
                                 asChild
-                                isActive={page.url.startsWith(item.href)}
+                                isActive={`${page.url.split('?')[0]}/`.startsWith(`${item.href}/`)}
                                 tooltip={{ children: item.title }}
                             >
                                 <Link href={linkHref} prefetch>

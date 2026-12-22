@@ -9,6 +9,40 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.85.0] - 2026-12-23
+
+Categories, Subcategories and Tags rebuilt. Details: [GuideLine/CATEGORIES_README.md](GuideLine/CATEGORIES_README.md)
+
+### Added
+
+- Each category, subcategory and tag shows how many transactions use it. Categories also show the total, and the details link to those transactions.
+- A Type filter on Categories and a "Most used" order.
+- "Add" button on every group of subcategories, with the category already chosen.
+- "Save and add another" for tags.
+- Shared `confirm-dialog.tsx` that says what a deletion does.
+
+### Changed
+
+- Page title, search, filters and the create button share one row.
+- Compact cards that open on click, with edit and delete always visible. A status is shown only when it is not active; inactive and archived items come last.
+- Filters name themselves on the button instead of two of them reading "All".
+- Forms are shorter: type, nature and status are menus, two fields to a row. Status appears only when editing. Enter saves and closes. Clicking outside no longer closes a form, so typed text is not lost. This also applies to the Savings Goals form.
+- The forms, icon picker and color picker follow the accent color.
+- A new category name must be unique within its type, and a new subcategory name within its category. Existing duplicates can still be edited.
+
+### Fixed
+
+- **Deleting a category silently deleted all its transactions.** A category with transactions can no longer be deleted; it can be archived.
+- Archived and inactive categories, subcategories and tags were still offered for new transactions.
+- Escape did not close the forms, and Tab could leave them.
+- Category cards listed subcategories that belong to another user.
+- The sidebar highlighted Wallets on the Subcategories page.
+- Pages with a long name on them were wider than the screen on 320px phones.
+
+### Removed
+
+- Slug, icon name, creator and email from the details.
+
 ## [0.84.0] - 2026-12-23
 
 ### Changed

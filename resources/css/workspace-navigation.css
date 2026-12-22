@@ -56,6 +56,9 @@
     border-radius: 9px;
 }
 
+/* Lets the page shrink to a small phone, instead of growing with the longest name on it. */
+main:has(> .workspace-header) { min-width: 0; }
+
 .workspace-breadcrumbs {
     display: flex;
     align-items: center;

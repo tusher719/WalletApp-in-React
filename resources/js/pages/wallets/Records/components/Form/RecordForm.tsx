@@ -33,6 +33,7 @@ interface Category {
     category_icon?: string;
     color?: string;
     subcategories?: Subcategory[];
+    status?: string;
 }
 
 interface Subcategory {
@@ -40,6 +41,7 @@ interface Subcategory {
     name: string;
     subcat_icon?: string;
     color?: string;
+    status?: string;
 }
 
 interface Tag {
@@ -47,7 +49,12 @@ interface Tag {
     name: string;
     color: string;
     icon: string;
+    status?: string;
 }
+
+/** Archived and inactive items stay out of the menus, unless the transaction already uses them. */
+const usable = (item: { id: number; status?: string }, current: (string | number | undefined)[]) =>
+    !item.status || item.status === 'active' || current.map(String).includes(String(item.id));
 
 interface Template {
     id: number;
@@ -119,7 +126,8 @@ export default function RecordForm({
     const getLastUsedCategory = () => {
         if (isEditing && initialData?.category_id) return initialData.category_id;
         if (loadedTemplate?.category?.id) return loadedTemplate.category.id.toString();
-        return localStorage.getItem(STORAGE_KEYS.LAST_CATEGORY) || '';
+        const last = localStorage.getItem(STORAGE_KEYS.LAST_CATEGORY) || '';
+        return categories.some((category) => String(category.id) === last && usable(category, [])) ? last : '';
     };
 
     const getLastUsedPaymentMethod = () => {
@@ -178,6 +186,7 @@ export default function RecordForm({
     }, [loadedTemplate, isEditing]);
 
     const filteredCategories = categories.filter(cat => {
+        if (!usable(cat, [initialData?.category_id, formData.category_id])) return false;
         if (formData.type === 'transfer') return true;
         return cat.type === formData.type;
     });
@@ -539,7 +548,7 @@ export default function RecordForm({
             <Label className="text-xs">Subcategory</Label>
             <TransactionSelect
                 label="Subcategory"
-                options={subcategories.map(sub => ({
+                options={subcategories.filter(sub => usable(sub, [initialData?.subcategory_id, formData.subcategory_id])).map(sub => ({
                     value: sub.id,
                     label: sub.name,
                     icon: sub.subcat_icon || 'Tag',
@@ -647,7 +656,7 @@ export default function RecordForm({
                                 onChange={(id) => handleTagToggle(Number(id))}
                                 onClear={() => handleChange('tags', [])}
                                 placeholder="Select tags" searchPlaceholder="Search tags..."
-                                options={tags.map((tag) => ({ value: tag.id, label: tag.name }))} />
+                                options={tags.filter((tag) => usable(tag, [...(initialData?.tags || []), ...formData.tags])).map((tag) => ({ value: tag.id, label: tag.name }))} />
                         </div>
                     )}
 

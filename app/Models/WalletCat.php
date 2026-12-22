@@ -40,4 +40,9 @@ class WalletCat extends Model
     {
         return $this->hasMany(Record::class, 'category_id');
     }
+
+    public function templates(): HasMany
+    {
+        return $this->hasMany(RecordTemplate::class, 'category_id');
+    }
 }

@@ -7,16 +7,19 @@ use App\Models\WalletCat;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CategoryController extends Controller
 {
     // Display all categories
     public function index()
     {
+        $own = fn ($query) => $query->where('user_id', auth()->id());
         $categories = WalletCat::where('user_id', auth()->id())
-            ->with(['user', 'subcategories'])
-            ->withCount('subcategories')
+            ->with(['subcategories' => $own])
+            ->withCount(['subcategories' => $own, 'records', 'templates'])
+            ->withSum(['records' => fn ($query) => $query->where('status', 'completed')], 'amount')
             ->latest()
             ->get();
 
@@ -30,14 +33,7 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => 'required|in:income,expense,transfer',
-            'category_nature' => 'required|in:none,want,need,must',
-            'category_icon' => 'required|string|max:50',
-            'color' => 'required|string|max:7',
-            'status' => 'required|in:active,inactive,archive',
-        ]);
+        $validated = $this->validated($request);
 
         $validated['category_slug'] = Str::slug($validated['name']) . '-' . uniqid();
         $validated['user_id'] = auth()->id();
@@ -56,30 +52,15 @@ class CategoryController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        try {
-            $validated = $request->validate([
-                'name' => 'required|string|max:255',
-                'type' => 'required|in:income,expense,transfer',
-                'category_nature' => 'required|in:none,want,need,must',
-                'category_icon' => 'required|string|max:50',
-                'color' => 'required|string|max:9',
-                'status' => 'required|in:active,inactive,archive',
-            ]);
+        $validated = $this->validated($request, $walletcat);
 
-            // ✅ Generate slug only if name changed
-            if ($walletcat->name !== $validated['name']) {
-                $validated['category_slug'] = Str::slug($validated['name']) . '-' . uniqid();
-            }
-
-            // ✅ Update using mass assignment
-            $walletcat->update($validated);
-
-            return redirect()->back()->with('success', 'Category updated successfully');
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return redirect()->back()->withErrors($e->errors());
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Failed to update category');
+        if ($walletcat->name !== $validated['name']) {
+            $validated['category_slug'] = Str::slug($validated['name']) . '-' . uniqid();
         }
+
+        $walletcat->update($validated);
+
+        return redirect()->back()->with('success', 'Category updated successfully');
     }
 
     /**
@@ -91,7 +72,35 @@ class CategoryController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        // The database deletes the transactions of a deleted category, so one in use has to be archived instead.
+        if ($walletcat->records()->exists()) {
+            throw ValidationException::withMessages([
+                'category' => 'This category has transactions. Archive it instead.',
+            ]);
+        }
+
         $walletcat->delete();
         return redirect()->back()->with('success', 'Category deleted successfully');
+    }
+
+    private function validated(Request $request, ?WalletCat $category = null): array
+    {
+        // Older duplicates can still be edited or archived; only a new or changed name has to be free.
+        $sameName = $category && $category->name === $request->input('name') && $category->type === $request->input('type');
+
+        return $request->validate([
+            'name' => [
+                'required', 'string', 'max:255',
+                ...($sameName ? [] : [Rule::unique('wallet_cats')
+                    ->where('user_id', auth()->id())->where('type', $request->input('type'))->ignore($category?->id)]),
+            ],
+            'type' => 'required|in:income,expense,transfer',
+            'category_nature' => 'required|in:none,want,need,must',
+            'category_icon' => 'required|string|max:50',
+            'color' => 'required|string|max:9',
+            'status' => 'required|in:active,inactive,archive',
+        ], [
+            'name.unique' => 'You already have a category with this name.',
+        ]);
     }
 }

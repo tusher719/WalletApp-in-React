@@ -5,11 +5,7 @@ export interface Tag {
     icon?: string;
     color?: string;
     status: string;
-    user?: {
-        name: string;
-        email?: string;
-        [key: string]: any;
-    };
+    records_count?: number;
+    records_sum_amount?: string | number | null;
     created_at?: string;
-    [key: string]: any;
 }

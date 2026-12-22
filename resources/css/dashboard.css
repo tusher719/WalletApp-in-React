@@ -59,16 +59,6 @@
 .dash .is-good { color: var(--dash-good); }
 .dash .is-bad { color: var(--dash-bad); }
 
-.dash-money { white-space: nowrap; }
-
-/* The UI font has no taka glyph; pick one that matches its weight and size. */
-.dash-taka {
-    margin-right: 0.08em;
-    font-family: 'Noto Sans Bengali', 'Nirmala UI', 'Kohinoor Bangla', sans-serif;
-    font-size: 0.86em;
-    font-weight: 500;
-}
-
 html[data-radius='sharp'] .dash { --dash-radius: 4px; }
 html[data-radius='pill'] .dash { --dash-radius: 22px; }
 

@@ -63,23 +63,7 @@
     border-bottom: 1px solid var(--border);
     font-size: .9rem;
 }
-.wallet-form-preview-icon {
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: var(--preview-color);
-    color: white;
-}
 .wallet-form-preview-label, .wallet-form-section-title { font-size: .7rem; font-weight: 600; color: var(--muted-foreground); }
-.wallet-form-preview-status {
-    font-size: .7rem;
-    text-transform: capitalize;
-    padding: 3px 8px;
-    border-radius: 20px;
-    background: color-mix(in srgb, var(--foreground) 7%, transparent);
-}
 .wallet-form-field { min-width: 0; display: grid; gap: 6px; }
 .wallet-form-label { font-size: .8rem; font-weight: 600; }
 .wallet-form-input {
@@ -107,25 +91,29 @@
     line-height: 1.5;
 }
 .wallet-form-section-title { text-transform: uppercase; letter-spacing: .07em; }
-.wallet-form-status-options { display: flex; min-height: 40px; gap: 3px; padding: 3px; border-radius: 9px; border: 1px solid var(--border); background: var(--muted); }
-.wallet-form-status-options button { flex: 1; padding: 6px 9px; border-radius: 6px; color: var(--muted-foreground); font-size: .8rem; cursor: pointer; }
-.wallet-form-status-options button.is-selected { background: var(--background); color: var(--foreground); box-shadow: 0 1px 3px rgb(0 0 0 / 12%); }
+.wallet-form-hint { color: var(--muted-foreground); font-size: .75rem; line-height: 1.45; }
+.wallet-form-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 15px 12px; }
+.wallet-form-pairs > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.wallet-form-field .col-dropdown { width: 100%; min-width: 0; min-height: 40px; padding: 0 11px; border-radius: 8px; background: var(--background); font-weight: 400; }
+.wallet-form-field .col-dropdown:hover { border-color: color-mix(in srgb, var(--foreground) 28%, var(--border)); }
+.dark .wallet-form-field .col-dropdown { background: var(--secondary); }
 .wallet-form-error { color: #dc2626; font-size: .75rem; }
-.wallet-form-footer { border-top: 1px solid var(--border); padding-block: 14px 18px; flex-direction: column; align-items: stretch; gap: 10px; }
-.wallet-form-footer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.wallet-form-footer .wallet-form-submit { width: 100%; min-height: 44px; border-radius: 999px; font-size: .9rem; background: #00ad78; }
-.wallet-form-footer .wallet-form-submit:hover { background: #00996b; }
-.wallet-form-footer .wallet-form-secondary { align-self: flex-end; border: 0; color: var(--muted-foreground); }
-.wallet-form-secondary, .wallet-form-submit { padding: 8px 11px; font-size: .8rem; font-weight: 600; }
+.wallet-form-footer { border-top: 1px solid var(--border); padding-block: 14px; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.wallet-form-secondary, .wallet-form-submit { min-height: 40px; padding: 0 14px; font-size: .8125rem; font-weight: 600; }
 .wallet-form-secondary { border: 1px solid var(--border); }
+.wallet-form-reset { margin-right: auto; border-color: transparent; color: var(--muted-foreground); }
 .wallet-form-submit { background: var(--primary); color: var(--primary-foreground); }
-.wallet-form-submit:hover { background: #047857; }
+.wallet-form-submit:hover { background: color-mix(in srgb, var(--primary) 88%, #000); }
+.wallet-form-close:focus-visible, .wallet-form-secondary:focus-visible, .wallet-form-submit:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .wallet-form-submit:disabled, .wallet-form-secondary:disabled { opacity: .55; cursor: not-allowed; }
 @media (max-width: 520px) {
     .wallet-form-backdrop { padding: 8px; }
     .wallet-form-header, .wallet-form-body, .wallet-form-footer { padding: 12px; }
     .wallet-form-grid { grid-template-columns: 1fr; }
-    .wallet-form-footer { flex-wrap: wrap; }
+    /* The name needs the full row here; the choices still sit two to a row. */
+    .wallet-form-pairs > :first-child, .wallet-form-pairs > :last-child:nth-child(even) { grid-column: 1 / -1; }
+    .wallet-form-footer .wallet-form-submit { order: -1; width: 100%; min-height: 44px; }
+    .wallet-form-cancel { display: none; } /* The close button in the header does the same. */
 }
 @media (prefers-reduced-motion: reduce) {
     .wallet-form-dialog { animation: none; }
@@ -255,14 +243,14 @@
 .wallet-color-cancel {
     flex: 1;
     text-align: center;
-    color: #10b981;
+    color: var(--primary);
     background: transparent;
     transition: background-color 160ms ease;
 }
-.wallet-color-cancel:hover { background: rgb(16 185 129 / 12%); }
+.wallet-color-cancel:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); }
 .wallet-color-cancel:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .wallet-color-apply { min-width: 48%; background: var(--primary); color: var(--primary-foreground); }
-.wallet-color-apply:hover { background: #047857; }
+.wallet-color-apply:hover { background: color-mix(in srgb, var(--primary) 88%, #000); }
 .dark .wallet-filter-menu { background: var(--popover); border-color: var(--border); }
 @media (max-width: 540px) {
     .wallet-color-content { grid-template-columns: 1fr; gap: 18px; padding: 16px; }

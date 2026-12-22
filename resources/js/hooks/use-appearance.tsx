@@ -81,7 +81,7 @@ export function normalizeHex(value: string): string | null {
 const channels = (hex: string) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
 
 /** White on most colors; near-black on light ones such as amber, where white is unreadable. */
-function textOn(hex: string) {
+export function textOn(hex: string) {
     const [r, g, b] = channels(hex).map((channel) => {
         const value = channel / 255;
         return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;

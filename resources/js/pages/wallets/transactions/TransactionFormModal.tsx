@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { WalletFormDialog, WalletName, WalletStatus, WalletAppearance, WalletField } from '../WalletFormUI';
+import { WalletFields, WalletFormDialog, WalletName, WalletStatus, WalletAppearance, WalletField } from '../WalletFormUI';
 import { type Color, type Transaction } from './types';
 
 const defaults = {
@@ -47,8 +47,10 @@ export default function TransactionFormModal({ open, onClose, transaction, color
         onSubmit={submit} onReset={restore} processing={processing}
         submitLabel={transaction ? 'Save changes' : 'Create transaction'}
         onCreateAnother={transaction ? undefined : event => submit(event, true)}>
-        <WalletName value={data.name} onChange={value => setData('name', value)} error={errors.name} placeholder="e.g. New car fund" />
-        <WalletStatus value={data.status} onChange={value => setData('status', value as typeof data.status)} error={errors.status} />
+        <WalletFields>
+            <WalletName value={data.name} onChange={value => setData('name', value)} error={errors.name} placeholder="e.g. New car fund" />
+            <WalletStatus value={data.status} onChange={value => setData('status', value as typeof data.status)} error={errors.status} />
+        </WalletFields>
         <div className="wallet-form-section-title">Goal details</div>
         <div className="wallet-form-grid">
             {([

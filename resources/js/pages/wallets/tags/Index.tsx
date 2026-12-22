@@ -1,100 +1,68 @@
-// resources/js/pages/wallets/tags/Index.tsx
-// VERSION: 1.0 - Beautiful tags management
-// LAST UPDATED: 2025-01-13
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { toastMixin } from '../../../utils/toast';
-import { router } from '@inertiajs/react';
-import { Head } from '@inertiajs/react';
-import { WalletCollectionHeader, WalletCollectionToolbar, WalletEmpty, useWalletCollection } from '../WalletCollection';
+import { notify } from '@/utils/toast';
+import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
-import Swal from 'sweetalert2';
-import TagCreateModal from './CreateTag';
-import TagEditModal from './EditTag';
-import TagShowModal from './ShowTag';
-import TagTable from './TableTag';
+import { WalletCollectionToolbar, WalletEmpty, plural, useWalletCollection } from '../WalletCollection';
+import ShowTag from './ShowTag';
+import TableTag from './TableTag';
+import TagForm from './TagForm';
 import type { Tag } from './types';
 
-const breadcrumbs: BreadcrumbItem[] = [
-{ title: 'Tags', href: '/wallettags' },
-];
-interface TagIndexProps {
-tags: Tag[];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Tags', href: '/wallettags' }];
+
+type Open = { mode: 'create' } | { mode: 'view' | 'edit' | 'delete'; tag: Tag } | null;
+
+export default function Index({ tags }: { tags: Tag[] }) {
+    const collection = useWalletCollection(tags);
+    const [open, setOpen] = useState<Open>(null);
+    const close = () => setOpen(null);
+    const unused = tags.filter((tag) => !tag.records_count).length;
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Tags" />
+
+            <div className="space-y-5">
+                {tags.length === 0 ? (
+                    <>
+                        <h1 className="col-heading">Tags</h1>
+                        <WalletEmpty label="Tags mark transactions across categories, such as Eid or Office." createLabel="Create a tag" onCreate={() => setOpen({ mode: 'create' })} />
+                    </>
+                ) : <>
+                    <WalletCollectionToolbar title="Tags" item="tag" onCreate={() => setOpen({ mode: 'create' })}
+                        description={plural(tags.length, 'tag') + (unused ? `, ${unused} not used yet` : '')}
+                        controls={collection} placeholder="Search tags" />
+                    {collection.filtered.length === 0 ? (
+                        <WalletEmpty label="No tags match these filters." />
+                    ) : (
+                        <TableTag tags={collection.filtered} onView={(tag) => setOpen({ mode: 'view', tag })}
+                            onEdit={(tag) => setOpen({ mode: 'edit', tag })} onDelete={(tag) => setOpen({ mode: 'delete', tag })} />
+                    )}
+                </>}
+            </div>
+
+            <TagForm isOpen={open?.mode === 'create' || open?.mode === 'edit'} onClose={close} tag={open?.mode === 'edit' ? open.tag : null} />
+            {open?.mode === 'view' && <ShowTag tag={open.tag} onClose={close}
+                onEdit={() => setOpen({ mode: 'edit', tag: open.tag })} onDelete={() => setOpen({ mode: 'delete', tag: open.tag })} />}
+            {open?.mode === 'delete' && <DeleteTag tag={open.tag} onClose={close} />}
+        </AppLayout>
+    );
 }
-export default function Index({ tags }: TagIndexProps) {
-const [showCreateModal, setShowCreateModal] = useState(false);
-const [viewingTag, setViewingTag] = useState<Tag | null>(null);
-const [editingTag, setEditingTag] = useState<Tag | null>(null);
-const collection = useWalletCollection(tags, (tag) => tag.slug);
 
-const handleDelete = (id: number) => {
-    const tag = tags.find((t) => t.id === id);
-
-    Swal.fire({
-        icon: 'warning',
-        title: 'Are you sure?',
-        html: `<span style="font-size: 16px;">Delete tag</span> <span style="font-size: 14px; color: red; font-weight: bold;">"${tag?.name}"?</span>`,
-        showCancelButton: true,
-        confirmButtonColor: '#dc2626',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: 'Yes, delete!',
-        cancelButtonText: 'Cancel',
-    }).then((result) => {
-        if (result.isConfirmed) {
-            router.delete(`/wallettags/${id}`, {
-                preserveScroll: true,
-                preserveState: true,
-                onSuccess: () => {
-                    toastMixin.fire({
-                        icon: 'success',
-                        title: 'Deleted successfully',
-                        animation: false,
-                    });
-                },
-                onError: (errors) => {
-                    toastMixin.fire({
-                        icon: 'error',
-                        title: 'Failed to delete',
-                        animation: false,
-                        text: Object.values(errors).join(', '),
-                    });
-                },
-            });
-        }
+function DeleteTag({ tag, onClose }: { tag: Tag; onClose: () => void }) {
+    const [processing, setProcessing] = useState(false);
+    const remove = () => router.delete(`/wallettags/${tag.id}`, {
+        preserveScroll: true,
+        preserveState: true,
+        onStart: () => setProcessing(true),
+        onFinish: () => setProcessing(false),
+        onSuccess: () => { notify.success(`${tag.name} deleted`); onClose(); },
+        onError: (errors) => notify.error('Could not delete it', Object.values(errors).join(' ')),
     });
-};
-
-return (
-    <AppLayout breadcrumbs={breadcrumbs}>
-        <Head title="Tags" />
-
-        <div className="space-y-6">
-            <WalletCollectionHeader title="Tags" description="Organize your transactions with tags" createLabel="New Tag" onCreate={() => setShowCreateModal(true)} />
-            <WalletCollectionToolbar controls={collection} total={tags.length} placeholder="Search tags..." />
-            {collection.filtered.length > 0 ? (
-                <TagTable tags={collection.filtered} onView={setViewingTag} onEdit={setEditingTag} onDelete={handleDelete} />
-            ) : <WalletEmpty label={tags.length ? 'No tags match your filters.' : 'No tags yet'} />}
-        </div>
-
-        {/* Modals */}
-        <TagCreateModal
-            isOpen={showCreateModal}
-            onClose={() => setShowCreateModal(false)}
-        />
-
-        {viewingTag && (
-            <TagShowModal
-                tag={viewingTag}
-                onClose={() => setViewingTag(null)}
-            />
-        )}
-
-        {editingTag && (
-            <TagEditModal
-                tag={editingTag}
-                onClose={() => setEditingTag(null)}
-            />
-        )}
-    </AppLayout>
-);
+    return <ConfirmDialog title={`Delete ${tag.name}?`} confirmLabel="Delete" processing={processing} onConfirm={remove} onClose={onClose}>
+        {Boolean(tag.records_count) && <p>It will be removed from <strong>{plural(tag.records_count!, 'transaction')}</strong>. The transactions stay.</p>}
+        <p>This can’t be undone.</p>
+    </ConfirmDialog>;
 }

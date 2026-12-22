@@ -10,7 +10,7 @@ use App\Models\WalletSubCat;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class SubCatController extends Controller
 {
@@ -22,26 +22,14 @@ class SubCatController extends Controller
         $userId = auth()->id();
 
         $subcategories = WalletSubCat::where('user_id', $userId)
-            ->with(['category', 'user'])
-            ->select([
-                'id',
-                'category_id',
-                'user_id',
-                'name',
-                'subcat_slug',
-                'nature',
-                'subcat_icon',
-                'color',
-                'status',
-                'created_at',
-                'updated_at'
-            ])
+            ->with('category:id,name,category_icon,color,status')
+            ->withCount('records')
+            ->withSum(['records' => fn ($query) => $query->where('status', 'completed')], 'amount')
             ->orderBy('created_at', 'desc')
             ->get();
 
         $categories = WalletCat::where('user_id', $userId)
-            ->select('id', 'name', 'category_icon', 'color')
-            ->where('status', 'active')
+            ->select('id', 'name', 'category_icon', 'color', 'status')
             ->orderBy('name', 'asc')
             ->get();
 
@@ -56,22 +44,10 @@ class SubCatController extends Controller
      */
     public function store(Request $request)
     {
-        $userId = auth()->id();
-
-        $validated = $request->validate([
-            'category_id' => [
-                'required',
-                \Illuminate\Validation\Rule::exists('wallet_cats', 'id')->where('user_id', $userId),
-            ],
-            'name' => 'required|string|max:255',
-            'nature' => 'required|in:none,want,must,need',
-            'subcat_icon' => 'required|string|max:255',
-            'color' => 'required|string|max:9',
-            'status' => 'required|in:active,inactive,archive',
-        ]);
+        $validated = $this->validated($request);
 
         $validated['subcat_slug'] = Str::slug($validated['name']) . '-' . uniqid();
-        $validated['user_id'] = $userId;
+        $validated['user_id'] = auth()->id();
 
         WalletSubCat::create($validated);
 
@@ -87,34 +63,15 @@ class SubCatController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $userId = auth()->id();
+        $validated = $this->validated($request, $walletsubcat);
 
-        try {
-            $validated = $request->validate([
-                'category_id' => [
-                    'required',
-                    \Illuminate\Validation\Rule::exists('wallet_cats', 'id')->where('user_id', $userId),
-                ],
-                'name' => 'required|string|max:255',
-                'nature' => 'required|in:none,want,must,need',
-                'subcat_icon' => 'required|string|max:255',
-                'color' => 'required|string|max:9',
-                'status' => 'required|in:active,inactive,archive',
-            ]);
-
-            // Generate slug only if name changed
-            if ($walletsubcat->name !== $validated['name']) {
-                $validated['subcat_slug'] = Str::slug($validated['name']) . '-' . uniqid();
-            }
-
-            $walletsubcat->update($validated);
-
-            return redirect()->back()->with('success', 'Subcategory updated successfully');
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return redirect()->back()->withErrors($e->errors());
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Failed to update subcategory');
+        if ($walletsubcat->name !== $validated['name']) {
+            $validated['subcat_slug'] = Str::slug($validated['name']) . '-' . uniqid();
         }
+
+        $walletsubcat->update($validated);
+
+        return redirect()->back()->with('success', 'Subcategory updated successfully');
     }
 
     /**
@@ -128,5 +85,28 @@ class SubCatController extends Controller
 
         $walletsubcat->delete();
         return redirect()->back()->with('success', 'Subcategory deleted successfully');
+    }
+
+    private function validated(Request $request, ?WalletSubCat $subcategory = null): array
+    {
+        // Older duplicates can still be edited or archived; only a new or changed name has to be free.
+        $sameName = $subcategory && $subcategory->name === $request->input('name')
+            && $subcategory->category_id === (int) $request->input('category_id');
+
+        return $request->validate([
+            'category_id' => ['required', Rule::exists('wallet_cats', 'id')->where('user_id', auth()->id())],
+            'name' => [
+                'required', 'string', 'max:255',
+                ...($sameName ? [] : [Rule::unique('wallet_sub_cats')
+                    ->where('category_id', $request->input('category_id'))->ignore($subcategory?->id)]),
+            ],
+            'nature' => 'required|in:none,want,must,need',
+            'subcat_icon' => 'required|string|max:255',
+            'color' => 'required|string|max:9',
+            'status' => 'required|in:active,inactive,archive',
+        ], [
+            'category_id.*' => 'Choose a category.',
+            'name.unique' => 'This category already has a subcategory with this name.',
+        ]);
     }
 }

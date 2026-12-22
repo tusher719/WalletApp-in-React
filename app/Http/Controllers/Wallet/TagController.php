@@ -15,7 +15,8 @@ class TagController extends Controller
         // ✅ Only show current user's tags
         return Inertia::render('wallets/tags/Index', [
             'tags' => Tag::where('user_id', auth()->id())
-                ->with('user')
+                ->withCount('records')
+                ->withSum(['records' => fn ($query) => $query->where('status', 'completed')], 'amount')
                 ->latest()
                 ->get(),
         ]);

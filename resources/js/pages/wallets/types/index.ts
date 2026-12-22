@@ -28,26 +28,9 @@ export interface Category {
     status: string; // 'active' | 'inactive' | 'archive'
     created_at: string;
     updated_at: string;
-    user: User;
     subcategories?: Subcategory[];
     subcategories_count?: number;
-}
-
-export interface CategoryModalProps {
-    category: Category | null;
-    onClose: () => void;
-}
-
-export interface CategoryFormModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    category?: Category | null;
-    recentColors?: string[];
-}
-
-export interface CategoryTableProps {
-    categories: Category[];
-    onView: (category: Category) => void;
-    onEdit: (category: Category) => void;
-    onDelete: (id: number) => void;
+    templates_count?: number;
+    records_count?: number;
+    records_sum_amount?: string | number | null;
 }

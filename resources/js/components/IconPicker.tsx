@@ -97,19 +97,19 @@ export default function IconPicker({
                 type="button"
                 onClick={() => setOpened(true)}
                 aria-label={compact ? `Change icon, selected ${currentIcon}` : undefined}
-                className={`flex w-full cursor-pointer items-center justify-between rounded-lg border border-neutral-300 bg-white transition-all hover:border-emerald-500 hover:shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 ${compact ? 'h-10 px-3' : 'p-2.5'}`}
+                className={`flex w-full cursor-pointer items-center justify-between rounded-lg border border-neutral-300 bg-white transition-all hover:border-primary hover:shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 ${compact ? 'h-10 px-3' : 'p-2.5'}`}
             >
                 {compact ? (
                     <>
                         <span className="flex min-w-0 items-center gap-2">
-                            <CurrentIconComponent className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                            <CurrentIconComponent className="h-5 w-5 shrink-0 text-primary" />
                             <span className="truncate text-sm font-medium">{currentIcon}</span>
                         </span>
                         <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500" />
                     </>
                 ) : <>
                 <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <CurrentIconComponent className="h-5 w-5" />
                     </div>
                     <div className="text-left">
@@ -117,7 +117,7 @@ export default function IconPicker({
                         <p className="text-sm font-semibold text-neutral-900 dark:text-white">{currentIcon}</p>
                     </div>
                 </div>
-                <Badge variant="light" color="emerald" size="sm">
+                <Badge variant="light" color="gray" size="sm">
                     Change
                 </Badge>
                 </>}
@@ -130,7 +130,7 @@ export default function IconPicker({
                 onClose={() => setOpened(false)}
                 title={
                     <div className="flex items-center gap-2">
-                        <Sparkles className="h-4 w-4 text-emerald-500" />
+                        <Sparkles className="h-4 w-4 text-primary" />
                         <span className="font-semibold text-neutral-900 dark:text-white">Select an Icon</span>
                     </div>
                 }
@@ -177,8 +177,8 @@ export default function IconPicker({
                                         title={iconName}
                                         className={`flex flex-col items-center justify-center gap-1.5 rounded-lg p-2.5 transition-all ${
                                             isSelected
-                                                ? 'bg-emerald-500 text-white shadow-md'
-                                                : 'text-neutral-700 hover:bg-neutral-100 hover:text-emerald-600 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-emerald-400'
+                                                ? 'bg-primary text-primary-foreground shadow-md'
+                                                : 'text-neutral-700 hover:bg-neutral-100 hover:text-primary dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-primary'
                                         }`}
                                     >
                                         <IconComp className="h-5 w-5" />

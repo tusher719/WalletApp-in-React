@@ -483,3 +483,14 @@ a.bg-primary {
 .auth-form-panel button[data-slot="button"] {
     color: #ffffff;
 }
+
+/* Amounts shown with <Money />, on every page. */
+.dash-money { white-space: nowrap; }
+
+/* The UI font has no taka glyph; pick one that matches its weight and size. */
+.dash-taka {
+    margin-right: 0.08em;
+    font-family: 'Noto Sans Bengali', 'Nirmala UI', 'Kohinoor Bangla', sans-serif;
+    font-size: 0.86em;
+    font-weight: 500;
+}

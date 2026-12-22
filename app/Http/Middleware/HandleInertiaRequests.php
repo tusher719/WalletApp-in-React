@@ -58,13 +58,13 @@ class HandleInertiaRequests extends Middleware
                     ->get(['id', 'name', 'icon', 'color', 'amount', 'account_type']),
 
                 'categories' => \App\Models\WalletCat::where('user_id', $request->user()->id)
-                    ->with('subcategories:id,category_id,name,subcat_icon,color')
+                    ->with('subcategories:id,category_id,name,subcat_icon,color,status')
                     ->orderBy('name')
-                    ->get(['id', 'name', 'type', 'category_icon', 'color']),
+                    ->get(['id', 'name', 'type', 'category_icon', 'color', 'status']),
 
                 'tags' => \App\Models\Tag::where('user_id', $request->user()->id)
                     ->orderBy('name')
-                    ->get(['id', 'name', 'color', 'icon']),
+                    ->get(['id', 'name', 'color', 'icon', 'status']),
 
                 'templates' => \App\Models\RecordTemplate::where('user_id', $request->user()->id)
                     ->with(['account:id,name', 'category:id,name', 'subcategory:id,name', 'toAccount:id,name', 'tags:id,name,color,icon'])
