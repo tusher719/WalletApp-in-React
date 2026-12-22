@@ -1,7 +1,16 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
+import { textOn } from '@/hooks/use-appearance';
+import IconDisplay from '../../../Category/IconDisplay';
 
-type Option = { value: string | number; label: string; description?: string };
+type Option = { value: string | number; label: string; description?: string; icon?: string; color?: string };
+
+function Mark({ icon, color }: Option) {
+    if (!color) return null;
+    return icon ? <i className="transaction-select-icon" style={{ background: color, color: textOn(color) }}><IconDisplay iconName={icon} size="xs" showTooltip={false} /></i>
+        : <i className="transaction-select-dot" style={{ background: color }} />;
+}
+
 interface Props {
     options: Option[];
     value: string | string[];
@@ -37,7 +46,7 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
     };
     const show = () => {
         const rect = root.current?.getBoundingClientRect();
-        const scrollArea = root.current?.closest('.transaction-modal-body, .wallet-form-body')?.getBoundingClientRect();
+        const scrollArea = root.current?.closest('.tm-body, .wallet-form-body')?.getBoundingClientRect();
         if (rect) {
             const top = scrollArea?.top ?? 0;
             const bottom = scrollArea?.bottom ?? window.innerHeight;
@@ -75,6 +84,7 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
             <button ref={trigger} type="button" className={`transaction-select-trigger ${selectedOptions.length && onClear ? 'transaction-select-trigger--clearable' : ''}`} aria-label={label}
                 aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined}
                 onClick={() => open ? close() : show()}>
+                {!multiple && selectedOptions[0] && <Mark {...selectedOptions[0]} />}
                 <span className={selectedOptions.length ? '' : 'transaction-select-placeholder'}>
                     {selectedOptions.length
                         ? multiple ? selectedOptions.map((option) => option.label).join(', ') : selectedOptions[0].label
@@ -120,6 +130,7 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
                         return <button key={option.value} id={`${id}-${index}`} type="button" role="option"
                             aria-selected={checked} tabIndex={-1} data-active={index === active}
                             onMouseEnter={() => setActive(index)} onClick={() => choose(option)}>
+                            <Mark {...option} />
                             <span>{option.label}{option.description && <small>{option.description}</small>}</span>
                             {checked && <Check size={15} aria-hidden="true" />}
                         </button>;

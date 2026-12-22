@@ -1,19 +1,15 @@
-// resources/js/hooks/useFilters.ts
-// VERSION: 5.1 - FIXED: Save dates to localStorage for proper sync
-
-import { useState, useCallback, useRef, useEffect } from 'react';
 import { router } from '@inertiajs/react';
-import dayjs from 'dayjs';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-interface Filters {
+export interface RecordFilters {
     search: string;
-    type: (string | number)[];
-    account_id: (string | number)[];
-    status: (string | number)[];
-    category_id: (string | number)[];
-    subcategory_id: (string | number)[];
-    tag_ids: (string | number)[];
-    payment_method: (string | number)[];
+    type: string[];
+    status: string[];
+    account_id: string[];
+    category_id: string[];
+    subcategory_id: string[];
+    tag_ids: string[];
+    payment_method: string[];
     amount_min: string;
     amount_max: string;
     sort_by: string;
@@ -21,227 +17,93 @@ interface Filters {
     end_date: string;
 }
 
+export type FilterChange = Partial<RecordFilters>;
+
+const LISTS = ['type', 'status', 'account_id', 'category_id', 'subcategory_id', 'tag_ids', 'payment_method'] as const;
+const TEXTS = ['search', 'amount_min', 'amount_max', 'start_date', 'end_date'] as const;
+
+/** nav-main.tsx reads this to open Records with the filters used last time. */
 const STORAGE_KEY = 'records_filters';
-const DEBOUNCE_DELAY = 300; // ms
 
-export function useFilters(initialFilters: Filters) {
-    const [localFilters, setLocalFilters] = useState<Filters>(() => {
-        // ✅ Priority: URL params > localStorage > initialFilters
-        const urlParams = new URLSearchParams(window.location.search);
-        const hasUrlParams = urlParams.toString().length > 0;
+/** What changes when the filters or the records change; the rest of the page can stay. */
+export const RECORD_PROPS = ['records', 'totals', 'dayTotals', 'filters'];
 
-        if (hasUrlParams) {
-            // URL has params - use initialFilters from backend
-            return initialFilters;
-        }
+/** The server sends back what is in the URL: "1,2" for a list, and nothing for what is not set. */
+export function parseFilters(raw: Record<string, unknown> | null | undefined): RecordFilters {
+    const source = raw ?? {};
+    const filters = { sort_by: String(source.sort_by || 'time_newest').replace('absolute_', 'amount_') } as RecordFilters;
+    for (const key of LISTS) {
+        const value = source[key] ?? '';
+        filters[key] = (Array.isArray(value) ? value : String(value).split(',')).map(String).filter(Boolean);
+    }
+    for (const key of TEXTS) filters[key] = String(source[key] ?? '');
+    return filters;
+}
 
-        // No URL params - try localStorage
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-            try {
-                const savedFilters = JSON.parse(saved);
+function toQuery(filters: RecordFilters) {
+    const query: Record<string, string> = {};
+    for (const [key, value] of Object.entries(filters)) {
+        const text = Array.isArray(value) ? value.join(',') : value;
+        if (text && !(key === 'sort_by' && text === 'time_newest')) query[key] = text;
+    }
+    return query;
+}
 
-                // ✅ FIXED: Dates should already be in savedFilters now
-                // But keep fallback for backward compatibility
-                if (!savedFilters.start_date || !savedFilters.end_date) {
-                    const datePickerStorage = localStorage.getItem('date_picker_range');
-                    if (datePickerStorage) {
-                        try {
-                            const dateData = JSON.parse(datePickerStorage);
-                            if (dateData.from && dateData.to) {
-                                savedFilters.start_date = dayjs(dateData.from).format('YYYY-MM-DD');
-                                savedFilters.end_date = dayjs(dateData.to).format('YYYY-MM-DD');
-                            }
-                        } catch {
-                            // Silent fail
-                        }
-                    }
-                }
+/** The filters of the page on screen, to come back to after saving or deleting. */
+export function currentQuery() {
+    const params = new URLSearchParams(window.location.search);
+    const query = toQuery(parseFilters(Object.fromEntries(params)));
+    const perPage = params.get('per_page');
+    return perPage ? { ...query, per_page: perPage } : query;
+}
 
-                return { ...initialFilters, ...savedFilters };
-            } catch {
-                return initialFilters;
-            }
-        }
+export function countFilters(filters: RecordFilters) {
+    return LISTS.reduce((sum, key) => sum + filters[key].length, 0) + Number(!!filters.amount_min) + Number(!!filters.amount_max);
+}
 
-        return initialFilters;
-    });
-
+export function useFilters(serverFilters: Record<string, unknown>) {
+    const [filters, setFilters] = useState(() => parseFilters(serverFilters));
     const [isLoading, setIsLoading] = useState(false);
-    const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const filterTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const latest = useRef(filters);
+    const timer = useRef<number | undefined>(undefined);
 
-    // ✅ FIXED: Save to localStorage (debounced, INCLUDING dates)
+    const show = useCallback((next: RecordFilters) => {
+        latest.current = next;
+        setFilters(next);
+    }, []);
+
+    // Follows the URL (browser back, a link with filters), unless a newer change is about to be sent.
+    const serverKey = JSON.stringify(serverFilters);
     useEffect(() => {
-        const timeoutId = setTimeout(() => {
-            // ✅ CRITICAL: Save ALL filters including dates
-            const filtersToSave = {
-                type: localFilters.type,
-                status: localFilters.status,
-                account_id: localFilters.account_id,
-                category_id: localFilters.category_id,
-                subcategory_id: localFilters.subcategory_id,
-                tag_ids: localFilters.tag_ids,
-                payment_method: localFilters.payment_method,
-                amount_min: localFilters.amount_min,
-                amount_max: localFilters.amount_max,
-                sort_by: localFilters.sort_by,
-                start_date: localFilters.start_date, // ✅ NOW SAVED
-                end_date: localFilters.end_date,     // ✅ NOW SAVED
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(filtersToSave));
-        }, 500);
+        if (timer.current === undefined) show(parseFilters(JSON.parse(serverKey)));
+        const remembered: Partial<RecordFilters> = parseFilters(JSON.parse(serverKey));
+        delete remembered.search;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(remembered));
+    }, [serverKey, show]);
 
-        return () => clearTimeout(timeoutId);
-    }, [localFilters]);
+    useEffect(() => () => window.clearTimeout(timer.current), []);
 
-    // ✅ Debounced search handler
-    const handleSearchChange = useCallback((value: string) => {
-        setLocalFilters(prev => ({ ...prev, search: value }));
-
-        if (searchTimeoutRef.current) {
-            clearTimeout(searchTimeoutRef.current);
-        }
-
-        searchTimeoutRef.current = setTimeout(() => {
-            applyFilters({ ...localFilters, search: value });
-        }, DEBOUNCE_DELAY);
-    }, [localFilters]);
-
-    // ✅ Clear search
-    const handleClearSearch = useCallback(() => {
-        setLocalFilters(prev => ({ ...prev, search: '' }));
-        if (searchTimeoutRef.current) {
-            clearTimeout(searchTimeoutRef.current);
-        }
-        applyFilters({ ...localFilters, search: '' });
-    }, [localFilters]);
-
-    // ✅ Generic filter change handler
-    const handleFilterChange = useCallback((key: string, value: any) => {
-        let newFilters: Filters;
-
-        // Handle batch updates
-        if (key === 'category_subcategory_batch' && typeof value === 'object') {
-            newFilters = { ...localFilters, ...value };
-        } else {
-            newFilters = { ...localFilters, [key]: value };
-        }
-
-        setLocalFilters(newFilters);
-
-        // Debounce filter application
-        if (filterTimeoutRef.current) {
-            clearTimeout(filterTimeoutRef.current);
-        }
-
-        filterTimeoutRef.current = setTimeout(() => {
-            applyFilters(newFilters);
-        }, DEBOUNCE_DELAY);
-    }, [localFilters]);
-
-    // ✅ Date range handler
-    const handleDateRangeChange = useCallback((range: {
-        from: Date | undefined;
-        to: Date | undefined;
-        start_date: string;
-        end_date: string;
-        preset?: string;
-    }) => {
-        const newFilters = {
-            ...localFilters,
-            start_date: range.start_date,
-            end_date: range.end_date,
-        };
-
-        setLocalFilters(newFilters);
-        applyFilters(newFilters);
-    }, [localFilters]);
-
-    // ✅ Clear all filters
-    const clearFilters = useCallback(() => {
-        const emptyFilters: Filters = {
-            search: '',
-            type: [],
-            account_id: [],
-            status: [],
-            category_id: [],
-            subcategory_id: [],
-            tag_ids: [],
-            payment_method: [],
-            amount_min: '',
-            amount_max: '',
-            sort_by: 'time_newest',
-            start_date: '',
-            end_date: '',
-        };
-
-        setLocalFilters(emptyFilters);
-
-        // ✅ Clear all related localStorage keys
-        localStorage.removeItem('records_filters');
-        localStorage.removeItem('date_picker_mode');
-        localStorage.removeItem('date_picker_range');
-
-        setIsLoading(true);
-        router.get(route('record.index'), {}, {
+    const load = useCallback((replace: boolean) => {
+        timer.current = undefined;
+        const perPage = new URLSearchParams(window.location.search).get('per_page');
+        router.get(route('record.index'), { ...toQuery(latest.current), ...(perPage && { per_page: perPage }) }, {
             preserveState: true,
             preserveScroll: true,
-            only: ['records'],
-            onFinish: () => setIsLoading(false)
+            replace,
+            only: RECORD_PROPS,
+            onStart: () => setIsLoading(true),
+            onFinish: () => setIsLoading(false),
         });
     }, []);
 
-    // ✅ Apply filters to backend
-    const applyFilters = useCallback((filters: Filters) => {
-        setIsLoading(true);
+    /** Shows the choice at once and loads after a short pause, so that several quick choices load once. */
+    const change = useCallback((patch: FilterChange) => {
+        show({ ...latest.current, ...patch });
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => load('search' in patch), 300);
+    }, [load, show]);
 
-        // Clean empty values
-        const cleanFilters = Object.fromEntries(
-            Object.entries(filters).filter(([key, value]) => {
-                if (value === '' || value === null || value === undefined) return false;
-                if (Array.isArray(value) && value.length === 0) return false;
-                return true;
-            })
-        );
+    const clear = useCallback(() => change(parseFilters(null)), [change]);
 
-        // Convert arrays to comma-separated strings
-        const urlFilters: any = {};
-        Object.entries(cleanFilters).forEach(([key, value]) => {
-            if (Array.isArray(value)) {
-                urlFilters[key] = value.map(String).join(',');
-            } else {
-                urlFilters[key] = value;
-            }
-        });
-
-        // ✅ CRITICAL: Reset to page 1 when filters change
-        delete urlFilters.page;
-
-        router.get(route('record.index'), urlFilters, {
-            preserveState: true,
-            preserveScroll: true,
-            only: ['records'],
-            onFinish: () => setIsLoading(false)
-        });
-    }, []);
-
-    // Cleanup on unmount
-    useEffect(() => {
-        return () => {
-            if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
-            if (filterTimeoutRef.current) clearTimeout(filterTimeoutRef.current);
-        };
-    }, []);
-
-    return {
-        localFilters,
-        isLoading,
-        handleSearchChange,
-        handleClearSearch,
-        handleFilterChange,
-        handleDateRangeChange,
-        clearFilters,
-        applyFilters,
-    };
+    return { filters, isLoading, change, clear };
 }

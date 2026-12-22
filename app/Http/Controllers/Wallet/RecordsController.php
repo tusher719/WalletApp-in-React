@@ -41,10 +41,11 @@ class RecordsController extends Controller
     public function index(Request $request)
     {
         $userId = auth()->id();
-        $perPage = min((int)$request->get('per_page', 50), 200);
+        $perPage = max(1, min((int) $request->get('per_page', 50), 200));
 
         try {
-            $records = $this->recordService->getFilteredRecords($request, $perPage);
+            $filters = $request->only(RecordService::FILTERS);
+            $records = $this->recordService->getFilteredRecords($filters, $userId, $perPage);
 
             $accounts = Account::where('user_id', $userId)
                 ->orderBy('name')
@@ -52,58 +53,13 @@ class RecordsController extends Controller
 
             $categories = WalletCat::where('user_id', $userId)
                 ->with(['subcategories'])
+                ->withCount('records as count')
                 ->orderBy('name')
-                ->get()
-                ->map(function ($category) {
-                    $category->count = Record::where('user_id', auth()->id())
-                        ->where('category_id', $category->id)
-                        ->count();
-                    return $category;
-                });
+                ->get();
 
             $tags = Tag::where('user_id', $userId)
                 ->orderBy('name')
                 ->get();
-
-            $filters = $request->only([
-                'search', 'type', 'account_id', 'status', 'category_id',
-                'subcategory_id', 'tag_ids', 'payment_method', 'amount_min',
-                'amount_max', 'sort_by', 'start_date', 'end_date'
-            ]);
-
-            if (empty($filters)) {
-                $filters = [
-                    'search' => '',
-                    'type' => [],
-                    'account_id' => [],
-                    'status' => [],
-                    'category_id' => [],
-                    'subcategory_id' => [],
-                    'tag_ids' => [],
-                    'payment_method' => [],
-                    'amount_min' => '',
-                    'amount_max' => '',
-                    'sort_by' => 'time_newest',
-                    'start_date' => '',
-                    'end_date' => '',
-                ];
-            } else {
-                $filters = array_merge([
-                    'search' => '',
-                    'type' => [],
-                    'account_id' => [],
-                    'status' => [],
-                    'category_id' => [],
-                    'subcategory_id' => [],
-                    'tag_ids' => [],
-                    'payment_method' => [],
-                    'amount_min' => '',
-                    'amount_max' => '',
-                    'sort_by' => 'time_newest',
-                    'start_date' => '',
-                    'end_date' => '',
-                ], $filters);
-            }
 
             $templates = RecordTemplate::with(['account', 'category', 'subcategory', 'toAccount', 'tags'])
                 ->where('user_id', $userId)
@@ -155,62 +111,32 @@ class RecordsController extends Controller
                 ->pluck('note')
                 ->take(10);
 
-            // ✅ GET EXPORT STATS
-            $exportStats = ExportLog::getExportStats($userId);
-
-            // ✅ GET EXPORT HISTORY
+            // Files are not kept, so this is what is needed to make the same export again.
             $exportHistory = ExportLog::where('user_id', $userId)
                 ->where('status', 'success')
-                ->with('previousExport')
                 ->latest('downloaded_at')
                 ->take(10)
                 ->get()
-                ->map(function($item) use ($userId) {
-                    return [
-                        'id' => $item->id,
-                        'format' => $item->format,
-                        'file_path' => asset('storage/exports/' . $item->filename),
-                        'exported_at' => $item->downloaded_at ?? $item->created_at,
-                        'count' => ExportLog::where('user_id', $userId)
-                            ->where('format', $item->format)
-                            ->where('status', 'success')
-                            ->whereMonth('downloaded_at', now()->month)
-                            ->whereYear('downloaded_at', now()->year)
-                            ->count(),
-                        'filters' => $item->filters,
-                        'record_dates' => $item->record_dates ?? [],
-                        'record_count' => $item->record_count ?? 0,
-                        'file_size' => $item->file_size ?? 0,
-                        'page_count' => $item->page_count ?? null,
-                        'download_count' => $item->download_count ?? 0,
-                        'export_duration' => $item->export_duration ?? null,
-                        'exported_columns' => $item->exported_columns ?? [],
-                        'preview_path' => $item->preview_path ? asset($item->preview_path) : null,
-                        'quality_score' => $item->quality_score ?? null,
-                        'comparison_data' => $item->comparison_data ?? null,
-                        'is_scheduled' => $item->is_scheduled ?? false,
-                        'schedule_frequency' => $item->schedule_frequency ?? null,
-                        'previous_export' => $item->previousExport ? [
-                            'record_count' => $item->previousExport->record_count,
-                            'exported_at' => $item->previousExport->created_at,
-                        ] : null,
-                    ];
-                });
+                ->map(fn ($item) => [
+                    'id' => $item->id,
+                    'format' => $item->format,
+                    'exported_at' => $item->downloaded_at ?? $item->created_at,
+                    'record_count' => $item->record_count ?? 0,
+                    'filters' => $item->filters,
+                    'columns' => $item->exported_columns,
+                ]);
 
             return Inertia::render('wallets/Records/Index', [
                 'records' => $records,
+                'totals' => $this->recordService->getTotals($filters, $userId),
+                'dayTotals' => (object) $this->recordService->getDayTotals($filters, $userId, $records->pluck('transaction_date')->unique()->values()),
                 'accounts' => $accounts,
                 'categories' => $categories,
                 'tags' => $tags,
                 'templates' => $templates,
                 'noteSuggestions' => $noteSuggestions,
-                'filters' => $request->only([
-                    'search', 'type', 'account_id', 'status', 'category_id',
-                    'subcategory_id', 'tag_ids', 'payment_method', 'amount_min',
-                    'amount_max', 'sort_by', 'per_page', 'start_date', 'end_date'
-                ]),
-                'exportStats' => $exportStats,
-                'exportHistory' => $exportHistory->toArray(),
+                'filters' => (object) $filters,
+                'exportHistory' => $exportHistory,
             ]);
 
         } catch (\Exception $e) {
@@ -224,27 +150,9 @@ class RecordsController extends Controller
                 'tags' => collect([]),
                 'templates' => collect([]),
                 'noteSuggestions' => collect([]),
-                'filters' => [
-                    'search' => '',
-                    'type' => [],
-                    'account_id' => [],
-                    'status' => [],
-                    'category_id' => [],
-                    'subcategory_id' => [],
-                    'tag_ids' => [],
-                    'payment_method' => [],
-                    'amount_min' => '',
-                    'amount_max' => '',
-                    'sort_by' => 'time_newest',
-                    'start_date' => '',
-                    'end_date' => '',
-                ],
-                'exportStats' => [
-                    'csv' => ['count' => 0, 'last' => null],
-                    'excel' => ['count' => 0, 'last' => null],
-                    'pdf' => ['count' => 0, 'last' => null],
-                    'total' => 0,
-                ],
+                'filters' => (object) [],
+                'totals' => null,
+                'dayTotals' => (object) [],
                 'exportHistory' => [],
             ]);
         }
@@ -313,7 +221,7 @@ class RecordsController extends Controller
         Log::error('Stack trace: ' . $e->getTraceAsString());
 
         return redirect()->back()
-            ->with('error', 'Failed to create transaction: ' . $e->getMessage())
+            ->with('error', 'The transaction could not be saved')
             ->withInput();
     }
 }
@@ -342,9 +250,10 @@ class RecordsController extends Controller
 
     } catch (\Exception $e) {
         DB::rollBack();
+        Log::error('Transaction update failed: ' . $e->getMessage());
 
         return redirect()->back()
-            ->with('error', 'Failed to update transaction')
+            ->with('error', 'The transaction could not be saved')
             ->withInput();
     }
 }
@@ -472,9 +381,10 @@ public function bulkUpdateStatus(Request $request)
 
     } catch (\Exception $e) {
         DB::rollBack();
+        Log::error('Transaction status update failed: ' . $e->getMessage());
 
         return redirect()->back()
-            ->with('error', 'Failed to update transaction status: ' . $e->getMessage());
+            ->with('error', 'The status could not be changed');
     }
 }
 
@@ -563,99 +473,11 @@ public function bulkUpdateCategory(Request $request)
                 ];
             }
 
-            // Get filters
-            $filters = $request->only([
-                'search', 'type', 'account_id', 'status', 'category_id',
-                'subcategory_id', 'tag_ids', 'payment_method', 'amount_min',
-                'amount_max', 'sort_by', 'start_date', 'end_date'
-            ]);
-
-            // Build query
-            $query = Record::with(['account', 'toAccount', 'category', 'subcategory', 'tags'])
-                ->where('user_id', $userId);
-
-            // Apply filters (existing code remains same)
-            if (!empty($filters['search'])) {
-                $query->where('note', 'like', '%' . $filters['search'] . '%');
-            }
-
-            if (!empty($filters['type'])) {
-                $types = is_array($filters['type']) ? $filters['type'] : explode(',', $filters['type']);
-                $query->whereIn('type', $types);
-            }
-
-            if (!empty($filters['account_id'])) {
-                $accountIds = is_array($filters['account_id']) ? $filters['account_id'] : explode(',', $filters['account_id']);
-                $query->whereIn('account_id', $accountIds);
-            }
-
-            if (!empty($filters['status'])) {
-                $statuses = is_array($filters['status']) ? $filters['status'] : explode(',', $filters['status']);
-                $query->whereIn('status', $statuses);
-            }
-
-            if (!empty($filters['category_id'])) {
-                $categoryIds = is_array($filters['category_id']) ? $filters['category_id'] : explode(',', $filters['category_id']);
-                $query->whereIn('category_id', $categoryIds);
-            }
-
-            if (!empty($filters['subcategory_id'])) {
-                $subcategoryIds = is_array($filters['subcategory_id']) ? $filters['subcategory_id'] : explode(',', $filters['subcategory_id']);
-                $query->whereIn('subcategory_id', $subcategoryIds);
-            }
-
-            if (!empty($filters['tag_ids'])) {
-                $tagIds = is_array($filters['tag_ids']) ? $filters['tag_ids'] : explode(',', $filters['tag_ids']);
-                $query->whereHas('tags', function ($q) use ($tagIds) {
-                    $q->whereIn('tags.id', $tagIds);
-                });
-            }
-
-            if (!empty($filters['payment_method'])) {
-                $methods = is_array($filters['payment_method']) ? $filters['payment_method'] : explode(',', $filters['payment_method']);
-                $query->whereIn('payment_method', $methods);
-            }
-
-            if (!empty($filters['amount_min'])) {
-                $query->where('amount', '>=', $filters['amount_min']);
-            }
-
-            if (!empty($filters['amount_max'])) {
-                $query->where('amount', '<=', $filters['amount_max']);
-            }
-
-            if (!empty($filters['start_date'])) {
-                $query->where('transaction_date', '>=', $filters['start_date']);
-            }
-
-            if (!empty($filters['end_date'])) {
-                $query->where('transaction_date', '<=', $filters['end_date']);
-            }
-
-            // Apply sorting
-            $sortBy = $filters['sort_by'] ?? 'time_newest';
-            switch ($sortBy) {
-                case 'time_oldest':
-                    $query->orderBy('transaction_date', 'asc')->orderBy('transaction_time', 'asc');
-                    break;
-                case 'amount_lowest':
-                    $query->orderBy('amount', 'asc');
-                    break;
-                case 'amount_highest':
-                    $query->orderBy('amount', 'desc');
-                    break;
-                case 'absolute_lowest':
-                    $query->orderByRaw('ABS(amount) asc');
-                    break;
-                case 'absolute_highest':
-                    $query->orderByRaw('ABS(amount) desc');
-                    break;
-                default:
-                    $query->orderBy('transaction_date', 'desc')->orderBy('transaction_time', 'desc');
-            }
-
-            // Get records
-            $records = $query->get();
+            // The same records as on screen
+            $filters = array_filter($request->only([...RecordService::FILTERS, 'record_ids']), fn ($value) => filled($value));
+            $query = $this->recordService->filteredQuery($filters, $userId)
+                ->with(['account', 'toAccount', 'category', 'subcategory', 'tags']);
+            $records = $this->recordService->sortRecords($query, $filters['sort_by'] ?? null)->get();
 
             // Collect unique transaction dates
             $recordDates = $records->pluck('transaction_date')

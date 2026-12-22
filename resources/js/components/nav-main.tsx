@@ -34,9 +34,8 @@ export function NavMain({ items = defaultProps.items, title = defaultProps.title
                     if (item.href === '/wallet/records' && !page.url.startsWith('/wallet/records')) {
                         try {
                             const savedFilters = localStorage.getItem('records_filters');
-                            const datePickerRange = localStorage.getItem('date_picker_range');
 
-                            if (savedFilters || datePickerRange) {
+                            if (savedFilters) {
                                 const params = new URLSearchParams();
 
                                 // Add saved filters
@@ -45,30 +44,12 @@ export function NavMain({ items = defaultProps.items, title = defaultProps.title
                                     Object.entries(filters).forEach(([key, value]) => {
                                         if (value && (Array.isArray(value) ? value.length > 0 : value !== '')) {
                                             if (Array.isArray(value)) {
-                                                params.set(key, (value as any[]).join(','));
+                                                params.set(key, (value as string[]).join(','));
                                             } else {
                                                 params.set(key, String(value));
                                             }
                                         }
                                     });
-                                }
-
-                                // ✅ IMPROVED: Handle both date formats
-                                if (datePickerRange) {
-                                    const dateData = JSON.parse(datePickerRange);
-
-                                    // Try direct start_date/end_date first
-                                    if (dateData.start_date && dateData.end_date) {
-                                        params.set('start_date', dateData.start_date);
-                                        params.set('end_date', dateData.end_date);
-                                    }
-                                    // Fallback: Convert from/to ISO format to YYYY-MM-DD
-                                    else if (dateData.from && dateData.to) {
-                                        const startDate = new Date(dateData.from).toISOString().split('T')[0];
-                                        const endDate = new Date(dateData.to).toISOString().split('T')[0];
-                                        params.set('start_date', startDate);
-                                        params.set('end_date', endDate);
-                                    }
                                 }
 
                                 const queryString = params.toString();

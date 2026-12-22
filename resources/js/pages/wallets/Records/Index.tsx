@@ -1,431 +1,135 @@
-// resources/js/pages/wallets/Records/Index.tsx
-// VERSION: 23.0 - ADDED: Template auto-open with preview/edit capability
-
-import React, { useState, lazy, Suspense, useCallback, useEffect } from 'react';
-import { Head, router } from '@inertiajs/react';
+import ConfirmDialog from '@/components/ui/confirm-dialog';
+import Pagination from '@/components/ui/pagination';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { countFilters, currentQuery, useFilters } from '@/hooks/useFilters';
+import { reportResult, useRecords } from '@/hooks/useRecords';
 import AppLayout from '@/layouts/app-layout';
-import { Toaster } from 'react-hot-toast';
-import toast from 'react-hot-toast';
-import { useRecords } from '../../../hooks/useRecords';
-import { useFilters } from '../../../hooks/useFilters';
-import StatsCards from './components/Stats/StatsCards';
-import StatusBreakdown from './components/Stats/StatusBreakdown';
-import PageHeader from './components/UI/PageHeader';
-import RecordsList from './components/Records/RecordsList';
-import StatsCardSkeleton from './components/Skeletons/StatsCardSkeleton';
-import SearchAndFilters from './components/Filters/SearchAndFilters';
+import type { BreadcrumbItem } from '@/types';
+import { notify } from '@/utils/toast';
+import { Head, router } from '@inertiajs/react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentProps } from 'react';
+import '../../../../css/dashboard.css';
+import '../../../../css/records.css';
+import { Money, dayTitle } from '../Dashboard/format';
+import { WalletEmpty, plural } from '../WalletCollection';
 import BulkActionToolbar from './components/Bulk/BulkActionToolbar';
-import Swal from 'sweetalert2';
-import { Filter, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import SearchAndFilters from './components/Filters/SearchAndFilters';
+import ShowModal from './components/Modals/ShowModal';
+import RecordsList from './components/Records/RecordsList';
+import RecordTotals from './components/Stats/RecordTotals';
+import type { PastExport } from './components/UI/ExportMenu';
+import PageHeader from './components/UI/PageHeader';
+import { recordSign, recordTitle, type Category, type DayTotals, type Named, type RecordPage, type Density, type Totals, type WalletRecord } from './types';
 
 const CreateModal = lazy(() => import('./components/Modals/CreateModal'));
 const EditModal = lazy(() => import('./components/Modals/EditModal'));
-const ShowModal = lazy(() => import('./components/Modals/ShowModal'));
-import Pagination from '@/components/ui/pagination';
+
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Transactions', href: '/wallet/records' }];
 
 interface Props {
-    records: any;
-    accounts: any[];
-    categories: any[];
-    tags: any[];
-    templates?: any[];
+    records: RecordPage;
+    totals: Totals | null;
+    dayTotals: DayTotals;
+    accounts: Named[];
+    categories: Category[];
+    tags: Named[];
+    templates?: Named[];
     noteSuggestions?: string[];
-    filters: any;
-    exportStats?: any;
-    exportHistory?: any[];
+    filters: Record<string, unknown>;
+    exportHistory?: PastExport[];
 }
 
-type ModalMode = 'show' | 'edit' | 'create' | null;
+type Open = { mode: 'create'; template?: Named; copy?: WalletRecord } | { mode: 'show' | 'edit' | 'delete'; record: WalletRecord } | null;
 
-export default function Index({
-    records,
-    accounts,
-    categories,
-    tags,
-    templates = [],
-    noteSuggestions = [],
-    filters: initialFilters,
-    exportStats = null,
-    exportHistory = [],
-}: Props) {
-    const [modalMode, setModalMode] = useState<ModalMode>(null);
-    const [selectedRecord, setSelectedRecord] = useState<any>(null);
-    const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
-    const [showStatusBreakdown, setShowStatusBreakdown] = useState(false);
-    const [isDeleting, setIsDeleting] = useState(false);
-    const [showMobileFilters, setShowMobileFilters] = useState(false);
+export default function Index({ records, totals, dayTotals, accounts, categories, tags, templates = [], noteSuggestions = [], filters: serverFilters, exportHistory = [] }: Props) {
+    const { filters, isLoading, change, clear } = useFilters(serverFilters);
+    const selection = useRecords(records.data.map((record) => record.id));
+    const [open, setOpen] = useState<Open>(null);
+    const [showFilters, setShowFilters] = useState(false);
+    const [density, setDensity] = useState<Density>(() => (localStorage.getItem('records_density') as Density) || 'roomy');
+    const changeDensity = (next: Density) => { setDensity(next); localStorage.setItem('records_density', next); };
+    const [deleting, setDeleting] = useState(false);
+    const close = useCallback(() => setOpen(null), []);
 
-    // ✅ NEW: Auto-open create modal with template
+    // A template's "use" link opens the form with that template.
     useEffect(() => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const templateId = urlParams.get('template_id');
-        const shouldOpenCreate = urlParams.get('open_create');
-
-        if (templateId && shouldOpenCreate === '1') {
-            // Find template from list
-            const template = templates.find(t => t.id === parseInt(templateId));
-
-            if (template) {
-                setSelectedTemplate(template);
-                setModalMode('create');
-
-                // Clean URL params after opening modal
-                const cleanUrl = window.location.pathname;
-                window.history.replaceState({}, '', cleanUrl);
-
-                toast.success(`Template "${template.name}" loaded! 💫`);
-            }
+        const params = new URLSearchParams(window.location.search);
+        const template = params.get('open_create') === '1' && templates.find(({ id }) => id === Number(params.get('template_id')));
+        if (template) {
+            setOpen({ mode: 'create', template });
+            window.history.replaceState(window.history.state, '', window.location.pathname);
         }
-    }, []); // Run once on mount
-
-    const {
-        stats,
-        selectedRecords,
-        isLoading: recordsLoading,
-        handleSelectAll,
-        handleSelectRecord,
-        clearSelection,
-        bulkDelete,
-        bulkUpdateStatus,
-        bulkUpdateCategory
-    } = useRecords({ initialRecords: records, initialFilters });
-
-    const {
-        localFilters,
-        isLoading: filtersLoading,
-        handleSearchChange,
-        handleClearSearch,
-        handleFilterChange,
-        handleDateRangeChange,
-        clearFilters
-    } = useFilters(initialFilters);
-
-    const handleOpenShow = useCallback((record: any) => {
-        setSelectedRecord(record);
-        setSelectedTemplate(null);
-        setModalMode('show');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const handleOpenEdit = useCallback((record: any) => {
-        setSelectedRecord(record);
-        setSelectedTemplate(null);
-        setModalMode('edit');
-    }, []);
+    const show = useCallback((record: WalletRecord) => setOpen({ mode: 'show', record }), []);
+    const copy = useCallback((record: WalletRecord) => setOpen({ mode: 'create', copy: record }), []);
+    const edit = useCallback((record: WalletRecord) => setOpen({ mode: 'edit', record }), []);
+    const askDelete = useCallback((record: WalletRecord) => setOpen({ mode: 'delete', record }), []);
 
-    const handleOpenCreate = useCallback(() => {
-        setSelectedRecord(null);
-        setSelectedTemplate(null);
-        setModalMode('create');
-    }, []);
+    const remove = (record: WalletRecord) => router.delete(route('record.destroy', record.id), {
+        data: { _filters: currentQuery() },
+        preserveScroll: true,
+        preserveState: true,
+        onStart: () => setDeleting(true),
+        onSuccess: (page) => { if (reportResult(page, 'Transaction deleted')) close(); },
+        onError: () => notify.error('The transaction could not be deleted'),
+        onFinish: () => setDeleting(false),
+    });
 
-    const handleCloseModal = useCallback(() => {
-        setModalMode(null);
-        setSelectedRecord(null);
-        setSelectedTemplate(null);
-    }, []);
+    const filterCount = countFilters(filters);
+    const filtered = filterCount > 0 || !!filters.search || !!filters.start_date;
+    const panel = <SearchAndFilters filters={filters} accounts={accounts} categories={categories} tags={tags} onChange={change} />;
+    const lists = { accounts, categories, tags, noteSuggestions } as unknown as Pick<ComponentProps<typeof CreateModal>, 'accounts' | 'categories' | 'tags' | 'noteSuggestions'>;
 
-    const handleDelete = useCallback((id: number) => {
-        const isDark = document.documentElement.classList.contains('dark');
+    return <AppLayout breadcrumbs={breadcrumbs}>
+        <Head title="Transactions" />
 
-        Swal.fire({
-            title: 'Delete Transaction?',
-            text: "This action cannot be undone!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#dc2626',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel',
-            background: isDark ? '#1f2937' : '#ffffff',
-            color: isDark ? '#f3f4f6' : '#1f2937',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                setIsDeleting(true);
+        <div className="dash rec-page">
+            <div className="rec-layout">
+                <aside className="dash-panel rec-side" aria-label="Filters">{panel}</aside>
 
-                const urlParams = new URLSearchParams(window.location.search);
-                const currentFilters: any = {};
+                <div className="rec-main">
+                    <PageHeader total={records.total} filters={filters} filterCount={filterCount + Number(!!filters.search)} exportHistory={exportHistory}
+                        onChange={change} onFilters={() => setShowFilters(true)} onAdd={() => setOpen({ mode: 'create' })} />
+                    {totals && <RecordTotals totals={totals} />}
+                    {records.data.length > 0 && <BulkActionToolbar records={records.data.filter(({ id }) => selection.selected.includes(id))} total={records.data.length}
+                        categories={categories} saving={selection.isSaving} density={density} onDensity={changeDensity} onToggleAll={selection.toggleAll} onClear={selection.clear} onSave={selection.save} />}
 
-                [
-                    'start_date', 'end_date', 'search', 'type', 'account_id', 'status',
-                    'category_id', 'subcategory_id', 'tag_ids', 'payment_method',
-                    'amount_min', 'amount_max', 'sort_by', 'per_page'
-                ].forEach(param => {
-                    const value = urlParams.get(param);
-                    if (value) currentFilters[param] = value;
-                });
-
-                router.delete(route('record.destroy', id), {
-                    preserveScroll: true,
-                    preserveState: true,
-                    data: { _filters: currentFilters },
-                    onSuccess: () => {
-                        toast.success('Transaction deleted successfully');
-                        handleCloseModal();
-                        setIsDeleting(false);
-                    },
-                    onError: () => {
-                        toast.error('Failed to delete transaction');
-                        setIsDeleting(false);
-                    },
-                });
-            }
-        });
-    }, [handleCloseModal]);
-
-    const activeFilterCount = [
-        localFilters.type?.length || 0,
-        localFilters.status?.length || 0,
-        localFilters.account_id?.length || 0,
-        localFilters.category_id?.length || 0,
-        localFilters.subcategory_id?.length || 0,
-        localFilters.tag_ids?.length || 0,
-        localFilters.payment_method?.length || 0,
-        localFilters.amount_min ? 1 : 0,
-        localFilters.amount_max ? 1 : 0,
-    ].reduce((a, b) => a + b, 0);
-
-    // ✅ SAFE: Get records array with fallback
-    const getRecordsArray = () => {
-        if (Array.isArray(records?.data)) {
-            return records.data;
-        }
-        if (Array.isArray(records)) {
-            return records;
-        }
-        return [];
-    };
-
-    const recordsData = getRecordsArray();
-
-    return (
-        <AppLayout>
-            <Head title="Transactions" />
-            <Toaster
-                position="top-right"
-                toastOptions={{
-                    className: 'dark:bg-gray-800 dark:text-white',
-                    style: {
-                        background: 'var(--background)',
-                        color: 'var(--foreground)',
-                    },
-                }}
-            />
-
-            <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full">
-
-                <div className="lg:hidden flex items-center justify-between gap-2 pb-2 border-b border-gray-200 dark:border-gray-700">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setShowMobileFilters(true)}
-                        className="flex items-center gap-2 h-9 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
-                    >
-                        <Filter className="h-4 w-4" />
-                        <span className="text-sm font-medium">Filters</span>
-                        {activeFilterCount > 0 && (
-                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-green-500 text-xs font-bold text-white">
-                                {activeFilterCount}
-                            </span>
-                        )}
-                    </Button>
-                    {activeFilterCount > 0 && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={clearFilters}
-                            className="h-9 text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20"
-                        >
-                            Clear all
-                        </Button>
-                    )}
-                </div>
-
-                {showMobileFilters && (
-                    <div className="lg:hidden fixed inset-0 z-50 animate-in fade-in duration-200">
-                        <div
-                            className="absolute inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
-                            onClick={() => setShowMobileFilters(false)}
-                        />
-                        <div className="absolute left-0 top-0 h-full w-[min(85vw,320px)] bg-white dark:bg-gray-800 shadow-2xl animate-in slide-in-from-left duration-300">
-                            <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-                                <div className="flex items-center gap-2">
-                                    <Filter className="h-5 w-5 text-green-600 dark:text-green-400" />
-                                    <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Filters</h2>
-                                    {activeFilterCount > 0 && (
-                                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-green-500 text-xs font-bold text-white">
-                                            {activeFilterCount}
-                                        </span>
-                                    )}
-                                </div>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => setShowMobileFilters(false)}
-                                    className="h-8 w-8 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700"
-                                >
-                                    <X className="h-5 w-5" />
-                                </Button>
-                            </div>
-                            <div className="h-[calc(100%-4rem)] overflow-y-auto">
-                                <SearchAndFilters
-                                    filters={localFilters}
-                                    accounts={accounts}
-                                    categories={categories}
-                                    tags={tags}
-                                    records={recordsData}
-                                    allRecords={recordsData}
-                                    onFilterChange={handleFilterChange}
-                                    onSearchChange={handleSearchChange}
-                                    onClearSearch={handleClearSearch}
-                                    onClearFilters={() => {
-                                        clearFilters();
-                                        setShowMobileFilters(false);
-                                    }}
-                                />
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                <div className="hidden lg:block w-72 xl:w-80 flex-shrink-0 self-start lg:sticky lg:top-4 overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 shadow-sm">
-                    <SearchAndFilters
-                        filters={localFilters}
-                        accounts={accounts}
-                        categories={categories}
-                        tags={tags}
-                        records={recordsData}
-                        allRecords={recordsData}
-                        onFilterChange={handleFilterChange}
-                        onSearchChange={handleSearchChange}
-                        onClearSearch={handleClearSearch}
-                        onClearFilters={clearFilters}
-                    />
-                </div>
-
-                <div className="flex-1 min-w-0">
-                    <div className="flex flex-col gap-4">
-
-                        <PageHeader
-                            title="Transactions"
-                            subtitle={`${records?.total || 0} total records`}
-                            totalRecords={records?.total || 0}
-                            onAddClick={handleOpenCreate}
-                            showAddButton={true}
-                            dateRange={{
-                                from: localFilters.start_date ? new Date(localFilters.start_date) : undefined,
-                                to: localFilters.end_date ? new Date(localFilters.end_date) : undefined,
-                            }}
-                            onDateRangeChange={handleDateRangeChange}
-                            filters={localFilters}
-                            exportStats={exportStats}
-                            exportHistory={exportHistory}
-                        />
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-2">
-                            {recordsLoading ? (
-                                <>
-                                    <StatsCardSkeleton />
-                                    <StatsCardSkeleton />
-                                </>
-                            ) : (
-                                <>
-                                    <StatsCards
-                                        stats={stats.completed}
-                                        title="Completed Transactions"
-                                    />
-                                    <StatusBreakdown
-                                        stats={stats}
-                                        isExpanded={showStatusBreakdown}
-                                        onToggle={() => setShowStatusBreakdown(!showStatusBreakdown)}
-                                    />
-                                </>
-                            )}
-                        </div>
-
-                        {selectedRecords.length > 0 && (
-                            <BulkActionToolbar
-                                selectedCount={selectedRecords.length}
-                                totalCount={recordsData.length}
-                                selectedRecords={selectedRecords}
-                                allRecords={recordsData}
-                                onSelectAll={handleSelectAll}
-                                onClearSelection={clearSelection}
-                                onBulkDelete={bulkDelete}
-                                onBulkUpdateStatus={bulkUpdateStatus}
-                                onBulkUpdateCategory={bulkUpdateCategory}
-                                categories={categories}
-                                isLoading={recordsLoading}  // ✅ ADD THIS!
-                            />
-                        )}
-
-                        <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 shadow-sm flex flex-col">
-                            <div>
-                                <RecordsList
-                                    records={records || { data: [], total: 0 }}
-                                    isLoading={filtersLoading || recordsLoading || isDeleting}
-                                    selectedRecords={selectedRecords}
-                                    onSelectRecord={handleSelectRecord}
-                                    onEdit={handleOpenEdit}
-                                    onShow={handleOpenShow}
-                                    onDelete={handleDelete}
-                                />
-                            </div>
-
-                            {records && records.links && (
-                                <div className="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-                                    <Pagination
-                                        links={records.links}
-                                        currentPage={records.current_page}
-                                        lastPage={records.last_page}
-                                        from={records.from}
-                                        to={records.to}
-                                        total={records.total}
-                                        perPage={records.per_page}
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    </div>
+                    {records.data.length > 0 ? <div className="rec-list" data-density={density} aria-busy={isLoading || selection.isSaving}>
+                        <RecordsList records={records.data} dayTotals={dayTotals} byAmount={filters.sort_by.startsWith('amount')} selected={selection.selected}
+                            onSelect={selection.toggle} onSelectMany={selection.chooseMany} onShow={show} onCopy={copy} onEdit={edit} onDelete={askDelete} />
+                        {records.links && <Pagination links={records.links} from={records.from} to={records.to} total={records.total} perPage={records.per_page}
+                            currentPage={records.current_page} lastPage={records.last_page} />}
+                    </div> : filtered
+                        ? <div className="col-empty"><p>No transactions match these dates and filters.</p><button type="button" onClick={clear}>Show all transactions</button></div>
+                        : <WalletEmpty label="Your income, expenses and transfers will be listed here." createLabel="Add a transaction" onCreate={() => setOpen({ mode: 'create' })} />}
                 </div>
             </div>
+        </div>
 
-            <Suspense fallback={null}>
-                {modalMode === 'create' && (
-                    <CreateModal
-                        isOpen={modalMode === 'create'}
-                        onClose={handleCloseModal}
-                        accounts={accounts}
-                        categories={categories}
-                        tags={tags}
-                        templates={templates}
-                        noteSuggestions={noteSuggestions}
-                        selectedTemplate={selectedTemplate}
-                    />
-                )}
+        <Sheet open={showFilters} onOpenChange={setShowFilters}>
+            <SheetContent side="left" className="rec-sheet" onInteractOutside={(event) => event.preventDefault()}
+                // Focusing the search would open the keyboard over the filters.
+                onOpenAutoFocus={(event) => event.preventDefault()}>
+                <SheetTitle>Filters</SheetTitle>
+                <SheetDescription className="sr-only">Choose which transactions to show</SheetDescription>
+                {panel}
+                <footer>
+                    {filtered && <button type="button" className="rec-button" onClick={clear}>Clear all</button>}
+                    <button type="button" className="rec-button" data-primary onClick={() => setShowFilters(false)}>Show {plural(records.total, 'record')}</button>
+                </footer>
+            </SheetContent>
+        </Sheet>
 
-                {modalMode === 'edit' && selectedRecord && (
-                    <EditModal
-                        isOpen={modalMode === 'edit'}
-                        onClose={handleCloseModal}
-                        record={selectedRecord}
-                        accounts={accounts}
-                        categories={categories}
-                        tags={tags}
-                        noteSuggestions={noteSuggestions}
-                    />
-                )}
-
-                {modalMode === 'show' && selectedRecord && (
-                    <ShowModal
-                        isOpen={modalMode === 'show'}
-                        onClose={handleCloseModal}
-                        record={selectedRecord}
-                        onEdit={() => handleOpenEdit(selectedRecord)}
-                        onDelete={() => handleDelete(selectedRecord.id)}
-                    />
-                )}
-            </Suspense>
-        </AppLayout>
-    );
+        <Suspense fallback={null}>
+            {open?.mode === 'create' && <CreateModal isOpen onClose={close} {...lists} templates={templates as never} selectedTemplate={open.template} copyFrom={open.copy} />}
+            {open?.mode === 'edit' && <EditModal isOpen onClose={close} record={open.record} {...lists} />}
+        </Suspense>
+        {open?.mode === 'show' && <ShowModal record={open.record} onClose={close} onCopy={() => copy(open.record)} onEdit={() => edit(open.record)} onDelete={() => askDelete(open.record)} />}
+        {open?.mode === 'delete' && <ConfirmDialog title="Delete this transaction?" confirmLabel="Delete" processing={deleting} onConfirm={() => remove(open.record)} onClose={close}>
+            <p><strong>{recordTitle(open.record)}, <Money value={Number(open.record.amount)} sign={recordSign(open.record)} exact /></strong> on {dayTitle(open.record.transaction_date)}.</p>
+            <p>{open.record.status === 'completed' ? 'Your account balance will go back to what it was without it. ' : ''}This cannot be undone.</p>
+        </ConfirmDialog>}
+    </AppLayout>;
 }

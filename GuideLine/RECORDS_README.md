@@ -1,255 +1,56 @@
-# Records Controller Refactoring
+# Records Guide
 
-## 📁 File Structure
+Version 0.89.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
-```
-app/
-├── Http/
-│   ├── Controllers/
-│   │   └── Wallet/
-│   │       └── RecordsController.php (✅ Refactored - 200 lines from 500+)
-│   ├── Requests/
-│   │   └── Record/
-│   │       ├── StoreRecordRequest.php
-│   │       └── UpdateRecordRequest.php
-│   └── Policies/
-│       └── RecordPolicy.php
-├── Services/
-│   ├── RecordService.php (Business Logic)
-│   └── RecordExportService.php (CSV/Excel/PDF Export)
-├── Repositories/
-│   └── RecordRepository.php (Database Queries)
-└── Providers/
-    ├── AppServiceProvider.php (Register Services)
-    └── AuthServiceProvider.php (Register Policy)
-```
+Page: `/wallet/records` (সব income, expense ও transfer)।
 
-## 🎯 What Changed?
+## কোন কাজের জন্য কোন file
 
-### Before (Original Controller):
-- ❌ 500+ lines of code
-- ❌ Business logic mixed with controller logic
-- ❌ Export methods in controller
-- ❌ Repeated filter/validation code
-- ❌ Hard to test
-- ❌ Low code reusability
+Frontend folder: `resources/js/pages/wallets/Records/`
 
-### After (Refactored):
-- ✅ **Controller: ~200 lines** (clean & focused)
-- ✅ **RecordService**: Filter, sorting, balance management
-- ✅ **RecordExportService**: CSV/Excel/PDF export logic
-- ✅ **RecordRepository**: Database queries separated
-- ✅ **Form Requests**: Validation separated
-- ✅ **Policy**: Authorization separated
-- ✅ Easy to test & maintain
-- ✅ High code reusability
+| কী বদলাতে চান | File |
+|---|---|
+| পুরো page-এর গঠন, delete, mobile filter drawer | `Index.tsx` |
+| Title, তারিখ, Export ও Add button | `components/UI/PageHeader.tsx` |
+| Export menu, column বাছাই, export history | `components/UI/ExportMenu.tsx` |
+| Completed / All statuses যোগফল | `components/Stats/RecordTotals.tsx` |
+| বাম পাশের filter | `components/Filters/SearchAndFilters.tsx` |
+| Filter-এর menu (Budget form-ও এটা ব্যবহার করে) | `components/UI/multi-select.tsx` |
+| দিন অনুযায়ী ভাগ | `components/Records/RecordsList.tsx` |
+| একটা transaction-এর row | `components/Records/RecordCard.tsx` |
+| List-এর উপরের select bar: status, category, export, delete | `components/Bulk/BulkActionToolbar.tsx` |
+| List density menu | `components/UI/DensityMenu.tsx` |
+| Transaction-এর details | `components/Modals/ShowModal.tsx` |
+| Add ও edit form-এর field, নিয়ম, balance preview | `components/Form/RecordForm.tsx` |
+| Amount box-এর calculator | `components/Form/Calculator.tsx`, হিসাব `components/Form/calculate.ts` |
+| Form-এর popup, template বাছাই | `components/Modals/TransactionDialog.tsx`, `CreateModal.tsx`, `EditModal.tsx` |
+| Form-এর menu (অন্য wallet form-ও ব্যবহার করে) | `components/Form/TransactionSelect.tsx` |
+| Form-এর style | `components/Modals/transaction-modal.css` |
+| Filter ও URL-এর যোগাযোগ | `resources/js/hooks/useFilters.ts` |
+| Select করা ও একসাথে save | `resources/js/hooks/useRecords.ts` |
+| Page নম্বর | `resources/js/components/ui/pagination.tsx` |
+| Style | `resources/css/records.css` (রং ও panel: `dashboard.css`) |
+| Page-এর data, bulk কাজ, export | `app/Http/Controllers/Wallet/RecordsController.php` |
+| Filter-এর নিয়ম, যোগফল, account balance | `app/Services/RecordService.php` |
+| CSV ও PDF বানানো | `app/Services/RecordExportService.php` |
 
-## 📦 New Components
+## হিসাব কীভাবে হয়
 
-### 1. **RecordService** (`App\Services\RecordService`)
-Handles:
-- Filter application (search, type, status, account, category, tags, amount, date)
-- Sorting logic (time, amount, absolute)
-- Account balance updates/reverts
-- Transfer validation
-- Expense balance validation
-- Filter normalization & formatting
+- **যোগফল**: filter-এর সাথে মেলা সব record ধরে, সব page মিলিয়ে। শুধু সামনের page-এর না।
+- **Completed**: এগুলোই account balance-এ ধরা হয়। **All statuses**-এ pending ও cancelled-ও থাকে।
+- **দিনের যোগফল**: পুরো দিনের completed record, দিনটা দুই page-এ ভাগ হলেও। দিনের checkbox কিন্তু শুধু এই page-এর গুলো select করে।
+- Transfer income বা expense কোনোটাতেই ধরা হয় না।
+- **Form-এর balance preview**: `RecordForm.tsx`-এর `effects()` হিসাব করে, `RecordService::updateAccountBalances()`-এর একই নিয়মে। একটা বদলালে অন্যটাও বদলান।
 
-**Key Methods:**
-```php
-applyFilters($query, array $filters)
-applySorting($query, string $sortBy)
-updateAccountBalances(Record $record)
-revertAccountBalances(Record $record)
-validateTransfer(array $data, int $userId)
-validateExpenseBalance(array $data, int $userId)
-formatFilters(array $requestFilters)
-```
+## মনে রাখবেন
 
-### 2. **RecordExportService** (`App\Services\RecordExportService`)
-Handles:
-- CSV export with proper formatting
-- Excel export with UTF-8 BOM
-- PDF export with HTML formatting
-- Summary statistics calculation
-
-**Key Methods:**
-```php
-exportCsv(Collection $records, string $filename)
-exportExcel(Collection $records, string $filename)
-exportPdf(Collection $records, string $filename)
-```
-
-### 3. **RecordRepository** (`App\Repositories\RecordRepository`)
-Handles:
-- Database queries with relationships
-- Record CRUD operations
-- Account/Category/Tag retrieval
-- Bulk operations
-- Account ownership verification
-
-**Key Methods:**
-```php
-getAllForUser(int $userId)
-getQueryWithRelations(int $userId)
-findWithRelations(int $recordId)
-createWithTags(array $data, int $userId)
-updateWithTags(Record $record, array $data)
-bulkDeleteForUser(array $recordIds, int $userId)
-```
-
-### 4. **StoreRecordRequest** (`App\Http\Requests\Record\StoreRecordRequest`)
-Handles:
-- Create record validation
-- Custom error messages
-- Transfer-specific validation rules
-
-### 5. **UpdateRecordRequest** (`App\Http\Requests\Record\UpdateRecordRequest`)
-Handles:
-- Update record validation
-- Same rules as store
-
-### 6. **RecordPolicy** (`App\Policies\RecordPolicy`)
-Handles:
-- Authorization (view, update, delete)
-- User ownership verification
-
-## 🚀 Installation Steps
-
-### Step 1: Create directories
-```bash
-mkdir -p app/Services
-mkdir -p app/Repositories
-mkdir -p app/Http/Requests/Record
-mkdir -p app/Policies
-```
-
-### Step 2: Copy all files
-Copy all the provided files to their respective locations.
-
-### Step 3: Register Services in `AppServiceProvider.php`
-```php
-public function register(): void
-{
-    // Budget Services
-    $this->app->singleton(BudgetRepository::class);
-    $this->app->singleton(BudgetService::class);
-    $this->app->singleton(BudgetBreakdownService::class);
-
-    // Record Services
-    $this->app->singleton(RecordRepository::class);
-    $this->app->singleton(RecordService::class);
-    $this->app->singleton(RecordExportService::class);
-}
-```
-
-### Step 4: Register Policies in `AuthServiceProvider.php`
-```php
-protected $policies = [
-    Budget::class => BudgetPolicy::class,
-    Record::class => RecordPolicy::class,
-];
-```
-
-### Step 5: Clear cache
-```bash
-php artisan optimize:clear
-```
-
-## 📝 Usage Example
-
-### Before (in Controller):
-```php
-public function store(Request $request)
-{
-    // 100+ lines of validation, business logic, and database operations
-}
-```
-
-### After (in Controller):
-```php
-public function store(StoreRecordRequest $request)
-{
-    DB::beginTransaction();
-
-    $validated = $request->validated();
-
-    $this->recordRepo->verifyAccountOwnership($validated['account_id'], auth()->id());
-
-    if ($error = $this->recordService->validateTransfer($validated, auth()->id())) {
-        return redirect()->back()->withErrors(['to_account_id' => $error]);
-    }
-
-    $record = $this->recordRepo->createWithTags($validated, auth()->id());
-    $this->recordService->updateAccountBalances($record);
-
-    DB::commit();
-
-    return redirect()->route('record.index', $request->query())
-        ->with('success', 'Record created successfully');
-}
-```
-
-## ✅ Benefits
-
-1. **Single Responsibility**: Each class has one clear purpose
-2. **Testability**: Easy to write unit tests for services
-3. **Reusability**: Services can be used in API controllers, commands, jobs
-4. **Maintainability**: Easy to find and fix bugs
-5. **Scalability**: Easy to add new features (e.g., new export formats)
-6. **Clean Code**: Following SOLID principles
-7. **Filter Preservation**: Maintained on all redirects
-
-## 🧪 Testing
-
-Now you can easily test each component separately:
-
-```php
-// Test RecordService filters
-$service = new RecordService();
-$query = Record::query();
-$filtered = $service->applyFilters($query, ['type' => 'expense']);
-
-// Test RecordExportService
-$exportService = new RecordExportService();
-$response = $exportService->exportCsv($records, 'test_export');
-
-// Test RecordRepository
-$repo = new RecordRepository();
-$records = $repo->getAllForUser($userId);
-```
-
-## 📋 No Changes Needed In:
-
-- ✅ Routes (same as before)
-- ✅ Frontend components
-- ✅ Database migrations
-- ✅ Models
-- ✅ Functionality (works exactly the same)
-
-## 🎉 Result
-
-**Before**: 500+ line monolithic controller
-**After**: Clean, modular, testable architecture
-
-The refactored code is:
-- 60% less lines in controller
-- 100% same functionality
-- Infinitely more maintainable
-- Much easier to test
-- Follows Laravel best practices
-- Ready for API implementation
-
-## 🔥 Complete File List
-
-1. ✅ RecordService.php
-2. ✅ RecordExportService.php
-3. ✅ RecordRepository.php
-4. ✅ StoreRecordRequest.php
-5. ✅ UpdateRecordRequest.php
-6. ✅ RecordPolicy.php
-7. ✅ RecordsController.php (Refactored)
-8. ✅ AppServiceProvider.php (Updated)
-9. ✅ AuthServiceProvider.php (Updated)
-
-All files are ready to use! 🚀
+- List, যোগফল আর export একই `RecordService::filteredQuery()` থেকে আসে। নতুন filter দিলে সেখানে, `RecordService::FILTERS`-এ আর `useFilters.ts`-এ দিন। তাহলে তিন জায়গাতেই কাজ করবে।
+- Filter সবসময় URL থেকে আসে। শেষবারের filter `records_filters` নামে browser-এ থাকে, আর sidebar-এর Records link সেটা ব্যবহার করে।
+- Filter বদলালে শুধু `RECORD_PROPS`-এর data আসে। Filter-এর উপর নির্ভর করে এমন নতুন data হলে তার নাম সেখানে দিন।
+- Category আর subcategory একসাথে বাছলে যেকোনো একটার সাথে মিললেই দেখায়।
+- Calculator খোলা থাকলে keyboard-এর সব key calculator-এ যায়, focus যেখানেই থাকুক। Enter = Insert, Esc শুধু calculator বন্ধ করে।
+- Density `records_density` নামে browser-এ থাকে। Row-এর মাপ `records.css`-এ `--row-pad`, `--row-gap`, `--row-icon` দিয়ে ঠিক হয়।
+- শুধু select করা record export করতে `record_ids` যায়, অন্য filter যায় না।
+- Export-এর file server-এ রাখা হয় না। History-র "Export again" একই filter দিয়ে নতুন করে বানায়।
+- Export-এর column-এর নাম `ExportMenu.tsx` আর `RecordExportService.php` দুই জায়গায় এক হতে হবে।
+- Completed record delete করলে বা pending করলে account balance আগের মতো হয়ে যায়।

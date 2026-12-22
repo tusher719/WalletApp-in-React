@@ -51,6 +51,9 @@ class HandleInertiaRequests extends Middleware
                 'location' => $request->url(),
             ],
 
+            // Why a save failed. Without this a page cannot tell it from a successful one.
+            'flash' => fn () => ['error' => $request->session()->get('error')],
+
             // ✅ FIXED: Global transaction modal data with correct model namespaces
             'globalTransactionData' => fn () => $request->user() ? [
                 'accounts' => \App\Models\Account::where('user_id', $request->user()->id)

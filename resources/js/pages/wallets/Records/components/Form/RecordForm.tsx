@@ -1,739 +1,300 @@
-// resources/js/pages/wallets/Records/Form/RecordForm.tsx
-// VERSION: 24.0 - COMPLETE: SearchableSelect for Account, Category, Subcategory + All Fixes
-
-import dayjs from 'dayjs';
-import React, { useState, useEffect } from 'react';
+import { currentQuery } from '@/hooks/useFilters';
+import { reportResult } from '@/hooks/useRecords';
+import { notify } from '@/utils/toast';
 import { router } from '@inertiajs/react';
-import toast from 'react-hot-toast';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import '../Modals/transaction-modal.css';
+import { DatePickerInput } from '@mantine/dates';
+import dayjs from 'dayjs';
+import { ArrowDownLeft, ArrowRight, ArrowRightLeft, ArrowUpRight, Calendar } from 'lucide-react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Money, dayTitle } from '../../../Dashboard/format';
+import type { Category, Named, WalletRecord } from '../../types';
+import Calculator from './Calculator';
 import TransactionSelect from './TransactionSelect';
-import { Check, TrendingUp, TrendingDown, ArrowRightLeft, Star, Clock, Sparkles, Hash, DollarSign, CreditCard } from 'lucide-react';
-import * as Icon from 'lucide-react';
-import { cn } from '@/lib/utils';
-import TransactionDatePicker from './TransactionDatePicker';
-import TransactionTimePicker from './TransactionTimePicker';
 
-interface Account {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-    amount: number;
-    account_type: string;
-}
+type Type = WalletRecord['type'];
+type WithStatus<T> = T & { status?: string };
+type FormAccount = Named & { amount: number | string; account_type: string };
+type FormCategory = WithStatus<Omit<Category, 'subcategories'>> & { subcategories?: WithStatus<NonNullable<Category['subcategories']>[number]>[] };
 
-interface Category {
-    id: number;
-    name: string;
-    type: string;
-    category_icon?: string;
-    color?: string;
-    subcategories?: Subcategory[];
-    status?: string;
-}
-
-interface Subcategory {
-    id: number;
-    name: string;
-    subcat_icon?: string;
-    color?: string;
-    status?: string;
-}
-
-interface Tag {
-    id: number;
-    name: string;
-    color: string;
-    icon: string;
-    status?: string;
-}
-
-/** Archived and inactive items stay out of the menus, unless the transaction already uses them. */
-const usable = (item: { id: number; status?: string }, current: (string | number | undefined)[]) =>
-    !item.status || item.status === 'active' || current.map(String).includes(String(item.id));
-
-interface Template {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-    type: string;
-    default_amount?: number;
-    account: { id: number; name: string };
-    category: { id: number; name: string };
-    subcategory?: { id: number; name: string };
-    to_account?: { id: number; name: string };
-    default_note?: string;
-    payment_method?: string;
-    tags: Tag[];
-}
-
-interface Props {
-    initialData?: any;
-    accounts: Account[];
-    categories: Category[];
-    tags: Tag[];
-    templates?: Template[];
+export interface FormLists {
+    accounts: FormAccount[];
+    categories: FormCategory[];
+    tags: WithStatus<Named>[];
     noteSuggestions?: string[];
-    loadedTemplate?: Template | null;
-    isEditing?: boolean;
-    recordId?: number;
-    onSuccess?: () => void;
-    onCancel?: () => void;
 }
 
+export interface Template {
+    id: number; name: string; icon?: string; color?: string; type: string; default_amount?: number | string | null;
+    account?: { id: number } | null; to_account?: { id: number } | null; category?: { id: number } | null; subcategory?: { id: number } | null;
+    default_note?: string | null; payment_method?: string | null; is_favorite: boolean; usage_count: number; tags?: { id: number }[];
+}
+
+interface Values {
+    type: Type; amount: string; account_id: string; to_account_id: string; category_id: string; subcategory_id: string;
+    transaction_date: string; transaction_time: string; note: string; payment_method: string; reference_number: string;
+    transfer_fee: string; status: string; tags: number[];
+}
+
+const TYPES = [
+    { value: 'expense', label: 'Expense', icon: ArrowUpRight },
+    { value: 'income', label: 'Income', icon: ArrowDownLeft },
+    { value: 'transfer', label: 'Transfer', icon: ArrowRightLeft },
+] as const;
 const PAYMENT_METHODS = [
-    { value: 'cash', label: 'Cash', icon: '💵' },
-    { value: 'card', label: 'Card', icon: '💳' },
-    { value: 'bank_transfer', label: 'Bank Transfer', icon: '🏦' },
-    { value: 'mobile_banking', label: 'Mobile Banking', icon: '📱' },
-    { value: 'check', label: 'Check', icon: '📝' },
-    { value: 'other', label: 'Other', icon: '➕' },
+    { value: 'cash', label: 'Cash' }, { value: 'card', label: 'Card' }, { value: 'bank_transfer', label: 'Bank transfer' },
+    { value: 'mobile_banking', label: 'Mobile banking' }, { value: 'check', label: 'Check' }, { value: 'other', label: 'Other' },
 ];
+const STATUSES = [{ value: 'completed', label: 'Completed' }, { value: 'pending', label: 'Pending' }, { value: 'cancelled', label: 'Cancelled' }];
+const WITH_FEE = ['bank', 'card', 'mobile', 'investment', 'other'];
+const REMEMBERED = { account_id: 'record_last_account_id', category_id: 'record_last_category_id', payment_method: 'record_last_payment_method' } as const;
 
-const FEE_APPLICABLE_TYPES = ['bank', 'card', 'mobile', 'investment', 'other'];
+const text = (value: unknown) => (value === null || value === undefined ? '' : String(value));
+const now = () => ({ transaction_date: dayjs().format('YYYY-MM-DD'), transaction_time: dayjs().format('HH:mm') });
 
-const STORAGE_KEYS = {
-    LAST_ACCOUNT: 'record_last_account_id',
-    LAST_CATEGORY: 'record_last_category_id',
-    LAST_PAYMENT_METHOD: 'record_last_payment_method',
-};
+/** `again`: for a new transaction like this one, so with today's date and without its reference. */
+export const recordValues = (record: WalletRecord, again = false): Values => ({
+    type: record.type,
+    amount: text(Number(record.amount)),
+    account_id: text(record.account?.id),
+    to_account_id: text(record.to_account?.id),
+    category_id: text(record.category?.id),
+    subcategory_id: text(record.subcategory?.id),
+    transaction_date: record.transaction_date,
+    transaction_time: record.transaction_time?.slice(0, 5) || '00:00',
+    note: text(record.note),
+    payment_method: text(record.payment_method),
+    reference_number: text(record.reference_number),
+    transfer_fee: Number(record.transfer_fee) ? text(Number(record.transfer_fee)) : '',
+    status: record.status,
+    tags: record.tags.map(({ id }) => id),
+    ...(again && { ...now(), reference_number: '', status: 'completed' }),
+});
 
-export default function RecordForm({
-    initialData,
-    accounts = [],
-    categories = [],
-    tags = [],
-    templates = [],
-    noteSuggestions = [],
-    loadedTemplate,
-    isEditing = false,
-    recordId,
-    onSuccess,
-    onCancel
-}: Props) {
-    const getLastUsedAccount = () => {
-        if (isEditing && initialData?.account_id) return initialData.account_id;
-        if (loadedTemplate?.account?.id) return loadedTemplate.account.id.toString();
-        const lastAccountId = localStorage.getItem(STORAGE_KEYS.LAST_ACCOUNT);
-        return lastAccountId || '';
-    };
+const templateValues = (template: Template): Partial<Values> => ({
+    type: (template.type as Type) || 'expense',
+    amount: Number(template.default_amount) ? text(Number(template.default_amount)) : '',
+    account_id: text(template.account?.id),
+    to_account_id: text(template.to_account?.id),
+    category_id: text(template.category?.id),
+    subcategory_id: text(template.subcategory?.id),
+    note: text(template.default_note),
+    payment_method: text(template.payment_method),
+    tags: (template.tags ?? []).map(({ id }) => id),
+});
 
-    const getLastUsedCategory = () => {
-        if (isEditing && initialData?.category_id) return initialData.category_id;
-        if (loadedTemplate?.category?.id) return loadedTemplate.category.id.toString();
-        const last = localStorage.getItem(STORAGE_KEYS.LAST_CATEGORY) || '';
-        return categories.some((category) => String(category.id) === last && usable(category, [])) ? last : '';
-    };
+/** What a transaction does to each account. The same rules as RecordService::updateAccountBalances(). */
+function effects(values?: Values): Record<string, number> {
+    if (values?.status !== 'completed') return {};
+    const amount = Number(values.amount) || 0;
+    if (values.type === 'income') return { [values.account_id]: amount };
+    const change = { [values.account_id]: -(amount + (Number(values.transfer_fee) || 0)) };
+    return values.type === 'transfer' && values.to_account_id ? { ...change, [values.to_account_id]: amount } : change;
+}
 
-    const getLastUsedPaymentMethod = () => {
-        if (isEditing && initialData?.payment_method) return initialData.payment_method;
-        if (loadedTemplate?.payment_method) return loadedTemplate.payment_method;
-        return localStorage.getItem(STORAGE_KEYS.LAST_PAYMENT_METHOD) || '';
-    };
+function Field({ label, error, wide, children }: { label: string; error?: string; wide?: boolean; children: ReactNode }) {
+    return <div className="tm-field" data-wide={wide || undefined} data-invalid={!!error || undefined}>
+        <span>{label}</span>
+        {children}
+        {error && <p role="alert">{error}</p>}
+    </div>;
+}
 
-    const [formData, setFormData] = useState({
-        type: loadedTemplate?.type || initialData?.type || 'expense',
-        amount: loadedTemplate?.default_amount?.toString() || initialData?.amount || '',
-        account_id: getLastUsedAccount(),
-        to_account_id: loadedTemplate?.to_account?.id?.toString() || initialData?.to_account_id || '',
-        category_id: getLastUsedCategory(),
-        subcategory_id: loadedTemplate?.subcategory?.id?.toString() || initialData?.subcategory_id || '',
-        transaction_date: initialData?.transaction_date || dayjs().format('YYYY-MM-DD'),
-        transaction_time: initialData?.transaction_time || new Date().toTimeString().split(' ')[0].substring(0, 5),
-        note: loadedTemplate?.default_note || initialData?.note || '',
-        payment_method: getLastUsedPaymentMethod(),
-        reference_number: initialData?.reference_number || '',
-        transfer_fee: initialData?.transfer_fee || '',
-        status: initialData?.status || 'completed',
-        tags: loadedTemplate?.tags?.map(t => t.id) || initialData?.tags || [],
-    });
+export default function RecordForm({ accounts, categories, tags, noteSuggestions = [], template, initial, recordId, onSuccess, onCancel }: FormLists & {
+    template?: Template | null;
+    /** The transaction to change or to copy. */
+    initial?: Values;
+    recordId?: number;
+    onSuccess: () => void;
+    onCancel: () => void;
+}) {
+    const editing = recordId !== undefined;
+    /** Archived and inactive items stay out of the menus, unless the transaction already uses them. */
+    const usable = (item: { id: number; status?: string }, ...current: (string | number | undefined)[]) =>
+        !item.status || item.status === 'active' || current.map(String).includes(String(item.id));
+    const fits = (category: FormCategory, type: Type) => type === 'transfer' || category.type === type;
 
-    const [errors, setErrors] = useState<any>({});
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
-
-    const [showNoteSuggestions, setShowNoteSuggestions] = useState(false);
-    const [filteredNoteSuggestions, setFilteredNoteSuggestions] = useState<string[]>([]);
-    const [showTemplates, setShowTemplates] = useState(false);
-
-    // Load template data when template is selected
-    useEffect(() => {
-        if (loadedTemplate && !isEditing) {
-            try {
-                setFormData(prev => ({
-                    ...prev,
-                    type: loadedTemplate.type || 'expense',
-                    amount: loadedTemplate.default_amount?.toString() || '',
-                    account_id: loadedTemplate.account?.id?.toString() || '',
-                    category_id: loadedTemplate.category?.id?.toString() || '',
-                    subcategory_id: loadedTemplate.subcategory?.id?.toString() || '',
-                    to_account_id: loadedTemplate.to_account?.id?.toString() || '',
-                    note: loadedTemplate.default_note || '',
-                    payment_method: loadedTemplate.payment_method || '',
-                    tags: Array.isArray(loadedTemplate.tags)
-                        ? loadedTemplate.tags.map((t: any) => t.id)
-                        : [],
-                }));
-            } catch (error) {
-                toast.error('Failed to load template');
-            }
-        }
-    }, [loadedTemplate, isEditing]);
-
-    const filteredCategories = categories.filter(cat => {
-        if (!usable(cat, [initialData?.category_id, formData.category_id])) return false;
-        if (formData.type === 'transfer') return true;
-        return cat.type === formData.type;
-    });
-
-    // Load subcategories when category changes
-    useEffect(() => {
-        if (formData.category_id) {
-            const category = categories.find(c => c.id === Number(formData.category_id));
-            setSubcategories(category?.subcategories || []);
-        } else {
-            setSubcategories([]);
-        }
-    }, [formData.category_id, categories]);
-
-    const handleChange = (field: string, value: any) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
-
-        if (field === 'account_id' && value) {
-            localStorage.setItem(STORAGE_KEYS.LAST_ACCOUNT, value.toString());
-        }
-        if (field === 'category_id' && value) {
-            localStorage.setItem(STORAGE_KEYS.LAST_CATEGORY, value.toString());
-        }
-        if (field === 'payment_method' && value) {
-            localStorage.setItem(STORAGE_KEYS.LAST_PAYMENT_METHOD, value);
-        }
-
-        if (errors[field]) {
-            setErrors((prev: any) => {
-                const newErrors = { ...prev };
-                delete newErrors[field];
-                return newErrors;
-            });
-        }
-        if (field === 'category_id') {
-            setFormData(prev => ({ ...prev, subcategory_id: '' }));
-        }
-        if (field === 'type' && value !== 'transfer') {
-            setFormData(prev => ({ ...prev, to_account_id: '', transfer_fee: '' }));
-        }
-        if (field === 'payment_method' && value === 'cash') {
-            setFormData(prev => ({ ...prev, reference_number: '', transfer_fee: '' }));
-        }
-    };
-
-    const handleDateChange = (dateString: string) => {
-        handleChange('transaction_date', dateString);
-    };
-
-    const handleNoteChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        const value = e.target.value;
-        handleChange('note', value);
-
-        if (value.length >= 2 && noteSuggestions.length > 0) {
-            const filtered = noteSuggestions.filter(note =>
-                note.toLowerCase().includes(value.toLowerCase())
-            );
-            setFilteredNoteSuggestions(filtered);
-            setShowNoteSuggestions(filtered.length > 0);
-        } else {
-            setFilteredNoteSuggestions([]);
-            setShowNoteSuggestions(false);
-        }
-    };
-
-    const selectNoteSuggestion = (note: string) => {
-        handleChange('note', note);
-        setShowNoteSuggestions(false);
-    };
-
-    const loadTemplate = (template: Template) => {
-        setFormData({
-            ...formData,
-            type: template.type,
-            amount: template.default_amount?.toString() || '',
-            account_id: template.account.id.toString(),
-            category_id: template.category.id.toString(),
-            subcategory_id: template.subcategory?.id?.toString() || '',
-            to_account_id: template.to_account?.id?.toString() || '',
-            note: template.default_note || '',
-            payment_method: template.payment_method || '',
-            tags: template.tags.map(t => t.id),
-        });
-        setShowTemplates(false);
-        toast.success(`Template "${template.name}" loaded!`);
-    };
-
-    const handleTagToggle = (tagId: number) => {
-        setFormData(prev => ({
-            ...prev,
-            tags: prev.tags.includes(tagId) ? prev.tags.filter((id: number) => id !== tagId) : [...prev.tags, tagId]
-        }));
-    };
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (!formData.amount || parseFloat(formData.amount) <= 0) {
-            toast.error('Please enter a valid amount');
-            return;
-        }
-        if (!formData.account_id) {
-            toast.error('Please select an account');
-            return;
-        }
-        if (!formData.category_id) {
-            toast.error('Please select a category');
-            return;
-        }
-
-        setIsSubmitting(true);
-
-        const submitData: any = {
-            type: formData.type,
-            amount: parseFloat(formData.amount),
-            account_id: parseInt(formData.account_id),
-            category_id: parseInt(formData.category_id),
-            transaction_date: formData.transaction_date,
-            transaction_time: formData.transaction_time.includes(':') ? formData.transaction_time : formData.transaction_time + ':00',
-            status: formData.status,
-            tags: formData.tags,
-            template_id: loadedTemplate?.id || null,
+    const [values, setValues] = useState<Values>(() => {
+        if (initial) return initial;
+        const last = (key: keyof typeof REMEMBERED) => localStorage.getItem(REMEMBERED[key]) ?? '';
+        return {
+            type: 'expense', amount: '', to_account_id: '', subcategory_id: '', note: '', reference_number: '', transfer_fee: '', status: 'completed', tags: [], ...now(),
+            account_id: accounts.some(({ id }) => String(id) === last('account_id')) ? last('account_id') : '',
+            category_id: categories.some((category) => String(category.id) === last('category_id') && usable(category) && fits(category, 'expense')) ? last('category_id') : '',
+            payment_method: last('payment_method'),
+            ...(template && templateValues(template)),
         };
+    });
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [saving, setSaving] = useState(false);
+    const [suggesting, setSuggesting] = useState(false);
+    const form = useRef<HTMLFormElement>(null);
 
-        if (formData.subcategory_id) submitData.subcategory_id = parseInt(formData.subcategory_id);
-        if (formData.note) submitData.note = formData.note;
-        if (formData.payment_method) submitData.payment_method = formData.payment_method;
-        if (formData.reference_number) submitData.reference_number = formData.reference_number;
-        if (formData.transfer_fee) submitData.transfer_fee = parseFloat(formData.transfer_fee);
+    // Choosing a template fills in its values and keeps the date.
+    const [applied, setApplied] = useState(template?.id);
+    if (template?.id !== applied) {
+        setApplied(template?.id);
+        if (template) setValues({ ...values, ...templateValues(template) });
+    }
 
-        if (formData.type === 'transfer') {
-            if (!formData.to_account_id) {
-                toast.error('Please select destination account');
-                setIsSubmitting(false);
-                return;
+    const change = <K extends keyof Values>(key: K, value: Values[K]) => {
+        if (key in REMEMBERED && value) localStorage.setItem(REMEMBERED[key as keyof typeof REMEMBERED], String(value));
+        setErrors((current) => ({ ...current, [key]: '' }));
+        setValues((current) => {
+            const next = { ...current, [key]: value };
+            if (key === 'category_id') next.subcategory_id = '';
+            if (key === 'account_id' && value === current.to_account_id) next.to_account_id = '';
+            if (key === 'payment_method' && value === 'cash') next.reference_number = '';
+            if (key === 'type') {
+                if (value !== 'transfer') Object.assign(next, { to_account_id: '', transfer_fee: '' });
+                const category = categories.find(({ id }) => String(id) === current.category_id);
+                if (category && !fits(category, value as Type)) Object.assign(next, { category_id: '', subcategory_id: '' });
             }
-            submitData.to_account_id = parseInt(formData.to_account_id);
+            return next;
+        });
+    };
+
+    const transfer = values.type === 'transfer';
+    const account = accounts.find(({ id }) => String(id) === values.account_id);
+    const byBank = !!values.payment_method && values.payment_method !== 'cash';
+    const hasFee = !!account && WITH_FEE.includes(account.account_type) && (transfer || byBank);
+    const sent: Values = hasFee ? values : { ...values, transfer_fee: '' };
+    const subcategories = (categories.find(({ id }) => String(id) === values.category_id)?.subcategories ?? [])
+        .filter((item) => usable(item, initial?.subcategory_id, values.subcategory_id));
+    const typed = values.note.trim().toLowerCase();
+    const suggestions = suggesting && typed ? noteSuggestions.filter((note) => note.toLowerCase().includes(typed) && note.toLowerCase() !== typed).slice(0, 5) : [];
+
+    const accountOptions = accounts.map(({ id, name, color, icon, amount }) => ({ value: id, label: name, color, icon, description: `৳${Number(amount).toLocaleString('en-BD')}` }));
+
+    // The balance shown is the current one, so an edited transaction is already part of it.
+    const before = editing ? effects(initial) : {};
+    const after = effects(sent);
+    const balances = accounts.filter(({ id }) => id === account?.id || String(id) === values.to_account_id || before[id])
+        .sort((a, b) => Number(b.id === account?.id) - Number(a.id === account?.id))
+        .map((item) => ({ ...item, amount: Number(item.amount), next: Number(item.amount) - (before[item.id] ?? 0) + (after[item.id] ?? 0) }));
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        const missing = {
+            amount: Number(values.amount) > 0 ? '' : 'Enter an amount above 0',
+            account_id: values.account_id ? '' : 'Choose an account',
+            to_account_id: !transfer || values.to_account_id ? '' : 'Choose where the money goes',
+            category_id: values.category_id ? '' : 'Choose a category',
+            transaction_time: values.transaction_time ? '' : 'Enter the time',
+        };
+        setErrors(missing);
+        if (Object.values(missing).some(Boolean)) {
+            if (missing.amount) form.current?.querySelector<HTMLInputElement>('#amount')?.focus();
+            return;
         }
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const currentFilters: any = {};
-
-        [
-            'start_date', 'end_date', 'search', 'type', 'account_id', 'status',
-            'category_id', 'subcategory_id', 'tag_ids', 'payment_method',
-            'amount_min', 'amount_max', 'sort_by', 'per_page'
-        ].forEach(param => {
-            const value = urlParams.get(param);
-            if (value) {
-                currentFilters[param] = value;
-            }
-        });
-
-        submitData._filters = currentFilters;
-
-        const endpoint = isEditing && recordId ? route('record.update', recordId) : route('record.store');
-        const method = isEditing ? 'put' : 'post';
-
-        router[method](endpoint, submitData, {
-            preserveScroll: false,
-            preserveState: false,
-            onSuccess: () => {
-                toast.success(isEditing ? 'Transaction updated' : 'Transaction created');
-
-                if (onSuccess) {
-                    onSuccess();
-                }
+        const data = {
+            ...Object.fromEntries(Object.entries(sent).map(([key, value]) => [key, value === '' ? null : value])),
+            template_id: template?.id ?? null,
+            _filters: currentQuery(),
+        };
+        // A failed save keeps the form open with everything typed in it.
+        const failed = (page: { props: { errors?: object; flash?: unknown } }) =>
+            Object.keys(page.props.errors ?? {}).length > 0 || !!(page.props.flash as { error?: string } | undefined)?.error;
+        router[editing ? 'put' : 'post'](editing ? route('record.update', recordId) : route('record.store'), data as never, {
+            preserveState: failed,
+            preserveScroll: (page) => editing || failed(page),
+            onStart: () => setSaving(true),
+            onSuccess: (page) => { if (reportResult(page, editing ? 'Transaction updated' : 'Transaction added')) onSuccess(); },
+            onError: (messages) => {
+                setErrors(messages);
+                notify.error('The transaction was not saved', Object.values(messages)[0]);
             },
-            onError: (errors) => {
-                setErrors(errors);
-                toast.error('Please fix the errors');
-                setIsSubmitting(false);
-            },
-            onFinish: () => setIsSubmitting(false)
+            onFinish: () => setSaving(false),
         });
     };
 
-    const typeConfig = {
-        income: { icon: TrendingUp, color: 'bg-green-600 hover:bg-green-700', label: 'Income' },
-        expense: { icon: TrendingDown, color: 'bg-red-600 hover:bg-red-700', label: 'Expense' },
-        transfer: { icon: ArrowRightLeft, color: 'bg-blue-600 hover:bg-blue-700', label: 'Transfer' },
-    };
+    return <form ref={form} className="tm-form" data-type={values.type} onSubmit={submit} noValidate>
+        <div className="tm-body">
+            <div className="tm-types" role="group" aria-label="Type">
+                {TYPES.map(({ value, label, icon: Icon }) => <button key={value} type="button" data-type={value} aria-pressed={values.type === value} onClick={() => change('type', value)}>
+                    <Icon aria-hidden="true" />{label}
+                </button>)}
+            </div>
 
-    const sourceAccount = accounts.find(a => a.id === Number(formData.account_id));
-
-    const showTransferFee = sourceAccount &&
-                           FEE_APPLICABLE_TYPES.includes(sourceAccount.account_type) &&
-                           (formData.type === 'transfer' ||
-                            (formData.payment_method && formData.payment_method !== 'cash'));
-
-    const showReferenceNumber = formData.payment_method && formData.payment_method !== 'cash';
-
-    return (
-        <div className="record-form space-y-4">
-            {/* Template Selector */}
-            {!isEditing && templates.length > 0 && (
-                <div className="space-y-2">
-                    <button
-                        type="button"
-                        onClick={() => setShowTemplates(!showTemplates)}
-                        className="flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
-                    >
-                        <Sparkles className="h-4 w-4" />
-                        {showTemplates ? 'Hide Templates' : 'Use Quick Template'}
-                    </button>
-                    {showTemplates && (
-                        <div className="grid grid-cols-2 gap-2 p-3 bg-emerald-50/70 dark:bg-emerald-950/20 rounded-lg border border-emerald-200 dark:border-emerald-800/40">
-                            {templates.slice(0, 6).map(template => {
-                                const TemplateIcon = template.icon ? (Icon as any)[template.icon] : Star;
-                                return (
-                                    <button
-                                        key={template.id}
-                                        type="button"
-                                        onClick={() => loadTemplate(template)}
-                                        className="border-accent-left-3 flex items-center gap-2 p-2 text-left text-sm rounded-lg border bg-white dark:bg-gray-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors"
-                                        style={{ borderLeftColor: template.color }}
-                                    >
-                                        {TemplateIcon && <TemplateIcon className="h-4 w-4 flex-shrink-0" style={{ color: template.color }} />}
-                                        <span className="truncate font-medium text-gray-900 dark:text-white">{template.name}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    )}
+            <div className="tm-amount" data-invalid={!!errors.amount || undefined}>
+                <label htmlFor="amount">Amount</label>
+                <div>
+                    <span aria-hidden="true">৳</span>
+                    <input id="amount" type="number" inputMode="decimal" step="0.01" min="0" placeholder="0" autoComplete="off" value={values.amount}
+                        autoFocus={!editing && matchMedia('(hover: hover)').matches} onChange={(event) => change('amount', event.target.value)} />
+                    <Calculator amount={values.amount} onInsert={(amount) => change('amount', amount)} />
                 </div>
-            )}
-
-            {/* Type Selector */}
-            <div className="transaction-types grid grid-cols-3 gap-2">
-                {(['income', 'expense', 'transfer'] as const).map(type => {
-                    const config = typeConfig[type];
-                    const TypeIcon = config.icon;
-                    const isActive = formData.type === type;
-                    return (
-                        <Button
-                            key={type}
-                            type="button"
-                            aria-pressed={isActive}
-                            data-type={type}
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleChange('type', type)}
-                            className={cn(
-                                "h-10 flex items-center justify-center gap-2 transition-all",
-                                isActive
-                                    ? `${config.color} text-white border-transparent`
-                                    : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
-                            )}
-                        >
-                            <TypeIcon className="h-4 w-4" />
-                            <span className="text-sm">{config.label}</span>
-                        </Button>
-                    );
-                })}
+                {errors.amount && <p role="alert">{errors.amount}</p>}
+                {values.status !== 'completed' && <p>{values.status === 'pending' ? 'Not counted in your balance until it is completed' : 'Cancelled, so not counted in your balance'}</p>}
+                {!errors.amount && (values.status === 'completed' || Object.keys(before).length > 0) && balances.map((item) => <p key={item.id}>
+                        {item.name} <Money value={item.amount} exact />
+                        {Math.abs(item.next - item.amount) > 0.004 && <><ArrowRight aria-label="becomes" /><strong data-low={item.next < 0 || undefined}><Money value={item.next} exact /></strong></>}
+                    </p>)}
             </div>
 
-            {/* 2 Column Grid */}
-            <div className="transaction-fields grid grid-cols-1 gap-4 md:grid-cols-2">
-                {/* Left Column */}
-<div className="transaction-fields-left space-y-3">
-    {/* Amount */}
-<div className="transaction-field--amount space-y-1.5">
-    <Label htmlFor="amount" className="text-xs">Amount *</Label>
-    <div className="relative">
-        <span className={`absolute left-3 top-2.5 text-sm font-semibold ${
-            formData.type === 'income'
-                ? 'text-green-600 dark:text-green-400'
-                : formData.type === 'expense'
-                    ? 'text-red-600 dark:text-red-400'
-                    : 'text-blue-600 dark:text-blue-400'
-        }`}>
-            ৳
-        </span>
-        <input
-            id="amount"
-            type="number"
-            step="0.01"
-            min="0.01"
-            required
-            value={formData.amount}
-            onChange={(e) => handleChange('amount', e.target.value)}
-            placeholder="0.00"
-            className={cn(
-                "h-10 w-full pl-8 pr-3 text-right text-lg font-bold bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 transition-colors [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
-                formData.type === 'income'
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : formData.type === 'expense'
-                        ? 'text-rose-600 dark:text-rose-400'
-                        : 'text-blue-600 dark:text-blue-400'
-            )}
-        />
-    </div>
-</div>
-
-    {/* Account */}
-    <div className="transaction-field--account space-y-1.5">
-        <Label className="text-xs">
-            {formData.type === 'transfer' ? 'From Account *' : 'Account *'}
-        </Label>
-        <TransactionSelect
-            label="Account"
-            options={accounts.map(acc => ({
-                value: acc.id,
-                label: acc.name,
-                description: `৳${Number(acc.amount).toLocaleString('en-BD')} · ${acc.account_type}`,
-            }))}
-            value={formData.account_id}
-            onChange={(value) => handleChange('account_id', value.toString())}
-            placeholder="Select Account"
-            searchPlaceholder="Search accounts..."
-            emptyMessage="No accounts found"
-        />
-    </div>
-
-    {/* To Account (Transfer only) */}
-    {formData.type === 'transfer' && (
-        <div className="transaction-field--destination space-y-1.5">
-            <Label className="text-xs">To Account *</Label>
-            <TransactionSelect
-                label="Destination account"
-                options={accounts
-                    .filter(acc => acc.id.toString() !== formData.account_id)
-                    .map(acc => ({
-                        value: acc.id,
-                        label: acc.name,
-                        description: `৳${Number(acc.amount).toLocaleString('en-BD')} · ${acc.account_type}`,
-                    }))}
-                value={formData.to_account_id || ''}
-                onChange={(value) => handleChange('to_account_id', value.toString())}
-                placeholder="Select Destination Account"
-                searchPlaceholder="Search accounts..."
-                emptyMessage="No accounts available"
-            />
-        </div>
-    )}
-
-    {/* Category */}
-    <div className="transaction-field--category space-y-1.5">
-        <Label className="text-xs">Category *</Label>
-        <TransactionSelect
-            label="Category"
-            options={filteredCategories.map(cat => ({
-                value: cat.id,
-                label: cat.name,
-                icon: cat.category_icon || 'Tag',
-                color: cat.color || '#6B7280'
-            }))}
-            value={formData.category_id}
-            onChange={(value) => handleChange('category_id', value.toString())}
-            placeholder="Select Category"
-            searchPlaceholder="Search categories..."
-            emptyMessage="No categories found"
-        />
-    </div>
-
-    {/* Subcategory */}
-    {subcategories.length > 0 && (
-        <div className="transaction-field--subcategory space-y-1.5">
-            <Label className="text-xs">Subcategory</Label>
-            <TransactionSelect
-                label="Subcategory"
-                options={subcategories.filter(sub => usable(sub, [initialData?.subcategory_id, formData.subcategory_id])).map(sub => ({
-                    value: sub.id,
-                    label: sub.name,
-                    icon: sub.subcat_icon || 'Tag',
-                    color: sub.color || '#6B7280'
-                }))}
-                value={formData.subcategory_id || ''}
-                onChange={(value) => handleChange('subcategory_id', value.toString())}
-                placeholder="Select Subcategory"
-                searchPlaceholder="Search subcategories..."
-                emptyMessage="No subcategories found"
-            />
-        </div>
-    )}
-</div>
-
-                {/* Right Column */}
-                <div className="transaction-fields-right space-y-3">
-                    {/* Date & Time */}
-                    <div className="transaction-field--datetime grid grid-cols-2 gap-2">
-                        <div className="transaction-date-field space-y-1.5">
-                            <Label className="text-xs">Date *</Label>
-                            <TransactionDatePicker
-                                value={formData.transaction_date}
-                                onChange={handleDateChange}
-                                className="w-full"
-                            />
-                        </div>
-                        <div className="transaction-time-field space-y-1.5">
-                            <Label className="text-xs">Time *</Label>
-                            <TransactionTimePicker
-                                value={formData.transaction_time}
-                                onChange={(time) => handleChange('transaction_time', time)}
-                                className="w-full"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Status */}
-                    <div className="transaction-field--status space-y-1.5">
-                        <Label className="text-xs">Status *</Label>
-                        <TransactionSelect label="Status" value={formData.status} onChange={(v) => handleChange('status', v)}
-                            placeholder="Select status" searchPlaceholder="Search status..."
-                            options={[{ value: 'completed', label: 'Completed' }, { value: 'pending', label: 'Pending' }, { value: 'cancelled', label: 'Cancelled' }]} />
-                    </div>
-
-                    {/* Payment Method */}
-                    <div className="transaction-field--payment space-y-1.5">
-                        <Label className="text-xs">Payment Method</Label>
-                        <TransactionSelect label="Payment method" value={formData.payment_method} onChange={(v) => handleChange('payment_method', v)}
-                            placeholder="Select payment method" searchPlaceholder="Search payment methods..."
-                            options={PAYMENT_METHODS.map(({ value, label }) => ({ value, label }))} />
-                    </div>
-
-                    {/* Transaction/Transfer Fee */}
-                    {showTransferFee && (
-                        <div className="space-y-1.5">
-                            <Label className="text-xs flex items-center gap-1">
-                                <DollarSign className="h-3 w-3" />
-                                {formData.type === 'transfer' ? 'Transfer Fee' : 'Transaction Fee'} (Optional)
-                                <span className="text-[10px] text-gray-500 dark:text-gray-400 ml-1">
-                                    ({sourceAccount?.account_type} charges)
-                                </span>
-                            </Label>
-                            <div className="relative">
-                                <span className="absolute left-3 top-2.5 text-sm text-gray-500 dark:text-gray-400">৳</span>
-                                <Input
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    value={formData.transfer_fee}
-                                    onChange={(e) => handleChange('transfer_fee', e.target.value)}
-                                    placeholder="0.00"
-                                    className="h-10 pl-8 text-right bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                                />
-                            </div>
-                            <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                                {formData.type === 'transfer'
-                                    ? 'Fee will be deducted from source account'
-                                    : 'Transaction processing fee charged by the institution'}
-                            </p>
-                        </div>
-                    )}
-
-                    {/* Reference Number */}
-                    {showReferenceNumber && (
-                        <div className="space-y-1.5">
-                            <Label htmlFor="reference" className="text-xs flex items-center gap-1">
-                                <Hash className="h-3 w-3" />
-                                Reference Number
-                            </Label>
-                            <Input
-                                id="reference"
-                                value={formData.reference_number}
-                                onChange={(e) => handleChange('reference_number', e.target.value)}
-                                placeholder="e.g., INV-12345, TXN-67890"
-                                className="h-10 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                            />
-                        </div>
-                    )}
-
-                    {tags.length > 0 && (
-                        <div className="transaction-tags space-y-1.5">
-                            <Label className="text-xs">Tags</Label>
-                            <TransactionSelect label="Tags" multiple value={formData.tags.map(String)}
-                                onChange={(id) => handleTagToggle(Number(id))}
-                                onClear={() => handleChange('tags', [])}
-                                placeholder="Select tags" searchPlaceholder="Search tags..."
-                                options={tags.filter((tag) => usable(tag, [...(initialData?.tags || []), ...formData.tags])).map((tag) => ({ value: tag.id, label: tag.name }))} />
-                        </div>
-                    )}
-
-                    {/* Note with Smart Autocomplete */}
-                    <div className="transaction-field--note space-y-1.5 relative">
-                        <Label className="text-xs">Note</Label>
-                        <Textarea
-                            value={formData.note}
-                            onChange={handleNoteChange}
-                            onBlur={() => setTimeout(() => setShowNoteSuggestions(false), 300)}
-                            rows={3}
-                            placeholder="Add a note (optional)"
-                            className="resize-none bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                        />
-
-                        {/* Autocomplete Dropdown */}
-                        {showNoteSuggestions && filteredNoteSuggestions.length > 0 && (
-                            <div className="absolute z-50 left-0 right-0 mt-1 bg-white dark:bg-gray-800 border-2 border-green-500 dark:border-green-600 rounded-lg shadow-2xl max-h-60 overflow-hidden">
-                                <div className="bg-green-50 dark:bg-green-900/20 px-3 py-2 border-b border-green-200 dark:border-green-800">
-                                    <p className="text-xs font-semibold text-green-700 dark:text-green-400 flex items-center gap-1">
-                                        <span>💡</span>
-                                        {filteredNoteSuggestions.length} Previous Note{filteredNoteSuggestions.length > 1 ? 's' : ''} Found
-                                    </p>
-                                </div>
-
-                                <div className="max-h-48 overflow-y-auto scroll-smooth">
-                                    {filteredNoteSuggestions.map((note, index) => (
-                                        <button
-                                            key={index}
-                                            type="button"
-                                            onClick={() => selectNoteSuggestion(note)}
-                                            className="w-full text-left px-4 py-2.5 text-sm hover:bg-green-50 dark:hover:bg-green-900/30 text-gray-700 dark:text-gray-300 transition-all border-b border-gray-100 dark:border-gray-700 last:border-b-0 group"
-                                        >
-                                            <div className="flex items-start gap-2">
-                                                <span className="text-green-600 dark:text-green-400 mt-0.5">💬</span>
-                                                <span className="flex-1 group-hover:text-green-700 dark:group-hover:text-green-300 transition-colors">
-                                                    {note}
-                                                </span>
-                                            </div>
-                                        </button>
-                                    ))}
-                                </div>
-
-                                <div className="bg-gray-50 dark:bg-gray-900/50 px-3 py-1.5 border-t border-gray-200 dark:border-gray-700">
-                                    <p className="text-[10px] text-gray-500 dark:text-gray-400 text-center">
-                                        Click to select • Continue typing to filter
-                                    </p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="transaction-actions flex items-center justify-end gap-2 border-t border-gray-200 dark:border-gray-700 pt-3">
-                {onCancel && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={onCancel}
-                        className="bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
-                    >
-                        Cancel
-                    </Button>
-                )}
-                <Button
-                    type="button"
-                    size="sm"
-                    disabled={isSubmitting}
-                    onClick={handleSubmit}
-                    className="bg-green-600 hover:bg-green-700 text-white border-transparent dark:bg-green-600 dark:hover:bg-green-700"
-                >
-                    {isSubmitting ? 'Saving...' : isEditing ? 'Update Transaction' : 'Create Transaction'}
-                </Button>
+            <div className="tm-fields">
+                <Field label={transfer ? 'From' : 'Account'} error={errors.account_id}>
+                    <TransactionSelect label="Account" value={values.account_id} onChange={(id) => change('account_id', id)} options={accountOptions}
+                        placeholder="Choose" searchPlaceholder="Search accounts..." emptyMessage="No accounts found" />
+                </Field>
+                {transfer && <Field label="To" error={errors.to_account_id}>
+                    <TransactionSelect label="Destination account" value={values.to_account_id} onChange={(id) => change('to_account_id', id)}
+                        options={accountOptions.filter(({ value }) => String(value) !== values.account_id)}
+                        placeholder="Choose" searchPlaceholder="Search accounts..." emptyMessage="No other accounts" />
+                </Field>}
+                <Field label="Category" error={errors.category_id} wide={transfer && !subcategories.length}>
+                    <TransactionSelect label="Category" value={values.category_id} onChange={(id) => change('category_id', id)}
+                        options={categories.filter((category) => usable(category, initial?.category_id, values.category_id) && fits(category, values.type))
+                            .map(({ id, name, category_icon, color }) => ({ value: id, label: name, icon: category_icon || 'Tag', color }))}
+                        placeholder="Choose" searchPlaceholder="Search categories..." emptyMessage="No categories found" />
+                </Field>
+                {subcategories.length > 0 && <Field label="Subcategory" error={errors.subcategory_id} wide={!transfer}>
+                    <TransactionSelect label="Subcategory" value={values.subcategory_id} onChange={(id) => change('subcategory_id', id)} onClear={() => change('subcategory_id', '')}
+                        options={subcategories.map(({ id, name, subcat_icon, color }) => ({ value: id, label: name, icon: subcat_icon || 'Tag', color }))}
+                        placeholder="Optional" searchPlaceholder="Search subcategories..." />
+                </Field>}
+                <Field label="Date" error={errors.transaction_date}>
+                    {/* Inside the dialog, because everything beside it is switched off while it is open. */}
+                    <DatePickerInput aria-label="Date" value={values.transaction_date} maxDate={dayjs().format('YYYY-MM-DD')} firstDayOfWeek={0}
+                        onChange={(date) => date && change('transaction_date', date)} valueFormatter={({ date }) => (typeof date === 'string' ? dayTitle(date) : '')}
+                        leftSection={<Calendar size={16} aria-hidden="true" />} popoverProps={{ withinPortal: false }} />
+                </Field>
+                <Field label="Time" error={errors.transaction_time}>
+                    <input type="time" aria-label="Time" value={values.transaction_time} onChange={(event) => change('transaction_time', event.target.value)} />
+                </Field>
+                <Field label="Status" error={errors.status}>
+                    <TransactionSelect label="Status" value={values.status} onChange={(status) => change('status', status)} options={STATUSES} placeholder="Choose" />
+                </Field>
+                <Field label="Payment method" error={errors.payment_method}>
+                    <TransactionSelect label="Payment method" value={values.payment_method} onChange={(method) => change('payment_method', method)} onClear={() => change('payment_method', '')}
+                        options={PAYMENT_METHODS} placeholder="Optional" />
+                </Field>
+                {hasFee && <Field label={transfer ? 'Transfer fee' : 'Transaction fee'} error={errors.transfer_fee} wide={!byBank}>
+                    <input type="number" inputMode="decimal" step="0.01" min="0" aria-label="Fee" placeholder="Optional" value={values.transfer_fee} onChange={(event) => change('transfer_fee', event.target.value)} />
+                </Field>}
+                {byBank && <Field label="Reference number" error={errors.reference_number} wide={!hasFee}>
+                    <input aria-label="Reference number" placeholder="Optional" maxLength={100} value={values.reference_number} onChange={(event) => change('reference_number', event.target.value)} />
+                </Field>}
+                {tags.length > 0 && <Field label="Tags" error={errors.tags} wide>
+                    <TransactionSelect label="Tags" multiple value={values.tags.map(String)} onClear={() => change('tags', [])}
+                        onChange={(id) => change('tags', values.tags.includes(Number(id)) ? values.tags.filter((tag) => tag !== Number(id)) : [...values.tags, Number(id)])}
+                        options={tags.filter((tag) => usable(tag, ...(initial?.tags ?? []), ...values.tags)).map(({ id, name, color }) => ({ value: id, label: name, color }))}
+                        placeholder="Optional" searchPlaceholder="Search tags..." />
+                </Field>}
+                <Field label="Note" error={errors.note} wide>
+                    <textarea aria-label="Note" rows={2} maxLength={1000} placeholder="Optional" value={values.note} onBlur={() => setSuggesting(false)}
+                        onChange={(event) => { change('note', event.target.value); setSuggesting(true); }} />
+                    {suggestions.length > 0 && <div className="tm-notes" role="group" aria-label="Notes used before">
+                        {/* Pressing would first take the focus from the note and close this list. */}
+                        {suggestions.map((note) => <button key={note} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { change('note', note); setSuggesting(false); }}>{note}</button>)}
+                    </div>}
+                </Field>
             </div>
         </div>
-    );
+
+        <footer className="tm-footer">
+            <button type="button" onClick={onCancel}>Cancel</button>
+            <button type="submit" disabled={saving}>{saving ? 'Saving...' : editing ? 'Save changes' : `Add ${values.type}`}</button>
+        </footer>
+    </form>;
 }

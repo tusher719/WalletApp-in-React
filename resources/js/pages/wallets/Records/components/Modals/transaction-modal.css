@@ -1,208 +1,125 @@
+/* The add and edit form of a transaction. The select below is also used by the other wallet forms. */
 .transaction-modal {
-    --tm-surface: var(--background);
+    --tm-line: var(--border);
     --tm-field: var(--background);
-    --tm-border: var(--border);
-    width: min(100%, 700px);
-    max-height: min(92dvh, 900px);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--tm-border);
-    border-radius: 16px;
-    background: var(--tm-surface);
-    color: var(--foreground);
-    box-shadow: 0 20px 65px rgb(0 0 0 / 24%);
+    --tm-muted: color-mix(in srgb, var(--foreground) 66%, transparent);
+    --tm-bad: #b8402b;
+    display: flex; width: min(100%, 640px); max-height: min(94dvh, 860px); flex-direction: column; overflow: hidden;
+    border: 1px solid var(--tm-line); border-radius: calc(var(--radius) + 6px); background: var(--card); color: var(--foreground);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 28%);
+}
+.dark .transaction-modal { --tm-bad: #ff9d8a; }
+
+.tm-header { display: flex; min-height: 58px; align-items: center; gap: 10px; padding: 9px 10px 9px 20px; border-bottom: 1px solid var(--tm-line); }
+.tm-header h2 { margin-right: auto; font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; }
+.tm-header > button { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: var(--radius); color: var(--tm-muted); }
+.tm-header > button:hover { background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); }
+.tm-header > button svg { width: 18px; height: 18px; }
+/* Starts on the same line as the second column of fields. */
+.tm-template { width: 254px; min-width: 0; }
+
+.tm-form { --type: #c2452f; --type-fill: #c2452f; display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.tm-form[data-type='income'] { --type: #08744e; --type-fill: #0b7d55; }
+.tm-form[data-type='transfer'] { --type: #2f68a8; --type-fill: #2f68a8; }
+.dark .tm-form { --type: #ff9d8a; }
+.dark .tm-form[data-type='income'] { --type: #79dbad; }
+.dark .tm-form[data-type='transfer'] { --type: #93bdf0; }
+.tm-body { display: grid; min-height: 0; flex: 1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding: 16px 20px; overflow-y: auto; overscroll-behavior: contain; }
+
+.tm-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: calc(var(--radius) + 2px); background: var(--muted); }
+.tm-types button { display: flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; border-radius: calc(var(--radius) - 2px); color: var(--tm-muted); font-size: 0.875rem; font-weight: 600; }
+.tm-types button:hover { color: var(--foreground); }
+.tm-types button[aria-pressed='true'] { background: var(--type-fill); color: #fff; }
+.tm-types svg { width: 16px; height: 16px; }
+
+/* The amount and what it does to the balance */
+.tm-amount { position: relative; padding: 12px 16px 13px; border: 1px solid color-mix(in srgb, var(--type) 35%, var(--tm-line)); border-radius: calc(var(--radius) + 2px); background: color-mix(in srgb, var(--type) 7%, transparent); }
+.tm-amount:focus-within { border-color: var(--type); }
+.tm-amount > label { color: var(--tm-muted); font-size: 0.8125rem; font-weight: 500; }
+.tm-amount > div { display: flex; align-items: baseline; gap: 6px; color: var(--type); }
+.tm-amount > div > span { font-size: 1.375rem; font-weight: 600; }
+.tm-amount input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; color: inherit; font-size: 2.125rem; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.03em; line-height: 1.3; }
+.tm-amount input::placeholder { color: inherit; opacity: 0.4; }
+.tm-form input[type='number'] { appearance: textfield; }
+.tm-form input[type='number']::-webkit-inner-spin-button { display: none; }
+.tm-amount > p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 2px; color: var(--tm-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.tm-amount > p svg { width: 14px; height: 14px; }
+.tm-amount > p strong { color: var(--foreground); font-weight: 650; }
+.tm-amount > p strong[data-low], .tm-amount[data-invalid] > p { color: var(--tm-bad); }
+
+.tm-calculator { align-self: center; }
+.tm-calculator-open { display: grid; width: 42px; height: 42px; margin-top: -12px; place-items: center; border: 1px solid color-mix(in srgb, var(--type) 35%, var(--tm-line)); border-radius: var(--radius); background: var(--card); color: var(--type); }
+.tm-calculator-open:hover, .tm-calculator-open[aria-expanded='true'] { border-color: var(--type); background: color-mix(in srgb, var(--type) 14%, var(--card)); }
+.tm-calculator-open svg { width: 20px; height: 20px; }
+.tm-calculator-panel { position: absolute; z-index: 40; top: calc(100% + 6px); right: -1px; width: min(272px, 100%); padding: 10px; border: 1px solid var(--tm-line); border-radius: calc(var(--radius) + 4px); outline: none; background: var(--card); color: var(--foreground); box-shadow: 0 14px 36px rgb(0 0 0 / 30%); }
+.tm-calculator-sum { min-height: 64px; margin-bottom: 8px; padding: 8px 12px; border-radius: var(--radius); background: var(--muted); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.tm-calculator-sum span { display: block; color: var(--tm-muted); font-size: 0.9375rem; }
+.tm-calculator-sum strong { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+.tm-calculator-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tm-calculator-panel button { display: grid; min-height: 42px; place-items: center; border: 1px solid var(--tm-line); border-radius: var(--radius); font-size: 1.0625rem; font-weight: 600; touch-action: manipulation; }
+.tm-calculator-panel button:hover { background: var(--muted); }
+.tm-calculator-panel [data-operator] { border-color: transparent; background: color-mix(in srgb, var(--foreground) 9%, transparent); }
+.tm-calculator-panel [data-operator]:hover { background: color-mix(in srgb, var(--foreground) 16%, transparent); }
+.tm-calculator-panel footer { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 6px; margin-top: 6px; }
+.tm-calculator-panel footer button { font-size: 0.875rem; }
+.tm-calculator-panel footer svg { width: 18px; height: 18px; }
+.tm-calculator-panel [data-insert] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.tm-calculator-panel [data-insert]:hover { background: color-mix(in srgb, var(--primary) 88%, #000); }
+.tm-calculator-panel [data-insert]:disabled { opacity: 0.45; }
+/* Phones: as wide as the amount box, with larger keys. */
+@media (max-width: 519px) {
+    .tm-calculator-panel { left: -1px; width: auto; }
+    .tm-calculator-panel button { min-height: 48px; font-size: 1.1875rem; }
+}
+/* A phone on its side: the sum and Insert beside the keys, so that everything fits. */
+@media (max-height: 559px) and (min-width: 520px) {
+    .tm-calculator-panel { display: grid; width: min(460px, 100%); grid-template: 1fr auto / 1fr 1.3fr; gap: 6px 10px; }
+    .tm-calculator-sum { margin: 0; }
+    .tm-calculator-keys { grid-row: 1 / 3; grid-column: 2; }
+    .tm-calculator-panel footer { grid-template-columns: 1fr 1fr; margin: 0; }
+    .tm-calculator-panel [data-insert] { grid-column: 1 / -1; }
+    .tm-calculator-panel button { min-height: 38px; }
 }
 
-.dark .transaction-modal {
-    --tm-surface: var(--popover);
-    --tm-field: var(--secondary);
-    --tm-border: var(--border);
-}
+.tm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.tm-field { position: relative; min-width: 0; }
+.tm-field[data-wide] { grid-column: 1 / -1; }
+.tm-field > span { display: block; margin-bottom: 5px; color: var(--tm-muted); font-size: 0.8125rem; font-weight: 500; }
+.tm-field > p { margin-top: 4px; color: var(--tm-bad); font-size: 0.8125rem; }
+.transaction-modal :is(.transaction-select-trigger, .mantine-DatePickerInput-input, .tm-field > input, .tm-field > textarea) { width: 100%; min-height: 40px; height: auto; border: 1px solid var(--tm-line); border-radius: var(--radius); background: var(--tm-field); color: var(--foreground); font-size: 0.875rem; font-weight: 500; box-shadow: none; }
+.transaction-modal :is(.tm-field > input, .tm-field > textarea) { padding: 9px 12px; }
+.transaction-modal .mantine-DatePickerInput-input { padding: 0 12px 0 38px; }
+.transaction-modal .mantine-DatePickerInput-section { color: var(--primary); }
+.dark .transaction-modal input[type='time'] { color-scheme: dark; }
+.transaction-modal .tm-field > textarea { display: block; min-height: 62px; resize: vertical; }
+.transaction-modal :is(input, textarea)::placeholder, .transaction-modal .transaction-select-placeholder { color: var(--tm-muted); font-weight: 400; }
+.transaction-modal :is(.transaction-select-trigger, .mantine-DatePickerInput-input, .tm-field > input, .tm-field > textarea):hover { border-color: color-mix(in srgb, var(--foreground) 28%, var(--tm-line)); }
+.transaction-modal :is(.tm-field > input, .tm-field > textarea):focus { border-color: var(--primary); outline: 2px solid color-mix(in srgb, var(--primary) 30%, transparent); }
+.transaction-modal [data-invalid] :is(.transaction-select-trigger, input) { border-color: var(--tm-bad); }
+.transaction-modal .transaction-select-menu { background: var(--card); }
+.transaction-modal .tm-template .transaction-select-trigger { min-height: 36px; padding-block: 5px; }
 
-.transaction-modal-header, .transaction-modal-heading {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-.transaction-modal-header {
-    justify-content: space-between;
-    padding: 12px 18px;
-    border-bottom: 1px solid var(--tm-border);
-}
-.transaction-modal-icon {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    color: #16856b;
-    background: color-mix(in srgb, #16856b 14%, transparent);
-}
-.dark .transaction-modal-icon { color: #79dbad; }
-.transaction-modal-heading h2 {
-    font-size: 1.125rem;
-    font-weight: 700;
-    letter-spacing: -.025em;
-    line-height: 1.3;
-}
-.transaction-modal-heading p {
-    margin-top: 2px;
-    font-size: .75rem;
-    color: color-mix(in srgb, var(--foreground) 65%, transparent);
-}
-.transaction-modal-close {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    color: color-mix(in srgb, var(--foreground) 65%, transparent);
-    cursor: pointer;
-}
-.transaction-modal-close:hover { background: color-mix(in srgb, var(--foreground) 7%, transparent); }
-.transaction-template {
-    padding: 7px 18px;
-    border-bottom: 1px solid var(--tm-border);
-    background: color-mix(in srgb, var(--foreground) 2%, transparent);
-}
-.transaction-template select {
-    min-width: 0;
-    background: var(--tm-field);
-    color: var(--foreground);
-    border-color: var(--tm-border);
-    border-radius: 8px;
-}
-.transaction-modal-body {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 12px 18px 0;
-}
-.transaction-modal .record-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.transaction-modal .record-form > * { margin-block: 0; }
-.transaction-modal .transaction-types {
-    gap: 8px;
-    padding: 0;
-    border: 0;
-    border-bottom: 1px solid var(--tm-border);
-    border-radius: 0;
-    background: transparent;
-}
-.transaction-modal .transaction-types button {
-    height: 34px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-    background: transparent;
-    color: color-mix(in srgb, var(--foreground) 70%, transparent);
-    box-shadow: none;
-}
-.transaction-modal .transaction-types button[aria-pressed="true"] {
-    --type-color: #16856b;
-    border-bottom-color: var(--type-color);
-    background: transparent;
-    color: var(--type-color);
-}
-.transaction-modal .transaction-types button[data-type="expense"] { --type-color: #c34f61; }
-.transaction-modal .transaction-types button[data-type="transfer"] { --type-color: #527eb5; }
-.dark .transaction-modal .transaction-types button[aria-pressed="true"] {
-    --type-color: #79dbad;
-    color: var(--type-color);
-}
-.dark .transaction-modal .transaction-types button[data-type="expense"][aria-pressed="true"] { --type-color: #ff9ba9; }
-.dark .transaction-modal .transaction-types button[data-type="transfer"][aria-pressed="true"] { --type-color: #90b9f2; }
-.transaction-modal .transaction-fields {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px 12px;
-    align-items: start;
-}
-.transaction-modal .transaction-fields-left, .transaction-modal .transaction-fields-right { display: contents; }
-.transaction-modal .transaction-fields-left > *, .transaction-modal .transaction-fields-right > * {
-    margin-block: 0;
-    min-width: 0;
-    order: 9;
-}
-.transaction-modal .transaction-field--amount { order: 1 !important; }
-.transaction-modal .transaction-field--datetime { order: 2 !important; }
-.transaction-modal .transaction-field--account { order: 3 !important; }
-.transaction-modal .transaction-field--destination { order: 4 !important; }
-.transaction-modal .transaction-field--category { order: 5 !important; }
-.transaction-modal .transaction-field--subcategory { order: 6 !important; }
-.transaction-modal .transaction-field--status { order: 7 !important; }
-.transaction-modal .transaction-field--payment { order: 8 !important; }
-.transaction-modal .transaction-field--note { order: 10 !important; grid-column: 1 / -1; }
-.transaction-modal .record-form label {
-    font-size: .75rem;
-    font-weight: 600;
-    color: color-mix(in srgb, var(--foreground) 80%, transparent);
-}
-.transaction-modal .transaction-fields input, .transaction-modal .transaction-fields textarea,
-.transaction-modal .transaction-fields button[data-slot="select-trigger"],
-.transaction-modal .transaction-fields-left > div > button,
-.transaction-modal .transaction-fields-right > div > button {
-    background-color: var(--tm-field);
-    border-color: var(--tm-border);
-    border-radius: 8px;
-}
-.transaction-modal .transaction-fields-left > div > div > button:first-child,
-.transaction-modal .transaction-fields .picker-input-custom,
-.transaction-modal .transaction-field--datetime button {
-    background-color: var(--tm-field);
-    border-color: var(--tm-border);
-    color: var(--foreground);
-    border-radius: 8px;
-}
-.transaction-modal .transaction-field--note textarea { min-height: 56px; height: 56px; }
-.transaction-modal .transaction-tags > div {
-    padding: 0;
-    border: 0;
-    background: transparent;
-}
-.transaction-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 7px;
-    border: 1px solid var(--tm-border);
-    border-radius: 6px;
-    font-size: .6875rem;
-    font-weight: 550;
-    color: color-mix(in srgb, var(--foreground) 75%, transparent);
-    cursor: pointer;
-}
-.transaction-tag svg { color: var(--tag-color); }
-.transaction-tag[aria-pressed="true"] {
-    border-color: var(--tag-color);
-    background: color-mix(in srgb, var(--tag-color) 15%, transparent);
-    color: var(--foreground);
-}
-.transaction-modal .transaction-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    padding: 9px 0;
-    margin-top: 0;
-    border-color: var(--tm-border);
-    background: var(--tm-surface);
-}
-.transaction-modal .transaction-actions button { min-height: 36px; border-radius: 8px; }
-.transaction-modal button:focus-visible, .transaction-modal select:focus-visible {
-    outline: 2px solid #16856b;
-    outline-offset: 2px;
-}
-@media (max-width: 600px) {
-    .transaction-modal { max-height: 94dvh; border-radius: 12px; }
-    .transaction-modal-header { padding: 13px 14px; }
-    .transaction-template { padding: 8px 14px; }
-    .transaction-modal-body { padding: 14px 14px 0; }
-    .transaction-modal .transaction-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .transaction-modal .transaction-types button { padding-inline: 4px; gap: 4px; }
+.tm-notes { position: absolute; z-index: 5; right: 0; bottom: calc(100% - 18px); left: 0; padding: 4px; border: 1px solid var(--tm-line); border-radius: var(--radius); background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 18%); }
+.tm-notes button { display: block; width: 100%; padding: 8px 10px; overflow: hidden; border-radius: calc(var(--radius) - 3px); font-size: 0.875rem; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.tm-notes button:hover { background: var(--muted); }
+
+.tm-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--tm-line); }
+.tm-footer button { min-height: 40px; padding: 0 18px; border: 1px solid var(--tm-line); border-radius: var(--radius); font-size: 0.875rem; font-weight: 600; }
+.tm-footer button:hover { background: var(--muted); }
+.tm-footer button[type='submit'] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.tm-footer button[type='submit']:hover { background: color-mix(in srgb, var(--primary) 88%, #000); }
+.tm-footer button:disabled { opacity: 0.6; }
+.transaction-modal :is(button, .transaction-select-trigger):focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+@media (max-width: 520px) {
+    .tm-header { padding-left: 14px; }
+    .tm-template { width: auto; flex: 1; }
+    /* The list is wider than its narrow button, so that names stay on one line. */
+    .transaction-modal .tm-template .transaction-select-menu { left: auto; width: min(260px, 72vw); }
+    .tm-body { gap: 12px; padding: 12px 14px; }
+    .tm-fields { gap: 10px; }
+    .tm-footer { padding: 10px 14px; }
+    .tm-footer button { flex: 1; }
 }
 
 .transaction-select { position: relative; min-width: 0; }
@@ -223,6 +140,8 @@
     cursor: pointer;
 }
 .transaction-select-trigger > span {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -277,6 +196,10 @@
     font-size: .875rem;
 }
 .transaction-select-options { max-height: 180px; overflow-y: auto; padding: 4px; }
+.transaction-select-options button > span { min-width: 0; flex: 1; }
+.transaction-select-icon { display: grid; width: 22px; height: 22px; flex-shrink: 0; place-items: center; border-radius: 5px; }
+.transaction-select-trigger .transaction-select-icon svg { opacity: 1; }
+.transaction-select-dot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; }
 .transaction-select-options button {
     display: flex;
     align-items: center;
@@ -296,84 +219,3 @@
 .dark .transaction-select-options button[aria-selected="true"] { color: #79dbad; }
 .transaction-select-options small { display: block; font-size: .7rem; opacity: .65; }
 .transaction-select-empty { padding: 12px 8px; font-size: .8rem; opacity: .65; }
-.transaction-template { position: relative; z-index: 5; }
-.transaction-template-field { display: grid; gap: 6px; }
-@media (min-width: 601px) {
-    .transaction-template-field {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-    .transaction-template-field > div:first-child { min-width: 62px; }
-    .transaction-modal .record-form { gap: 10px; }
-}
-.transaction-modal .transaction-select-trigger {
-    background: var(--tm-field);
-    border-color: var(--tm-border);
-    min-height: 40px;
-}
-.transaction-modal .transaction-select-menu {
-    background: var(--tm-surface);
-    border-color: var(--tm-border);
-}
-.transaction-modal .transaction-select-search input {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    padding: 0;
-}
-.transaction-modal .transaction-select-search { border-color: var(--tm-border); }
-.transaction-modal .transaction-field--datetime { display: contents; }
-.transaction-modal .transaction-date-field { order: 5; }
-.transaction-modal .transaction-time-field { order: 6; }
-.transaction-modal .transaction-field--account { order: 2 !important; }
-.transaction-modal .transaction-field--destination { order: 3 !important; }
-.transaction-modal .transaction-field--category { order: 4 !important; }
-.transaction-modal .transaction-field--subcategory { order: 4 !important; }
-.transaction-modal .transaction-field--status { order: 7 !important; }
-.transaction-modal .transaction-field--payment { order: 8 !important; }
-.transaction-modal .transaction-types button svg,
-.transaction-modal .transaction-date-field .picker-icon-left,
-.transaction-modal .transaction-time-field button svg,
-.transaction-modal .transaction-field--datetime .picker-icon-right,
-.transaction-modal .transaction-fields-right label svg {
-    display: none;
-}
-.transaction-modal .transaction-field--amount { grid-column: 1; }
-.transaction-modal .transaction-tags { grid-column: 1 / -1; }
-.transaction-modal .transaction-field--account { grid-column: 2; }
-.transaction-modal .transaction-field--destination { grid-column: 1; }
-.transaction-modal .transaction-field--category { grid-column: 1 / -1; }
-.transaction-modal .transaction-fields:has(.transaction-field--subcategory) .transaction-field--category { grid-column: 1; }
-.transaction-modal .transaction-fields:has(.transaction-field--destination) .transaction-field--category { grid-column: 2; }
-.transaction-modal .transaction-fields:has(.transaction-field--destination) .transaction-field--subcategory { grid-column: 1 / -1; }
-.transaction-modal .transaction-field--subcategory { grid-column: 2; }
-.transaction-modal .transaction-date-field, .transaction-modal .transaction-field--status { grid-column: 1; }
-.transaction-modal .transaction-time-field, .transaction-modal .transaction-field--payment { grid-column: 2; }
-@media (min-width: 601px) {
-    .transaction-modal .transaction-fields:not(:has(.transaction-field--destination, .transaction-field--subcategory)) .transaction-field--category {
-        grid-column: 1;
-        order: 3 !important;
-    }
-    .transaction-modal .transaction-fields:not(:has(.transaction-field--destination, .transaction-field--subcategory)) .transaction-field--status {
-        grid-column: 2;
-        order: 4 !important;
-    }
-    .transaction-modal .transaction-fields:not(:has(.transaction-field--destination, .transaction-field--subcategory)) .transaction-field--payment {
-        grid-column: 1;
-        order: 7 !important;
-    }
-    .transaction-modal .transaction-fields:not(:has(.transaction-field--destination, .transaction-field--subcategory)) .transaction-tags {
-        grid-column: 2;
-        order: 8 !important;
-    }
-    .transaction-modal .transaction-select-trigger { min-height: 36px; padding-block: 6px; }
-    .transaction-modal .transaction-fields label { line-height: 1.25; }
-}
-@media (max-width: 600px) {
-    .transaction-modal .transaction-fields > div,
-    .transaction-modal .transaction-fields-left > div,
-    .transaction-modal .transaction-fields-right > div,
-    .transaction-modal .transaction-date-field,
-    .transaction-modal .transaction-time-field { grid-column: 1 / -1 !important; }
-}

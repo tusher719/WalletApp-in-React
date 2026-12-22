@@ -9,6 +9,52 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.89.0] - 2026-12-23
+
+The Records page has a new list with one card per transaction, and a new form that shows what happens to your balance. Its totals are correct, and nothing overlaps. Details: [GuideLine/RECORDS_README.md](GuideLine/RECORDS_README.md)
+
+### Added
+
+- List density: roomy, medium or compact. The browser remembers the choice.
+- The select bar is always above the list. It selects everything on the page, and shows the sum of what is selected.
+- A checkbox on each day selects the whole day. Shift and a click selects everything in between.
+- Export only the selected transactions.
+- "Add again" makes a new transaction like an old one, with today's date.
+- A calculator in the amount box. Insert puts the result in as the amount. It also works with the keyboard.
+- The form shows the balance of the account before and after, also for transfers and edits.
+- "All dates" in the date picker of the Records page.
+- Exact minimum and maximum amounts next to the slider, also above 100,000. The slider now works by touch.
+- "Export again" in the export history, with the same filters and columns.
+- Messages after changing or deleting several transactions together.
+
+### Changed
+
+- The date, totals, notes, tags, time and amounts no longer overlap on any screen size. Navy panels, gradients and percent badges are gone.
+- Clicking a transaction opens its details, so the separate view button is gone. Edit and delete are always visible, also on touch screens.
+- Below about 880px of content width the filter panel becomes a drawer. It closes with X or "Show records", not by clicking outside.
+- Adding and editing share one new form: type, a large amount, then two fields per row, with icons in the menus. It does not close by clicking outside.
+- What is missing in the form is shown at the field itself.
+- Sorted by amount, the list is no longer split by day and shows the date in each row.
+- Excel and CSV are one export option, because both always gave the same CSV file.
+- The date arrows move whole months by months, also on the dashboard. From December, "previous" gave 31 October to 30 November.
+
+### Fixed
+
+- The totals counted only the transactions on the current page, not all that match the filters. Day totals were wrong when a day continued on the next page.
+- The page said this month while it showed all dates.
+- Filters from a link (for example from an account) or remembered from last time were not the ones shown in the panel.
+- Setting both ends of the amount range lost the minimum.
+- Choosing a category together with a subcategory of another one found nothing.
+- Selected transactions stayed selected after changing the page or filters, so "Delete" could remove ones not on screen.
+- The chosen export columns were ignored, and the export searched only in notes.
+- Download links in the export history led nowhere, because the files were never kept.
+- The calendar in the transaction form was cut off, so the date could not be changed.
+- After changing the type, a category of the old type was still saved without being shown.
+- A failed save was reported as a success, and it closed the form. Now the reason is shown and the form stays open with what was typed.
+- Changing a transaction without a fee could fail on the server.
+- The details of a transfer did not show the receiving account.
+- Messages of the transaction form were invisible outside the Records page.
+
 ## [0.88.0] - 2026-12-23
 
 The accounts list and the page of each account keep their layout, with a cleaner look and correct numbers. Details: [GuideLine/ACCOUNTS_README.md](GuideLine/ACCOUNTS_README.md)

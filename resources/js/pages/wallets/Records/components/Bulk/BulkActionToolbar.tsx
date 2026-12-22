@@ -1,281 +1,72 @@
-// resources/js/pages/wallets/Records/components/Bulk/BulkActionToolbar.tsx
-// VERSION: 4.0 - FINAL CLEAN: Shows selected income/expense totals
-// ✅ Features: Select All, Delete, Status Change, Category Change, Income/Expense Display
+import ConfirmDialog from '@/components/ui/confirm-dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { ChevronDown, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+import { Money } from '../../../Dashboard/format';
+import { plural } from '../../../WalletCollection';
+import { statusLabel, type Category, type Density, type WalletRecord } from '../../types';
+import DensityMenu from '../UI/DensityMenu';
+import { ColumnsDialog, download } from '../UI/ExportMenu';
 
-import React, { useState, useMemo } from 'react';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Trash2, CheckCircle, XCircle, Clock, FolderOpen, TrendingUp, TrendingDown } from 'lucide-react';
-import Swal from 'sweetalert2';
+interface Change { route: string; data: Record<string, string>; title: string; text: string; label: string; done: string; danger?: boolean }
 
-interface Category {
-    id: number;
-    name: string;
-    category_icon: string;
-    color: string;
-    subcategories?: any[];
+function ActionMenu({ label, options, disabled, onPick }: { label: string; options: { value: string; label: string }[]; disabled: boolean; onPick: (value: string, label: string) => void }) {
+    return <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild><button type="button" disabled={disabled}>{label}<ChevronDown aria-hidden="true" /></button></DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="wallet-filter-menu max-h-72 overflow-y-auto">
+            {options.map((option) => <DropdownMenuItem key={option.value} className="wallet-filter-option" onSelect={() => onPick(option.value, option.label)}>{option.label}</DropdownMenuItem>)}
+        </DropdownMenuContent>
+    </DropdownMenu>;
 }
 
-interface Record {
-    id: number;
-    type: 'income' | 'expense' | 'transfer';
-    amount: number;
-}
+/** Always above the list, so choosing the first record does not push the list down. */
+export default function BulkActionToolbar({ records, total, categories, saving, density, onDensity, onToggleAll, onClear, onSave }: {
+    /** The selected ones. */
+    records: WalletRecord[];
+    /** How many are on this page. */
+    total: number;
+    categories: Category[]; saving: boolean; density: Density; onDensity: (density: Density) => void;
+    onToggleAll: () => void; onClear: () => void; onSave: (route: string, data: Record<string, string>, done: string) => void;
+}) {
+    const [change, setChange] = useState<Change | null>(null);
+    const [columns, setColumns] = useState(false);
+    const some = records.length > 0;
+    const count = plural(records.length, 'transaction');
+    const net = records.reduce((sum, { type, amount }) => sum + (type === 'income' ? Number(amount) : type === 'expense' ? -Number(amount) : 0), 0);
+    const exported = { record_ids: records.map(({ id }) => id).join(',') };
 
-interface Props {
-    selectedCount: number;
-    totalCount: number;
-    selectedRecords: number[];
-    allRecords: Record[];
-    onSelectAll: () => void;
-    onClearSelection: () => void;
-    onBulkDelete: () => void;
-    onBulkUpdateStatus: (status: string) => void;
-    onBulkUpdateCategory: (categoryId: number, subcategoryId?: number) => void;
-    categories: Category[];
-    isLoading: boolean;
-}
-
-export default function BulkActionToolbar({
-    selectedCount,
-    totalCount,
-    selectedRecords,
-    allRecords,
-    onSelectAll,
-    onClearSelection,
-    onBulkDelete,
-    onBulkUpdateStatus,
-    onBulkUpdateCategory,
-    categories,
-    isLoading
-}: Props) {
-    const [selectedCategory, setSelectedCategory] = useState<string>('');
-    const allSelected = selectedCount === totalCount;
-
-    // ✅ Calculate selected records income/expense totals
-    const selectedTotals = useMemo(() => {
-        const selected = allRecords.filter(record => selectedRecords.includes(record.id));
-
-        const income = selected
-            .filter(r => r.type === 'income')
-            .reduce((sum, r) => sum + Number(r.amount), 0);
-
-        const expense = selected
-            .filter(r => r.type === 'expense')
-            .reduce((sum, r) => sum + Number(r.amount), 0);
-
-        return { income, expense };
-    }, [selectedRecords, allRecords]);
-
-    const formatCurrency = (amount: number) => {
-        return `৳${Math.abs(amount).toLocaleString('en-BD', { maximumFractionDigits: 0 })}`;
-    };
-
-    const handleBulkDelete = () => {
-        Swal.fire({
-            title: `Delete ${selectedCount} transactions?`,
-            text: "This action cannot be undone!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#dc2626',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: 'Yes, delete them!',
-            cancelButtonText: 'Cancel',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                onBulkDelete();
-            }
-        });
-    };
-
-    const handleStatusChange = (status: string) => {
-        Swal.fire({
-            title: `Change status to ${status}?`,
-            text: `${selectedCount} transactions will be updated`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#10b981',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: 'Yes, update!',
-            cancelButtonText: 'Cancel',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                onBulkUpdateStatus(status);
-            }
-        });
-    };
-
-    const handleCategoryChange = () => {
-        if (!selectedCategory) return;
-
-        Swal.fire({
-            title: 'Change category?',
-            text: `${selectedCount} transactions will be updated`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#10b981',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: 'Yes, update!',
-            cancelButtonText: 'Cancel',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                onBulkUpdateCategory(parseInt(selectedCategory));
-                setSelectedCategory('');
-            }
-        });
-    };
-
-    return (
-        <div className="sticky top-0 z-10 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 dark:from-emerald-700 dark:via-teal-700 dark:to-emerald-800 rounded-xl shadow-lg border border-emerald-400/30 p-3 mb-4 animate-slide-down">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                {/* Left: Selection Info */}
-                <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            checked={allSelected}
-                            onChange={onSelectAll}
-                            className="w-4 h-4 rounded border-white/30 bg-white/20 text-white focus:ring-2 focus:ring-white/50 cursor-pointer"
-                        />
-                        <span className="text-sm font-semibold text-white">
-                            {selectedCount} of {totalCount} selected
-                        </span>
-                    </div>
-
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={onClearSelection}
-                        className="text-white hover:bg-white/20 h-8"
-                    >
-                        Clear
-                    </Button>
-
-                    {/* ✅ Income/Expense Totals */}
-                    <div className="hidden sm:flex items-center gap-2">
-                        {/* Income Badge */}
-                        {selectedTotals.income > 0 && (
-                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/30 border border-emerald-400/50 rounded-lg">
-                                <TrendingUp className="w-3.5 h-3.5 text-emerald-100" />
-                                <span className="text-xs font-bold text-white">
-                                    {formatCurrency(selectedTotals.income)}
-                                </span>
-                            </div>
-                        )}
-
-                        {/* Separator */}
-                        {selectedTotals.income > 0 && selectedTotals.expense > 0 && (
-                            <span className="text-white/60 text-sm">|</span>
-                        )}
-
-                        {/* Expense Badge */}
-                        {selectedTotals.expense > 0 && (
-                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-rose-500/30 border border-rose-400/50 rounded-lg">
-                                <TrendingDown className="w-3.5 h-3.5 text-rose-100" />
-                                <span className="text-xs font-bold text-white">
-                                    {formatCurrency(selectedTotals.expense)}
-                                </span>
-                            </div>
-                        )}
-
-                        {/* Separator */}
-                        {selectedTotals.income > 0 && selectedTotals.expense > 0 && (
-                            <span className="text-white/60 text-sm">|</span>
-                        )}
-
-                        {/* Net Total Badge */}
-                        <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white/20 border border-white/30 rounded-lg">
-                            {selectedTotals.income - selectedTotals.expense >= 0 ? (
-                                <TrendingUp className="w-3.5 h-3.5 text-emerald-100" />
-                            ) : (
-                                <TrendingDown className="w-3.5 h-3.5 text-rose-100" />
-                            )}
-                            <span className="text-xs font-bold text-white">
-                                {formatCurrency(selectedTotals.income - selectedTotals.expense)}
-                            </span>
-                        </div>
-
-                    </div>
-                </div>
-
-                {/* Right: Actions */}
-                <div className="flex flex-wrap items-center gap-2">
-                    {/* Delete Button */}
-                    <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={handleBulkDelete}
-                        disabled={isLoading}
-                        className="bg-red-600 hover:bg-red-700 text-white h-8"
-                    >
-                        <Trash2 className="w-3.5 h-3.5 mr-1.5" />
-                        Delete ({selectedCount})
-                    </Button>
-
-                    {/* Status Change */}
-                    <div className="flex items-center gap-1 bg-white/20 rounded-lg p-1">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleStatusChange('completed')}
-                            disabled={isLoading}
-                            className="text-white hover:bg-white/20 h-7"
-                            title="Mark as Completed"
-                        >
-                            <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                            Complete
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleStatusChange('pending')}
-                            disabled={isLoading}
-                            className="text-white hover:bg-white/20 h-7"
-                            title="Mark as Pending"
-                        >
-                            <Clock className="w-3.5 h-3.5 mr-1" />
-                            Pending
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleStatusChange('cancelled')}
-                            disabled={isLoading}
-                            className="text-white hover:bg-white/20 h-7"
-                            title="Mark as Cancelled"
-                        >
-                            <XCircle className="w-3.5 h-3.5 mr-1" />
-                            Cancel
-                        </Button>
-                    </div>
-
-                    {/* Category Change */}
-                    <div className="flex items-center gap-2 bg-white/20 rounded-lg p-1">
-                        <FolderOpen className="w-4 h-4 text-white ml-2" />
-                        <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                            <SelectTrigger className="h-7 w-[150px] bg-white/90 border-white/30 text-gray-900">
-                                <SelectValue placeholder="Change category" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {categories.map(cat => (
-                                    <SelectItem key={cat.id} value={cat.id.toString()}>
-                                        {cat.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleCategoryChange}
-                            disabled={!selectedCategory || isLoading}
-                            className="text-white hover:bg-white/20 h-7"
-                        >
-                            Apply
-                        </Button>
-                    </div>
-                </div>
-            </div>
+    return <div className="rec-bulk" data-active={some || undefined} role="region" aria-label="Selected transactions">
+        <label>
+            <input type="checkbox" checked={records.length === total} onChange={onToggleAll} aria-label="Select all on this page"
+                ref={(input) => { if (input) input.indeterminate = some && records.length < total; }} />
+            {some ? `${records.length} of ${total} selected` : 'Select all'}
+        </label>
+        {some && <button type="button" className="rec-bulk-close" onClick={onClear} aria-label="Clear selection" title="Clear selection"><X aria-hidden="true" /></button>}
+        <div className="rec-bulk-actions">
+            <ActionMenu label="Status" disabled={!some} options={Object.entries(statusLabel).map(([value, label]) => ({ value, label }))}
+                onPick={(status, label) => setChange({
+                    route: 'record.bulk-status', data: { status }, title: `Mark ${count} as ${label.toLowerCase()}?`,
+                    text: status === 'completed' ? 'They will be counted in your account balances.' : 'They will no longer be counted in your account balances.',
+                    label: 'Change status', done: `${count} marked as ${label.toLowerCase()}`,
+                })} />
+            <ActionMenu label="Category" disabled={!some} options={categories.map(({ id, name }) => ({ value: String(id), label: name }))}
+                onPick={(category_id, label) => setChange({
+                    route: 'record.bulk-category', data: { category_id }, title: `Move ${count} to ${label}?`,
+                    text: 'Their current category and subcategory will be replaced.', label: 'Move', done: `${count} moved to ${label}`,
+                })} />
+            <ActionMenu label="Export" disabled={!some} options={[{ value: 'pdf', label: 'PDF' }, { value: 'csv', label: 'Spreadsheet' }]}
+                onPick={(format) => (format === 'pdf' ? download('pdf', exported) : setColumns(true))} />
+            <button type="button" data-danger disabled={!some} onClick={() => setChange({
+                route: 'record.bulk-delete', data: {}, title: `Delete ${count}?`, danger: true,
+                text: 'Completed ones will be taken out of your account balances. This cannot be undone.', label: 'Delete', done: `${count} deleted`,
+            })}><Trash2 aria-hidden="true" />Delete</button>
         </div>
-    );
+        {some && <p className={net > 0 ? 'is-good' : undefined}><Money value={Math.abs(net)} sign={net > 0 ? '+' : net < 0 ? '−' : 'none'} exact /></p>}
+        <DensityMenu value={density} onChange={onDensity} />
+        {columns && <ColumnsDialog total={records.length} params={exported} onClose={() => setColumns(false)} />}
+        {change && <ConfirmDialog title={change.title} confirmLabel={change.label} danger={!!change.danger} processing={saving}
+            onConfirm={() => { onSave(change.route, change.data, change.done); setChange(null); }} onClose={() => setChange(null)}>
+            <p>{change.text}</p>
+        </ConfirmDialog>}
+    </div>;
 }

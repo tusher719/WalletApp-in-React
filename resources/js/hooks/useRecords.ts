@@ -1,202 +1,51 @@
-// resources/js/hooks/useRecords.ts
-// VERSION: 4.0 - PRODUCTION: Filter preservation + removed debug logs
-
-import { useState, useCallback, useMemo } from 'react';
+import { notify } from '@/utils/toast';
 import { router } from '@inertiajs/react';
+import { useCallback, useRef, useState } from 'react';
+import { currentQuery } from './useFilters';
 
-interface Record {
-    id: number;
-    type: 'income' | 'expense' | 'transfer';
-    amount: number;
-    transaction_date: string;
-    transaction_time: string;
-    note?: string;
-    status: string;
-    account: any;
-    to_account?: any;
-    category: any;
-    subcategory?: any;
-    tags: any[];
+/** The server reports a failed save as a message, not as a validation error. */
+export function reportResult(page: { props: Record<string, unknown> }, success: string) {
+    const flash = page.props.flash as { error?: string } | undefined;
+    if (flash?.error) notify.error(flash.error);
+    else notify.success(success);
+    return !flash?.error;
 }
 
-interface UseRecordsProps {
-    initialRecords: any;
-    initialFilters: any;
-}
+/** Selecting records and changing the selected ones together. `ids` are the records on screen. */
+export function useRecords(ids: number[]) {
+    const [chosen, setChosen] = useState<number[]>([]);
+    const [isSaving, setIsSaving] = useState(false);
+    // Only what is on screen counts: nobody expects a hidden record to be deleted too.
+    const selected = chosen.filter((id) => ids.includes(id));
 
-// ✅ Helper function to extract current filters from URL
-const getCurrentFilters = () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const filters: any = {};
+    const onScreen = useRef(ids);
+    onScreen.current = ids;
+    const last = useRef<number | null>(null);
 
-    [
-        'start_date', 'end_date', 'search', 'type', 'account_id', 'status',
-        'category_id', 'subcategory_id', 'tag_ids', 'payment_method',
-        'amount_min', 'amount_max', 'sort_by', 'per_page'
-    ].forEach(param => {
-        const value = urlParams.get(param);
-        if (value) filters[param] = value;
-    });
-
-    return filters;
-};
-
-export function useRecords({ initialRecords, initialFilters }: UseRecordsProps) {
-    const [selectedRecords, setSelectedRecords] = useState<number[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
-
-    // ✅ Memoized stats calculation
-    const stats = useMemo(() => {
-        if (!initialRecords?.data || !Array.isArray(initialRecords.data)) {
-            return {
-                completed: { income: 0, expense: 0, net: 0 },
-                pending: { income: 0, expense: 0, net: 0 },
-                cancelled: { income: 0, expense: 0, net: 0 },
-                total: { income: 0, expense: 0, net: 0 },
-            };
-        }
-
-        const completed = initialRecords.data.filter((r: Record) => r?.status === 'completed');
-        const pending = initialRecords.data.filter((r: Record) => r?.status === 'pending');
-        const cancelled = initialRecords.data.filter((r: Record) => r?.status === 'cancelled');
-
-        const calculate = (items: Record[]) => {
-            const income = items
-                .filter(r => r?.type === 'income')
-                .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
-
-            const expense = items
-                .filter(r => r?.type === 'expense')
-                .reduce((sum, r) => sum + (Number(r?.amount) || 0), 0);
-
-            return { income, expense, net: income - expense };
-        };
-
-        return {
-            completed: calculate(completed),
-            pending: calculate(pending),
-            cancelled: calculate(cancelled),
-            total: calculate(initialRecords.data),
-        };
-    }, [initialRecords.data]);
-
-    // ✅ Record selection handlers
-    const handleSelectAll = useCallback(() => {
-        if (selectedRecords.length === initialRecords.data.length) {
-            setSelectedRecords([]);
-        } else {
-            setSelectedRecords(initialRecords.data.map((r: Record) => r.id));
-        }
-    }, [selectedRecords.length, initialRecords.data]);
-
-    const handleSelectRecord = useCallback((id: number) => {
-        setSelectedRecords(prev =>
-            prev.includes(id)
-                ? prev.filter(recordId => recordId !== id)
-                : [...prev, id]
-        );
+    const chooseMany = useCallback((many: number[], on: boolean) => {
+        setChosen((current) => [...current.filter((id) => !many.includes(id)), ...(on ? many : [])]);
     }, []);
+    /** With `range` (Shift held) everything since the one clicked before is chosen too. */
+    const toggle = useCallback((id: number, range = false) => {
+        const from = last.current === null ? -1 : onScreen.current.indexOf(last.current);
+        const to = onScreen.current.indexOf(id);
+        last.current = id;
+        if (range && from >= 0) chooseMany(onScreen.current.slice(Math.min(from, to), Math.max(from, to) + 1), true);
+        else setChosen((current) => (current.includes(id) ? current.filter((other) => other !== id) : [...current, id]));
+    }, [chooseMany]);
+    const clear = useCallback(() => setChosen([]), []);
+    const toggleAll = () => setChosen(selected.length === ids.length ? [] : ids);
 
-    const clearSelection = useCallback(() => {
-        setSelectedRecords([]);
-    }, []);
-
-    // ✅ Bulk delete with filter preservation
-    const bulkDelete = useCallback(() => {
-        if (selectedRecords.length === 0) return;
-
-        setIsLoading(true);
-        const currentFilters = getCurrentFilters();
-
-        router.post(
-            route('record.bulk-delete'),
-            {
-                record_ids: selectedRecords,
-                _filters: currentFilters
-            },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                only: ['records'],
-                onSuccess: () => {
-                    clearSelection();
-                    setIsLoading(false);
-                },
-                onError: () => {
-                    setIsLoading(false);
-                }
-            }
-        );
-    }, [selectedRecords, clearSelection]);
-
-    // ✅ Bulk status update with filter preservation
-    const bulkUpdateStatus = useCallback((status: string) => {
-        if (selectedRecords.length === 0) return;
-
-        setIsLoading(true);
-        const currentFilters = getCurrentFilters();
-
-        router.post(
-            route('record.bulk-status'),
-            {
-                record_ids: selectedRecords,
-                status,
-                _filters: currentFilters
-            },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                only: ['records'],
-                onSuccess: () => {
-                    clearSelection();
-                    setIsLoading(false);
-                },
-                onError: () => {
-                    setIsLoading(false);
-                }
-            }
-        );
-    }, [selectedRecords, clearSelection]);
-
-    // ✅ Bulk category update with filter preservation
-    const bulkUpdateCategory = useCallback((categoryId: number, subcategoryId?: number) => {
-        if (selectedRecords.length === 0) return;
-
-        setIsLoading(true);
-        const currentFilters = getCurrentFilters();
-
-        router.post(
-            route('record.bulk-category'),
-            {
-                record_ids: selectedRecords,
-                category_id: categoryId,
-                subcategory_id: subcategoryId,
-                _filters: currentFilters
-            },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                only: ['records'],
-                onSuccess: () => {
-                    clearSelection();
-                    setIsLoading(false);
-                },
-                onError: () => {
-                    setIsLoading(false);
-                }
-            }
-        );
-    }, [selectedRecords, clearSelection]);
-
-    return {
-        stats,
-        selectedRecords,
-        isLoading,
-        handleSelectAll,
-        handleSelectRecord,
-        clearSelection,
-        bulkDelete,
-        bulkUpdateStatus,
-        bulkUpdateCategory,
+    const save = (name: string, data: Record<string, string>, success: string) => {
+        router.post(route(name), { ...data, record_ids: selected, _filters: currentQuery() }, {
+            preserveScroll: true,
+            preserveState: true,
+            onStart: () => setIsSaving(true),
+            onSuccess: (page) => { if (reportResult(page, success)) clear(); },
+            onError: () => notify.error('The transactions could not be changed'),
+            onFinish: () => setIsSaving(false),
+        });
     };
+
+    return { selected, isSaving, toggle, chooseMany, toggleAll, clear, save };
 }

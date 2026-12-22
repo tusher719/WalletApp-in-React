@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Popover, Button, Group, Stack, Badge, Paper } from '@mantine/core';
+import { Popover, Button, Badge } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import dayjs from 'dayjs';
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -26,6 +26,8 @@ interface DateRangePickerProps {
     placeholder?: string;
     showRecordCount?: boolean;
     recordCount?: number;
+    /** Without dates show everything ("All dates") instead of this month. The choice comes back as empty strings. */
+    allowAll?: boolean;
 }
 
 const STORAGE_KEY = 'date_picker_range';
@@ -37,6 +39,7 @@ export default function DateRangePicker({
     placeholder = 'Select date range',
     showRecordCount = false,
     recordCount = 0,
+    allowAll = false,
 }: DateRangePickerProps) {
     const [opened, setOpened] = useState(false);
 
@@ -48,6 +51,7 @@ export default function DateRangePicker({
                 dayjs(value.to).format('YYYY-MM-DD'),
             ];
         }
+        if (allowAll) return [null, null];
         return [
             dayjs().startOf('month').format('YYYY-MM-DD'),
             dayjs().endOf('month').format('YYYY-MM-DD'),
@@ -60,8 +64,10 @@ export default function DateRangePicker({
                 dayjs(value.from).format('YYYY-MM-DD'),
                 dayjs(value.to).format('YYYY-MM-DD'),
             ]);
+        } else if (allowAll) {
+            setRange([null, null]);
         }
-    }, [value?.from, value?.to]);
+    }, [value?.from, value?.to, allowAll]);
 
     const handleApply = (fromVal: string | null, toVal: string | null, presetName?: string) => {
         if (!fromVal) return;
@@ -123,10 +129,24 @@ export default function DateRangePicker({
         setOpened(false);
     };
 
+    const handleAll = () => {
+        setRange([null, null]);
+        setOpened(false);
+        onChange?.({ from: undefined, to: undefined, start_date: '', end_date: '', preset: 'all' });
+    };
+
     const navigateStep = (direction: 'prev' | 'next') => {
         if (!range[0] || !range[1]) return;
         const currentFrom = dayjs(range[0]);
         const currentTo = dayjs(range[1]);
+
+        // Months differ in length, so whole months move by months and not by days.
+        if (currentFrom.date() === 1 && currentTo.isSame(currentTo.endOf('month'), 'day')) {
+            const months = (currentTo.diff(currentFrom.startOf('month'), 'month') + 1) * (direction === 'next' ? 1 : -1);
+            handleApply(currentFrom.add(months, 'month').format('YYYY-MM-DD'), currentTo.startOf('month').add(months, 'month').endOf('month').format('YYYY-MM-DD'));
+            return;
+        }
+
         const diffDays = currentTo.diff(currentFrom, 'day') + 1;
 
         const newFrom = direction === 'next'
@@ -141,7 +161,7 @@ export default function DateRangePicker({
 
     const displayText = range[0] && range[1]
         ? `${dayjs(range[0]).format('MMM D, YYYY')} - ${dayjs(range[1]).format('MMM D, YYYY')}`
-        : placeholder;
+        : allowAll ? 'All dates' : placeholder;
 
     return (
         <div className={`flex items-center gap-1.5 ${className || ''}`}>
@@ -152,6 +172,7 @@ export default function DateRangePicker({
                 p="xs"
                 onClick={() => navigateStep('prev')}
                 title="Previous Period"
+                disabled={!range[0]}
             >
                 <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -179,6 +200,9 @@ export default function DateRangePicker({
                         {/* Preset Quick Links */}
                         <div className="flex flex-row flex-wrap sm:flex-col gap-1 w-full sm:w-28 border-b sm:border-b-0 sm:border-r border-neutral-200 dark:border-neutral-700 pb-2 sm:pb-0 sm:pr-3">
                             <span className="w-full text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-0.5">Presets</span>
+                            {allowAll && <Button variant="subtle" size="compact-xs" justify="start" onClick={handleAll} className="text-xs">
+                                All Dates
+                            </Button>}
                             <Button variant="subtle" size="compact-xs" justify="start" onClick={() => handlePreset('today')} className="text-xs">
                                 Today
                             </Button>
@@ -224,6 +248,7 @@ export default function DateRangePicker({
                 p="xs"
                 onClick={() => navigateStep('next')}
                 title="Next Period"
+                disabled={!range[0]}
             >
                 <ChevronRight className="h-4 w-4" />
             </Button>

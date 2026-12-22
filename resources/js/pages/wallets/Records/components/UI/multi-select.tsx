@@ -119,7 +119,7 @@ export function MultiSelect({
         if (color) {
             return (
                 <div
-                    className="w-3 h-3 rounded-full flex-shrink-0 ring-1 ring-gray-300 dark:ring-gray-600"
+                    className="w-3 h-3 rounded-full flex-shrink-0 ring-1 ring-neutral-300 dark:ring-neutral-600"
                     style={{ backgroundColor: color }}
                 />
             );
@@ -137,16 +137,16 @@ export function MultiSelect({
                     aria-expanded={open}
                     className={cn(
                         "h-auto min-h-[20px] w-full justify-between text-left font-normal",
-                        "bg-white dark:bg-gray-950 border-gray-300 dark:border-gray-700",
-                        "hover:bg-gray-50 dark:hover:bg-gray-900",
-                        "focus:ring-2 focus:ring-green-500 focus:border-green-500",
+                        "bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-700",
+                        "hover:bg-neutral-50 dark:hover:bg-neutral-900",
+                        "focus:ring-2 focus:ring-primary/40 focus:border-primary",
                         "transition-all duration-200",
                         className
                     )}
                 >
                     <div className="flex flex-wrap gap-1.5 flex-1 items-center min-h-[20px]">
                         {selected.length === 0 ? (
-                            <span className="text-gray-500 dark:text-gray-400 text-sm">
+                            <span className="text-neutral-500 dark:text-neutral-400 text-sm">
                                 {placeholder}
                             </span>
                         ) : (
@@ -158,17 +158,15 @@ export function MultiSelect({
                                     >
                                         {renderIcon(option.icon, option.color)}
                                         <span className="max-w-[100px] truncate">{option.label}</span>
-                                        <button
-                                            type="button"
-                                            onClick={(e) => handleRemove(option.value, e)}
+                                        <span role="button" aria-label={`Remove ${option.label}`} onClick={(e) => handleRemove(option.value, e)}
                                             className="ml-0.5 rounded-full p-0.5 transition-colors hover:bg-emerald-200/60 dark:hover:bg-emerald-800/60"
                                         >
                                             <X className="h-3 w-3" />
-                                        </button>
+                                        </span>
                                     </span>
                                 ))}
                                 {selected.length > 2 && (
-                                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">
+                                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
                                         +{selected.length - 2} more
                                     </span>
                                 )}
@@ -177,13 +175,11 @@ export function MultiSelect({
                     </div>
                     <div className="flex items-center gap-1 ml-2 flex-shrink-0">
                         {selected.length > 0 && (
-                            <button
-                                type="button"
-                                onClick={handleClearAll}
-                                className="rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 p-1 transition-all duration-200 hover:scale-110"
+                            <span role="button" aria-label={"Clear"} onClick={handleClearAll}
+                                className="rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 p-1 transition-all duration-200 hover:scale-110"
                             >
                                 <X className="h-3.5 w-3.5" />
-                            </button>
+                            </span>
                         )}
                         <ChevronDown className={cn(
                             "h-4 w-4 opacity-50 transition-transform duration-200",
@@ -192,28 +188,28 @@ export function MultiSelect({
                     </div>
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 [&_button]:text-[0.8125rem]!" align="start">
                 <div className="max-h-80 overflow-auto scroll-smooth">
                     {/* ✅ NEW: Modern Minimalistic Select All Button */}
                     {selectableOptions.length > 0 && (
-                        <div className="sticky top-0 z-20 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700">
+                        <div className="sticky top-0 z-20 bg-white/95 dark:bg-neutral-800/95 backdrop-blur-sm border-b border-neutral-200 dark:border-neutral-700">
                             <button
                                 type="button"
                                 onClick={handleSelectAll}
-                                className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                                className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700/50 transition-colors"
                             >
                                 <span className="flex items-center gap-2">
                                     <div className={cn(
                                         "w-3.5 h-3.5 rounded border-2 flex items-center justify-center transition-all",
                                         allSelected
                                             ? "bg-primary border-primary"
-                                            : "border-gray-300 dark:border-gray-600"
+                                            : "border-neutral-300 dark:border-neutral-600"
                                     )}>
                                         {allSelected && <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />}
                                     </div>
                                     {allSelected ? 'Deselect All' : 'Select All'}
                                 </span>
-                                <span className="text-[10px] text-gray-500 dark:text-gray-400 font-normal">
+                                <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-normal">
                                     {selected.length}/{selectableOptions.length}
                                 </span>
                             </button>
@@ -221,7 +217,7 @@ export function MultiSelect({
                     )}
 
                     {options.length === 0 ? (
-                        <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 text-center">
+                        <div className="px-4 py-3 text-sm text-neutral-500 dark:text-neutral-400 text-center">
                             No options available
                         </div>
                     ) : (
@@ -269,8 +265,8 @@ export function MultiSelect({
                                                 onClick={() => handleSelect(option.value)}
                                                 className={cn(
                                                     "flex w-full items-center gap-2 pl-4 py-1.5 text-xs cursor-pointer transition-all duration-150 group",
-                                                    option.isCategory && "pl-6 font-medium",
-                                                    option.isSubcategory && "pl-6",
+                                                    option.isCategory && "font-semibold",
+                                                    option.isSubcategory && "pl-10",
                                                     isSelected
                                                         ? "bg-emerald-50/80 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
                                                         : "hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
@@ -289,7 +285,7 @@ export function MultiSelect({
 
                                                 {renderIcon(option.icon, option.color)}
 
-                                                <span className="flex-1 text-left truncate font-sm">
+                                                <span className="flex-1 text-left truncate ">
                                                     {option.label}
                                                 </span>
                                             </button>

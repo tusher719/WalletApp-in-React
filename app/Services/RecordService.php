@@ -6,149 +6,136 @@ namespace App\Services;
 
 use App\Models\Account;
 use App\Models\Record;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class RecordService
 {
-    /**
-     * Get filtered records with pagination
-     */
-    public function getFilteredRecords($request, $perPage = 50)
-    {
-        $userId = auth()->id();
+    /** Every filter of the Records page. A list may come as an array or as comma-separated text. */
+    public const FILTERS = [
+        'search', 'type', 'account_id', 'status', 'category_id', 'subcategory_id', 'tag_ids',
+        'payment_method', 'amount_min', 'amount_max', 'sort_by', 'start_date', 'end_date',
+    ];
 
-        $query = Record::with([
+    /**
+     * The records that match the filters, without order. The list, its totals and the export all start here.
+     */
+    public function filteredQuery(array $filters, int $userId): Builder
+    {
+        $filled = fn (string $key) => isset($filters[$key]) && $filters[$key] !== '' && $filters[$key] !== [];
+        $list = fn (string $key) => is_array($filters[$key]) ? $filters[$key] : explode(',', $filters[$key]);
+
+        $query = Record::where('records.user_id', $userId);
+
+        // Only the export sends these: the records selected in the list.
+        if ($filled('record_ids')) {
+            $query->whereIn('records.id', $list('record_ids'));
+        }
+
+        if ($filled('search')) {
+            $like = '%' . $filters['search'] . '%';
+            $query->where(fn ($q) => $q->where('note', 'like', $like)
+                ->orWhere('reference_number', 'like', $like)
+                ->orWhereHas('category', fn ($q) => $q->where('name', 'like', $like))
+                ->orWhereHas('subcategory', fn ($q) => $q->where('name', 'like', $like))
+                ->orWhereHas('tags', fn ($q) => $q->where('name', 'like', $like)));
+        }
+
+        foreach (['type', 'status', 'payment_method'] as $key) {
+            if ($filled($key)) {
+                $query->whereIn($key, $list($key));
+            }
+        }
+
+        if ($filled('account_id')) {
+            $query->where(fn ($q) => $q->whereIn('account_id', $list('account_id'))
+                ->orWhereIn('to_account_id', $list('account_id')));
+        }
+
+        // Categories and subcategories are picked in one menu, so a record of either one matches.
+        if ($filled('category_id') || $filled('subcategory_id')) {
+            $query->where(function ($q) use ($filled, $list) {
+                foreach (['category_id', 'subcategory_id'] as $key) {
+                    if ($filled($key)) {
+                        $q->orWhereIn($key, $list($key));
+                    }
+                }
+            });
+        }
+
+        if ($filled('tag_ids')) {
+            $query->whereHas('tags', fn ($q) => $q->whereIn('tags.id', $list('tag_ids')));
+        }
+
+        foreach (['amount_min' => ['amount', '>='], 'amount_max' => ['amount', '<='], 'start_date' => ['transaction_date', '>='], 'end_date' => ['transaction_date', '<=']] as $key => [$column, $operator]) {
+            if ($filled($key)) {
+                $query->where($column, $operator, $filters[$key]);
+            }
+        }
+
+        return $query;
+    }
+
+    public function sortRecords(Builder $query, ?string $sort): Builder
+    {
+        [$column, $direction] = match ($sort) {
+            'time_oldest' => ['transaction_date', 'asc'],
+            'amount_highest', 'absolute_highest' => ['amount', 'desc'],
+            'amount_lowest', 'absolute_lowest' => ['amount', 'asc'],
+            default => ['transaction_date', 'desc'],
+        };
+
+        return $column === 'amount'
+            ? $query->orderBy('amount', $direction)->orderByDesc('transaction_date')->orderByDesc('id')
+            : $query->orderBy('transaction_date', $direction)->orderBy('transaction_time', $direction)->orderBy('id', $direction);
+    }
+
+    public function getFilteredRecords(array $filters, int $userId, int $perPage = 50): LengthAwarePaginator
+    {
+        $query = $this->filteredQuery($filters, $userId)->with([
             'account:id,name,icon,color',
             'toAccount:id,name,icon,color',
             'category:id,name,category_icon,color',
             'subcategory:id,name,subcat_icon,color',
-            'tags:id,name,icon,color'
-        ])->where('user_id', $userId);
+            'tags:id,name,icon,color',
+        ]);
 
-        // Search filter
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('note', 'like', "%{$search}%")
-                  ->orWhere('reference_number', 'like', "%{$search}%")
-                  ->orWhereHas('category', function ($q) use ($search) {
-                      $q->where('name', 'like', "%{$search}%");
-                  })
-                  ->orWhereHas('tags', function ($q) use ($search) {
-                      $q->where('name', 'like', "%{$search}%");
-                  });
-            });
+        return $this->sortRecords($query, $filters['sort_by'] ?? null)->paginate($perPage)->withQueryString();
+    }
+
+    /** Income and expenses of all matching records by status, not only of the page on screen. */
+    public function getTotals(array $filters, int $userId): array
+    {
+        $rows = $this->filteredQuery($filters, $userId)
+            ->selectRaw('status, type, SUM(amount) as total')
+            ->groupBy('status', 'type')
+            ->toBase()->get();
+
+        $totals = [];
+        foreach (['completed', 'pending', 'cancelled'] as $status) {
+            foreach (['income', 'expense'] as $type) {
+                $totals[$status][$type] = (float) $rows->where('status', $status)->where('type', $type)->sum('total');
+            }
         }
 
-        // Type filter
-        if ($request->filled('type')) {
-            $types = is_array($request->type)
-                ? $request->type
-                : explode(',', $request->type);
-            $query->whereIn('type', $types);
-        }
+        return $totals;
+    }
 
-        // Status filter
-        if ($request->filled('status')) {
-            $statuses = is_array($request->status)
-                ? $request->status
-                : explode(',', $request->status);
-            $query->whereIn('status', $statuses);
-        }
-
-        // Account filter
-        if ($request->filled('account_id')) {
-            $accountIds = is_array($request->account_id)
-                ? $request->account_id
-                : explode(',', $request->account_id);
-
-            $query->where(function ($q) use ($accountIds) {
-                $q->whereIn('account_id', $accountIds)
-                  ->orWhereIn('to_account_id', $accountIds);
-            });
-        }
-
-        // Category filter
-        if ($request->filled('category_id')) {
-            $categoryIds = is_array($request->category_id)
-                ? $request->category_id
-                : explode(',', $request->category_id);
-            $query->whereIn('category_id', $categoryIds);
-        }
-
-        // Subcategory filter
-        if ($request->filled('subcategory_id')) {
-            $subcategoryIds = is_array($request->subcategory_id)
-                ? $request->subcategory_id
-                : explode(',', $request->subcategory_id);
-            $query->whereIn('subcategory_id', $subcategoryIds);
-        }
-
-        // Tags filter
-        if ($request->filled('tag_ids')) {
-            $tagIds = is_array($request->tag_ids)
-                ? $request->tag_ids
-                : explode(',', $request->tag_ids);
-
-            $query->whereHas('tags', function ($q) use ($tagIds) {
-                $q->whereIn('tags.id', $tagIds);
-            });
-        }
-
-        // Payment method filter
-        if ($request->filled('payment_method')) {
-            $methods = is_array($request->payment_method)
-                ? $request->payment_method
-                : explode(',', $request->payment_method);
-            $query->whereIn('payment_method', $methods);
-        }
-
-        // Amount range filter
-        if ($request->filled('amount_min')) {
-            $query->where('amount', '>=', $request->amount_min);
-        }
-        if ($request->filled('amount_max')) {
-            $query->where('amount', '<=', $request->amount_max);
-        }
-
-        // Date range filter
-        if ($request->filled('start_date')) {
-            $query->where('transaction_date', '>=', $request->start_date);
-        }
-        if ($request->filled('end_date')) {
-            $query->where('transaction_date', '<=', $request->end_date);
-        }
-
-        // Sorting
-        $sortBy = $request->get('sort_by', 'time_newest');
-
-        switch ($sortBy) {
-            case 'time_newest':
-                $query->orderBy('transaction_date', 'desc')
-                      ->orderBy('transaction_time', 'desc');
-                break;
-            case 'time_oldest':
-                $query->orderBy('transaction_date', 'asc')
-                      ->orderBy('transaction_time', 'asc');
-                break;
-            case 'amount_highest':
-                $query->orderBy('amount', 'desc');
-                break;
-            case 'amount_lowest':
-                $query->orderBy('amount', 'asc');
-                break;
-            case 'absolute_highest':
-                $query->orderByRaw('ABS(amount) DESC');
-                break;
-            case 'absolute_lowest':
-                $query->orderByRaw('ABS(amount) ASC');
-                break;
-            default:
-                $query->orderBy('transaction_date', 'desc')
-                      ->orderBy('transaction_time', 'desc');
-        }
-
-        return $query->paginate($perPage);
+    /** Completed income and expenses of whole days, because a day can continue on the next page. */
+    public function getDayTotals(array $filters, int $userId, Collection $dates): array
+    {
+        return $this->filteredQuery($filters, $userId)
+            ->whereIn('transaction_date', $dates)
+            ->selectRaw("transaction_date, COUNT(*) as count,
+                SUM(CASE WHEN status = 'completed' AND type = 'income' THEN amount ELSE 0 END) as income,
+                SUM(CASE WHEN status = 'completed' AND type = 'expense' THEN amount ELSE 0 END) as expense")
+            ->groupBy('transaction_date')
+            ->toBase()->get()
+            ->mapWithKeys(fn ($day) => [$day->transaction_date => [
+                'count' => (int) $day->count, 'income' => (float) $day->income, 'expense' => (float) $day->expense,
+            ]])->all();
     }
 
     /**
@@ -230,7 +217,7 @@ class RecordService
                 'note' => $data['note'] ?? null,
                 'payment_method' => $data['payment_method'] ?? null,
                 'reference_number' => $data['reference_number'] ?? null,
-                'transfer_fee' => $data['transfer_fee'] ?? null,
+                'transfer_fee' => $data['transfer_fee'] ?? 0,
                 'status' => $data['status'],
             ]);
 
