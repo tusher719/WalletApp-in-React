@@ -5,8 +5,8 @@
 import { useForm } from '@inertiajs/react';
 import { toastMixin } from '../../../utils/toast';
 import { Check, Sparkles, X } from 'lucide-react';
-import ColorPicker from '../../../components/ColorPicker';
-import IconPicker from '../Category/IconPicker';
+import ColorPicker from '@/components/ColorPicker';
+import IconPicker from '@/components/IconPicker';
 import IconDisplay from '../Category/IconDisplay';
 
 interface CreateTagProps {
@@ -62,7 +62,7 @@ export default function CreateTag({ isOpen, onClose }: CreateTagProps) {
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-br from-pink-500 via-rose-500 to-red-500 p-6">
+                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-teal-700 p-6">
                     <div className="absolute right-0 top-0 h-40 w-40 translate-x-12 -translate-y-12 rounded-full bg-white/10"></div>
                     <div className="absolute bottom-0 left-0 h-32 w-32 -translate-x-10 translate-y-10 rounded-full bg-white/10"></div>
 
@@ -73,7 +73,7 @@ export default function CreateTag({ isOpen, onClose }: CreateTagProps) {
                             </div>
                             <div>
                                 <h3 className="text-2xl font-bold text-white">Create New Tag</h3>
-                                <p className="mt-1 text-sm text-pink-100">Organize your transactions</p>
+                                <p className="mt-1 text-sm text-emerald-100">Organize your transactions</p>
                             </div>
                         </div>
                         <button
@@ -127,7 +127,7 @@ export default function CreateTag({ isOpen, onClose }: CreateTagProps) {
                                 type="text"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="block w-full cursor-text rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:border-pink-500 focus:ring-2 focus:ring-pink-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
+                                className="block w-full cursor-text rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700 dark:text-white"
                                 placeholder="e.g., Groceries, Entertainment"
                                 autoFocus
                             />
@@ -147,7 +147,7 @@ export default function CreateTag({ isOpen, onClose }: CreateTagProps) {
                                 onClick={() => setData('status', data.status === 'active' ? 'inactive' : 'active')}
                                 className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-4 py-2.5 text-sm font-medium transition-all ${
                                     data.status === 'active'
-                                        ? 'border-green-300 bg-green-50 text-green-800 dark:border-green-700 dark:bg-green-900 dark:text-green-200'
+                                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-900 dark:text-emerald-200'
                                         : 'border-red-300 bg-red-50 text-red-800 dark:border-red-700 dark:bg-red-900 dark:text-red-200'
                                 }`}
                             >
@@ -156,7 +156,7 @@ export default function CreateTag({ isOpen, onClose }: CreateTagProps) {
                                     {data.status === 'active' ? 'Active' : 'Inactive'}
                                 </span>
                                 <div className={`relative h-6 w-11 rounded-full transition-colors ${
-                                    data.status === 'active' ? 'bg-green-600' : 'bg-red-600'
+                                    data.status === 'active' ? 'bg-emerald-600' : 'bg-red-600'
                                 }`}>
                                     <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-md transition-transform ${
                                         data.status === 'active' ? 'translate-x-5' : 'translate-x-0.5'
@@ -196,7 +196,7 @@ export default function CreateTag({ isOpen, onClose }: CreateTagProps) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-pink-600 to-rose-600 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-pink-500/30 transition-all hover:from-pink-700 hover:to-rose-700 focus:outline-none focus:ring-2 focus:ring-pink-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-700 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-emerald-900/20 transition-all hover:from-emerald-700 hover:to-teal-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {processing ? (
                                 <>

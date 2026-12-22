@@ -17,13 +17,16 @@ interface List {
     description: string | null;
     tasks_count?: number;
     tasks: Task[];
+    is_starred?: boolean;
+    priority?: 'low' | 'medium' | 'high';
+    [key: string]: any;
 }
 
 interface ListCardProps {
-    list: List;
-    onView: (list: List) => void;
-    onEdit: (list: List) => void;
-    onDelete: (list: List) => void;
+    list: any;
+    onView: (list: any) => void;
+    onEdit: (list: any) => void;
+    onDelete: (list: any) => void;
     index: number;
 }
 
@@ -203,11 +206,7 @@ export default function ListCard({ list, onView, onEdit, onDelete, index }: List
             </div>
 
             {/* Hover Glow */}
-            <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                style={{
-                    background: 'radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.1) 0%, transparent 70%)',
-                }}
-            />
+            <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100 bg-[radial-gradient(circle_at_50%_0%,theme(colors.emerald.500/10),transparent_70%)]" />
         </div>
     );
 }

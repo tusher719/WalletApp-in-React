@@ -4,38 +4,9 @@
 import React, { useState, useEffect } from 'react';
 import { Check, TrendingUp, TrendingDown, ArrowRightLeft, X, Banknote, CreditCard, Building2, Smartphone, FileCheck, MoreHorizontal, AlertCircle, Loader2, Star } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
-import IconPicker from './IconPicker';
-import ColorPicker from './ColorPicker';
-
-interface Account {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-}
-
-interface Category {
-    id: number;
-    name: string;
-    type: string;
-    icon?: string;
-    color?: string;
-    subcategories?: Subcategory[];
-}
-
-interface Subcategory {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-}
-
-interface Tag {
-    id: number;
-    name: string;
-    color: string;
-    icon: string;
-}
+import IconPicker from '@/components/IconPicker';
+import ColorPicker from '@/components/ColorPicker';
+import { Account, Category, Subcategory, Tag } from '../types';
 
 interface Props {
     initialData?: any;

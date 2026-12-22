@@ -1,11 +1,20 @@
-// resources/js/pages/wallets/types.ts
-// VERSION: 2.0 - Added Type field
-// LAST UPDATED: 2025-01-13
+// resources/js/pages/wallets/types/index.ts
+// VERSION: 3.0 - Added Subcategory support
 
 export interface User {
     id: number;
     name: string;
     email: string;
+}
+
+export interface Subcategory {
+    id: number;
+    name: string;
+    sub_category_slug?: string;
+    color?: string;
+    status?: string;
+    category_id?: number;
+    [key: string]: any;
 }
 
 export interface Category {
@@ -20,6 +29,8 @@ export interface Category {
     created_at: string;
     updated_at: string;
     user: User;
+    subcategories?: Subcategory[];
+    subcategories_count?: number;
 }
 
 export interface CategoryModalProps {

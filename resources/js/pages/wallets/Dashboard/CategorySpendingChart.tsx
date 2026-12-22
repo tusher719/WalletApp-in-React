@@ -76,8 +76,8 @@ export default function CategorySpendingChart({ topCategories, totalExpense, tot
             <div className="border-b border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between px-4 py-3">
                     <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 bg-purple-50 dark:bg-purple-900/20 rounded-lg flex items-center justify-center">
-                            <PieChart className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                        <div className="w-7 h-7 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg flex items-center justify-center">
+                            <PieChart className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <div>
                             <h3 className="text-sm font-bold text-gray-900 dark:text-white">Spending by Categories</h3>
@@ -139,7 +139,7 @@ export default function CategorySpendingChart({ topCategories, totalExpense, tot
                                 <ResponsiveContainer width="100%" height={220}>
                                     <RechartsPie>
                                         <Pie
-                                            data={topCategories}
+                                            data={topCategories as any[]}
                                             dataKey="total"
                                             nameKey="name"
                                             cx="50%"

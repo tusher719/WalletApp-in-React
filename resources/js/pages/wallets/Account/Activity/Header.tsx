@@ -197,28 +197,28 @@ export default function Header({ account, dateRange }: HeaderProps) {
 
     return (
         <>
-            <div className="flex items-center justify-between bg-gradient-to-r from-gray-200 to-gray-300 p-4 dark:from-gray-800 dark:to-gray-900">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
                 {/* Left: Back Button */}
                 <div className="flex items-center font-bold text-gray-800 dark:text-white">
-                    <div className="cursor-pointer rounded p-2 transition-colors hover:bg-gray-400/50 dark:hover:bg-gray-700">
-                        <Link href={route("account.index")} className="block w-full">
-                            <ChevronLeft className="h-8 w-8 text-gray-800 dark:text-gray-200" />
+                    <div className="cursor-pointer rounded-lg p-1.5 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <Link href={route("account.index")} className="flex items-center">
+                            <ChevronLeft className="h-6 w-6 text-gray-700 dark:text-gray-300" />
                         </Link>
                     </div>
-                    <span className="ml-2">Account Details</span>
+                    <span className="ml-2 text-base font-semibold">Account Details</span>
                 </div>
 
                 {/* Center: Date Range Badge + Refresh */}
-                <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2 rounded-lg bg-white/50 px-3 py-2 dark:bg-gray-700/50">
-                        <div className="rounded-md bg-blue-500 p-1.5">
-                            <Calendar className="h-4 w-4 text-white" />
+                <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800/60">
+                        <div className="rounded-md bg-emerald-500/10 p-1.5 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
+                            <Calendar className="h-4 w-4" />
                         </div>
                         <div>
                             <p className="text-xs font-semibold text-gray-900 dark:text-white">
                                 {getPresetLabel()}
                             </p>
-                            <p className="text-[10px] text-gray-600 dark:text-gray-400">
+                            <p className="text-[10px] text-gray-500 dark:text-gray-400">
                                 {formatDateRange()}
                             </p>
                         </div>
@@ -229,7 +229,7 @@ export default function Header({ account, dateRange }: HeaderProps) {
                         disabled={isRefreshing}
                         size="sm"
                         variant="outline"
-                        className="gap-1.5 bg-white dark:bg-gray-700"
+                        className="gap-1.5"
                     >
                         <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
                         {isRefreshing ? "Refreshing..." : "Refresh"}
@@ -238,34 +238,38 @@ export default function Header({ account, dateRange }: HeaderProps) {
 
                 {/* Right: Edit & Delete Buttons */}
                 <div className="flex gap-2">
-                    <button
+                    <Button
                         type="button"
                         onClick={handleEdit}
                         disabled={processing}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-2 border-amber-600 bg-white px-4 py-2 text-sm font-semibold text-amber-600 transition-all hover:bg-amber-600 hover:text-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-800 dark:hover:bg-amber-600"
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 border-amber-500/40 text-amber-600 hover:bg-amber-50 hover:text-amber-700 dark:border-amber-500/30 dark:text-amber-400 dark:hover:bg-amber-950/40"
                     >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-3.5 w-3.5" />
                         Edit
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
                         type="button"
                         onClick={handleDelete}
                         disabled={processing}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-2 border-red-600 bg-white px-4 py-2 text-sm font-semibold text-red-600 transition-all hover:bg-red-600 hover:text-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-800 dark:hover:bg-red-600"
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 border-red-500/40 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-950/40"
                     >
                         {processing ? (
                             <>
-                                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                                <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
                                 Deleting...
                             </>
                         ) : (
                             <>
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-3.5 w-3.5" />
                                 Delete
                             </>
                         )}
-                    </button>
+                    </Button>
                 </div>
             </div>
 

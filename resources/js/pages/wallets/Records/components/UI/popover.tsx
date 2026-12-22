@@ -22,7 +22,7 @@ export function PopoverTrigger({ children, asChild }: { children: React.ReactEle
     const handleClick = () => context.setOpen(!context.open);
 
     if (asChild) {
-        return React.cloneElement(children, { onClick: handleClick });
+        return React.cloneElement(children, { onClick: handleClick } as any);
     }
 
     return <button onClick={handleClick}>{children}</button>;

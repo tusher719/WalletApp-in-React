@@ -14,13 +14,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-interface Color {
-    id: number;
-    color_name?: string;
-    color_code: string;
-    color_slug?: string;
-    user: { id: number; name: string };
-}
+import type { Color } from './types';
 
 interface IndexProps {
     colors: Color[];

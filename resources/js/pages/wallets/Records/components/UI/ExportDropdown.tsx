@@ -204,13 +204,13 @@ export default function ExportDropdown({
                                 onClose();
                                 onShowHistory();
                             }}
-                            className="w-full px-4 py-3 text-left hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors flex items-center justify-between"
+                            className="w-full px-4 py-3 text-left hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors flex items-center justify-between"
                         >
-                            <span className="flex items-center gap-2 text-sm font-medium text-purple-700 dark:text-purple-400">
+                            <span className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
                                 <History className="h-4 w-4" />
                                 Export History
                             </span>
-                            <span className="text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 px-2 py-1 rounded-full">
+                            <span className="text-xs bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 px-2 py-1 rounded-full font-semibold">
                                 {exportHistoryCount}
                             </span>
                         </button>

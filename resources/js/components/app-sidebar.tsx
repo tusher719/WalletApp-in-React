@@ -37,7 +37,7 @@ const compoItems: NavItem[] = [
         icon: Tag,
     },
     {
-        title: 'Transection',
+        title: 'Savings Goals',
         href: '/transactions',
         icon: ArrowLeftRight,
     },

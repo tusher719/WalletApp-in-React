@@ -37,6 +37,7 @@ export interface BreakdownItem {
     percentage: number;
     color?: string;
     icon?: string;
+    [key: string]: any;
 }
 
 export interface PeriodStats {

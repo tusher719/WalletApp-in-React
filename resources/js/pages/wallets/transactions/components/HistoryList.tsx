@@ -11,18 +11,20 @@ interface TransactionHistory {
     type: 'income' | 'expense' | 'gift';
     amount: string;
     payment_method: string;
-    charge: string | null;
+    charge?: string | null;
     status: 'pending' | 'completed' | 'failed';
-    transaction_ref: string | null;
-    date: string | null;
-    note: string | null;
+    transaction_ref?: string | null;
+    date?: string | null;
+    time?: string | null;
+    note?: string | null;
+    [key: string]: any;
 }
 
 interface HistoryListProps {
-    histories: TransactionHistory[];
+    histories: any[];
     totalCount: number;
-    onEdit: (history: TransactionHistory) => void;
-    onDelete: (history: TransactionHistory) => void;
+    onEdit: (history: any) => void;
+    onDelete: (history: any) => void;
 }
 
 export default function HistoryList({ histories, totalCount, onEdit, onDelete }: HistoryListProps) {
@@ -32,27 +34,27 @@ export default function HistoryList({ histories, totalCount, onEdit, onDelete }:
     const giftCount = histories.filter((h) => h.type === 'gift').length;
 
     return (
-        <div className="rounded-lg bg-neutral-800/50 p-3">
+        <div className="rounded-lg border border-neutral-200/80 bg-neutral-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-800/50">
             {/* Header with Counts */}
             <div className="mb-3 space-y-2">
                 <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold">Transaction History</h3>
-                    <span className="rounded-full bg-neutral-700 px-2.5 py-1 text-xs font-bold">
+                    <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">Transaction History</h3>
+                    <span className="rounded-full bg-neutral-200 px-2.5 py-1 text-xs font-bold text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200">
                         {totalCount} Total
                     </span>
                 </div>
 
                 {/* Type Count Badges */}
                 <div className="flex flex-wrap gap-1.5">
-                    <span className="flex items-center gap-1 rounded-full bg-green-500/20 px-2 py-1 text-xs font-semibold text-green-400">
+                    <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                         <TrendingUp className="h-3 w-3" />
                         Income: {incomeCount}
                     </span>
-                    <span className="flex items-center gap-1 rounded-full bg-red-500/20 px-2 py-1 text-xs font-semibold text-red-400">
+                    <span className="flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-1 text-xs font-semibold text-rose-600 dark:text-rose-400">
                         <TrendingDown className="h-3 w-3" />
                         Expense: {expenseCount}
                     </span>
-                    <span className="flex items-center gap-1 rounded-full bg-purple-500/20 px-2 py-1 text-xs font-semibold text-purple-400">
+                    <span className="flex items-center gap-1 rounded-full bg-purple-500/10 px-2 py-1 text-xs font-semibold text-purple-600 dark:text-purple-400">
                         <Gift className="h-3 w-3" />
                         Gift: {giftCount}
                     </span>
@@ -60,23 +62,23 @@ export default function HistoryList({ histories, totalCount, onEdit, onDelete }:
             </div>
 
             {/* Scrollable History List */}
-            <div className="space-y-2" style={{ maxHeight: '600px', overflowY: 'auto' }}>
+            <div className="scroll-container-600 space-y-2">
                 {histories.length > 0 ? (
                     histories.map((history, index) => (
                         <div
                             key={history.id}
                             className={clsx(
-                                'group relative overflow-hidden rounded-lg border-l-4 p-2.5 transition-all hover:shadow-lg',
+                                'group relative overflow-hidden rounded-lg border-l-4 p-2.5 transition-all hover:shadow-md',
                                 {
-                                    'border-green-500 bg-green-500/10': history.type === 'income',
-                                    'border-red-500 bg-red-500/10': history.type === 'expense',
-                                    'border-purple-500 bg-purple-500/10': history.type === 'gift',
+                                    'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/20': history.type === 'income',
+                                    'border-rose-500 bg-rose-50/80 dark:bg-rose-950/20': history.type === 'expense',
+                                    'border-purple-500 bg-purple-50/80 dark:bg-purple-950/20': history.type === 'gift',
                                 }
                             )}
                         >
                             {/* Entry Number Badge */}
                             <div className="absolute right-2 top-2">
-                                <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-bold text-neutral-400">
+                                <span className="rounded-full bg-neutral-200/80 px-1.5 py-0.5 text-[9px] font-bold text-neutral-600 dark:bg-white/10 dark:text-neutral-400">
                                     #{histories.length - index}
                                 </span>
                             </div>
@@ -86,21 +88,21 @@ export default function HistoryList({ histories, totalCount, onEdit, onDelete }:
                                     <div className="flex items-center gap-1.5 flex-wrap">
                                         <span
                                             className={clsx('text-xs font-bold uppercase', {
-                                                'text-green-400': history.type === 'income',
-                                                'text-red-400': history.type === 'expense',
-                                                'text-purple-400': history.type === 'gift',
+                                                'text-emerald-600 dark:text-emerald-400': history.type === 'income',
+                                                'text-rose-600 dark:text-rose-400': history.type === 'expense',
+                                                'text-purple-600 dark:text-purple-400': history.type === 'gift',
                                             })}
                                         >
                                             {history.type}
                                         </span>
-                                        <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] text-neutral-400">
+                                        <span className="rounded-full bg-neutral-200/60 px-1.5 py-0.5 text-[10px] text-neutral-700 dark:bg-white/10 dark:text-neutral-400">
                                             {history.payment_method}
                                         </span>
                                         <span
                                             className={clsx('rounded-full px-1.5 py-0.5 text-[10px] font-semibold', {
-                                                'bg-green-500/20 text-green-400': history.status === 'completed',
-                                                'bg-yellow-500/20 text-yellow-400': history.status === 'pending',
-                                                'bg-red-500/20 text-red-400': history.status === 'failed',
+                                                'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400': history.status === 'completed',
+                                                'bg-amber-500/20 text-amber-600 dark:text-amber-400': history.status === 'pending',
+                                                'bg-rose-500/20 text-rose-600 dark:text-rose-400': history.status === 'failed',
                                             })}
                                         >
                                             {history.status}
@@ -129,9 +131,9 @@ export default function HistoryList({ histories, totalCount, onEdit, onDelete }:
 
                                 <div className="flex items-center gap-2">
                                     <div className="text-right">
-                                        <p className="text-base font-bold">${parseFloat(history.amount).toLocaleString()}</p>
+                                        <p className="text-base font-bold text-neutral-900 dark:text-white">${parseFloat(history.amount).toLocaleString()}</p>
                                         {history.charge && parseFloat(history.charge) > 0 && (
-                                            <p className="text-[10px] text-red-400">
+                                            <p className="text-[10px] text-rose-500">
                                                 Fee: ${parseFloat(history.charge).toLocaleString()}
                                             </p>
                                         )}

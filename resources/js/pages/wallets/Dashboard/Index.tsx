@@ -3,9 +3,9 @@ import DateRangePicker from '@/components/DateRangePicker/index';
 import { useTransactionModal } from '@/contexts/TransactionModalContext';
 import AuthenticatedLayout from '@/layouts/app-layout';
 import { Head, router } from '@inertiajs/react';
-import { ConfigProvider, theme } from 'antd';
 import { Plus } from 'lucide-react';
-import React, { useState } from 'react';
+import React from 'react';
+import { Button } from '@/components/ui/button';
 import AccountsGrid from './AccountsGrid';
 import BudgetGrid from './BudgetGrid';
 import CategorySpendingChart from './CategorySpendingChart';
@@ -69,47 +69,8 @@ export default function DashboardIndex({
 }: Props) {
     const { openModal } = useTransactionModal();
 
-    const [isDarkMode, setIsDarkMode] = useState(() => {
-        if (typeof window !== 'undefined') {
-            return document.documentElement.classList.contains('dark');
-        }
-        return false;
-    });
-
-    // Watch for dark mode changes
-    React.useEffect(() => {
-        const observer = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                if (mutation.attributeName === 'class') {
-                    setIsDarkMode(document.documentElement.classList.contains('dark'));
-                }
-            });
-        });
-
-        observer.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ['class'],
-        });
-
-        return () => observer.disconnect();
-    }, []);
-
-    // Debug: Log props on mount
-    React.useEffect(() => {
-        console.log('Dashboard Props:', {
-            period,
-            dateRange,
-            trendDataLength: trendData?.length,
-            summaryKeys: Object.keys(summary || {}),
-            accountsCount: accounts?.length,
-            comparison,
-        });
-    }, []);
-
     // Handle DateRangePicker change
     const handleDateRangeChange = (range: DateRangeOutput) => {
-        console.log('Date range changed:', range);
-
         if (!range.start_date || !range.end_date) {
             return;
         }
@@ -140,101 +101,91 @@ export default function DashboardIndex({
     }, [dateRange]);
 
     return (
-        <ConfigProvider
-            theme={{
-                algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
-                token: {
-                    colorPrimary: '#6366f1',
-                    borderRadius: 8,
-                },
-            }}
-        >
-            <AuthenticatedLayout user={auth.user}>
-                <Head title="Dashboard" />
+        <AuthenticatedLayout user={auth.user} breadcrumbs={[{ title: 'Dashboard', href: '/dashboard' }]}>
+            <Head title="Dashboard" />
 
-                <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-                    <div className="space-y-4 py-4 sm:px-4">
-                        {/* ✅ UPDATED: Header with Date Picker & Add Transaction Button */}
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
-                                <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">Financial overview and insights</p>
+            <div className="space-y-6">
+                {/* Header with Date Picker & Add Transaction Button */}
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">Dashboard</h1>
+                        <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                            Financial overview &middot; {dateRange?.label || 'Current Period'}
+                        </p>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                        {/* Date Picker */}
+                        {dateRange && (
+                            <DateRangePicker value={dateRangeValue} onChange={handleDateRangeChange} placeholder="Select date range" />
+                        )}
+
+                        {/* Add Transaction Button */}
+                        <Button
+                            onClick={() => openModal()}
+                            className="gap-2 shadow-xs cursor-pointer font-semibold"
+                        >
+                            <Plus className="h-4 w-4" />
+                            <span className="hidden sm:inline">Add Transaction</span>
+                            <span className="sm:hidden">Add</span>
+                        </Button>
+                    </div>
+                </div>
+
+                {/* Loading State */}
+                {!summary || !dateRange ? (
+                    <div className="flex h-64 items-center justify-center">
+                        <div className="text-center">
+                            <div className="inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-emerald-600"></div>
+                            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Loading dashboard...</p>
+                        </div>
+                    </div>
+                ) : (
+                    <>
+                        {/* Summary Cards */}
+                        <SummaryCards summary={summary} accountCount={accounts?.length || 0} />
+
+                        {/* Main Charts Row */}
+                        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+                            {/* Spending Chart - Takes 2 columns */}
+                            <div className="lg:col-span-2">
+                                {trendData && trendData.length > 0 ? (
+                                    <SpendingChart trendData={trendData} selectedPeriod={period} dateRange={dateRange} />
+                                ) : (
+                                    <div className="rounded-xl border border-neutral-200/80 bg-white p-8 text-center shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
+                                        <p className="text-sm text-neutral-500 dark:text-neutral-400">No spending data available for this range</p>
+                                    </div>
+                                )}
                             </div>
 
-                            {/* ✅ NEW: Action Buttons */}
-                            <div className="flex items-center justify-between gap-2 sm:gap-3">
-                                {/* Date Picker */}
-                                {dateRange && (
-                                    <DateRangePicker value={dateRangeValue} onChange={handleDateRangeChange} placeholder="Select date range" />
-                                )}
-
-                                {/* Add Transaction Button */}
-                                <button
-                                    onClick={() => openModal()}
-                                    className="flex items-center justify-center gap-2 rounded-sm bg-gradient-to-r from-emerald-600 to-green-600 px-4 text-sm font-semibold text-white shadow-lg shadow-emerald-900/20 transition-all hover:scale-105 hover:from-emerald-700 hover:to-green-700 sm:px-5 dark:from-emerald-500 dark:to-green-500 dark:shadow-emerald-500/20 dark:hover:from-emerald-600 dark:hover:to-green-600"
-                                >
-                                    <Plus className="h-4 w-4" />
-                                    <span className="hidden sm:inline">Add Transaction</span>
-                                    <span className="sm:hidden">Add</span>
-                                </button>
+                            {/* Budget Grid - Takes 1 column */}
+                            <div className="lg:col-span-1">
+                                <BudgetGrid budgets={budgets || []} />
                             </div>
                         </div>
 
-                        {/* Loading State */}
-                        {!summary || !dateRange ? (
-                            <div className="flex h-64 items-center justify-center">
-                                <div className="text-center">
-                                    <div className="inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-indigo-600"></div>
-                                    <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Loading dashboard...</p>
-                                </div>
-                            </div>
-                        ) : (
-                            <>
-                                {/* Summary Cards */}
-                                <SummaryCards summary={summary} accountCount={accounts?.length || 0} />
+                        {/* Comparison Chart - Full Width */}
+                        {comparison && <ComparisonChart comparison={comparison} dateRange={dateRange} />}
 
-                                {/* Main Charts Row */}
-                                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                                    {/* Spending Chart - Takes 2 columns */}
-                                    <div className="lg:col-span-2">
-                                        {trendData && trendData.length > 0 ? (
-                                            <SpendingChart trendData={trendData} selectedPeriod={period} dateRange={dateRange} />
-                                        ) : (
-                                            <div className="rounded-xl border border-gray-100 bg-white p-8 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                                                <p className="text-center text-gray-500 dark:text-gray-400">No spending data available</p>
-                                            </div>
-                                        )}
-                                    </div>
+                        {/* Category Spending & Recent Activity Row */}
+                        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                            {/* Category Spending Chart */}
+                            <CategorySpendingChart
+                                topCategories={topCategories || []}
+                                totalExpense={summary.current_expense}
+                                totalIncome={summary.current_income}
+                            />
 
-                                    {/* Budget Grid - Takes 1 column */}
-                                    <div className="lg:col-span-1">
-                                        <BudgetGrid budgets={budgets || []} />
-                                    </div>
-                                </div>
+                            {/* Recent Activity (Transactions + Categories) */}
+                            <RecentActivity recentTransactions={recentTransactions || []} topCategories={topCategories || []} />
+                        </div>
 
-                                {/* Comparison Chart - Full Width */}
-                                {comparison && <ComparisonChart comparison={comparison} dateRange={dateRange} />}
-
-                                {/* Category Spending & Recent Activity Row */}
-                                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                                    {/* Category Spending Chart */}
-                                    <CategorySpendingChart
-                                        topCategories={topCategories || []}
-                                        totalExpense={summary.current_expense}
-                                        totalIncome={summary.current_income}
-                                    />
-
-                                    {/* Recent Activity (Transactions + Categories) */}
-                                    <RecentActivity recentTransactions={recentTransactions || []} topCategories={topCategories || []} />
-                                </div>
-
-                                {/* Accounts Grid - Full Width */}
-                                <AccountsGrid accounts={accounts || []} />
-                            </>
-                        )}
-                    </div>
-                </div>
-            </AuthenticatedLayout>
-        </ConfigProvider>
+                        {/* Accounts Grid - Full Width with populated recentTransactions */}
+                        <AccountsGrid accounts={accounts || []} recentTransactions={recentTransactions || []} />
+                    </>
+                )}
+            </div>
+        </AuthenticatedLayout>
     );
 }

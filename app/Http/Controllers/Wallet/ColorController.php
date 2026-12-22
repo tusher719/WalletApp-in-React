@@ -32,7 +32,7 @@ class ColorController extends Controller
         $color->color_code = $validated['color_code'];
         $color->save();
 
-        return redirect()->route('colors.index')->with('success', 'Tag created successfully');
+        return redirect()->route('colors.index')->with('success', 'Color created successfully');
     }
 
     public function ColorEdit($id)
@@ -51,30 +51,20 @@ class ColorController extends Controller
             'color_code' => 'required|string', // Hex code like #FF0000
         ]);
 
-        $color = Color::findOrFail($id);
+        $color = Color::where('user_id', Auth::id())->findOrFail($id);
         $color->color_name = $validated['color_name'];
         $color->color_code = $validated['color_code'];
         $color->save();
 
-        return redirect()->route('colors.index')->with('success', 'Color Updated Successfully');
+        return redirect()->route('colors.index')->with('success', 'Color updated successfully');
     }
-
-
-    // public function destroy(Color $color)
-    // {
-    //     $color->delete();
-
-    //     return redirect()->route('colors.index')->with([
-    //         'success' => 'Color Deleted Successfully',
-    //     ]);
-    // }
 
     public function destroy($id)
     {
-        $tag = Color::findOrFail($id);
-        $tag->delete();
+        $color = Color::where('user_id', Auth::id())->findOrFail($id);
+        $color->delete();
 
-        return redirect()->route('colors.index')->with('success', 'Tag deleted successfully');
+        return redirect()->route('colors.index')->with('success', 'Color deleted successfully');
     }
 
     public function ColorShow($id)

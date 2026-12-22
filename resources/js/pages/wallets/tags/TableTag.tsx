@@ -4,21 +4,12 @@
 
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import IconDisplay from '../Category/IconDisplay';
-
-interface Tag {
-    id: number;
-    name: string;
-    slug: string;
-    icon?: string;
-    color?: string;
-    status: string;
-    user: { name: string };
-}
+import { Tag } from './types';
 
 interface TableTagProps {
     tags: Tag[];
-    onView: (tag: Tag) => void;
-    onEdit: (tag: Tag) => void;
+    onView: (tag: any) => void;
+    onEdit: (tag: any) => void;
     onDelete: (id: number) => void;
 }
 

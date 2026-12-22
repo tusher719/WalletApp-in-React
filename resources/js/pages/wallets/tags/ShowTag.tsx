@@ -3,21 +3,9 @@
 // LAST UPDATED: 2025-01-13
 
 import { Eye, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import IconDisplay from '../Category/IconDisplay';
-
-interface Tag {
-    id: number;
-    name: string;
-    slug: string;
-    icon?: string;
-    color?: string;
-    status: string;
-    user: {
-        name: string;
-        email: string;
-    };
-    created_at: string;
-}
+import { Tag } from './types';
 
 interface ShowTagProps {
     tag: Tag;
@@ -35,7 +23,7 @@ export default function ShowTag({ tag, onClose }: ShowTagProps) {
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 p-6">
+                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-r from-emerald-600 to-emerald-700 p-6">
                     <div className="absolute right-0 top-0 h-40 w-40 translate-x-12 -translate-y-12 rounded-full bg-white/10"></div>
                     <div className="absolute bottom-0 left-0 h-32 w-32 -translate-x-10 translate-y-10 rounded-full bg-white/10"></div>
 
@@ -46,7 +34,7 @@ export default function ShowTag({ tag, onClose }: ShowTagProps) {
                             </div>
                             <div>
                                 <h3 className="text-2xl font-bold text-white">Tag Details</h3>
-                                <p className="mt-1 text-sm text-blue-100">View tag information</p>
+                                <p className="mt-1 text-sm text-emerald-100">View tag information</p>
                             </div>
                         </div>
                         <button
@@ -145,28 +133,18 @@ export default function ShowTag({ tag, onClose }: ShowTagProps) {
                         {/* Created By */}
                         <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                             <p className="mb-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">Created By</p>
-                            <p className="font-semibold text-neutral-900 dark:text-white">{tag.user.name}</p>
-                            <p className="text-xs text-neutral-500 dark:text-neutral-400">{tag.user.email}</p>
+                            <p className="font-semibold text-neutral-900 dark:text-white">{tag.user?.name || 'N/A'}</p>
+                            <p className="text-xs text-neutral-500 dark:text-neutral-400">{tag.user?.email || ''}</p>
                         </div>
 
                         {/* Created At */}
                         <div className="sm:col-span-2 rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900/50">
                             <p className="mb-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">Created At</p>
                             <p className="font-semibold text-neutral-900 dark:text-white">
-                                {new Date(tag.created_at).toLocaleString()}
+                                {tag.created_at ? new Date(tag.created_at).toLocaleString() : 'N/A'}
                             </p>
                         </div>
                     </div>
-                </div>
-
-                {/* Footer */}
-                <div className="flex justify-end border-t border-neutral-200 p-4 dark:border-neutral-700">
-                    <button
-                        onClick={onClose}
-                        className="cursor-pointer rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-neutral-500 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-600"
-                    >
-                        Close
-                    </button>
                 </div>
             </div>
         </div>

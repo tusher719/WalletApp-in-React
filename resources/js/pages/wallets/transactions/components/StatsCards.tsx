@@ -57,10 +57,10 @@ export default function StatsCards({ target, totalSaved, gift, balance }: StatsC
 
     const getColorClasses = (color: string) => {
         const colors = {
-            blue: 'from-blue-500/10 to-blue-600/5 text-blue-400',
-            green: 'from-green-500/10 to-green-600/5 text-green-400',
-            purple: 'from-purple-500/10 to-purple-600/5 text-purple-400',
-            red: 'from-red-500/10 to-red-600/5 text-red-400'
+            blue: 'border border-blue-500/20 bg-blue-50/70 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400',
+            green: 'border border-emerald-500/20 bg-emerald-50/70 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400',
+            purple: 'border border-purple-500/20 bg-purple-50/70 text-purple-600 dark:bg-purple-500/10 dark:text-purple-400',
+            red: 'border border-rose-500/20 bg-rose-50/70 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400'
         };
         return colors[color as keyof typeof colors];
     };
@@ -70,7 +70,7 @@ export default function StatsCards({ target, totalSaved, gift, balance }: StatsC
             {cards.map((card) => (
                 <div
                     key={card.label}
-                    className={`rounded-lg bg-gradient-to-br p-2 transition-all duration-500 hover:scale-105 ${getColorClasses(card.color)}`}
+                    className={`rounded-lg p-2.5 transition-all duration-300 hover:scale-[1.02] ${getColorClasses(card.color)}`}
                     style={{
                         opacity: mounted ? 1 : 0,
                         transform: mounted ? 'translateY(0)' : 'translateY(10px)',
@@ -78,10 +78,10 @@ export default function StatsCards({ target, totalSaved, gift, balance }: StatsC
                     }}
                 >
                     <div className="flex items-center justify-between">
-                        <card.icon className="mb-1 h-6 w-6 opacity-50 transition-all duration-300 hover:opacity-100 hover:scale-110" />
-                        <div>
-                            <p className="text-[10px] text-neutral-400">{card.label}</p>
-                            <p className="text-lg font-bold">
+                        <card.icon className="h-5 w-5 opacity-70 transition-all duration-200" />
+                        <div className="text-right">
+                            <p className="text-[10px] text-neutral-500 dark:text-neutral-400">{card.label}</p>
+                            <p className="text-base font-bold text-neutral-900 dark:text-white">
                                 $<AnimatedNumber value={card.value} />
                             </p>
                         </div>

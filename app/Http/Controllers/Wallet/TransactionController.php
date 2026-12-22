@@ -136,6 +136,10 @@ public function store(Request $request)
     ]);
 
 
+    if (!empty($validated['color_id'])) {
+        $validated['color_id'] = '#' . ltrim($validated['color_id'], '#');
+    }
+
     Transaction::create(array_merge($validated, [
         'user_id' => auth()->id(),
     ]));

@@ -45,6 +45,7 @@ interface Record {
     type: 'income' | 'expense' | 'transfer';
     amount: number;
     transaction_time: string;
+    transaction_date?: string;
     note?: string;
     status: string;
     payment_method?: string;
@@ -55,6 +56,7 @@ interface Record {
     category: Category;
     subcategory?: Subcategory;
     tags: Tag[];
+    [key: string]: any;
 }
 
 interface Props {
@@ -67,13 +69,13 @@ interface Props {
 }
 
 // ✅ Payment Method Configuration
-const PAYMENT_METHOD_CONFIG: Record<string, { icon: any; label: string; color: string }> = {
-    cash: { icon: Banknote, label: 'Cash', color: 'text-green-600 dark:text-green-400' },
-    card: { icon: CreditCard, label: 'Card', color: 'text-blue-600 dark:text-blue-400' },
-    bank_transfer: { icon: Building2, label: 'Bank Transfer', color: 'text-indigo-600 dark:text-indigo-400' },
-    mobile_banking: { icon: Smartphone, label: 'Mobile Banking', color: 'text-purple-600 dark:text-purple-400' },
-    check: { icon: FileCheck, label: 'Check', color: 'text-orange-600 dark:text-orange-400' },
-    other: { icon: MoreHorizontal, label: 'Other', color: 'text-gray-600 dark:text-gray-400' },
+const PAYMENT_METHOD_CONFIG: { [key: string]: { icon: any; label: string; color: string } } = {
+    cash: { icon: Banknote, label: 'Cash', color: 'text-emerald-600 dark:text-emerald-400' },
+    card: { icon: CreditCard, label: 'Card', color: 'text-teal-600 dark:text-teal-400' },
+    bank_transfer: { icon: Building2, label: 'Bank Transfer', color: 'text-teal-600 dark:text-teal-400' },
+    mobile_banking: { icon: Smartphone, label: 'Mobile Banking', color: 'text-emerald-600 dark:text-emerald-400' },
+    check: { icon: FileCheck, label: 'Check', color: 'text-neutral-600 dark:text-neutral-400' },
+    other: { icon: MoreHorizontal, label: 'Other', color: 'text-neutral-600 dark:text-neutral-400' },
 };
 
 function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDelete }: Props) {
@@ -169,8 +171,8 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
 
     return (
         <Card
-        className={`group px-2 sm:px-3 py-2 sm:py-1.5 transition-all hover:shadow-lg bg-white dark:bg-gray-800  ${
-            isSelected ? 'ring-2 ring-indigo-500 dark:ring-indigo-400 bg-indigo-50 dark:bg-indigo-900/20' : ''
+        className={`group px-2 sm:px-3 py-2 sm:py-1.5 transition-all hover:shadow-lg bg-white dark:bg-gray-800 ${
+            isSelected ? 'ring-2 ring-emerald-500 dark:ring-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/20' : ''
         }`}
         style={{ borderLeftColor: record.category.color }}
         >
@@ -179,7 +181,6 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
 
                 {/* Row 1: Checkbox + Icon + Category + Amount */}
                 <div className="flex items-start gap-2">
-        <div className='h-6 w-1 rounded-sm bg-purple-500 dark:bg-purple-400'></div>
                     {/* Checkbox + Icon */}
                     <div className="flex items-center gap-2 flex-shrink-0">
                         {onSelect && (
@@ -187,7 +188,7 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
                                 type="checkbox"
                                 checked={isSelected}
                                 onChange={() => onSelect(record.id)}
-                                className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 cursor-pointer"
+                                className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-emerald-600 focus:ring-2 focus:ring-emerald-500 dark:bg-gray-700 cursor-pointer"
                                 onClick={(e) => e.stopPropagation()}
                             />
                         )}
@@ -352,9 +353,9 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
                             e.stopPropagation();
                             onShow(record);
                         }}
-                        className="h-7 px-2 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                        className="h-7 px-2 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
                     >
-                        <Eye className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 mr-1" />
+                        <Eye className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 mr-1" />
                         <span className="text-xs">View</span>
                     </Button>
                     <Button
@@ -391,7 +392,7 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => onSelect(record.id)}
-                            className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 cursor-pointer flex-shrink-0"
+                            className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-emerald-600 focus:ring-2 focus:ring-emerald-500 dark:bg-gray-700 cursor-pointer flex-shrink-0"
                             onClick={(e) => e.stopPropagation()}
                         />
                     )}
@@ -538,10 +539,10 @@ function RecordCard({ record, isSelected = false, onSelect, onEdit, onShow, onDe
                             e.stopPropagation();
                             onShow(record);
                         }}
-                        className="h-7 w-7 p-0 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                        className="h-7 w-7 p-0 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
                         title="View Details"
                     >
-                        <Eye className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                        <Eye className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     </Button>
                     <Button
                         variant="ghost"

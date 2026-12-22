@@ -7,29 +7,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Sparkles, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import TemplateForm from './components/TemplateForm';
-
-interface Account {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-}
-
-interface Category {
-    id: number;
-    name: string;
-    type: string;
-    icon?: string;
-    color?: string;
-    subcategories?: any[];
-}
-
-interface Tag {
-    id: number;
-    name: string;
-    color: string;
-    icon: string;
-}
+import { Account, Category, Tag } from './types';
 
 interface Props {
     isOpen: boolean;
@@ -62,7 +40,7 @@ export default function CreateModal({ isOpen, onClose, accounts, categories, tag
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border-zinc-200/60 dark:border-zinc-700/60 rounded-2xl sm:rounded-3xl shadow-2xl [&>button]:hidden">
+            <DialogContent showCloseButton={false} className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border-zinc-200/60 dark:border-zinc-700/60 rounded-2xl sm:rounded-3xl shadow-2xl">
                 {/* Header */}
                 <div className="relative px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b border-zinc-100 dark:border-zinc-800 flex-shrink-0">
                     <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-cyan-500/5 rounded-t-2xl sm:rounded-t-3xl" />

@@ -122,7 +122,7 @@ export default function MainContent({ accounts, showArchived }) {
     };
 
     return (
-        <div className="col-span-4 row-span-1 rounded p-4 sm:col-span-2 md:col-span-2 lg:col-span-4">
+        <div className="col-span-1 lg:col-span-4">
             {/* Header Section */}
             <div className={`mb-6 overflow-hidden rounded-2xl p-6 shadow-xl transition-all ${
                 showArchived

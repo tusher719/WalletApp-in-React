@@ -31,33 +31,7 @@ const toastMixin = Swal.mixin({
     timerProgressBar: true,
 });
 
-interface Color {
-    id: number;
-    color_name: string;
-    color_code: string;
-}
-
-interface TransactionHistory {
-    id: number;
-    type: 'income' | 'expense' | 'gift';
-    amount: string;
-    payment_method: string;
-    status: 'pending' | 'completed' | 'failed';
-}
-
-interface Transaction {
-    id: number;
-    name: string;
-    icon: string | null;
-    color_id: string | null; // ✅ Now hex code string
-    status: 'active' | 'inactive';
-    target_amount: string | null;
-    saved_amount: string | null;
-    target_date: string | null;
-    current_date: string | null;
-    note: string | null;
-    histories: TransactionHistory[];
-}
+import { Color, Transaction, TransactionHistory } from './types';
 
 interface Props {
     transactions: {
@@ -65,6 +39,7 @@ interface Props {
         current_page: number;
         last_page: number;
     };
+    colors?: any;
     recentColors?: string[]; // ✅ Optional recent colors for picker
     filters: {
         search: string;
@@ -75,6 +50,7 @@ interface Props {
         success?: string;
         error?: string;
     };
+    [key: string]: any;
 }
 
 export default function TransactionIndex({ transactions, colors, filters, flash }: Props) {
@@ -291,7 +267,7 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
                                 onClick={() => setShowHistoryModal(true)}
                                 size="sm"
                                 variant="outline"
-                                className="h-9 gap-2 border-purple-500/30 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20"
+                                className="h-9 gap-2 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
                             >
                                 <History className="h-4 w-4" />
                                 <span className="hidden sm:inline">History</span>
@@ -299,7 +275,7 @@ export default function TransactionIndex({ transactions, colors, filters, flash 
                             <Button
                                 onClick={() => setShowCreateModal(true)}
                                 size="sm"
-                                className="h-9 gap-2 bg-blue-600 hover:bg-blue-700"
+                                className="h-9 gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-900/20"
                             >
                                 <Plus className="h-4 w-4" />
                                 New Transaction

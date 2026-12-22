@@ -50,16 +50,27 @@ import Records from './Activity/Records';
 
 const STORAGE_KEY = 'records_date_range';
 
+interface ActivityProps {
+    account: any;
+    records: any;
+    stats: any;
+    dailyTrend: any[];
+    monthlyTrend: any[];
+    groupBy?: any;
+    dateRange?: any;
+    previousPeriod?: any;
+}
+
 export default function Activity({
     account,
     records,
     stats,
-    dailyTrend,
-    monthlyTrend,
+    dailyTrend = [],
+    monthlyTrend = [],
     groupBy,
     dateRange,
-    previousPeriod // ✅ Added from backend
-}) {
+    previousPeriod
+}: ActivityProps) {
     const [isRefreshing, setIsRefreshing] = useState(false);
 
     const breadcrumbs = [
@@ -112,7 +123,7 @@ export default function Activity({
                         account={account}
                         records={records}
                         stats={stats}
-                        dailyTrend={dailyTrend.map(item => {
+                        dailyTrend={dailyTrend.map((item: any) => {
                             const dateObj = new Date(item.date);
                             const dayShort = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
                             const dayNum = dateObj.getDate();

@@ -4,6 +4,8 @@ import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/layouts/app-layout';
 import { Plus, TrendingUp, TrendingDown, Wallet, AlertCircle, Trash2, LayoutGrid, List, Calendar, Archive, CheckCircle } from 'lucide-react';
 import IconDisplay from '@/pages/wallets/Category/IconDisplay';
+import Swal from 'sweetalert2';
+import { toastMixin } from '@/utils/toast';
 
 interface Budget {
     id: number;
@@ -70,16 +72,56 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
 
     const handleDelete = (budgetId: number, e: React.MouseEvent) => {
         e.stopPropagation();
-        if (confirm('Are you sure you want to delete this budget?')) {
-            router.delete(`/wallet/budgets/${budgetId}`);
-        }
+        Swal.fire({
+            icon: 'warning',
+            title: 'Delete Budget?',
+            text: 'Are you sure you want to delete this budget? This action cannot be undone.',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Yes, delete',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.delete(`/wallet/budgets/${budgetId}`, {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        toastMixin.fire({
+                            icon: 'success',
+                            title: 'Budget deleted successfully',
+                            animation: false,
+                        });
+                    },
+                });
+            }
+        });
     };
 
     const handleReactivate = (budgetId: number, e: React.MouseEvent) => {
         e.stopPropagation();
-        if (confirm('Reactivate this budget?')) {
-            router.post(`/wallet/budgets/${budgetId}/reactivate`);
-        }
+        Swal.fire({
+            icon: 'question',
+            title: 'Reactivate Budget?',
+            text: 'Do you want to reactivate this budget and resume tracking?',
+            showCancelButton: true,
+            confirmButtonColor: '#10b981',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Yes, reactivate',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.post(`/wallet/budgets/${budgetId}/reactivate`, {}, {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        toastMixin.fire({
+                            icon: 'success',
+                            title: 'Budget reactivated',
+                            animation: false,
+                        });
+                    },
+                });
+            }
+        });
     };
 
     const handleCardClick = (budgetId: number) => {
@@ -140,21 +182,19 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
     };
 
     return (
-        <AuthenticatedLayout user={auth.user}>
+        <AuthenticatedLayout user={auth.user} breadcrumbs={[{ title: 'Budgets', href: '/budgets' }]}>
             <Head title="Budgets" />
 
-            <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <div className="space-y-4">
                 {/* Header */}
-                <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-                        <div className="flex items-center justify-between mb-4">
-                            <div>
-                                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Budgets</h1>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
-                                    <Calendar className="w-3.5 h-3.5 inline mr-1" />
-                                    Today: {getTodayDate()}
-                                </p>
-                            </div>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Budgets</h1>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+                            <Calendar className="w-3.5 h-3.5 inline mr-1" />
+                            Today: {getTodayDate()}
+                        </p>
+                    </div>
                             <div className="flex items-center gap-2">
                                 {/* View Toggle */}
                                 <div className="flex items-center bg-gray-100 dark:bg-gray-700 rounded-lg p-0.5">
@@ -184,7 +224,7 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
 
                                 <Link
                                     href="/wallet/budgets/create"
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors shadow-sm"
                                 >
                                     <Plus className="w-4 h-4" />
                                     Create
@@ -193,13 +233,13 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
                         </div>
 
                         {/* Tabs */}
-                        <div className="flex gap-1">
+                        <div className="flex gap-1 border-b border-neutral-200 dark:border-neutral-800">
                             <button
                                 onClick={() => setActiveTab('active')}
                                 className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t transition-colors cursor-pointer ${
                                     activeTab === 'active'
-                                        ? 'bg-gray-400 dark:bg-gray-900 text-indigo-800 dark:text-indigo-400'
-                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                                        ? 'border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20'
+                                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                                 }`}
                             >
                                 <CheckCircle className="w-4 h-4" />
@@ -209,8 +249,8 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
                                 onClick={() => setActiveTab('archived')}
                                 className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t transition-colors cursor-pointer ${
                                     activeTab === 'archived'
-                                        ? 'bg-gray-400 dark:bg-gray-900 text-indigo-600 dark:text-indigo-400'
-                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                                        ? 'border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20'
+                                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                                 }`}
                             >
                                 <Archive className="w-4 h-4" />
@@ -218,7 +258,6 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
                             </button>
                         </div>
                     </div>
-                </div>
 
                 {/* Content */}
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -261,7 +300,7 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
                                     <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">Create your first budget to start tracking</p>
                                     <Link
                                         href="/wallet/budgets/create"
-                                        className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+                                        className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors shadow-sm"
                                     >
                                         <Plus className="w-4 h-4" />
                                         Create First Budget
@@ -281,7 +320,7 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
                                 <div
                                     key={budget.id}
                                     onClick={() => handleCardClick(budget.id)}
-                                    className={`bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-md transition-all cursor-pointer ${
+                                    className={`bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-300 dark:hover:border-emerald-600 hover:shadow-md transition-all cursor-pointer ${
                                         viewMode === 'list' ? 'p-3' : 'p-4'
                                     } ${budget.status !== 'active' ? 'opacity-75' : ''}`}
                                 >
@@ -377,7 +416,6 @@ export default function Index({ auth, activeBudgets = [], archivedBudgets = [], 
                         </div>
                     )}
                 </div>
-            </div>
         </AuthenticatedLayout>
     );
 }

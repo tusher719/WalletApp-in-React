@@ -2,7 +2,7 @@
 // VERSION: 2.0 - Added Type field display
 // LAST UPDATED: 2025-01-13
 
-import { Calendar, Hash, Layers, Palette, Sparkles, Tag, User, X } from 'lucide-react';
+import { Calendar, Hash, Layers, Palette, Sparkles, Tag, User, X, FolderTree } from 'lucide-react';
 import type { CategoryModalProps } from '../types';
 import IconDisplay from './IconDisplay';
 
@@ -44,27 +44,31 @@ export default function CategoryShowModal({ category, onClose }: CategoryModalPr
                 className="relative w-full max-w-2xl rounded-xl bg-white shadow-2xl dark:bg-neutral-800"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Header with Gradient */}
-                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-r from-blue-600 to-indigo-600 p-6 dark:from-blue-700 dark:to-indigo-700">
+                {/* Header with Emerald Gradient */}
+                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-r from-emerald-600 to-teal-700 p-5 sm:p-6 dark:from-emerald-700 dark:to-teal-800">
                     <div className="absolute right-0 top-0 h-32 w-32 translate-x-8 -translate-y-8 rounded-full bg-white/10"></div>
                     <div className="absolute bottom-0 left-0 h-24 w-24 -translate-x-6 translate-y-6 rounded-full bg-white/10"></div>
 
                     <div className="relative flex items-start justify-between">
-                        <div className="flex items-center gap-4">
-                            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm">
+                        <div className="flex items-center gap-3 sm:gap-4">
+                            <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm shadow-inner">
                                 <IconDisplay iconName={category.category_icon} size="lg" className="text-white" />
                             </div>
                             <div>
-                                <h3 className="text-2xl font-bold text-white">
+                                <h3 className="text-xl sm:text-2xl font-bold text-white">
                                     {category.name}
                                 </h3>
-                                <p className="mt-1 text-sm text-blue-100">Category Details</p>
+                                <p className="mt-0.5 text-xs sm:text-sm text-emerald-100">
+                                    Category Details &bull; {category.subcategories?.length ?? category.subcategories_count ?? 0} Subcategories
+                                </p>
                             </div>
                         </div>
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+                            className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white cursor-pointer"
+                            title="Close modal"
+                            aria-label="Close"
                         >
                             <X className="h-5 w-5" />
                         </button>
@@ -72,46 +76,46 @@ export default function CategoryShowModal({ category, onClose }: CategoryModalPr
                 </div>
 
                 {/* Body */}
-                <div className="space-y-6 p-6">
+                <div className="space-y-5 p-5 sm:p-6 max-h-[calc(90vh-120px)] overflow-y-auto">
                     {/* Main Info Grid */}
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {/* Category Type */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <Layers className="h-4 w-4" />
+                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-700 dark:bg-neutral-900">
+                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+                                <Layers className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                 Category Type
                             </div>
-                            <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold ${getTypeBadgeColor(category.type)}`}>
+                            <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold ${getTypeBadgeColor(category.type)}`}>
                                 <span className="h-2 w-2 rounded-full bg-current"></span>
                                 {category.type.toUpperCase()}
                             </span>
                         </div>
 
                         {/* Category Nature */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <Sparkles className="h-4 w-4" />
+                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-700 dark:bg-neutral-900">
+                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+                                <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                 Category Nature
                             </div>
-                            <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold ${getNatureBadgeColor(category.category_nature)}`}>
+                            <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold ${getNatureBadgeColor(category.category_nature)}`}>
                                 <span className="h-2 w-2 rounded-full bg-current"></span>
                                 {category.category_nature.toUpperCase()}
                             </span>
                         </div>
 
                         {/* Color Display */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <Palette className="h-4 w-4" />
+                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-700 dark:bg-neutral-900">
+                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+                                <Palette className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                 Color Code
                             </div>
                             <div className="flex items-center gap-3">
                                 <div
-                                    className="h-10 w-16 rounded-lg border-2 border-neutral-300 shadow-sm dark:border-neutral-600"
+                                    className="h-8 w-14 rounded-lg border border-neutral-300 shadow-sm dark:border-neutral-600"
                                     style={{ backgroundColor: category.color || '#e5e7eb' }}
                                 />
                                 <div>
-                                    <p className="font-mono text-sm font-semibold text-neutral-900 dark:text-white">
+                                    <p className="font-mono text-xs font-semibold text-neutral-900 dark:text-white">
                                         {category.color || 'None'}
                                     </p>
                                 </div>
@@ -119,18 +123,18 @@ export default function CategoryShowModal({ category, onClose }: CategoryModalPr
                         </div>
 
                         {/* Icon */}
-                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                                <Tag className="h-4 w-4" />
+                        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-700 dark:bg-neutral-900">
+                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+                                <Tag className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                                 Category Icon
                             </div>
                             <div className="flex items-center gap-3">
-                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-neutral-200 dark:bg-neutral-800">
-                                    <IconDisplay iconName={category.category_icon} size="lg" className="text-neutral-700 dark:text-neutral-300" />
+                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-neutral-200 dark:bg-neutral-800">
+                                    <IconDisplay iconName={category.category_icon} size="md" className="text-neutral-700 dark:text-neutral-300" />
                                 </div>
                                 <div>
-                                    <p className="font-medium text-neutral-900 dark:text-white">{category.category_icon || 'None'}</p>
-                                    <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                                    <p className="font-medium text-xs text-neutral-900 dark:text-white">{category.category_icon || 'None'}</p>
+                                    <span className="text-[10px] text-neutral-500 dark:text-neutral-400">
                                         {category.category_icon ? 'Lucide Icon' : 'No icon set'}
                                     </span>
                                 </div>
@@ -138,68 +142,107 @@ export default function CategoryShowModal({ category, onClose }: CategoryModalPr
                         </div>
                     </div>
 
-                    {/* Additional Info */}
-                    <div className="space-y-3 rounded-lg border border-neutral-200 bg-gradient-to-br from-neutral-50 to-neutral-100 p-4 dark:border-neutral-700 dark:from-neutral-900 dark:to-neutral-800">
-                        <div className="flex items-start gap-3">
-                            <User className="mt-1 h-4 w-4 text-neutral-500" />
-                            <div className="flex-1">
-                                <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Created By</p>
-                                <p className="mt-0.5 font-medium text-neutral-900 dark:text-white">{category.user.name}</p>
-                                <p className="text-xs text-neutral-500 dark:text-neutral-400">{category.user.email}</p>
+                    {/* Subcategories Section - Prominent & Rich */}
+                    <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+                        <div className="mb-3 flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-sm font-bold text-neutral-900 dark:text-white">
+                                <FolderTree className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                Subcategories Under This Category
                             </div>
+                            <span className="inline-flex items-center rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-xs">
+                                {category.subcategories?.length ?? category.subcategories_count ?? 0} Total
+                            </span>
                         </div>
 
-                        <div className="flex items-start gap-3">
-                            <Hash className="mt-1 h-4 w-4 text-neutral-500" />
-                            <div className="flex-1">
-                                <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Slug</p>
-                                <p className="mt-0.5 font-mono text-sm text-neutral-900 dark:text-white">
-                                    {category.category_slug}
+                        {category.subcategories && category.subcategories.length > 0 ? (
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                {category.subcategories.map((sub: any) => (
+                                    <div
+                                        key={sub.id}
+                                        className="flex items-center justify-between rounded-lg border border-neutral-200 bg-white p-2.5 shadow-xs transition-colors hover:border-emerald-300 dark:border-neutral-700 dark:bg-neutral-800 dark:hover:border-emerald-600"
+                                    >
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div
+                                                className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md"
+                                                style={{ backgroundColor: (sub.color || '#10b981') + '25' }}
+                                            >
+                                                <div
+                                                    className="h-2.5 w-2.5 rounded-full"
+                                                    style={{ backgroundColor: sub.color || '#10b981' }}
+                                                />
+                                            </div>
+                                            <div className="truncate">
+                                                <p className="truncate text-xs font-semibold text-neutral-900 dark:text-white">
+                                                    {sub.name}
+                                                </p>
+                                                {sub.nature && (
+                                                    <p className="text-[10px] text-neutral-500 uppercase">
+                                                        {sub.nature}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                        {sub.status && (
+                                            <span
+                                                className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                                                    sub.status === 'active'
+                                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                        : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300'
+                                                }`}
+                                            >
+                                                {sub.status}
+                                            </span>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="rounded-lg border border-dashed border-neutral-300 p-6 text-center dark:border-neutral-700">
+                                <FolderTree className="mx-auto h-8 w-8 text-neutral-400" />
+                                <p className="mt-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                                    No subcategories created under "{category.name}" yet.
                                 </p>
                             </div>
-                        </div>
-
-                        <div className="flex items-start gap-3">
-                            <Calendar className="mt-1 h-4 w-4 text-neutral-500" />
-                            <div className="flex-1">
-                                <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Created Date</p>
-                                <p className="mt-0.5 text-sm text-neutral-900 dark:text-white">
-                                    {new Date(category.created_at).toLocaleDateString('en-US', {
-                                        year: 'numeric',
-                                        month: 'long',
-                                        day: 'numeric',
-                                        hour: '2-digit',
-                                        minute: '2-digit',
-                                    })}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                            <div className="flex-1">
-                                <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Status</p>
-                                <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
-                                    category.status === 'active'
-                                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                                        : category.status === 'archive'
-                                        ? 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200'
-                                        : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                                }`}>
-                                    <span className="h-1.5 w-1.5 rounded-full bg-current"></span>
-                                    {category.status}
-                                </span>
-                            </div>
-                        </div>
+                        )}
                     </div>
 
-                    {/* Footer */}
-                    <div className="flex justify-end pt-2">
-                        <button
-                            onClick={onClose}
-                            className="rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-2.5 text-sm font-medium text-white shadow-lg shadow-blue-500/30 transition-all hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                        >
-                            Close
-                        </button>
+                    {/* Metadata Section */}
+                    <div className="grid grid-cols-1 gap-2 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3 sm:grid-cols-3 dark:border-neutral-700 dark:bg-neutral-900/60">
+                        <div className="flex items-center gap-2">
+                            <User className="h-3.5 w-3.5 text-neutral-400" />
+                            <div className="min-w-0">
+                                <p className="text-[10px] text-neutral-500">Created By</p>
+                                <p className="truncate text-xs font-medium text-neutral-800 dark:text-neutral-200">
+                                    {category.user?.name || 'User'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <Calendar className="h-3.5 w-3.5 text-neutral-400" />
+                            <div className="min-w-0">
+                                <p className="text-[10px] text-neutral-500">Created</p>
+                                <p className="text-xs font-medium text-neutral-800 dark:text-neutral-200">
+                                    {category.created_at
+                                        ? new Date(category.created_at).toLocaleDateString('en-US', {
+                                              year: 'numeric',
+                                              month: 'short',
+                                              day: 'numeric',
+                                          })
+                                        : 'N/A'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                            <div className="min-w-0">
+                                <p className="text-[10px] text-neutral-500">Status</p>
+                                <p className="text-xs font-semibold capitalize text-neutral-800 dark:text-neutral-200">
+                                    {category.status}
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

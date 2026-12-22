@@ -5,51 +5,7 @@ import { useTransactionModal } from '@/contexts/TransactionModalContext';
 import * as LucideIcons from 'lucide-react';
 import { ArrowRightLeft, Edit2, Play, Heart, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 
-interface Account {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-}
-
-interface Category {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-}
-
-interface Subcategory {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-}
-
-interface Tag {
-    id: number;
-    name: string;
-    color: string;
-    icon: string;
-}
-
-interface Template {
-    id: number;
-    name: string;
-    icon: string;
-    color: string;
-    type: 'income' | 'expense' | 'transfer';
-    default_amount: number;
-    account: Account;
-    category: Category;
-    subcategory?: Subcategory;
-    to_account?: Account;
-    default_note?: string;
-    payment_method?: string;
-    is_favorite: boolean;
-    usage_count: number;
-    tags: Tag[];
-}
+import type { Template } from '../types';
 
 interface Props {
     template: Template;
@@ -138,7 +94,7 @@ export default function TemplateCard({ template, onEdit, onDelete, onToggleFavor
                         className="relative w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ring-1 ring-inset"
                         style={{
                             backgroundColor: `${template.color}12`,
-                            ringColor: `${template.color}25`,
+                            borderColor: `${template.color}25`,
                         }}
                     >
                         <TemplateIcon className="h-5 w-5" style={{ color: template.color }} />

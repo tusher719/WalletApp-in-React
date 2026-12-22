@@ -2,7 +2,7 @@
 // VERSION: 10.0 - Faster animations
 // LAST UPDATED: 2025-01-13
 
-import { Eye, Pencil, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Trash2, FolderTree } from 'lucide-react';
 import IconDisplay from './IconDisplay';
 
 interface Category {
@@ -12,12 +12,13 @@ interface Category {
     color: string;
     category_nature: string;
     status: string;
+    [key: string]: any;
 }
 
 interface CategoryTableProps {
-    categories: Category[];
-    onView: (category: Category) => void;
-    onEdit: (category: Category) => void;
+    categories: any[];
+    onView: (category: any) => void;
+    onEdit: (category: any) => void;
     onDelete: (id: number) => void;
 }
 
@@ -86,22 +87,57 @@ export default function CategoryTable({ categories, onView, onEdit, onDelete }: 
                                 />
                             </div>
 
-                            {/* Name + Nature */}
+                            {/* Name + Nature & Subcategory count */}
                             <div className="flex-1 overflow-hidden">
                                 <h3 className="truncate text-sm font-bold text-neutral-900 dark:text-white">
                                     {category.name}
                                 </h3>
-                                <span className={`mt-0.5 inline-flex rounded-full px-1.5 py-0.5 text-xs font-medium ${getNatureBadgeColor(category.category_nature)}`}>
-                                    {category.category_nature.toUpperCase()}
-                                </span>
+                                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                    <span className={`inline-flex rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${getNatureBadgeColor(category.category_nature)}`}>
+                                        {category.category_nature.toUpperCase()}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
+                                        <FolderTree className="h-3 w-3" />
+                                        {category.subcategories_count ?? category.subcategories?.length ?? 0} Subcategories
+                                    </span>
+                                </div>
                             </div>
                         </div>
+
+                        {/* Subcategories preview tags */}
+                        {category.subcategories && category.subcategories.length > 0 ? (
+                            <div className="mb-3 flex flex-wrap gap-1">
+                                {category.subcategories.slice(0, 3).map((sub: any) => (
+                                    <span
+                                        key={sub.id}
+                                        className="inline-flex items-center gap-1 rounded-md border border-neutral-200/80 bg-neutral-50 px-1.5 py-0.5 text-[10px] font-medium text-neutral-700 dark:border-neutral-700/60 dark:bg-neutral-800 dark:text-neutral-300"
+                                    >
+                                        <span
+                                            className="h-1.5 w-1.5 rounded-full flex-shrink-0"
+                                            style={{ backgroundColor: sub.color || '#10b981' }}
+                                        />
+                                        <span className="truncate max-w-[85px]">{sub.name}</span>
+                                    </span>
+                                ))}
+                                {category.subcategories.length > 3 && (
+                                    <span className="inline-flex items-center rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
+                                        +{category.subcategories.length - 3} more
+                                    </span>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="mb-3">
+                                <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
+                                    No subcategories yet
+                                </span>
+                            </div>
+                        )}
 
                         {/* Action Buttons */}
                         <div className="flex gap-1.5">
                             <button
                                 onClick={() => onView(category)}
-                                className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-2 py-1.5 text-xs font-semibold text-blue-700 transition-all duration-150 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50"
+                                className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1.5 text-xs font-semibold text-neutral-700 transition-all duration-150 hover:bg-neutral-100 hover:text-emerald-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-emerald-400"
                             >
                                 <Eye className="h-3 w-3" />
                                 View
@@ -109,14 +145,16 @@ export default function CategoryTable({ categories, onView, onEdit, onDelete }: 
 
                             <button
                                 onClick={() => onEdit(category)}
-                                className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs font-semibold text-amber-700 transition-all duration-150 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50"
+                                className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1.5 text-xs font-semibold text-neutral-700 transition-all duration-150 hover:bg-amber-50 hover:text-amber-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-amber-400"
+                                title="Edit"
                             >
                                 <Pencil className="h-3 w-3" />
                             </button>
 
                             <button
                                 onClick={() => onDelete(category.id)}
-                                className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-red-300 bg-red-50 px-2 py-1.5 text-xs font-semibold text-red-700 transition-all duration-150 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50"
+                                className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1.5 text-xs font-semibold text-neutral-700 transition-all duration-150 hover:bg-red-50 hover:text-red-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-red-400"
+                                title="Delete"
                             >
                                 <Trash2 className="h-3 w-3" />
                             </button>

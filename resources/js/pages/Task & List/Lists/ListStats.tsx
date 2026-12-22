@@ -18,10 +18,7 @@ export default function ListStats({ stats }: ListStatsProps) {
     return (
         <>
             {/* Total Lists */}
-            <div
-                className="animate-fadeIn rounded-lg border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 p-3 shadow-sm dark:border-teal-800 dark:from-teal-950 dark:to-cyan-950"
-                style={{ animationDelay: '0.1s' }}
-            >
+            <div className="animate-fadeIn anim-delay-100 rounded-lg border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 p-3 shadow-sm dark:border-teal-800 dark:from-teal-950 dark:to-cyan-950">
                 <div className="flex items-center gap-2">
                     <div className="animate-pulse rounded-full bg-teal-600 p-2 dark:bg-teal-500">
                         <ListChecks className="h-4 w-4 text-white" />
@@ -36,10 +33,7 @@ export default function ListStats({ stats }: ListStatsProps) {
             {/* Stats Grid */}
             <div className="grid grid-cols-2 gap-2">
                 {/* Completed */}
-                <div
-                    className="animate-fadeIn rounded-lg border border-green-200 bg-gradient-to-br from-green-50 to-emerald-50 p-2.5 shadow-sm dark:border-green-900 dark:from-green-950 dark:to-emerald-950"
-                    style={{ animationDelay: '0.2s' }}
-                >
+                <div className="animate-fadeIn anim-delay-200 rounded-lg border border-green-200 bg-gradient-to-br from-green-50 to-emerald-50 p-2.5 shadow-sm dark:border-green-900 dark:from-green-950 dark:to-emerald-950">
                     <div className="flex items-center gap-1.5">
                         <div className="rounded-full bg-green-600 p-1.5">
                             <CheckCircle className="h-3 w-3 text-white" />
@@ -52,10 +46,7 @@ export default function ListStats({ stats }: ListStatsProps) {
                 </div>
 
                 {/* Pending */}
-                <div
-                    className="animate-fadeIn rounded-lg border border-yellow-200 bg-gradient-to-br from-yellow-50 to-amber-50 p-2.5 shadow-sm dark:border-yellow-900 dark:from-yellow-950 dark:to-amber-950"
-                    style={{ animationDelay: '0.3s' }}
-                >
+                <div className="animate-fadeIn anim-delay-300 rounded-lg border border-yellow-200 bg-gradient-to-br from-yellow-50 to-amber-50 p-2.5 shadow-sm dark:border-yellow-900 dark:from-yellow-950 dark:to-amber-950">
                     <div className="flex items-center gap-1.5">
                         <div className="rounded-full bg-yellow-600 p-1.5">
                             <Clock className="h-3 w-3 text-white" />
@@ -69,10 +60,7 @@ export default function ListStats({ stats }: ListStatsProps) {
             </div>
 
             {/* Completion Rate */}
-            <div
-                className="animate-fadeIn rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-3 shadow-sm dark:border-blue-800 dark:from-blue-950 dark:to-indigo-950"
-                style={{ animationDelay: '0.4s' }}
-            >
+            <div className="animate-fadeIn anim-delay-400 rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-3 shadow-sm dark:border-blue-800 dark:from-blue-950 dark:to-indigo-950">
                 <div className="mb-2 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />

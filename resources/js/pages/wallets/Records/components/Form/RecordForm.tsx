@@ -378,13 +378,13 @@ export default function RecordForm({
                     <button
                         type="button"
                         onClick={() => setShowTemplates(!showTemplates)}
-                        className="flex items-center gap-2 text-sm font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
+                        className="flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
                     >
                         <Sparkles className="h-4 w-4" />
                         {showTemplates ? 'Hide Templates' : 'Use Quick Template'}
                     </button>
                     {showTemplates && (
-                        <div className="grid grid-cols-2 gap-2 p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
+                        <div className="grid grid-cols-2 gap-2 p-3 bg-emerald-50/70 dark:bg-emerald-950/20 rounded-lg border border-emerald-200 dark:border-emerald-800/40">
                             {templates.slice(0, 6).map(template => {
                                 const TemplateIcon = template.icon ? (Icon as any)[template.icon] : Star;
                                 return (
@@ -392,8 +392,8 @@ export default function RecordForm({
                                         key={template.id}
                                         type="button"
                                         onClick={() => loadTemplate(template)}
-                                        className="flex items-center gap-2 p-2 text-left text-sm rounded-lg border bg-white dark:bg-gray-800 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
-                                        style={{ borderLeftColor: template.color, borderLeftWidth: '3px' }}
+                                        className="border-accent-left-3 flex items-center gap-2 p-2 text-left text-sm rounded-lg border bg-white dark:bg-gray-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors"
+                                        style={{ borderLeftColor: template.color }}
                                     >
                                         {TemplateIcon && <TemplateIcon className="h-4 w-4 flex-shrink-0" style={{ color: template.color }} />}
                                         <span className="truncate font-medium text-gray-900 dark:text-white">{template.name}</span>
@@ -458,14 +458,14 @@ export default function RecordForm({
             value={formData.amount}
             onChange={(e) => handleChange('amount', e.target.value)}
             placeholder="0.00"
-            style={{
-                color: formData.type === 'income'
-                    ? 'rgb(22, 163, 74)'
+            className={cn(
+                "h-10 w-full pl-8 pr-3 text-right text-lg font-bold bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 transition-colors [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+                formData.type === 'income'
+                    ? 'text-emerald-600 dark:text-emerald-400'
                     : formData.type === 'expense'
-                        ? 'rgb(220, 38, 38)'
-                        : 'rgb(37, 99, 235)'
-            }}
-            className="h-10 w-full pl-8 pr-3 text-right text-lg font-bold bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 transition-colors [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-blue-600 dark:text-blue-400'
+            )}
         />
     </div>
 </div>

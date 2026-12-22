@@ -21,7 +21,7 @@ interface CalendarProps {
 }
 
 // Green Theme
-const greenTheme = {
+const greenTheme: any = {
     token: {
         colorPrimary: '#16a34a',
         colorPrimaryHover: '#15803d',

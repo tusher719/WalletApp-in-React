@@ -128,29 +128,31 @@ class TransactionHistoryController extends Controller
     }
 
     /**
-     * Recalculate transaction saved and target amounts based on history
+     * Recalculate transaction saved amounts based on history without overwriting user target
      */
     private function recalculateTransactionAmounts(Transaction $transaction)
     {
         // Calculate income (saved amount)
-        $totalIncome = TransactionHistory::where('transaction_id', $transaction->id)
+        $totalIncome = (float) TransactionHistory::where('transaction_id', $transaction->id)
             ->where('type', 'income')
             ->sum('amount');
 
         // Calculate gifts
-        $totalGifts = TransactionHistory::where('transaction_id', $transaction->id)
+        $totalGifts = (float) TransactionHistory::where('transaction_id', $transaction->id)
             ->where('type', 'gift')
             ->sum('amount');
 
-        // Calculate expenses (target amount)
-        $totalExpenses = TransactionHistory::where('transaction_id', $transaction->id)
+        // Calculate expenses
+        $totalExpenses = (float) TransactionHistory::where('transaction_id', $transaction->id)
             ->where('type', 'expense')
             ->sum('amount');
 
-        // Update transaction
+        // Net saved amount: income + gifts - expenses (minimum 0)
+        $netSaved = max(0, ($totalIncome + $totalGifts) - $totalExpenses);
+
+        // Update transaction saved_amount (keep target_amount intact!)
         $transaction->update([
-            'saved_amount' => $totalIncome, // Only income counts as saved
-            'target_amount' => $totalExpenses, // Expenses set the target
+            'saved_amount' => $netSaved,
         ]);
     }
 }

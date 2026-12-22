@@ -154,26 +154,14 @@ export function MultiSelect({
                                 {selectedOptions.slice(0, 2).map((option) => (
                                     <span
                                         key={option.value}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border shadow-sm transition-all duration-200 hover:shadow-md"
-                                        style={{
-                                            backgroundColor: option.color ? `${option.color}15` : 'rgb(240 253 244)',
-                                            color: option.color || 'rgb(22 163 74)',
-                                            borderColor: option.color ? `${option.color}40` : 'rgb(187 247 208)'
-                                        }}
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border shadow-xs transition-all duration-150 bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
                                     >
                                         {renderIcon(option.icon, option.color)}
                                         <span className="max-w-[100px] truncate">{option.label}</span>
                                         <button
                                             type="button"
                                             onClick={(e) => handleRemove(option.value, e)}
-                                            className="ml-0.5 rounded-full p-0.5 transition-all duration-200"
-                                            style={{ backgroundColor: 'transparent' }}
-                                            onMouseEnter={(e) => {
-                                                e.currentTarget.style.backgroundColor = option.color ? `${option.color}30` : 'rgb(187 247 208)';
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                e.currentTarget.style.backgroundColor = 'transparent';
-                                            }}
+                                            className="ml-0.5 rounded-full p-0.5 transition-colors hover:bg-emerald-200/60 dark:hover:bg-emerald-800/60"
                                         >
                                             <X className="h-3 w-3" />
                                         </button>
@@ -218,7 +206,7 @@ export function MultiSelect({
                                     <div className={cn(
                                         "w-3.5 h-3.5 rounded border-2 flex items-center justify-center transition-all",
                                         allSelected
-                                            ? "bg-indigo-600 border-indigo-600 dark:bg-indigo-500 dark:border-indigo-500"
+                                            ? "bg-emerald-600 border-emerald-600 dark:bg-emerald-500 dark:border-emerald-500"
                                             : "border-gray-300 dark:border-gray-600"
                                     )}>
                                         {allSelected && <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />}
@@ -280,51 +268,28 @@ export function MultiSelect({
                                                 type="button"
                                                 onClick={() => handleSelect(option.value)}
                                                 className={cn(
-                                                    "flex w-full items-center gap-2 pl-4 py-1.5 text-xs cursor-pointer transition-all duration-200 group",
+                                                    "flex w-full items-center gap-2 pl-4 py-1.5 text-xs cursor-pointer transition-all duration-150 group",
                                                     option.isCategory && "pl-6 font-medium",
-                                                    option.isSubcategory && "pl-6"
+                                                    option.isSubcategory && "pl-6",
+                                                    isSelected
+                                                        ? "bg-emerald-50/80 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+                                                        : "hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
                                                 )}
-                                                style={{
-                                                    backgroundColor: isSelected
-                                                        ? option.color ? `${option.color}12` : 'rgba(240, 253, 244, 0.8)'
-                                                        : 'transparent'
-                                                }}
-                                                onMouseEnter={(e) => {
-                                                    if (!isSelected) {
-                                                        e.currentTarget.style.backgroundColor = option.color
-                                                            ? `${option.color}08`
-                                                            : 'rgba(249, 250, 251, 0.5)';
-                                                    }
-                                                }}
-                                                onMouseLeave={(e) => {
-                                                    if (!isSelected) {
-                                                        e.currentTarget.style.backgroundColor = 'transparent';
-                                                    }
-                                                }}
                                             >
                                                 <div
                                                     className={cn(
-                                                        "flex h-3.5 w-3.5 items-center justify-center rounded border flex-shrink-0 transition-all duration-200",
+                                                        "flex h-3.5 w-3.5 items-center justify-center rounded border flex-shrink-0 transition-all duration-150",
                                                         isSelected
-                                                            ? "shadow-sm"
-                                                            : "border-gray-300 dark:border-gray-600"
+                                                            ? "bg-emerald-600 border-emerald-600 text-white shadow-xs"
+                                                            : "border-neutral-300 bg-white dark:border-neutral-600 dark:bg-neutral-800"
                                                     )}
-                                                    style={{
-                                                        borderColor: isSelected && option.color ? option.color : undefined,
-                                                        backgroundColor: isSelected && option.color ? option.color : isSelected ? '#16a34a' : 'rgba(255, 255, 255, 0.8)',
-                                                        borderWidth: isSelected ? '1.5px' : '1px'
-                                                    }}
                                                 >
                                                     {isSelected && <Check className="h-2.5 w-2.5 text-white font-bold" strokeWidth={3} />}
                                                 </div>
 
                                                 {renderIcon(option.icon, option.color)}
 
-                                                <span className="flex-1 text-left truncate font-sm"
-                                                    style={{
-                                                        color: isSelected && option.color ? option.color : undefined
-                                                    }}
-                                                >
+                                                <span className="flex-1 text-left truncate font-sm">
                                                     {option.label}
                                                 </span>
                                             </button>

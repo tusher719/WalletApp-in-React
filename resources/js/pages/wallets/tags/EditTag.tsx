@@ -6,18 +6,10 @@ import { useForm } from '@inertiajs/react';
 import { toastMixin } from '../../../utils/toast';
 import { Pencil, Save, X } from 'lucide-react';
 import { useEffect } from 'react';
-import ColorPicker from '../../../components/ColorPicker';
-import IconPicker from '../Category/IconPicker';
+import ColorPicker from '@/components/ColorPicker';
+import IconPicker from '@/components/IconPicker';
 import IconDisplay from '../Category/IconDisplay';
-
-interface Tag {
-    id: number;
-    name: string;
-    slug: string;
-    icon?: string;
-    color?: string;
-    status: string;
-}
+import { Tag } from './types';
 
 interface EditTagProps {
     tag: Tag | null;

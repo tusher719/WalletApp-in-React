@@ -9,58 +9,15 @@ import { useTransactionModal } from '@/contexts/TransactionModalContext';
 import CreateModal from './CreateModal';
 import EditModal from './EditModal';
 import TemplateCard from './components/TemplateCard';
+import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
 
-interface BreadcrumbItem {
-    title: string;
-    href?: string;
-}
+import { type BreadcrumbItem } from '@/types';
+import type { Template, Account, Category, Tag } from './types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Transaction Templates', href: '/walletcat' },
 ];
-
-interface Account {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-}
-
-interface Category {
-    id: number;
-    name: string;
-    type: string;
-    icon?: string;
-    color?: string;
-    subcategories?: any[];
-}
-
-interface Tag {
-    id: number;
-    name: string;
-    color: string;
-    icon: string;
-}
-
-interface Template {
-    id: number;
-    name: string;
-    icon: string;
-    color: string;
-    type: 'income' | 'expense' | 'transfer';
-    default_amount: number;
-    account: Account;
-    category: Category;
-    subcategory?: any;
-    to_account?: Account;
-    default_note?: string;
-    payment_method?: string;
-    is_favorite: boolean;
-    usage_count: number;
-    tags: Tag[];
-    created_at: string;
-}
 
 interface Props {
     templates: Template[];
@@ -133,81 +90,70 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Transaction Templates" />
 
-            <div className="min-h-screen bg-gradient-to-br from-zinc-50 via-white to-zinc-100 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
-                {/* Decorative Background */}
-                <div className="fixed inset-0 overflow-hidden pointer-events-none">
-                    <div className="absolute top-0 right-0 w-[300px] sm:w-[500px] h-[300px] sm:h-[500px] bg-gradient-to-br from-emerald-500/5 to-cyan-500/5 rounded-full blur-3xl" />
-                    <div className="absolute bottom-0 left-0 w-[300px] sm:w-[500px] h-[300px] sm:h-[500px] bg-gradient-to-tr from-violet-500/5 to-pink-500/5 rounded-full blur-3xl" />
+            <div className="space-y-6">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                        <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
+                            <LayoutGrid className="h-5 w-5" />
+                        </div>
+                        <div>
+                            <h1 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+                                Templates
+                                <Sparkles className="h-4 w-4 text-emerald-500" />
+                            </h1>
+                            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                                Create reusable templates for quick transactions
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex items-center gap-2">
+                        <Button
+                            onClick={() => openModal()}
+                            className="h-10 px-4 flex items-center gap-2"
+                        >
+                            <Receipt className="h-4 w-4" />
+                            <span>Add Transaction</span>
+                        </Button>
+
+                        <Button
+                            variant="outline"
+                            onClick={() => setShowCreateModal(true)}
+                            className="h-10 px-4 flex items-center gap-2"
+                        >
+                            <Plus className="h-4 w-4" />
+                            <span>Create Template</span>
+                        </Button>
+                    </div>
                 </div>
 
-                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-8">
-                    {/* Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6">
-                        <div className="flex items-start gap-3 sm:gap-4">
-                            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-700 dark:from-zinc-100 dark:to-zinc-300 flex items-center justify-center shadow-xl shadow-zinc-900/20 dark:shadow-zinc-100/10">
-                                <LayoutGrid className="h-6 w-6 sm:h-7 sm:w-7 text-white dark:text-zinc-900" />
-                            </div>
-                            <div>
-                                <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2 sm:gap-3">
-                                    Templates
-                                    <Sparkles className="h-5 w-5 sm:h-6 sm:w-6 text-amber-500" />
-                                </h1>
-                                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 sm:mt-1">
-                                    Create reusable templates for quick transactions
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* ✅ NEW: Action Buttons */}
-                        <div className="flex items-center gap-2 sm:gap-3">
-                            {/* Add Transaction Button */}
-                            <button
-                                onClick={() => openModal()}
-                                className="h-10 sm:h-12 px-4 sm:px-6 bg-gradient-to-r from-emerald-600 to-green-600 dark:from-emerald-500 dark:to-green-500 !text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:from-emerald-700 hover:to-green-700 dark:hover:from-emerald-600 dark:hover:to-green-600 shadow-xl shadow-emerald-900/20 dark:shadow-emerald-500/20 transition-all hover:scale-105"
-                            >
-                                <Receipt className="h-4 w-4 sm:h-5 sm:w-5" />
-                                <span className="hidden sm:inline">Add Transaction</span>
-                                <span className="sm:hidden">Add</span>
-                            </button>
-
-                            {/* Create Template Button */}
-                            <button
-                                onClick={() => setShowCreateModal(true)}
-                                className="h-10 sm:h-12 px-4 sm:px-6 bg-zinc-900 dark:bg-zinc-100 !text-white dark:text-zinc-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-zinc-800 dark:hover:bg-zinc-200 shadow-xl shadow-zinc-900/20 dark:shadow-zinc-100/10 transition-all hover:scale-105"
-                            >
-                                <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
-                                <span className="hidden sm:inline">Create Template</span>
-                                <span className="sm:hidden">Create</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Stats Cards */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4">
-                        {[
-                            { label: 'Total', value: stats.total, icon: LayoutGrid, gradient: 'from-violet-500 to-purple-500', bg: 'violet' },
-                            { label: 'Favorites', value: stats.favorites, icon: Star, gradient: 'from-amber-400 to-orange-500', bg: 'amber' },
-                            { label: 'Income', value: stats.income, icon: TrendingUp, gradient: 'from-emerald-500 to-green-500', bg: 'emerald' },
-                            { label: 'Expense', value: stats.expense, icon: TrendingDown, gradient: 'from-rose-500 to-pink-500', bg: 'rose' },
-                            { label: 'Transfer', value: stats.transfer, icon: ArrowRightLeft, gradient: 'from-blue-500 to-cyan-500', bg: 'blue' },
-                        ].map((stat, idx) => (
-                            <div
-                                key={idx}
-                                className={`relative overflow-hidden bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl rounded-xl sm:rounded-2xl border border-zinc-200/60 dark:border-zinc-700/60 p-3 sm:p-4 hover:shadow-xl hover:shadow-zinc-900/5 dark:hover:shadow-black/20 transition-all group ${idx === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
-                            >
-                                <div className={`absolute top-0 right-0 w-16 sm:w-20 h-16 sm:h-20 bg-gradient-to-br ${stat.gradient} opacity-10 rounded-full blur-2xl group-hover:opacity-20 transition-opacity`} />
-                                <div className="relative flex items-center justify-between">
-                                    <div>
-                                        <p className="text-[10px] sm:text-xs font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">{stat.label}</p>
-                                        <p className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 mt-0.5 sm:mt-1">{stat.value}</p>
-                                    </div>
-                                    <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center shadow-lg`}>
-                                        <stat.icon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
-                                    </div>
+                {/* Stats Cards */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    {[
+                        { label: 'Total', value: stats.total, icon: LayoutGrid },
+                        { label: 'Favorites', value: stats.favorites, icon: Star },
+                        { label: 'Income', value: stats.income, icon: TrendingUp },
+                        { label: 'Expense', value: stats.expense, icon: TrendingDown },
+                        { label: 'Transfer', value: stats.transfer, icon: ArrowRightLeft },
+                    ].map((stat, idx) => (
+                        <div
+                            key={idx}
+                            className={`rounded-xl border border-neutral-200/70 bg-white/80 p-3.5 backdrop-blur-sm transition-all hover:border-emerald-500/40 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-900/60 ${idx === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
+                        >
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-[10px] font-medium text-neutral-500 uppercase tracking-wider">{stat.label}</p>
+                                    <p className="text-2xl font-bold text-neutral-900 dark:text-white mt-0.5">{stat.value}</p>
+                                </div>
+                                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                    <stat.icon className="h-4 w-4" />
                                 </div>
                             </div>
-                        ))}
-                    </div>
+                        </div>
+                    ))}
+                </div>
 
                     {/* Search & Filters */}
                     <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
@@ -344,17 +290,16 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
                                     Clear Filters
                                 </button>
                             ) : (
-                                <button
+                                <Button
                                     onClick={() => setShowCreateModal(true)}
-                                    className="h-10 sm:h-11 px-5 sm:px-6 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-zinc-800 dark:hover:bg-zinc-200 shadow-xl shadow-zinc-900/20 dark:shadow-zinc-100/10 transition-all"
+                                    className="flex items-center gap-2"
                                 >
-                                    <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
+                                    <Plus className="h-4 w-4" />
                                     Create Your First Template
-                                </button>
+                                </Button>
                             )}
                         </div>
                     )}
-                </div>
             </div>
 
             {/* Modals */}
@@ -380,28 +325,6 @@ export default function Index({ templates, accounts, categories, tags }: Props) 
                 />
             )}
 
-            {/* Custom Scrollbar Styles */}
-            <style>{`
-                .custom-scroll::-webkit-scrollbar {
-                    width: 6px;
-                }
-                .custom-scroll::-webkit-scrollbar-track {
-                    background: transparent;
-                }
-                .custom-scroll::-webkit-scrollbar-thumb {
-                    background: rgba(0, 0, 0, 0.1);
-                    border-radius: 3px;
-                }
-                .custom-scroll::-webkit-scrollbar-thumb:hover {
-                    background: rgba(0, 0, 0, 0.2);
-                }
-                .dark .custom-scroll::-webkit-scrollbar-thumb {
-                    background: rgba(255, 255, 255, 0.1);
-                }
-                .dark .custom-scroll::-webkit-scrollbar-thumb:hover {
-                    background: rgba(255, 255, 255, 0.2);
-                }
-            `}</style>
         </AppLayout>
     );
 }

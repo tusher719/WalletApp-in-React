@@ -2,8 +2,8 @@
 // VERSION: 3.0 - Added Type field (income/expense/transfer)
 // LAST UPDATED: 2025-01-13
 
-import IconPicker from './IconPicker';
-import ColorPicker from '../subcategory/ColorPicker';
+import IconPicker from '@/components/IconPicker';
+import ColorPicker from '@/components/ColorPicker';
 import { toastMixin } from '../../../utils/toast';
 import { useForm } from '@inertiajs/react';
 import { Check, Layers, Pencil, Plus, RotateCcw, Save, X } from 'lucide-react';
@@ -158,13 +158,13 @@ export default function CategoryFormModal({
 
     const headerConfig = isEditMode
         ? {
-            gradient: 'from-violet-500 via-purple-500 to-fuchsia-500',
+            gradient: 'from-emerald-600 to-teal-700 dark:from-emerald-700 dark:to-teal-800',
             icon: Pencil,
             title: 'Edit Category',
             subtitle: 'Update category details'
           }
         : {
-            gradient: 'from-purple-500 via-pink-500 to-rose-500',
+            gradient: 'from-emerald-600 to-teal-700 dark:from-emerald-700 dark:to-teal-800',
             icon: Plus,
             title: 'Create Category',
             subtitle: 'Add new wallet category'
@@ -337,7 +337,7 @@ export default function CategoryFormModal({
                                     type="button"
                                     onClick={(e) => handleSubmit(e, true)}
                                     disabled={processing}
-                                    className="cursor-pointer rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-3 py-1.5 text-xs font-medium text-white transition-all hover:from-indigo-700 hover:to-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="cursor-pointer rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 transition-all hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
                                 >
                                     Create & Add Another
                                 </button>
@@ -346,7 +346,7 @@ export default function CategoryFormModal({
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-1.5 text-xs font-medium text-white shadow-lg transition-all hover:from-purple-700 hover:to-pink-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-emerald-600/20 transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {processing ? (
                                     <>

@@ -15,34 +15,7 @@ import TransactionBreakdown from './components/TransactionBreakdown';
 import TargetDateCard from './components/TargetDateCard';
 import HistoryForm from './components/HistoryForm';
 import HistoryList from './components/HistoryList';
-
-interface TransactionHistory {
-    id: number;
-    transaction_id: number;
-    type: 'income' | 'expense' | 'gift';
-    amount: string;
-    payment_method: string;
-    charge: string | null;
-    status: 'pending' | 'completed' | 'failed';
-    transaction_ref: string | null;
-    date: string | null;
-    time: string | null;
-    note: string | null;
-    created_at: string;
-}
-
-interface Transaction {
-    id: number;
-    name: string;
-    color_id: string | null;
-    status: 'active' | 'inactive';
-    target_amount: string | null;
-    saved_amount: string | null;
-    target_date: string | null;
-    current_date: string | null; // ✅ ADDED
-    note: string | null;
-    histories: TransactionHistory[];
-}
+import { Transaction, TransactionHistory } from './types';
 
 interface TransactionShowModalProps {
     transaction: Transaction;
@@ -58,18 +31,9 @@ const toastMixin = Swal.mixin({
     timerProgressBar: true,
 });
 
-const parseHexToRgb = (hex: string): string => {
-    const cleanHex = hex.replace('#', '');
-    const r = parseInt(cleanHex.substring(0, 2), 16);
-    const g = parseInt(cleanHex.substring(2, 4), 16);
-    const b = parseInt(cleanHex.substring(4, 6), 16);
-    return `${r}, ${g}, ${b}`;
-};
-
 export default function TransactionShowModal({ transaction, onClose, onEdit }: TransactionShowModalProps) {
     const [editingHistory, setEditingHistory] = useState<TransactionHistory | null>(null);
-    const bgColor = transaction.color_id || '#6366f1';
-    const rgbColor = parseHexToRgb(bgColor);
+    const bgColor = '#10b981';
 
     const { data, setData, post, put, processing, reset, errors } = useForm({
         transaction_id: transaction.id,
@@ -88,18 +52,20 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
         const saved = parseFloat(transaction.saved_amount || '0');
         const target = parseFloat(transaction.target_amount || '0');
 
-        const income = transaction.histories
+        const histories = transaction.histories || [];
+        const income = histories
             .filter((h) => h.type === 'income')
             .reduce((s, h) => s + parseFloat(h.amount || '0'), 0);
-        const expense = transaction.histories
+        const expense = histories
             .filter((h) => h.type === 'expense')
             .reduce((s, h) => s + parseFloat(h.amount || '0'), 0);
-        const gift = transaction.histories
+        const gift = histories
             .filter((h) => h.type === 'gift')
             .reduce((s, h) => s + parseFloat(h.amount || '0'), 0);
 
-        const totalSaved = saved + gift;
-        const balance = totalSaved - target;
+        const historyNet = (income + gift) - expense;
+        const totalSaved = Math.max(0, historyNet > 0 ? historyNet : saved);
+        const balance = Math.max(0, target - totalSaved);
         const percent = target > 0 ? Math.min(100, Math.round((totalSaved / target) * 100)) : 0;
 
         const total = income + expense + gift || 1;
@@ -107,9 +73,9 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
         const expensePercent = (expense / total) * 100;
         const giftPercent = (gift / total) * 100;
 
-        const incomeCount = transaction.histories.filter((h) => h.type === 'income').length;
-        const expenseCount = transaction.histories.filter((h) => h.type === 'expense').length;
-        const giftCount = transaction.histories.filter((h) => h.type === 'gift').length;
+        const incomeCount = histories.filter((h) => h.type === 'income').length;
+        const expenseCount = histories.filter((h) => h.type === 'expense').length;
+        const giftCount = histories.filter((h) => h.type === 'gift').length;
 
         return {
             saved,
@@ -153,7 +119,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
         };
 
         if (editingHistory) {
-            put(route('transactions.history.update', editingHistory.id), formData, {
+            router.put(route('transactions.history.update', editingHistory.id), formData, {
                 preserveScroll: true,
                 preserveState: true,
                 only: ['transaction'],
@@ -164,7 +130,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
                 },
             });
         } else {
-            post(route('transactions.history.store'), formData, {
+            router.post(route('transactions.history.store'), formData, {
                 preserveScroll: true,
                 preserveState: true,
                 only: ['transaction'],
@@ -180,7 +146,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
     const handleEdit = (history: TransactionHistory) => {
         setEditingHistory(history);
         setData({
-            transaction_id: history.transaction_id,
+            transaction_id: history.transaction_id || transaction.id,
             type: history.type,
             amount: history.amount || '',
             payment_method: history.payment_method || 'cash',
@@ -194,14 +160,15 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
     };
 
     const handleDelete = (history: TransactionHistory) => {
+        const isDark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
         Swal.fire({
             icon: 'warning',
             title: 'Delete this entry?',
             showCancelButton: true,
             confirmButtonColor: '#dc2626',
             confirmButtonText: 'Delete',
-            background: '#1f2937',
-            color: '#fff',
+            background: isDark ? '#1f2937' : '#ffffff',
+            color: isDark ? '#ffffff' : '#0f172a',
         }).then((result) => {
             if (result.isConfirmed) {
                 router.delete(route('transactions.history.destroy', history.id), {
@@ -218,7 +185,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
 
     return (
         <Dialog open={true} onOpenChange={onClose}>
-            <DialogContent className="max-h-[95vh] max-w-[95vw] overflow-hidden border-neutral-700 bg-neutral-900 p-0 text-white md:max-w-[1400px]">
+            <DialogContent showCloseButton={false} className="max-h-[95vh] max-w-[95vw] overflow-hidden border-neutral-200 bg-white p-0 text-neutral-900 shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-white md:max-w-[1400px]">
                 {/* Hidden Accessibility Elements */}
                 <VisuallyHidden>
                     <DialogTitle>{transaction.name}</DialogTitle>
@@ -226,25 +193,20 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
                 </VisuallyHidden>
 
                 {/* Header */}
-                <div
-                    className="relative overflow-hidden p-4"
-                    style={{
-                        background: `linear-gradient(135deg, rgba(${rgbColor}, 0.2) 0%, rgba(${rgbColor}, 0.05) 100%)`,
-                    }}
-                >
+                <div className="relative overflow-hidden border-b border-neutral-200 bg-neutral-50/90 p-4 dark:border-neutral-800 dark:bg-neutral-900/90">
                     <div className="relative z-10 flex items-center justify-between">
                         <div>
                             <h2 className="text-2xl font-bold">{transaction.name}</h2>
-                            <p className="text-xs text-neutral-400">{transaction.note || 'No description'}</p>
+                            <p className="text-xs text-neutral-500 dark:text-neutral-400">{transaction.note || 'No description'}</p>
                         </div>
                         <div className="flex items-center gap-2">
                             {transaction.status === 'active' ? (
-                                <span className="flex items-center gap-1 rounded-full bg-green-500/20 px-2 py-1 text-xs font-semibold text-green-400">
+                                <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                                     <CheckCircle className="h-3 w-3" />
                                     Active
                                 </span>
                             ) : (
-                                <span className="flex items-center gap-1 rounded-full bg-red-500/20 px-2 py-1 text-xs font-semibold text-red-400">
+                                <span className="flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-1 text-xs font-semibold text-rose-600 dark:text-rose-400">
                                     <XCircle className="h-3 w-3" />
                                     Inactive
                                 </span>
@@ -253,7 +215,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => onEdit(transaction)}
-                                className="h-8 w-8 p-0 text-neutral-400 hover:bg-white/10 hover:text-white"
+                                className="h-8 w-8 p-0 text-neutral-500 hover:bg-neutral-200/60 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
                             >
                                 <Pencil className="h-4 w-4" />
                             </Button>
@@ -261,7 +223,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
                                 variant="ghost"
                                 size="sm"
                                 onClick={onClose}
-                                className="h-8 w-8 p-0 text-neutral-400 hover:bg-white/10 hover:text-white"
+                                className="h-8 w-8 p-0 text-neutral-500 hover:bg-neutral-200/60 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
                             >
                                 <X className="h-4 w-4" />
                             </Button>
@@ -270,10 +232,7 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
                 </div>
 
                 {/* Content */}
-                <div
-                    className="grid grid-cols-1 gap-4 overflow-y-auto p-4 lg:grid-cols-12"
-                    style={{ maxHeight: 'calc(95vh - 100px)' }}
-                >
+                <div className="modal-scroll-area grid grid-cols-1 gap-4 p-4 lg:grid-cols-12">
                     {/* Left Column */}
                     <div className="space-y-3 lg:col-span-4">
                         <StatsCards
@@ -321,8 +280,8 @@ export default function TransactionShowModal({ transaction, onClose, onEdit }: T
                     {/* Right Column */}
                     <div className="lg:col-span-5">
                         <HistoryList
-                            histories={transaction.histories}
-                            totalCount={transaction.histories.length}
+                            histories={transaction.histories || []}
+                            totalCount={(transaction.histories || []).length}
                             onEdit={handleEdit}
                             onDelete={handleDelete}
                         />

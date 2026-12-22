@@ -17,28 +17,22 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
     const [activeTab, setActiveTab] = useState<TabType>('cash_flow');
 
     const formatCurrency = (amount: number) => {
-        return `BDT ${Math.abs(amount).toLocaleString('en-BD', { maximumFractionDigits: 0 })}`;
+        return `৳${Math.abs(amount || 0).toLocaleString('en-BD', { maximumFractionDigits: 0 })}`;
     };
 
     const formatShortCurrency = (amount: number) => {
-        const abs = Math.abs(amount);
+        const abs = Math.abs(amount || 0);
         if (abs >= 1000) return `${(amount / 1000).toFixed(1)}K`;
-        return amount.toString();
+        return (amount || 0).toString();
     };
 
-    // ✅ Generate aligned comparison data using day index
+    // Generate aligned comparison data using day index
     const generateTimeSeriesData = () => {
         const dataKey = activeTab === 'cash_flow' ? 'cash_flow_data' : activeTab === 'expense' ? 'expense_data' : 'income_data';
 
-        const currentData = comparison.current[dataKey] || [];
-        const previousData = comparison.previous[dataKey] || [];
-        const yearAgoData = comparison.year_ago[dataKey] || [];
-
-        console.log('📊 Data lengths:', {
-            current: currentData.length,
-            previous: previousData.length,
-            yearAgo: yearAgoData.length,
-        });
+        const currentData = comparison?.current?.[dataKey] || [];
+        const previousData = comparison?.previous?.[dataKey] || [];
+        const yearAgoData = comparison?.year_ago?.[dataKey] || [];
 
         // Use current period length as reference
         if (currentData.length === 0) {
@@ -46,7 +40,7 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
         }
 
         // Map all periods by index (day number)
-        const result = currentData.map((currentDay, index) => {
+        return currentData.map((currentDay: any, index: number) => {
             const date = new Date(currentDay.date);
             const month = date.toLocaleDateString('en-US', { month: 'numeric' });
             const day = date.toLocaleDateString('en-US', { day: 'numeric' });
@@ -60,10 +54,6 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
                 yearAgo: yearAgoData[index]?.amount ?? null,
             };
         });
-
-        console.log('📊 Generated', result.length, 'aligned points');
-
-        return result;
     };
 
     const chartData = generateTimeSeriesData();
@@ -73,18 +63,18 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
             const data = payload[0].payload;
 
             return (
-                <div className="min-w-[200px] rounded-lg border border-gray-200 bg-white p-3 shadow-xl dark:border-gray-700 dark:bg-gray-800">
-                    <p className="mb-2 border-b border-gray-200 pb-2 text-xs font-semibold text-gray-900 dark:border-gray-700 dark:text-white">
-                        Day {data.dayIndex}
+                <div className="min-w-[200px] rounded-xl border border-neutral-200 bg-white/95 p-3.5 shadow-xl backdrop-blur-md dark:border-neutral-700 dark:bg-neutral-850">
+                    <p className="mb-2 border-b border-neutral-200 pb-1.5 text-xs font-bold text-neutral-900 dark:border-neutral-700 dark:text-white">
+                        Day {data.dayIndex} ({data.displayDate})
                     </p>
                     <div className="space-y-2">
                         {data.current !== null && (
                             <div className="flex items-center justify-between gap-4">
                                 <div className="flex items-center gap-2">
-                                    <div className="h-3 w-3 rounded-full bg-blue-500" />
-                                    <span className="text-xs text-gray-600 dark:text-gray-400">Current</span>
+                                    <div className="h-2.5 w-2.5 rounded-full bg-blue-500" />
+                                    <span className="text-xs text-neutral-600 dark:text-neutral-300">Current</span>
                                 </div>
-                                <span className={`text-xs font-bold ${data.current >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                <span className={`text-xs font-bold ${data.current >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                                     {formatCurrency(data.current)}
                                 </span>
                             </div>
@@ -93,10 +83,10 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
                         {data.previous !== null && (
                             <div className="flex items-center justify-between gap-4">
                                 <div className="flex items-center gap-2">
-                                    <div className="h-3 w-3 rounded-full bg-pink-500" />
-                                    <span className="text-xs text-gray-600 dark:text-gray-400">Previous</span>
+                                    <div className="h-2.5 w-2.5 rounded-full bg-pink-500" />
+                                    <span className="text-xs text-neutral-600 dark:text-neutral-300">Previous</span>
                                 </div>
-                                <span className={`text-xs font-bold ${data.previous >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                <span className={`text-xs font-bold ${data.previous >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                                     {formatCurrency(data.previous)}
                                 </span>
                             </div>
@@ -105,10 +95,10 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
                         {data.yearAgo !== null && (
                             <div className="flex items-center justify-between gap-4">
                                 <div className="flex items-center gap-2">
-                                    <div className="h-3 w-3 rounded-full bg-orange-500" />
-                                    <span className="text-xs text-gray-600 dark:text-gray-400">Year Ago</span>
+                                    <div className="h-2.5 w-2.5 rounded-full bg-orange-500" />
+                                    <span className="text-xs text-neutral-600 dark:text-neutral-300">Year Ago</span>
                                 </div>
-                                <span className={`text-xs font-bold ${data.yearAgo >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                <span className={`text-xs font-bold ${data.yearAgo >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                                     {formatCurrency(data.yearAgo)}
                                 </span>
                             </div>
@@ -128,49 +118,52 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
 
     const getCurrentTotal = () => {
         const key = activeTab === 'cash_flow' ? 'cash_flow' : activeTab === 'expense' ? 'total_expense' : 'total_income';
-        return comparison.current[key] || 0;
+        return comparison?.current?.[key] || 0;
     };
 
     const getPreviousTotal = () => {
         const key = activeTab === 'cash_flow' ? 'cash_flow' : activeTab === 'expense' ? 'total_expense' : 'total_income';
-        return comparison.previous[key] || 0;
+        return comparison?.previous?.[key] || 0;
     };
 
     const getYearAgoTotal = () => {
         const key = activeTab === 'cash_flow' ? 'cash_flow' : activeTab === 'expense' ? 'total_expense' : 'total_income';
-        return comparison.year_ago[key] || 0;
+        return comparison?.year_ago?.[key] || 0;
     };
 
     return (
-        <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <div className="border-b border-gray-200 dark:border-gray-700">
-                <div className="flex items-center justify-between px-4 py-3">
-                    <h3 className="text-base font-bold text-gray-900 dark:text-white">Period to Period Comparison</h3>
-                </div>
+        <div className="overflow-hidden rounded-xl border border-neutral-200/80 bg-white shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80 sm:px-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h3 className="text-base font-bold text-neutral-900 dark:text-white">Period to Period Comparison</h3>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400">{dateRange?.label || 'Comparison overview'}</p>
+                    </div>
 
-                <div className="flex gap-1 px-4 pb-3">
-                    {tabs.map((tab) => {
-                        const Icon = tab.icon;
-                        const isActive = activeTab === tab.key;
-                        return (
-                            <button
-                                key={tab.key}
-                                onClick={() => setActiveTab(tab.key)}
-                                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-                                    isActive
-                                        ? 'border border-gray-200 bg-white text-gray-900 shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white'
-                                        : 'bg-transparent text-gray-600 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-700'
-                                }`}
-                            >
-                                <Icon className="h-4 w-4" />
-                                {tab.label}
-                            </button>
-                        );
-                    })}
+                    <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                        {tabs.map((tab) => {
+                            const Icon = tab.icon;
+                            const isActive = activeTab === tab.key;
+                            return (
+                                <button
+                                    key={tab.key}
+                                    onClick={() => setActiveTab(tab.key)}
+                                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                                        isActive
+                                            ? 'border border-neutral-300 bg-neutral-100/80 text-neutral-900 shadow-2xs dark:border-neutral-700 dark:bg-neutral-800 dark:text-white'
+                                            : 'bg-transparent text-neutral-600 hover:bg-neutral-50 dark:text-neutral-400 dark:hover:bg-neutral-800'
+                                    }`}
+                                >
+                                    <Icon className="h-3.5 w-3.5" />
+                                    {tab.label}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
             </div>
 
-            <div className="p-4">
+            <div className="p-4 sm:p-6">
                 {chartData.length > 0 ? (
                     <ResponsiveContainer width="100%" height={320}>
                         <LineChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 20 }}>
@@ -181,7 +174,7 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
                                 </linearGradient>
                             </defs>
 
-                            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" className="dark:stroke-gray-700" vertical={false} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" className="dark:stroke-neutral-800" vertical={false} />
 
                             <XAxis
                                 dataKey="displayDate"
@@ -243,39 +236,39 @@ export default function ComparisonChart({ comparison, dateRange }: Props) {
                     </ResponsiveContainer>
                 ) : (
                     <div className="flex h-[320px] items-center justify-center">
-                        <p className="text-sm text-gray-500 dark:text-gray-400">No comparison data available</p>
+                        <p className="text-sm text-neutral-500 dark:text-neutral-400">No comparison data available for this range</p>
                     </div>
                 )}
 
-                <div className="mt-4 grid grid-cols-3 gap-3">
-                    <div className="rounded-lg border border-orange-200 bg-gray-600 p-3 dark:bg-orange-900/20">
-                        <div className="mb-1 flex items-center gap-2">
-                            <div className="h-3 w-3 rounded-full bg-orange-500" />
-                            <p className="text-xs font-medium text-gray-200">Year Ago</p>
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="rounded-xl border border-orange-200/80 bg-orange-50/70 p-3.5 dark:border-orange-900/40 dark:bg-orange-950/20">
+                        <div className="mb-1.5 flex items-center gap-2">
+                            <div className="h-2.5 w-2.5 rounded-full bg-orange-500" />
+                            <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">Year Ago Period</p>
                         </div>
-                        <p className={`text-lg font-bold ${getYearAgoTotal() >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        <p className={`text-lg font-extrabold ${getYearAgoTotal() >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                             {getYearAgoTotal() >= 0 ? '+' : ''}
                             {formatCurrency(getYearAgoTotal())}
                         </p>
                     </div>
 
-                    <div className="rounded-lg border border-pink-200 bg-pink-50 to-rose-50 p-3 dark:bg-pink-900/20">
-                        <div className="mb-1 flex items-center gap-2">
-                            <div className="h-3 w-3 rounded-full bg-pink-500" />
-                            <p className="text-xs font-medium text-gray-200">Previous</p>
+                    <div className="rounded-xl border border-pink-200/80 bg-pink-50/70 p-3.5 dark:border-pink-900/40 dark:bg-pink-950/20">
+                        <div className="mb-1.5 flex items-center gap-2">
+                            <div className="h-2.5 w-2.5 rounded-full bg-pink-500" />
+                            <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">Previous Period</p>
                         </div>
-                        <p className={`text-lg font-bold ${getPreviousTotal() >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        <p className={`text-lg font-extrabold ${getPreviousTotal() >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                             {getPreviousTotal() >= 0 ? '+' : ''}
                             {formatCurrency(getPreviousTotal())}
                         </p>
                     </div>
 
-                    <div className="rounded-lg border border-blue-200 bg-blue-50 to-indigo-50 p-3 dark:bg-blue-900/20">
-                        <div className="mb-1 flex items-center gap-2">
-                            <div className="h-3 w-3 rounded-full bg-blue-500" />
-                            <p className="text-xs font-medium text-gray-200">Current</p>
+                    <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3.5 dark:border-blue-900/40 dark:bg-blue-950/20">
+                        <div className="mb-1.5 flex items-center gap-2">
+                            <div className="h-2.5 w-2.5 rounded-full bg-blue-500" />
+                            <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">Current Period</p>
                         </div>
-                        <p className={`text-lg font-bold ${getCurrentTotal() >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        <p className={`text-lg font-extrabold ${getCurrentTotal() >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                             {getCurrentTotal() >= 0 ? '+' : ''}
                             {formatCurrency(getCurrentTotal())}
                         </p>

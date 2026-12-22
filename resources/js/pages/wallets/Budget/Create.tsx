@@ -185,7 +185,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
                     id="name"
                     value={data.name}
                     onChange={(e) => setData('name', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                     placeholder="e.g., Monthly Groceries"
                     required
                   />
@@ -209,7 +209,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
                       id="amount"
                       value={data.amount}
                       onChange={(e) => setData('amount', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                       placeholder="15000"
                       min="0"
                       step="0.01"
@@ -240,7 +240,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
                     id="period"
                     value={data.period}
                     onChange={(e) => setData('period', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                     required
                   >
                     <option value="daily">Daily</option>
@@ -266,7 +266,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
 
                 {/* Date Range (only for one-time) */}
                 {data.period === 'one-time' && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-indigo-50 rounded-lg border border-indigo-200">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-emerald-50 rounded-lg border border-emerald-200">
                     <div>
                       <label htmlFor="start_date" className="block text-sm font-medium text-gray-700 mb-2">
                         Start Date <span className="text-red-500">*</span>
@@ -278,7 +278,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
                           id="start_date"
                           value={data.start_date}
                           onChange={(e) => setData('start_date', e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                           required
                         />
                       </div>
@@ -301,7 +301,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
                           id="end_date"
                           value={data.end_date}
                           onChange={(e) => setData('end_date', e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                           required
                         />
                       </div>
@@ -408,7 +408,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
                   <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div className="flex items-center gap-3">
                       {data.overspent_alert ? (
-                        <Bell className="w-5 h-5 text-indigo-600" />
+                        <Bell className="w-5 h-5 text-emerald-600" />
                       ) : (
                         <BellOff className="w-5 h-5 text-gray-400" />
                       )}
@@ -421,7 +421,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
                       type="button"
                       onClick={() => setData('overspent_alert', !data.overspent_alert)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        data.overspent_alert ? 'bg-indigo-600' : 'bg-gray-200'
+                        data.overspent_alert ? 'bg-emerald-600' : 'bg-gray-200'
                       }`}
                     >
                       <span
@@ -470,7 +470,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
                     id="alert_threshold"
                     value={data.alert_threshold}
                     onChange={(e) => setData('alert_threshold', Number(e.target.value))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                     placeholder="80"
                     min="0"
                     max="100"
@@ -501,7 +501,7 @@ export default function Create({ auth, categories = [], accounts = [], tags = []
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                 disabled={processing}
               >
                 <Save className="w-4 h-4" />

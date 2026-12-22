@@ -19,6 +19,9 @@ interface StatsBreakdown {
 
 interface StatusBreakdownProps {
     stats: StatsBreakdown;
+    isExpanded?: boolean;
+    onToggle?: () => void;
+    [key: string]: any;
 }
 
 export default function StatusBreakdown({ stats }: StatusBreakdownProps) {
@@ -28,7 +31,7 @@ export default function StatusBreakdown({ stats }: StatusBreakdownProps) {
             <div className="md:hidden">
                 {/* Title with Indicator */}
                 <div className="mb-1.5 flex items-center gap-1.5">
-                    <div className="h-1.5 w-1.5 rounded-full bg-purple-500"></div>
+                    <div className="h-1.5 w-1.5 rounded-full bg-emerald-500"></div>
                     <h3 className="text-[9px] font-semibold text-gray-700 dark:text-gray-300">
                         Total (All Status)
                     </h3>
@@ -37,30 +40,30 @@ export default function StatusBreakdown({ stats }: StatusBreakdownProps) {
                 {/* Total Stats - Flex Row */}
                 <div className="flex items-center gap-1.5">
                     {/* Income */}
-                    <div className="flex-1 rounded-sm bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800">
+                    <div className="flex-1 rounded-sm bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/60">
                         <div className="flex items-center justify-center gap-1 px-1.5 py-1">
-                            <div className="h-1.5 w-1.5 rounded-full bg-green-500 flex-shrink-0"></div>
-                            <p className="text-[10px] font-bold text-purple-700 dark:text-purple-400 truncate">
+                            <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 flex-shrink-0"></div>
+                            <p className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 truncate">
                                 ৳{stats.total.income.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
                             </p>
                         </div>
                     </div>
 
                     {/* Expense */}
-                    <div className="flex-1 rounded-sm bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800">
+                    <div className="flex-1 rounded-sm bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/60">
                         <div className="flex items-center justify-center gap-1 px-1.5 py-1">
-                            <div className="h-1.5 w-1.5 rounded-full bg-red-500 flex-shrink-0"></div>
-                            <p className="text-[10px] font-bold text-purple-700 dark:text-purple-400 truncate">
+                            <div className="h-1.5 w-1.5 rounded-full bg-rose-500 flex-shrink-0"></div>
+                            <p className="text-[10px] font-bold text-rose-700 dark:text-rose-400 truncate">
                                 ৳{stats.total.expense.toLocaleString('en-BD', { maximumFractionDigits: 0 })}
                             </p>
                         </div>
                     </div>
 
                     {/* Net */}
-                    <div className="flex-1 rounded-sm bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800">
+                    <div className="flex-1 rounded-sm bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/60">
                         <div className="flex items-center justify-center gap-1 px-1.5 py-1">
-                            <div className="h-1.5 w-1.5 rounded-full bg-orange-500 flex-shrink-0"></div>
-                            <p className="text-[10px] font-bold text-purple-700 dark:text-purple-400 truncate">
+                            <div className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${stats.total.net >= 0 ? 'bg-emerald-500' : 'bg-rose-500'}`}></div>
+                            <p className={`text-[10px] font-bold truncate ${stats.total.net >= 0 ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-400'}`}>
                                 {stats.total.net >= 0 ? '+' : ''}৳{Math.abs(stats.total.net).toLocaleString('en-BD', { maximumFractionDigits: 0 })}
                             </p>
                         </div>
@@ -175,7 +178,7 @@ export default function StatusBreakdown({ stats }: StatusBreakdownProps) {
                     {/* Total Summary */}
                     <div>
                         <div className="mb-1 flex items-center gap-2">
-                            <div className="h-2 w-2 rounded-full bg-purple-500"></div>
+                            <div className="h-2 w-2 rounded-full bg-emerald-500"></div>
                             <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-300">
                                 Total (All Status)
                             </h3>
@@ -184,22 +187,22 @@ export default function StatusBreakdown({ stats }: StatusBreakdownProps) {
                             <StatCard
                                 label="Income"
                                 value={stats.total.income}
-                                bgColor="bg-purple-50 dark:bg-purple-900/20"
-                                textColor="text-purple-700 dark:text-purple-400"
+                                bgColor="bg-emerald-50 dark:bg-emerald-950/20"
+                                textColor="text-emerald-800 dark:text-emerald-300"
                                 isBold
                             />
                             <StatCard
                                 label="Expense"
                                 value={stats.total.expense}
-                                bgColor="bg-purple-50 dark:bg-purple-900/20"
-                                textColor="text-purple-700 dark:text-purple-400"
+                                bgColor="bg-rose-50 dark:bg-rose-950/20"
+                                textColor="text-rose-700 dark:text-rose-400"
                                 isBold
                             />
                             <StatCard
                                 label="Net"
                                 value={stats.total.net}
-                                bgColor="bg-purple-50 dark:bg-purple-900/20"
-                                textColor="text-purple-700 dark:text-purple-400"
+                                bgColor="bg-emerald-50 dark:bg-emerald-950/20"
+                                textColor={stats.total.net >= 0 ? "text-emerald-800 dark:text-emerald-300" : "text-rose-700 dark:text-rose-400"}
                                 isBold
                             />
                         </div>

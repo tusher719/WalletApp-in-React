@@ -11,12 +11,12 @@ interface PaymentMethodBadgeProps {
 }
 
 const PAYMENT_METHOD_CONFIG: Record<string, { icon: any; label: string; color: string }> = {
-    cash: { icon: Banknote, label: 'Cash', color: 'text-green-600' },
-    card: { icon: CreditCard, label: 'Card', color: 'text-blue-600' },
-    bank_transfer: { icon: Building2, label: 'Bank Transfer', color: 'text-indigo-600' },
-    mobile_banking: { icon: Smartphone, label: 'Mobile Banking', color: 'text-purple-600' },
-    check: { icon: FileCheck, label: 'Check', color: 'text-orange-600' },
-    other: { icon: MoreHorizontal, label: 'Other', color: 'text-gray-600' },
+    cash: { icon: Banknote, label: 'Cash', color: 'text-emerald-600 dark:text-emerald-400' },
+    card: { icon: CreditCard, label: 'Card', color: 'text-emerald-700 dark:text-emerald-300' },
+    bank_transfer: { icon: Building2, label: 'Bank Transfer', color: 'text-teal-600 dark:text-teal-400' },
+    mobile_banking: { icon: Smartphone, label: 'Mobile Banking', color: 'text-teal-700 dark:text-teal-300' },
+    check: { icon: FileCheck, label: 'Check', color: 'text-amber-600 dark:text-amber-400' },
+    other: { icon: MoreHorizontal, label: 'Other', color: 'text-neutral-600 dark:text-neutral-400' },
 };
 
 export default function PaymentMethodBadge({ method, size = 'sm' }: PaymentMethodBadgeProps) {

@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # Nginx Reverse Proxy / Load Balancer
+  load_balancer:
+    image: nginx:alpine
+    container_name: wallet_load_balancer
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./load-balancer.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app1
+      - app2
+      - app3
+    networks:
+      - wallet_net
+
+  # App Worker 1
+  app1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wallet_app_node_1
+    restart: unless-stopped
+    environment:
+      - APP_ENV=production
+      - NODE_ID=app-node-1
+    networks:
+      - wallet_net
+
+  # App Worker 2
+  app2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wallet_app_node_2
+    restart: unless-stopped
+    environment:
+      - APP_ENV=production
+      - NODE_ID=app-node-2
+    networks:
+      - wallet_net
+
+  # App Worker 3
+  app3:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wallet_app_node_3
+    restart: unless-stopped
+    environment:
+      - APP_ENV=production
+      - NODE_ID=app-node-3
+    networks:
+      - wallet_net
+
+networks:
+  wallet_net:
+    driver: bridge

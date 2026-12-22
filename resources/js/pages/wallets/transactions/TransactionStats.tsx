@@ -17,10 +17,7 @@ interface TransactionStatsProps {
 
 export default function TransactionStats({ stats }: TransactionStatsProps) {
     return (
-        <div
-            className="animate-fadeIn space-y-3 rounded-lg border border-neutral-200 bg-white/80 p-4 backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-900/80"
-            style={{ animationDelay: '0.2s' }}
-        >
+        <div className="animate-fadeIn anim-delay-200 space-y-3 rounded-lg border border-neutral-200 bg-white/80 p-4 backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-900/80">
             <div className="flex items-center gap-2">
                 <BarChart3 className="h-5 w-5 text-teal-600 dark:text-teal-400" />
                 <h2 className="text-lg font-bold text-neutral-900 dark:text-white">Statistics</h2>
@@ -46,12 +43,12 @@ export default function TransactionStats({ stats }: TransactionStatsProps) {
                 </div>
 
                 {/* Total Goal */}
-                <div className="flex items-center justify-between rounded-lg bg-gradient-to-r from-purple-50 to-purple-100 p-3 dark:from-purple-900/30 dark:to-purple-800/30">
+                <div className="flex items-center justify-between rounded-lg bg-gradient-to-r from-emerald-50 to-emerald-100 p-3 dark:from-emerald-900/30 dark:to-emerald-800/30">
                     <div className="flex items-center gap-2">
-                        <TrendingUp className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                        <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                         <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Total Goal</span>
                     </div>
-                    <span className="text-lg font-bold text-purple-600 dark:text-purple-400">
+                    <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
                         ${stats.totalGoal.toLocaleString()}
                     </span>
                 </div>

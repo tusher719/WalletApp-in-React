@@ -4,6 +4,9 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import ReactDOMServer from 'react-dom/server';
 import { type RouteName, route } from 'ziggy-js';
 
+import { MantineProvider } from '@mantine/core';
+import { mantineTheme } from '@/lib/mantine';
+
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createServer((page) =>
@@ -24,7 +27,11 @@ createServer((page) =>
                 });
             /* eslint-enable */
 
-            return <App {...props} />;
+            return (
+                <MantineProvider theme={mantineTheme}>
+                    <App {...props} />
+                </MantineProvider>
+            );
         },
     }),
 );

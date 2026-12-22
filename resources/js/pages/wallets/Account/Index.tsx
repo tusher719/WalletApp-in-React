@@ -1,28 +1,30 @@
-// resources/js/pages/wallets/Account/Index.jsx
-// VERSION: 2.0 - Added Archive support
-// LAST UPDATED: 2025-01-16
+// resources/js/pages/wallets/Account/Index.tsx
+// VERSION: 3.0 - Unified Layout & Single Color Palette
 
 import AppLayout from '@/layouts/app-layout';
 import { Head } from '@inertiajs/react';
-import Header from './Header';
 import MainContent from './MainContent';
 import Sidebar from './Sidebar';
 
 const breadcrumbs = [{ title: 'Accounts', href: '/account/index' }];
 
-export default function AccountIndex({ accounts, showArchived = false }) {
+export default function AccountIndex({ accounts, showArchived = false }: { accounts: any[]; showArchived?: boolean }) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={showArchived ? 'Archived Accounts' : 'Accounts'} />
-            <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-neutral-50 via-indigo-50/30 to-purple-50/30 dark:from-neutral-950 dark:via-indigo-950/50 dark:to-purple-950/50">
-                {/* Animated Background */}
-                <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                    <div className="animate-blob absolute top-0 -left-4 h-64 w-64 rounded-full bg-indigo-400 opacity-20 mix-blend-multiply blur-xl filter dark:bg-indigo-500 dark:opacity-30"></div>
-                    <div className="animate-blob animation-delay-2000 absolute top-1/3 right-0 h-64 w-64 rounded-full bg-purple-400 opacity-20 mix-blend-multiply blur-xl filter dark:bg-purple-500 dark:opacity-30"></div>
-                    <div className="animate-blob animation-delay-4000 absolute bottom-0 left-20 h-64 w-64 rounded-full bg-pink-400 opacity-20 mix-blend-multiply blur-xl filter dark:bg-pink-500 dark:opacity-30"></div>
+            <div className="space-y-4">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold text-neutral-900 dark:text-white">
+                            {showArchived ? 'Archived Accounts' : 'Accounts'}
+                        </h1>
+                        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                            Manage all your financial accounts, balances, and institutions
+                        </p>
+                    </div>
                 </div>
-                <Header />
-                <div className="grid grid-cols-5 gap-4 p-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5 lg:grid-rows-1">
+
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
                     <Sidebar showArchived={showArchived} />
                     <MainContent accounts={accounts} showArchived={showArchived} />
                 </div>

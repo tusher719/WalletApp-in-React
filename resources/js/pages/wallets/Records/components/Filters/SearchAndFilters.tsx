@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MultiSelect, MultiSelectOption } from '@/pages/wallets/Records/components/UI/multi-select';
 import { Slider } from '@/pages/wallets/Records/components/UI/Slider';
+import { useDebounce } from '@/hooks/useDebounce';
 
 interface Account {
     id: number;
@@ -128,6 +129,20 @@ export default function SearchAndFilters({
         Number(filters.amount_min) || 0,
         Number(filters.amount_max) || 100000
     ]);
+
+    // Debounced local search input state to prevent excessive queries & re-renders
+    const [localSearch, setLocalSearch] = useState(filters.search || '');
+    const debouncedSearch = useDebounce(localSearch, 300);
+
+    useEffect(() => {
+        setLocalSearch(filters.search || '');
+    }, [filters.search]);
+
+    useEffect(() => {
+        if (debouncedSearch !== (filters.search || '')) {
+            onSearchChange(debouncedSearch);
+        }
+    }, [debouncedSearch]);
 
     useEffect(() => {
         setAmountRange([
@@ -364,15 +379,20 @@ export default function SearchAndFilters({
                 <div className="relative group">
                     <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400 group-focus-within:text-green-500 transition-colors" />
                     <Input
-                        placeholder="Search..."
-                        value={filters.search || ''}
-                        onChange={(e) => onSearchChange(e.target.value)}
+                        placeholder="Search records, notes, tags..."
+                        value={localSearch}
+                        onChange={(e) => setLocalSearch(e.target.value)}
                         className="h-9 pl-8 pr-8 text-sm bg-white dark:bg-gray-950 border-gray-300 dark:border-gray-700 focus:border-green-500 focus:ring-green-500"
                     />
-                    {filters.search && (
+                    {localSearch && (
                         <button
-                            onClick={onClearSearch}
+                            type="button"
+                            onClick={() => {
+                                setLocalSearch('');
+                                onClearSearch();
+                            }}
                             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-full p-0.5 transition-all"
+                            aria-label="Clear search"
                         >
                             <X className="h-3 w-3" />
                         </button>
@@ -398,7 +418,7 @@ export default function SearchAndFilters({
                     {/* Transaction Type */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-1">
-                            <TrendingUp className="h-3 w-3 text-green-500" />
+                            <TrendingUp className="h-3 w-3 text-emerald-500" />
                             Type
                         </label>
                         <MultiSelect
@@ -412,7 +432,7 @@ export default function SearchAndFilters({
                     {/* Status */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-1">
-                            <CheckCircle2 className="h-3 w-3 text-blue-500" />
+                            <CheckCircle2 className="h-3 w-3 text-emerald-500" />
                             Status
                         </label>
                         <MultiSelect
@@ -426,7 +446,7 @@ export default function SearchAndFilters({
                     {/* Account */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-1">
-                            <Wallet className="h-3 w-3 text-purple-500" />
+                            <Wallet className="h-3 w-3 text-emerald-500" />
                             Account
                         </label>
                         <MultiSelect
@@ -440,7 +460,7 @@ export default function SearchAndFilters({
                     {/* Category & Subcategory */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-1">
-                            <Filter className="h-3 w-3 text-orange-500" />
+                            <Filter className="h-3 w-3 text-emerald-500" />
                             Category & Subcategory
                         </label>
                         <MultiSelect
@@ -480,7 +500,7 @@ export default function SearchAndFilters({
                     {tagOptions.length > 0 && (
                         <div className="space-y-1.5">
                             <label className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-1">
-                                <Tag className="h-3 w-3 text-cyan-500" />
+                                <Tag className="h-3 w-3 text-emerald-500" />
                                 Tags
                             </label>
                             <MultiSelect
@@ -495,7 +515,7 @@ export default function SearchAndFilters({
                     {/* Payment Method */}
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-1">
-                            <CreditCard className="h-3 w-3 text-indigo-500" />
+                            <CreditCard className="h-3 w-3 text-emerald-500" />
                             Payment
                         </label>
                         <MultiSelect

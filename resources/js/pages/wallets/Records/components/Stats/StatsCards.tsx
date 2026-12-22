@@ -39,10 +39,10 @@ export default function StatsCards({ stats, title = "Completed Transactions" }: 
             label: 'Net',
             value: stats.net,
             icon: stats.net >= 0 ? Wallet : TrendingDown,
-            gradient: stats.net >= 0 ? 'from-violet-500 to-purple-600' : 'from-orange-500 to-amber-600',
-            bg: stats.net >= 0 ? 'bg-violet-50 dark:bg-violet-900/20' : 'bg-orange-50 dark:bg-orange-900/20',
-            iconBg: stats.net >= 0 ? 'bg-violet-500' : 'bg-orange-500',
-            textColor: stats.net >= 0 ? 'text-violet-700 dark:text-violet-400' : 'text-orange-700 dark:text-orange-400'
+            gradient: stats.net >= 0 ? 'from-emerald-600 to-teal-700' : 'from-rose-500 to-red-600',
+            bg: stats.net >= 0 ? 'bg-emerald-50 dark:bg-emerald-950/20' : 'bg-rose-50 dark:bg-rose-950/20',
+            iconBg: stats.net >= 0 ? 'bg-emerald-600' : 'bg-rose-500',
+            textColor: stats.net >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
         }
     ];
 

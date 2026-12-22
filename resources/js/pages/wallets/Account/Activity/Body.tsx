@@ -45,6 +45,17 @@ import { TrendingUp, Receipt } from 'lucide-react';
 import BalanceChart from './BalanceChart';
 import RecordsList from '@/pages/wallets/Records/components/Records/RecordsList';
 
+interface BodyProps {
+    account: any;
+    records: any;
+    stats: any;
+    dailyTrend: any[];
+    monthlyTrend: any[];
+    groupBy?: string;
+    previousPeriod?: any;
+    isRefreshing?: boolean;
+}
+
 export default function Body({
     account,
     records,
@@ -52,21 +63,21 @@ export default function Body({
     dailyTrend,
     monthlyTrend,
     groupBy = 'monthly',
-    previousPeriod, // ✅ Added
+    previousPeriod,
     isRefreshing
-}) {
+}: BodyProps) {
     const [activeTab, setActiveTab] = useState('balance');
 
     return (
-        <div className="bg-white dark:bg-gray-800">
+        <div className="bg-white dark:bg-gray-900">
             {/* Tab Navigation */}
-            <div className="border-b border-gray-200 dark:border-gray-700">
+            <div className="border-b border-gray-200 dark:border-gray-800">
                 <div className="flex">
                     <button
                         onClick={() => setActiveTab('balance')}
                         className={`flex items-center gap-2 border-b-2 px-6 py-4 text-sm font-semibold transition-all ${
                             activeTab === 'balance'
-                                ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
+                                ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'
                                 : 'border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
                         }`}
                     >
@@ -80,7 +91,7 @@ export default function Body({
                         onClick={() => setActiveTab('records')}
                         className={`flex items-center gap-2 border-b-2 px-6 py-4 text-sm font-semibold transition-all ${
                             activeTab === 'records'
-                                ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
+                                ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'
                                 : 'border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
                         }`}
                     >

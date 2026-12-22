@@ -46,7 +46,7 @@ export default function ProgressCircle({ percent, bgColor }: ProgressCircleProps
     }, [percent]);
 
     return (
-        <div className="rounded-lg bg-neutral-800/50 p-4 backdrop-blur-sm">
+        <div className="rounded-lg border border-neutral-200/80 bg-neutral-50/70 p-4 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-800/50">
             <div className="flex items-center justify-center">
                 <div 
                     className="relative transition-all duration-500 hover:scale-105" 
@@ -72,9 +72,10 @@ export default function ProgressCircle({ percent, bgColor }: ProgressCircleProps
                             cy={center}
                             r={radius}
                             fill="none"
-                            stroke="#404040"
+                            stroke="currentColor"
+                            className="text-neutral-200 dark:text-neutral-700"
                             strokeWidth={strokeWidth}
-                            opacity="0.2"
+                            opacity="0.6"
                         />
                         
                         {/* Animated progress circle */}
@@ -96,17 +97,14 @@ export default function ProgressCircle({ percent, bgColor }: ProgressCircleProps
                     </svg>
                     
                     {/* Animated center text */}
-                    <div 
-                        className="absolute inset-0 flex flex-col items-center justify-center"
-                        style={{ pointerEvents: 'none' }}
-                    >
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                         <span 
                             className="text-3xl font-bold transition-all duration-300"
                             style={{ color: bgColor }}
                         >
                             {animatedPercent}%
                         </span>
-                        <span className="text-xs text-neutral-400 animate-pulse">Complete</span>
+                        <span className="text-xs text-neutral-500 dark:text-neutral-400">Complete</span>
                     </div>
                 </div>
             </div>

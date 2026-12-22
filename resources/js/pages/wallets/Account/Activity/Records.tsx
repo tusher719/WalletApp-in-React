@@ -42,6 +42,7 @@ DON'T:
 import { Wallet } from 'lucide-react';
 import type { Account } from './accountIcons';
 import { accountIcons } from './accountIcons';
+import TimeAgo from '@/components/TimeAgo';
 
 interface RecordsProps {
     account: Account;
@@ -51,12 +52,7 @@ export default function Records({ account }: RecordsProps) {
     const Icon = accountIcons[account.account_type] || Wallet;
 
     return (
-        <div
-            className="grid grid-cols-1 items-center gap-6 bg-gray-200 p-4 shadow sm:grid-cols-2 dark:bg-gray-800"
-            style={{
-                backgroundColor: account.color ? `${account.color}3D` : 'rgba(171, 71, 188, 0.3)',
-            }}
-        >
+        <div className="grid grid-cols-1 items-center gap-6 rounded-xl border border-gray-200 bg-white p-5 shadow-xs sm:grid-cols-2 dark:border-gray-800 dark:bg-gray-900">
             {/* Left Side: Account Info */}
             <div className="flex items-center gap-4">
                 <div
@@ -78,12 +74,17 @@ export default function Records({ account }: RecordsProps) {
             </div>
 
             {/* Right Side: Balance */}
-            <div className="sm:text-right md:text-left">
-                <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Balance</p>
-                <p className="text-md font-bold text-gray-900 dark:text-white">
-                    <span className="mr-1 text-gray-700 dark:text-gray-300">{account.currency || 'BDT'}</span>
-                    {new Intl.NumberFormat('en-US').format(account.amount)}
-                </p>
+            <div className="flex flex-col sm:items-end justify-center space-y-1">
+                <div>
+                    <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Balance</p>
+                    <p className="text-md font-bold text-gray-900 dark:text-white">
+                        <span className="mr-1 text-gray-700 dark:text-gray-300">{account.currency || 'BDT'}</span>
+                        {new Intl.NumberFormat('en-US').format(account.amount)}
+                    </p>
+                </div>
+                {account.updated_at && (
+                    <TimeAgo date={account.updated_at} label="Last updated" />
+                )}
             </div>
         </div>
     );

@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/tooltip';
 
 interface IconDisplayProps {
-    iconName: string;
+    iconName?: string;
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     className?: string;
     style?: React.CSSProperties;
@@ -32,7 +32,7 @@ const IconDisplay: React.FC<IconDisplayProps> = ({
     };
 
     // Get icon component from lucide-react
-    const IconComponent = (Icons as any)[iconName];
+    const IconComponent = iconName ? (Icons as any)[iconName] : null;
 
     // If icon not found, show placeholder
     if (!IconComponent) {

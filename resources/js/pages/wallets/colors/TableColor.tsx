@@ -1,14 +1,7 @@
-// resources/js/Pages/wallets/colors/TableColor.tsx
-import { Inertia } from '@inertiajs/inertia';
+import { router } from '@inertiajs/react';
 import { Palette } from 'lucide-react';
 
-interface Color {
-    id: number;
-    user: { name: string };
-    color_name: string;
-    color_code: string;
-    color_slug: string;
-}
+import type { Color } from './types';
 
 interface TableColorProps {
     Colors: Color[];
@@ -19,7 +12,7 @@ interface TableColorProps {
 export default function TableColor({ Colors, onShow, onEdit }: TableColorProps) {
     const handleDelete = (id: number, colorName?: string) => {
         if (confirm('Are you sure you want to delete this color?')) {
-            Inertia.delete(`/colors/${id}`);
+            router.delete(`/colors/${id}`);
         }
     };
 
@@ -34,10 +27,10 @@ export default function TableColor({ Colors, onShow, onEdit }: TableColorProps) 
 
                         <button
                             type="button"
-                            className="relative mt-3 mb-4 inline-flex items-center rounded-lg bg-blue-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 focus:outline-none dark:bg-blue-600/20 border-l-4 border-blue-700 border-r-indigo-500 dark:hover:bg-blue-700 dark:focus:bg-blue-700">
+                            className="relative mt-3 mb-4 inline-flex items-center rounded-lg bg-emerald-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-emerald-700 focus:ring-4 focus:ring-emerald-300 focus:outline-none dark:bg-emerald-600 dark:hover:bg-emerald-700 shadow-sm">
                             <Palette className="mr-2 h-5 w-5" />
                             Colors
-                            <div className="absolute -end-2 -top-2 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 text-xs font-bold text-white dark:border-gray-900">
+                            <div className="absolute -end-2 -top-2 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-emerald-700 text-xs font-bold text-white dark:border-gray-900">
                                 {Colors.length}
                             </div>
                         </button>
@@ -107,7 +100,7 @@ export default function TableColor({ Colors, onShow, onEdit }: TableColorProps) 
                                                 <th scope="row" className="px-6 py-4 font-medium whitespace-nowrap text-gray-900 dark:text-white">
                                                     {color.id}
                                                 </th>
-                                                <td className="px-6 py-4">{color.user.name}</td>
+                                                <td className="px-6 py-4">{color.user?.name || 'N/A'}</td>
                                                 <td className="px-6 py-4">{color.color_name || 'N/A'}</td>
                                                 <td className="px-6 py-4">{color.color_code}</td>
                                                 <td className="px-6 py-4">

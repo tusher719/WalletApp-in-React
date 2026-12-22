@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DollarSign, HandCoins, PiggyBank, Pencil, Smartphone, TrendingUp, Wallet, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useForm } from '@inertiajs/react';
-import ColorPicker from '@/pages/wallets/subcategory/ColorPicker';
+import ColorPicker from '@/components/ColorPicker';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -42,7 +42,7 @@ const valueToIconMap = {
 export default function EditAccountModal({ account, isOpen, onClose }) {
     const [showMobileOptions, setShowMobileOptions] = useState(false);
 
-    const { data, setData, put, processing, errors, reset } = useForm({
+    const { data, setData, put, processing, errors, reset, transform } = useForm({
         name: '',
         color: '#ab47bc',
         account_type: 'cash',
@@ -88,11 +88,12 @@ export default function EditAccountModal({ account, isOpen, onClose }) {
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        const icon = data.icon || valueToIconMap[data.account_type] || 'Wallet';
+        transform((currentData) => ({
+            ...currentData,
+            icon: currentData.icon || valueToIconMap[currentData.account_type] || 'Wallet',
+        }));
 
         put(route('account.update', account.slug), {
-            ...data,
-            icon,
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {

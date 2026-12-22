@@ -13,10 +13,6 @@ export default function SpendingChart({ trendData, selectedPeriod, dateRange }: 
         return `৳${Math.abs(amount).toLocaleString('en-BD', { maximumFractionDigits: 0 })}`;
     };
 
-    const handlePeriodChange = (newPeriod: string) => {
-        onPeriodChange(newPeriod);
-    };
-
     const CustomTooltip = ({ active, payload }: any) => {
         if (active && payload && payload.length) {
             const data = payload[0].payload;

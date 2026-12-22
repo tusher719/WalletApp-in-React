@@ -7,8 +7,8 @@ import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 
 interface TargetDateCardProps {
-    targetDate: string | null;
-    currentDate: string | null;
+    targetDate?: string | null;
+    currentDate?: string | null;
 }
 
 // Animated Number Component
@@ -101,14 +101,14 @@ export default function TargetDateCard({ targetDate, currentDate }: TargetDateCa
             {current ? (
                 <>
                     <div 
-                        className="rounded-lg bg-neutral-800/50 p-3 transition-all duration-500 hover:bg-neutral-800/70"
+                        className="rounded-lg border border-neutral-200/80 bg-neutral-50/70 p-3 transition-all duration-300 dark:border-neutral-800 dark:bg-neutral-800/50"
                         style={{
                             opacity: mounted ? 1 : 0,
                             transform: mounted ? 'translateY(0)' : 'translateY(10px)'
                         }}
                     >
                         <div className="mb-2 flex items-center justify-between">
-                            <h4 className="text-xs font-semibold text-neutral-300">Timeline</h4>
+                            <h4 className="text-xs font-semibold text-neutral-800 dark:text-neutral-300">Timeline</h4>
                             <span className="text-[10px] font-bold text-neutral-500">
                                 <AnimatedNumber value={totalDays} /> days total
                             </span>
@@ -117,10 +117,10 @@ export default function TargetDateCard({ targetDate, currentDate }: TargetDateCa
                         <div className="flex items-center gap-2">
                             <div className="flex-1">
                                 <div className="flex items-center gap-1.5">
-                                    <CalendarCheck className="h-3.5 w-3.5 text-blue-400 animate-pulse" />
-                                    <span className="text-[10px] text-neutral-400">Start</span>
+                                    <CalendarCheck className="h-3.5 w-3.5 text-blue-500" />
+                                    <span className="text-[10px] text-neutral-500 dark:text-neutral-400">Start</span>
                                 </div>
-                                <p className="mt-0.5 text-xs font-semibold">
+                                <p className="mt-0.5 text-xs font-semibold text-neutral-900 dark:text-white">
                                     {current.toLocaleDateString('en-US', {
                                         month: 'short',
                                         day: 'numeric',
@@ -129,14 +129,14 @@ export default function TargetDateCard({ targetDate, currentDate }: TargetDateCa
                                 </p>
                             </div>
 
-                            <ArrowRight className="h-4 w-4 flex-shrink-0 text-neutral-600 animate-pulse" />
+                            <ArrowRight className="h-4 w-4 flex-shrink-0 text-neutral-400 dark:text-neutral-600" />
 
                             <div className="flex-1 text-right">
                                 <div className="flex items-center justify-end gap-1.5">
-                                    <span className="text-[10px] text-neutral-400">Target</span>
-                                    <Calendar className="h-3.5 w-3.5 text-red-400 animate-pulse" />
+                                    <span className="text-[10px] text-neutral-500 dark:text-neutral-400">Target</span>
+                                    <Calendar className="h-3.5 w-3.5 text-rose-500" />
                                 </div>
-                                <p className="mt-0.5 text-xs font-semibold">
+                                <p className="mt-0.5 text-xs font-semibold text-neutral-900 dark:text-white">
                                     {target.toLocaleDateString('en-US', {
                                         month: 'short',
                                         day: 'numeric',
@@ -155,12 +155,11 @@ export default function TargetDateCard({ targetDate, currentDate }: TargetDateCa
                                     <AnimatedNumber value={progressPercent} />%
                                 </span>
                             </div>
-                            <div className="h-1.5 overflow-hidden rounded-full bg-neutral-700">
+                            <div className="h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
                                 <div
-                                    className="h-full rounded-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-1000"
+                                    className="h-full rounded-full bg-emerald-500 transition-all duration-1000"
                                     style={{ 
                                         width: `${progress}%`,
-                                        boxShadow: '0 0 10px rgba(139, 92, 246, 0.5)'
                                     }}
                                 />
                             </div>
@@ -183,7 +182,7 @@ export default function TargetDateCard({ targetDate, currentDate }: TargetDateCa
                 </>
             ) : (
                 <div 
-                    className="rounded-lg bg-neutral-800/50 p-3 transition-all duration-500 hover:bg-neutral-800/70"
+                    className="rounded-lg border border-neutral-200/80 bg-neutral-50/70 p-3 transition-all duration-300 dark:border-neutral-800 dark:bg-neutral-800/50"
                     style={{
                         opacity: mounted ? 1 : 0,
                         transform: mounted ? 'translateY(0)' : 'translateY(10px)'
@@ -191,10 +190,10 @@ export default function TargetDateCard({ targetDate, currentDate }: TargetDateCa
                 >
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <Calendar className="h-5 w-5 text-neutral-400 animate-pulse" />
+                            <Calendar className="h-5 w-5 text-neutral-400" />
                             <div>
-                                <p className="text-[10px] text-neutral-400">Target Date</p>
-                                <p className="text-sm font-semibold">
+                                <p className="text-[10px] text-neutral-500 dark:text-neutral-400">Target Date</p>
+                                <p className="text-sm font-semibold text-neutral-900 dark:text-white">
                                     {target.toLocaleDateString('en-US', {
                                         year: 'numeric',
                                         month: 'short',

@@ -58,6 +58,7 @@ interface Props {
     tags: Tag[];
     templates?: Template[];
     noteSuggestions?: string[];
+    selectedTemplate?: any;
     onSuccess?: () => void;
 }
 
@@ -69,9 +70,10 @@ export default function CreateModal({
     tags,
     templates = [],
     noteSuggestions = [],
+    selectedTemplate: initialTemplate = null,
     onSuccess
 }: Props) {
-    const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
+    const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(initialTemplate);
 
     const handleSuccess = () => {
         setSelectedTemplate(null);
@@ -138,12 +140,12 @@ export default function CreateModal({
 
                                 {/* ✅ RESPONSIVE TEMPLATE DROPDOWN */}
                                 {templates && templates.length > 0 && (
-                                    <div className="px-3 sm:px-6 py-2 sm:py-3 border-b border-gray-200 dark:border-gray-700 bg-purple-50 dark:bg-purple-900/10">
+                                    <div className="px-3 sm:px-6 py-2 sm:py-3 border-b border-gray-200 dark:border-gray-700 bg-emerald-50/70 dark:bg-emerald-950/20">
                                         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                                             {/* Label - Mobile Hidden, Desktop Visible */}
                                             <div className="flex items-center gap-1.5 sm:hidden">
-                                                <Sparkles className="h-3 w-3 text-purple-600 dark:text-purple-400" />
-                                                <label className="text-xs font-semibold text-purple-700 dark:text-purple-300">
+                                                <Sparkles className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                                                <label className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                                                     Use Template
                                                 </label>
                                             </div>
@@ -153,7 +155,7 @@ export default function CreateModal({
                                                 <select
                                                     value={selectedTemplate?.id || ''}
                                                     onChange={(e) => handleTemplateSelect(e.target.value)}
-                                                    className="flex-1 px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 focus:border-transparent transition-colors"
+                                                    className="flex-1 px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:border-transparent transition-colors"
                                                 >
                                                     <option value="">-- Select a template --</option>
                                                     {templates
@@ -192,7 +194,7 @@ export default function CreateModal({
 
                                         {/* Template Info */}
                                         {selectedTemplate && (
-                                            <p className="mt-1.5 sm:mt-2 text-[10px] sm:text-xs text-purple-600 dark:text-purple-400 flex items-center gap-1">
+                                            <p className="mt-1.5 sm:mt-2 text-[10px] sm:text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                                                 <Sparkles className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                                                 Template loaded: {selectedTemplate.name}
                                                 <span className="hidden sm:inline">

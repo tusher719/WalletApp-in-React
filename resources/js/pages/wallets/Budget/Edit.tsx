@@ -173,7 +173,7 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
                                         id="name"
                                         value={data.name}
                                         onChange={(e) => setData('name', e.target.value)}
-                                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-indigo-500"
+                                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-emerald-500"
                                         placeholder="e.g., Monthly Groceries"
                                         required
                                     />
@@ -196,8 +196,8 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
                                             type="number"
                                             id="amount"
                                             value={data.amount}
-                                            onChange={(e) => setData('amount', e.target.value)}
-                                            className="w-full rounded-lg border border-gray-300 py-2 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-indigo-500"
+                                            onChange={(e) => setData('amount', parseFloat(e.target.value) || 0)}
+                                            className="w-full rounded-lg border border-gray-300 py-2 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-emerald-500"
                                             placeholder="15000"
                                             min="0"
                                             step="0.01"
@@ -221,7 +221,7 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
                                         id="status"
                                         value={data.status}
                                         onChange={(e) => setData('status', e.target.value)}
-                                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-indigo-500"
+                                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-emerald-500"
                                     >
                                         <option value="active">Active</option>
                                         <option value="inactive">Inactive</option>
@@ -245,7 +245,7 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
                                         id="period"
                                         value={data.period}
                                         onChange={(e) => setData('period', e.target.value)}
-                                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-indigo-500"
+                                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-emerald-500"
                                         required
                                     >
                                         <option value="daily">Daily</option>
@@ -264,7 +264,7 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
 
                                 {/* Date Range (only for one-time) */}
                                 {data.period === 'one-time' && (
-                                    <div className="grid grid-cols-1 gap-6 rounded-lg border border-indigo-200 bg-indigo-50 p-4 md:grid-cols-2">
+                                    <div className="grid grid-cols-1 gap-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 md:grid-cols-2">
                                         <div>
                                             <label htmlFor="start_date" className="mb-2 block text-sm font-medium text-gray-700">
                                                 Start Date <span className="text-red-500">*</span>
@@ -276,7 +276,7 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
                                                     id="start_date"
                                                     value={data.start_date}
                                                     onChange={(e) => setData('start_date', e.target.value)}
-                                                    className="w-full rounded-lg border border-gray-300 py-2 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-indigo-500"
+                                                    className="w-full rounded-lg border border-gray-300 py-2 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-emerald-500"
                                                     required
                                                 />
                                             </div>
@@ -299,7 +299,7 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
                                                     id="end_date"
                                                     value={data.end_date}
                                                     onChange={(e) => setData('end_date', e.target.value)}
-                                                    className="w-full rounded-lg border border-gray-300 py-2 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-indigo-500"
+                                                    className="w-full rounded-lg border border-gray-300 py-2 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-emerald-500"
                                                     required
                                                 />
                                             </div>
@@ -388,7 +388,7 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
                                     <div className="flex items-center justify-between rounded-lg bg-gray-50 p-4">
                                         <div className="flex items-center gap-3">
                                             {data.overspent_alert ? (
-                                                <Bell className="h-5 w-5 text-indigo-600" />
+                                                <Bell className="h-5 w-5 text-emerald-600" />
                                             ) : (
                                                 <BellOff className="h-5 w-5 text-gray-400" />
                                             )}
@@ -401,7 +401,7 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
                                             type="button"
                                             onClick={() => setData('overspent_alert', !data.overspent_alert)}
                                             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                                                data.overspent_alert ? 'bg-indigo-600' : 'bg-gray-200'
+                                                data.overspent_alert ? 'bg-emerald-600' : 'bg-gray-200'
                                             }`}
                                         >
                                             <span
@@ -450,7 +450,7 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
                                         id="alert_threshold"
                                         value={data.alert_threshold}
                                         onChange={(e) => setData('alert_threshold', Number(e.target.value))}
-                                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-indigo-500"
+                                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-emerald-500"
                                         placeholder="80"
                                         min="0"
                                         max="100"
@@ -481,7 +481,7 @@ export default function Edit({ auth, budget, categories = [], accounts = [], tag
                             </button>
                             <button
                                 type="submit"
-                                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-2 text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-6 py-2 text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
                                 disabled={processing}
                             >
                                 <Save className="h-4 w-4" />

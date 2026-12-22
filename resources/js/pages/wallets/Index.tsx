@@ -105,56 +105,54 @@ export default function Index({ categories }: CategoryProps) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Wallet Categories" />
 
-            <div className="py-6">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    {/* Header */}
-                    <div className="mb-6 flex items-center justify-between">
-                        <div>
-                            <h1 className="text-2xl font-bold text-neutral-900 dark:text-white">
-                                Categories
-                            </h1>
-                            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-                                Manage your wallet categories
-                            </p>
-                        </div>
-                        <button
-                            onClick={() => setIsCreateModalOpen(true)}
-                            className="inline-flex cursor-pointer items-center gap-2 rounded-sm bg-gradient-to-r from-gray-600 to-pink-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-all hover:from-gray-700 hover:to-pink-700"
-                        >
-                            <Plus className="h-4 w-4" />
-                            New Category
-                        </button>
+            <div className="space-y-6">
+                {/* Header */}
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                            Categories
+                        </h1>
+                        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                            Manage your wallet categories
+                        </p>
                     </div>
-
-                    {/* Categories Display */}
-                    {categories.length === 0 ? (
-                        <div className="rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 p-12 text-center dark:border-neutral-700 dark:bg-neutral-900">
-                            <div className="mx-auto max-w-sm">
-                                <Plus className="mx-auto h-12 w-12 text-neutral-400" />
-                                <h3 className="mt-4 text-lg font-semibold text-neutral-900 dark:text-white">
-                                    No categories yet
-                                </h3>
-                                <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-                                    Get started by creating your first category
-                                </p>
-                                <button
-                                    onClick={() => setIsCreateModalOpen(true)}
-                                    className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-sm bg-gradient-to-r from-gray-600 to-pink-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-all hover:from-gray-700 hover:to-pink-700"
-                                >
-                                    <Plus className="h-4 w-4" />
-                                    Create Category
-                                </button>
-                            </div>
-                        </div>
-                    ) : (
-                        <CategoryTable
-                            categories={categories}
-                            onView={handleView}
-                            onEdit={handleEdit}
-                            onDelete={handleDelete}
-                        />
-                    )}
+                    <button
+                        onClick={() => setIsCreateModalOpen(true)}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-500/20 transition-all hover:bg-emerald-700"
+                    >
+                        <Plus className="h-4 w-4" />
+                        New Category
+                    </button>
                 </div>
+
+                {/* Categories Display */}
+                {categories.length === 0 ? (
+                    <div className="rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 p-12 text-center dark:border-neutral-700 dark:bg-neutral-900">
+                        <div className="mx-auto max-w-sm">
+                            <Plus className="mx-auto h-12 w-12 text-neutral-400" />
+                            <h3 className="mt-4 text-lg font-semibold text-neutral-900 dark:text-white">
+                                No categories yet
+                            </h3>
+                            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+                                Get started by creating your first category
+                            </p>
+                            <button
+                                onClick={() => setIsCreateModalOpen(true)}
+                                className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-500/20 transition-all hover:bg-emerald-700"
+                            >
+                                <Plus className="h-4 w-4" />
+                                Create Category
+                            </button>
+                        </div>
+                    </div>
+                ) : (
+                    <CategoryTable
+                        categories={categories}
+                        onView={handleView}
+                        onEdit={handleEdit}
+                        onDelete={handleDelete}
+                    />
+                )}
             </div>
 
             {/* Modals */}

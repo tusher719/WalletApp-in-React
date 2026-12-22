@@ -25,8 +25,7 @@ export const BreakdownTab: React.FC<BreakdownTabProps> = ({ title, data }) => {
                                 cx="50%"
                                 cy="50%"
                                 outerRadius={80}
-                                label={(entry) => `${entry.percentage}%`}
-                                labelStyle={{ fontSize: '11px', fontWeight: 'bold' }}
+                                label={(entry: any) => `${entry.percentage ?? entry.percent ?? 0}%`}
                             >
                                 {data.map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={entry.color || COLORS[index % COLORS.length]} />

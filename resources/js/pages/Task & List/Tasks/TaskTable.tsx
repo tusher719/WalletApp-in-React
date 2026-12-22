@@ -3,20 +3,22 @@
 // LAST UPDATED: 2025-01-13
 import { Calendar, CheckCircle, List, Loader, Pencil, Trash2 } from 'lucide-react';
 interface Task {
-id: number;
-title: string;
-description: string | null;
-is_completed: boolean;
-due_date: string | null;
-taskList: {
-id: number;
-title: string;
-};
+    id: number;
+    title: string;
+    description: string | null;
+    is_completed: boolean;
+    due_date: string | null;
+    task_list_id?: number;
+    taskList: {
+        id: number;
+        title: string;
+    };
+    [key: string]: any;
 }
 interface TaskTableProps {
-tasks: Task[];
-onEdit: (task: Task) => void;
-onDelete: (task: Task) => void;
+    tasks: Task[];
+    onEdit: (task: any) => void;
+    onDelete: (task: any) => void;
 }
 export default function TaskTable({ tasks, onEdit, onDelete }: TaskTableProps) {
 const getDaysLeft = (dueDate: string | null) => {

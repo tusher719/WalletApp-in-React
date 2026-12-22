@@ -64,12 +64,11 @@ export function DatePicker({
                 placeholder={placeholder}
                 format="MMM D, YYYY"
                 className={cn(
-                    'w-full rounded-lg border-gray-300 shadow-sm transition-all',
+                    'ui-datepicker-control w-full rounded-lg border-gray-300 shadow-sm transition-all',
                     'hover:border-green-500 focus:border-green-600 focus:ring-2 focus:ring-green-500',
                     'dark:border-gray-600 dark:bg-gray-800 dark:text-white',
                     className
                 )}
-                style={{ width: '100%', height: '40px' }}
                 suffixIcon={<CalendarIcon className="h-4 w-4 text-gray-500" />}
                 allowClear
                 size="large"

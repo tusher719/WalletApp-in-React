@@ -4,11 +4,11 @@
 // LAST UPDATED: 2025-01-13
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { toastMixin } from '../../../utils/toast';
+import { toastMixin } from '@/utils/toast';
 import { router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
 import { ListChecks, Plus, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import Swal from 'sweetalert2';
 import Masonry from 'react-masonry-css'; // ✅ Import Masonry
 import ListCreateModal from './ListCreateModal';
@@ -44,7 +44,7 @@ success?: string;
 error?: string;
 };
 }
-export default function ListsIndex({ lists, flash }: Props) {
+export default function ListsIndex({ lists = [], flash }: Props) {
 const [showCreateModal, setShowCreateModal] = useState(false);
 const [editingList, setEditingList] = useState<List | null>(null);
 const [viewingList, setViewingList] = useState<List | null>(null);
@@ -72,7 +72,7 @@ const stats = useMemo(() => {
 }, [lists]);
 
 // Show flash messages
-useMemo(() => {
+useEffect(() => {
     if (flash?.success) {
         toastMixin.fire({
             icon: 'success',
@@ -129,16 +129,8 @@ return (
     <AppLayout breadcrumbs={breadcrumbs}>
         <Head title="Task Lists" />
 
-        <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-neutral-50 via-teal-50/30 to-cyan-50/30 dark:from-neutral-950 dark:via-teal-950/50 dark:to-cyan-950/50">
-            {/* Animated Background */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="absolute -left-4 top-0 h-64 w-64 animate-blob rounded-full bg-teal-400 opacity-20 mix-blend-multiply blur-xl filter dark:bg-teal-500 dark:opacity-30"></div>
-                <div className="animation-delay-2000 absolute -right-4 top-0 h-64 w-64 animate-blob rounded-full bg-cyan-400 opacity-20 mix-blend-multiply blur-xl filter dark:bg-cyan-500 dark:opacity-30"></div>
-                <div className="animation-delay-4000 absolute left-1/2 top-20 h-64 w-64 animate-blob rounded-full bg-blue-400 opacity-20 mix-blend-multiply blur-xl filter dark:bg-blue-500 dark:opacity-30"></div>
-            </div>
-
-            <div className="relative z-10 mx-auto max-w-[1600px] px-3 py-4 sm:px-4 sm:py-6 lg:px-6">
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                     {/* Sidebar */}
                     <div className="lg:col-span-3">
                         <div className="space-y-3 lg:sticky lg:top-4">
@@ -169,8 +161,7 @@ return (
                             {/* Create Button */}
                             <button
                                 onClick={() => setShowCreateModal(true)}
-                                className="animate-fadeIn group flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-3 py-2.5 text-sm font-medium text-white shadow-lg shadow-teal-500/50 transition-all hover:scale-105 hover:from-teal-700 hover:to-cyan-700 hover:shadow-xl sm:py-3"
-                                style={{ animationDelay: '0.4s' }}
+                                className="animate-fadeIn anim-delay-400 group flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-3 py-2.5 text-sm font-medium text-white shadow-lg shadow-teal-500/50 transition-all hover:scale-105 hover:from-teal-700 hover:to-cyan-700 hover:shadow-xl sm:py-3"
                             >
                                 <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
                                 Create New List
@@ -220,7 +211,6 @@ return (
                     </div>
                 </div>
             </div>
-        </div>
 
         {/* Modals */}
         <ListCreateModal

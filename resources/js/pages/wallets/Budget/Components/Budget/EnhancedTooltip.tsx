@@ -51,14 +51,14 @@ export const EnhancedTooltip: React.FC<EnhancedTooltipProps> = ({ active, payloa
     const formattedDate = formatDate(data.date);
 
     return (
-        <div className="bg-white dark:bg-gray-800 p-2 rounded-xl shadow-2xl border-2 border-indigo-100 dark:border-indigo-900 min-w-[260px] max-w-[300px]">
+        <div className="bg-white dark:bg-gray-800 p-2 rounded-xl shadow-2xl border-2 border-emerald-100 dark:border-emerald-900/50 min-w-[260px] max-w-[300px]">
             {/* Day & Date with Total Spent - Enhanced Header */}
-            <div className="pb-1 border-b-2 border-indigo-100 dark:border-gray-700">
+            <div className="pb-1 border-b-2 border-emerald-100 dark:border-gray-700">
                 <div className="flex justify-between items-start mb-0">
                     <div>
                         <div className="flex items-center gap-1 mb-1">
                             <span className="text-xs">📅</span>
-                            <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">{shortDay}</p>
+                            <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">{shortDay}</p>
                             <p className="text-base font-semibold text-gray-900 dark:text-white">{formattedDate}</p>
                         </div>
                     </div>

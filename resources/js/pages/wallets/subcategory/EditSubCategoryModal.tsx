@@ -3,8 +3,8 @@
 // LAST UPDATED: 2025-01-13
 
 import IconDisplay from '@/pages/wallets/Category/IconDisplay';
-import IconPicker from '@/pages/wallets/Category/IconPicker';
-import ColorPicker from './ColorPicker';
+import IconPicker from '@/components/IconPicker';
+import ColorPicker from '@/components/ColorPicker';
 import { toastMixin } from '../../../utils/toast';
 import { useForm } from '@inertiajs/react';
 import { Pencil, Save, X } from 'lucide-react';
@@ -88,7 +88,7 @@ export default function SubCategoryEditModal({ isOpen, subcategory, onClose, cat
 
             <div className="relative w-full max-w-3xl rounded-xl bg-white shadow-2xl dark:bg-neutral-800" onClick={(e) => e.stopPropagation()}>
                 {/* Header */}
-                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-br from-violet-500 via-gray-500 to-fuchsia-500 p-4">
+                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-r from-emerald-600 to-teal-700 p-4 dark:from-emerald-700 dark:to-teal-800">
                     <div className="absolute right-0 top-0 h-32 w-32 translate-x-8 -translate-y-8 rounded-full bg-white/10" />
 
                     <div className="relative flex items-center justify-between">
@@ -98,10 +98,16 @@ export default function SubCategoryEditModal({ isOpen, subcategory, onClose, cat
                             </div>
                             <div>
                                 <h3 className="text-lg font-bold text-white">Edit Subcategory</h3>
-                                <p className="text-xs text-violet-100">Update item details</p>
+                                <p className="text-xs text-emerald-100">Update item details</p>
                             </div>
                         </div>
-                        <button type="button" onClick={onClose} className="cursor-pointer rounded-lg p-1.5 text-white/80 transition-colors hover:bg-white/20">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="cursor-pointer rounded-lg p-1.5 text-white/80 transition-colors hover:bg-white/20"
+                            title="Close modal"
+                            aria-label="Close"
+                        >
                             <X className="h-5 w-5" />
                         </button>
                     </div>
@@ -237,7 +243,7 @@ export default function SubCategoryEditModal({ isOpen, subcategory, onClose, cat
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1.5 text-xs font-medium text-white shadow-lg transition-all hover:from-violet-700 hover:to-fuchsia-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-emerald-600/20 transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {processing ? (
                                 <>

@@ -28,7 +28,7 @@ interface Tag {
     icon: string;
 }
 
-interface Record {
+interface RecordItem {
     id: number;
     type: 'income' | 'expense' | 'transfer';
     amount: number;
@@ -41,21 +41,26 @@ interface Record {
     category: Category;
     subcategory?: any;
     tags: Tag[];
+    [key: string]: any;
 }
 
 interface PaginatedRecords {
-    data: Record[];
+    data: RecordItem[];
     total: number;
+    [key: string]: any;
 }
 
 interface Props {
-    records: PaginatedRecords;
-    isLoading: boolean;
+    records: any;
+    isLoading?: boolean;
     selectedRecords?: number[];
     onSelectRecord?: (id: number) => void;
-    onEdit?: (record: Record) => void;
-    onShow?: (record: Record) => void;
+    onEdit?: (record: any) => void;
+    onShow?: (record: any) => void;
     onDelete?: (id: number) => void;
+    accountFilter?: any;
+    showAccountName?: boolean;
+    [key: string]: any;
 }
 
 // ✅ RESPONSIVE: Percentage Badge Component with better mobile sizing
@@ -115,18 +120,19 @@ function RecordsList({ records, isLoading, selectedRecords = [], onSelectRecord,
     }
 
     // Group records by date
-    const groupedRecords = records.data.reduce(
-        (acc, record) => {
+    const recordsData = Array.isArray(records?.data) ? records.data : (Array.isArray(records) ? records : []);
+    const groupedRecords = recordsData.reduce(
+        (acc: { [key: string]: any[] }, record: any) => {
             const date = record.transaction_date;
             if (!acc[date]) acc[date] = [];
             acc[date].push(record);
             return acc;
         },
-        {} as Record<string, Record[]>,
+        {} as { [key: string]: any[] },
     );
 
     // Calculate daily stats
-    const calculateDayStats = (dayRecords: Record[]) => {
+    const calculateDayStats = (dayRecords: any[]) => {
         const completed = dayRecords.filter((r) => r.status === 'completed');
         const income = completed.filter((r) => r.type === 'income').reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
         const expense = completed.filter((r) => r.type === 'expense').reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
@@ -135,11 +141,11 @@ function RecordsList({ records, isLoading, selectedRecords = [], onSelectRecord,
 
     // Calculate stats for all dates
     const allDatesStats = Object.entries(groupedRecords).reduce(
-        (acc, [date, dateRecords]) => {
-            acc[date] = calculateDayStats(dateRecords);
+        (acc: { [key: string]: { income: number; expense: number; net: number } }, [date, dateRecords]) => {
+            acc[date] = calculateDayStats(dateRecords as any[]);
             return acc;
         },
-        {} as Record<string, { income: number; expense: number; net: number }>,
+        {} as { [key: string]: { income: number; expense: number; net: number } },
     );
 
     // Get previous day's stats
@@ -155,7 +161,8 @@ function RecordsList({ records, isLoading, selectedRecords = [], onSelectRecord,
     return (
         <div className="h-full space-y-3 overflow-y-auto px-3 py-3 sm:space-y-4 sm:px-4 sm:py-4">
             {Object.entries(groupedRecords).map(([date, dateRecords]) => {
-                const dayStats = calculateDayStats(dateRecords);
+                const recordsList = (dateRecords as any[]) || [];
+                const dayStats = calculateDayStats(recordsList);
                 const previousStats = getPreviousDayStats(date);
                 const currentDate = new Date(date);
                 const showYear = currentDate.getFullYear() !== new Date().getFullYear();
@@ -167,26 +174,19 @@ function RecordsList({ records, isLoading, selectedRecords = [], onSelectRecord,
                             <div className="flex gap-2 sm:gap-3 lg:flex-row lg:items-center lg:justify-between">
                                 {/* ✅ RESPONSIVE: Date Info Section */}
                                 <div className="flex items-center gap-1 sm:gap-1">
-                                    <div className="mr-2 h-6 w-1 rounded-sm bg-purple-500 dark:bg-purple-400"></div>
+                                    <div className="mr-2 h-6 w-1 rounded-sm bg-emerald-500 dark:bg-emerald-400"></div>
                                     <div className="relative flex-shrink-0">
                                         <div className="flex h-10 w-20 items-center justify-center rounded-sm px-2 sm:h-6 sm:w-20 sm:px-3">
-                                            <p className="mr-1 text-base leading-none font-bold text-purple-700 sm:text-sm dark:text-purple-400">
+                                            <p className="mr-1 text-base leading-none font-bold text-emerald-700 sm:text-sm dark:text-emerald-400">
                                                 {currentDate.getDate()}
                                             </p>
-                                            <p className="text-[9px] font-semibold text-purple-600 uppercase sm:text-sm dark:text-purple-500">
+                                            <p className="text-[9px] font-semibold text-emerald-600 uppercase sm:text-sm dark:text-emerald-500">
                                                 {currentDate.toLocaleDateString('en-US', { month: 'short' })},
                                             </p>
-                                            <p className="ml-1 text-[9px] font-semibold text-purple-600 uppercase sm:text-sm dark:text-purple-500">
+                                            <p className="ml-1 text-[9px] font-semibold text-emerald-600 uppercase sm:text-sm dark:text-emerald-500">
                                                 {currentDate.getFullYear()}
                                             </p>
                                         </div>
-                                        {/* {showYear && (
-                                            <div className="absolute -bottom-1 -right-1 flex h-4 sm:h-5 items-center rounded-full bg-amber-400 dark:bg-amber-500 px-1 sm:px-1.5 shadow-md">
-                                                <p className="text-[8px] sm:text-[9px] font-bold text-amber-900 dark:text-amber-950">
-                                                    {currentDate.getFullYear()}
-                                                </p>
-                                            </div>
-                                        )} */}
                                     </div>
 
                                     <div className="flex min-w-0 flex-col">
@@ -194,8 +194,8 @@ function RecordsList({ records, isLoading, selectedRecords = [], onSelectRecord,
                                             <p className="ml-1 truncate text-xs font-bold text-gray-900 sm:text-sm dark:text-white">
                                                 ({currentDate.toLocaleDateString('en-US', { weekday: 'short' })})
                                             </p>
-                                            <div className="flex h-4 min-w-[16px] flex-shrink-0 items-center justify-center rounded bg-purple-500 px-0.5 sm:h-4 dark:bg-purple-600">
-                                                <p className="text-[8px] font-bold text-white sm:text-[10px]">{dateRecords.length}</p>
+                                            <div className="flex h-4 min-w-[16px] flex-shrink-0 items-center justify-center rounded bg-emerald-500 px-0.5 sm:h-4 dark:bg-emerald-600">
+                                                <p className="text-[8px] font-bold text-white sm:text-[10px]">{recordsList.length}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -258,7 +258,7 @@ function RecordsList({ records, isLoading, selectedRecords = [], onSelectRecord,
 
                         {/* ✅ RESPONSIVE: Records for this date */}
                         <div className="space-y-2 pl-1 sm:pl-2">
-                            {dateRecords.map((record) => (
+                            {(dateRecords as any[]).map((record: any) => (
                                 <RecordCard
                                     key={record.id}
                                     record={record}

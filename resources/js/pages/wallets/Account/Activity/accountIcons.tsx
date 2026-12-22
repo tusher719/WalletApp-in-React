@@ -21,4 +21,5 @@ export interface Account {
     currency?: string;
     amount: number;
     slug: string;
+    updated_at?: string;
 }

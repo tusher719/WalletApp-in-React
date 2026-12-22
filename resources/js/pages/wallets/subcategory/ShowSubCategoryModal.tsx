@@ -95,12 +95,12 @@ export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: S
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-r from-indigo-600 to-gray-600 p-6">
+                <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-r from-emerald-600 to-teal-700 p-5 sm:p-6 dark:from-emerald-700 dark:to-teal-800">
                     <div className="absolute right-0 top-0 h-32 w-32 translate-x-8 -translate-y-8 rounded-full bg-white/10"></div>
 
                     <div className="relative flex items-start justify-between">
-                        <div className="flex items-center gap-4">
-                            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm">
+                        <div className="flex items-center gap-3 sm:gap-4">
+                            <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm shadow-inner">
                                 <IconDisplay
                                     iconName={subcategory.subcat_icon || 'Layers'}
                                     size="lg"
@@ -108,14 +108,16 @@ export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: S
                                 />
                             </div>
                             <div>
-                                <h3 className="text-2xl font-bold text-white">{subcategory.name}</h3>
-                                <p className="mt-1 text-sm text-indigo-100">Subcategory Details</p>
+                                <h3 className="text-xl sm:text-2xl font-bold text-white">{subcategory.name}</h3>
+                                <p className="mt-0.5 text-xs sm:text-sm text-emerald-100">Subcategory Details</p>
                             </div>
                         </div>
                         <button
                             type="button"
                             onClick={onClose}
                             className="cursor-pointer rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+                            title="Close modal"
+                            aria-label="Close"
                         >
                             <X className="h-5 w-5" />
                         </button>
@@ -254,16 +256,6 @@ export default function SubCategoryShowModal({ isOpen, subcategory, onClose }: S
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    {/* Footer */}
-                    <div className="flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-700">
-                        <button
-                            onClick={onClose}
-                            className="cursor-pointer rounded-lg bg-gradient-to-r from-indigo-600 to-gray-600 px-6 py-2.5 text-sm font-medium text-white shadow-lg transition-all hover:from-indigo-700 hover:to-gray-700 hover:shadow-xl"
-                        >
-                            Close
-                        </button>
                     </div>
                 </div>
             </div>

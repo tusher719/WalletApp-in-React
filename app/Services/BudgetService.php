@@ -72,6 +72,13 @@ class BudgetService
             $transactions = $transactions->whereIn('account_id', $accountIds);
         }
 
+        if (!$budget->tags->isEmpty()) {
+            $tagIds = $budget->tags->pluck('id')->toArray();
+            $transactions = $transactions->filter(function ($record) use ($tagIds) {
+                return $record->tags->pluck('id')->intersect($tagIds)->isNotEmpty();
+            });
+        }
+
         return $transactions;
     }
 

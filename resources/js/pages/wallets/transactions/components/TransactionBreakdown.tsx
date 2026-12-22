@@ -100,8 +100,8 @@ export default function TransactionBreakdown({
     ];
 
     return (
-        <div className="rounded-lg bg-neutral-800/50 p-3">
-            <h3 className="mb-2 text-sm font-semibold">Transaction Breakdown</h3>
+        <div className="rounded-lg border border-neutral-200/80 bg-neutral-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-800/50">
+            <h3 className="mb-2 text-sm font-semibold text-neutral-900 dark:text-white">Transaction Breakdown</h3>
             <div className="space-y-2">
                 {items.map((item, index) => (
                     <div 
@@ -113,22 +113,22 @@ export default function TransactionBreakdown({
                         }}
                     >
                         <div className="mb-1 flex items-center justify-between text-xs">
-                            <span className={`flex items-center gap-1 text-${item.color}-400`}>
-                                <item.icon className="h-3 w-3 animate-pulse" />
+                            <span className={`flex items-center gap-1 font-medium ${
+                                item.color === 'green' ? 'text-emerald-600 dark:text-emerald-400' :
+                                item.color === 'red' ? 'text-rose-600 dark:text-rose-400' :
+                                'text-purple-600 dark:text-purple-400'
+                            }`}>
+                                <item.icon className="h-3 w-3" />
                                 {item.label} ({item.count})
                             </span>
-                            <span className="font-bold">
+                            <span className="font-bold text-neutral-900 dark:text-white">
                                 $<AnimatedNumber value={item.value} />
                             </span>
                         </div>
-                        <div className="relative h-2 overflow-hidden rounded-full bg-neutral-700">
+                        <div className="relative h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
                             <div
-                                className={`h-full rounded-full bg-gradient-to-r ${item.gradient}`}
-                                style={{
-                                    width: `${item.percent}%`,
-                                    transition: 'width 1.5s cubic-bezier(0.4, 0, 0.2, 1)',
-                                    boxShadow: `0 0 10px ${item.color === 'green' ? '#10b981' : item.color === 'red' ? '#ef4444' : '#8b5cf6'}40`
-                                }}
+                                className={`transition-bar-width h-full rounded-full bg-gradient-to-r ${item.gradient}`}
+                                style={{ width: `${item.percent}%` }}
                             />
                         </div>
                     </div>

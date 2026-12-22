@@ -81,7 +81,7 @@ class TemplatesController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'icon' => 'required|string|max:50',
-            'color' => 'required|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
+            'color' => 'required|string|max:9|regex:/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/',
             'type' => 'required|in:income,expense,transfer',
             'default_amount' => 'nullable|numeric|min:0',
             'account_id' => 'required|exists:accounts,id',
@@ -216,7 +216,8 @@ class TemplatesController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'icon' => 'required|string|max:50',
-            'color' => 'required|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
+            'color' => 'required|string|max:9|regex:/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/',
+            'type' => 'sometimes|in:income,expense,transfer',
             'default_amount' => 'nullable|numeric|min:0',
             'account_id' => 'required|exists:accounts,id',
             'category_id' => 'required|exists:wallet_cats,id',
@@ -263,6 +264,7 @@ class TemplatesController extends Controller
                 'name' => $validated['name'],
                 'icon' => $validated['icon'],
                 'color' => $validated['color'],
+                'type' => $validated['type'] ?? $template->type,
                 'default_amount' => $validated['default_amount'] ?? null,
                 'account_id' => $validated['account_id'],
                 'category_id' => $validated['category_id'],

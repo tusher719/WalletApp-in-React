@@ -212,7 +212,7 @@ export default function Index({
                 }}
             />
 
-            <div className="flex flex-col lg:flex-row h-[calc(100vh-4rem)] sm:h-[calc(100vh-5rem)] gap-3 sm:gap-4 lg:gap-6 p-3 sm:p-4 lg:p-6">
+            <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full">
 
                 <div className="lg:hidden flex items-center justify-between gap-2 pb-2 border-b border-gray-200 dark:border-gray-700">
                     <Button
@@ -288,7 +288,7 @@ export default function Index({
                     </div>
                 )}
 
-                <div className="hidden lg:block w-64 xl:w-80 flex-shrink-0 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+                <div className="hidden lg:block w-72 xl:w-80 flex-shrink-0 self-start lg:sticky lg:top-4 overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 shadow-sm">
                     <SearchAndFilters
                         filters={localFilters}
                         accounts={accounts}
@@ -303,8 +303,8 @@ export default function Index({
                     />
                 </div>
 
-                <div className="flex-1 overflow-hidden min-w-0">
-                    <div className="h-full flex flex-col gap-0 sm:gap-0">
+                <div className="flex-1 min-w-0">
+                    <div className="flex flex-col gap-4">
 
                         <PageHeader
                             title="Transactions"
@@ -359,8 +359,8 @@ export default function Index({
                             />
                         )}
 
-                        <div className="flex-1 overflow-hidden rounded-sm border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm flex flex-col">
-                            <div className="flex-1 overflow-auto">
+                        <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 shadow-sm flex flex-col">
+                            <div>
                                 <RecordsList
                                     records={records || { data: [], total: 0 }}
                                     isLoading={filtersLoading || recordsLoading || isDeleting}

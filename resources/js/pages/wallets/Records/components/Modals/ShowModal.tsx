@@ -312,8 +312,8 @@ export default function ShowModal({ isOpen, onClose, record, onEdit, onDelete }:
 
                                     {/* Note */}
                                     {record.note && (
-                                        <div className="rounded-xl border border-gray-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-4 dark:border-gray-700 dark:from-blue-900/10 dark:to-indigo-900/10">
-                                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-400">
+                                        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-800/40 dark:bg-emerald-950/20">
+                                            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
                                                 <FileText className="h-4 w-4" />
                                                 Note
                                             </div>
@@ -352,8 +352,8 @@ export default function ShowModal({ isOpen, onClose, record, onEdit, onDelete }:
 
                                     {/* Recurring Info */}
                                     {record.is_recurring && (
-                                        <div className="rounded-xl border border-purple-200 bg-gradient-to-br from-purple-50 to-pink-50 p-4 dark:border-purple-800 dark:from-purple-900/10 dark:to-pink-900/10">
-                                            <div className="flex items-center gap-2 text-sm font-medium text-purple-700 dark:text-purple-400">
+                                        <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-800/40 dark:bg-amber-950/20">
+                                            <div className="flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-400">
                                                 <AlertCircle className="h-4 w-4" />
                                                 Recurring Transaction
                                             </div>
@@ -379,13 +379,13 @@ export default function ShowModal({ isOpen, onClose, record, onEdit, onDelete }:
                                 </div>
 
                                 {/* Footer */}
-                                <div className="border-t border-gray-200 px-6 py-4 dark:border-gray-700 flex items-center justify-between gap-3">
-                                    <div className="flex gap-2">
+                                {(onEdit || onDelete) && (
+                                    <div className="border-t border-gray-200 px-6 py-4 dark:border-gray-700 flex items-center justify-end gap-3">
                                         {onEdit && (
                                             <Button
-                                                onClick={handleEdit}  // ✅ FIXED: Proper handler
+                                                onClick={handleEdit}
                                                 size="sm"
-                                                className="bg-amber-600 hover:bg-amber-700 text-white border-transparent"
+                                                className="bg-emerald-600 hover:bg-emerald-700 text-white border-transparent"
                                             >
                                                 <Edit2 className="h-4 w-4 mr-2" />
                                                 Edit
@@ -393,7 +393,7 @@ export default function ShowModal({ isOpen, onClose, record, onEdit, onDelete }:
                                         )}
                                         {onDelete && (
                                             <Button
-                                                onClick={handleDelete}  // ✅ FIXED: Proper handler
+                                                onClick={handleDelete}
                                                 size="sm"
                                                 variant="destructive"
                                                 className="bg-red-600 hover:bg-red-700 text-white"
@@ -403,15 +403,7 @@ export default function ShowModal({ isOpen, onClose, record, onEdit, onDelete }:
                                             </Button>
                                         )}
                                     </div>
-                                    <Button
-                                        onClick={onClose}
-                                        size="sm"
-                                        variant="outline"
-                                        className="bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
-                                    >
-                                        Close
-                                    </Button>
-                                </div>
+                                )}
                             </Dialog.Panel>
                         </Transition.Child>
                     </div>

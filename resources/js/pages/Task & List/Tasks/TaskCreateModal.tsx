@@ -14,12 +14,18 @@ onClose: () => void;
 lists: List[];
 }
 export default function TaskCreateModal({ isOpen, onClose, lists }: TaskCreateModalProps) {
-const { data, setData, errors, post, reset, processing } = useForm({
-title: '',
-description: '',
-due_date: '',
-task_list_id: '',
-is_completed: false,
+const { data, setData, errors, post, reset, processing } = useForm<{
+    title: string;
+    description: string;
+    due_date: string;
+    task_list_id: string;
+    is_completed: boolean;
+}>({
+    title: '',
+    description: '',
+    due_date: '',
+    task_list_id: '',
+    is_completed: false,
 });
 const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

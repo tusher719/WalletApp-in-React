@@ -59,7 +59,7 @@ export default function RecentActivity({ recentTransactions, topCategories }: Pr
                     <h3 className="text-base font-bold text-gray-900 dark:text-white">Recent Activity</h3>
                     <Link
                         href="/wallet/records"
-                        className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-medium flex items-center gap-1"
+                        className="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-medium flex items-center gap-1"
                     >
                         View All
                         <ArrowRight className="w-3 h-3" />
@@ -72,7 +72,7 @@ export default function RecentActivity({ recentTransactions, topCategories }: Pr
                         onClick={() => setActiveTab('transactions')}
                         className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                             activeTab === 'transactions'
-                                ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400'
+                                ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'
                                 : 'bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-600'
                         }`}
                     >
@@ -83,7 +83,7 @@ export default function RecentActivity({ recentTransactions, topCategories }: Pr
                         onClick={() => setActiveTab('categories')}
                         className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                             activeTab === 'categories'
-                                ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400'
+                                ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'
                                 : 'bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-600'
                         }`}
                     >
@@ -109,7 +109,7 @@ export default function RecentActivity({ recentTransactions, topCategories }: Pr
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">
-                                            {transaction.category.name}
+                                            {transaction.category?.name || (transaction.type === 'transfer' ? 'Transfer' : 'Uncategorized')}
                                         </p>
                                         <p className="text-[10px] text-gray-500 dark:text-gray-400">
                                             {formatDate(transaction.transaction_date)}

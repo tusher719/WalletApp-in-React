@@ -126,7 +126,7 @@ export default function BulkActionToolbar({
     };
 
     return (
-        <div className="sticky top-0 z-10 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-xl shadow-lg border border-white/20 p-3 mb-4 animate-slide-down">
+        <div className="sticky top-0 z-10 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 dark:from-emerald-700 dark:via-teal-700 dark:to-emerald-800 rounded-xl shadow-lg border border-emerald-400/30 p-3 mb-4 animate-slide-down">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 {/* Left: Selection Info */}
                 <div className="flex items-center gap-3">

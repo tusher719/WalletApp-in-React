@@ -1,7 +1,7 @@
-// resources/js/components/Budget/BudgetHeader.tsx
 import React from 'react';
 import { Link, router } from '@inertiajs/react';
 import { ArrowLeft, Calendar, Lock, Edit, AlertCircle } from 'lucide-react';
+import Swal from 'sweetalert2';
 import { Budget } from './types';
 import { formatDate, getTodayDate } from './utils';
 
@@ -11,26 +11,58 @@ interface BudgetHeaderProps {
 
 export const BudgetHeader: React.FC<BudgetHeaderProps> = ({ budget }) => {
     const handleCloseBudget = () => {
-        if (confirm('Are you sure you want to close this budget? You won\'t be able to edit it afterwards.')) {
-            router.post(`/wallet/budgets/${budget.id}/close`);
-        }
+        Swal.fire({
+            icon: 'warning',
+            title: 'Close Budget?',
+            text: "Are you sure you want to close this budget? You won't be able to edit it afterwards.",
+            showCancelButton: true,
+            confirmButtonColor: '#f59e0b',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Yes, close budget',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.post(`/wallet/budgets/${budget.id}/close`);
+            }
+        });
     };
 
     const handleReopenBudget = () => {
-        if (confirm('Are you sure you want to reopen this budget? You will be able to edit it again.')) {
-            router.post(`/wallet/budgets/${budget.id}/reopen`);
-        }
+        Swal.fire({
+            icon: 'question',
+            title: 'Reopen Budget?',
+            text: 'Are you sure you want to reopen this budget? You will be able to edit it again.',
+            showCancelButton: true,
+            confirmButtonColor: '#10b981',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Yes, reopen',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.post(`/wallet/budgets/${budget.id}/reopen`);
+            }
+        });
     };
 
     const handleDeleteBudget = () => {
-        if (confirm('Are you sure you want to delete this budget? This action cannot be undone!')) {
-            router.delete(`/wallet/budgets/${budget.id}`, {
-                onSuccess: () => {
-                    // Redirect to budgets list after deletion
-                    window.location.href = '/wallet/budgets';
-                }
-            });
-        }
+        Swal.fire({
+            icon: 'warning',
+            title: 'Delete Budget?',
+            text: 'Are you sure you want to delete this budget? This action cannot be undone!',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Yes, delete permanently',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.delete(`/wallet/budgets/${budget.id}`, {
+                    onSuccess: () => {
+                        window.location.href = '/wallet/budgets';
+                    }
+                });
+            }
+        });
     };
 
     const getStatusBadge = () => {

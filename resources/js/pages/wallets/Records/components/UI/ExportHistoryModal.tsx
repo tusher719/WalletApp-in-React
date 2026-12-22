@@ -1,5 +1,5 @@
 // resources/js/pages/wallets/Records/components/UI/ExportHistoryModal.tsx
-// VERSION: 4.0 - Complete with All Fixes
+// VERSION: 4.1 - Empty State & Responsive Modal
 
 import React from 'react';
 import {
@@ -14,7 +14,8 @@ import {
     DollarSign,
     ArrowLeft,
     FileType,
-    HardDrive
+    HardDrive,
+    Inbox
 } from 'lucide-react';
 
 interface ExportHistoryModalProps {
@@ -30,7 +31,7 @@ export default function ExportHistoryModal({
     onBack,
     exportHistory = []
 }: ExportHistoryModalProps) {
-    if (!isOpen || exportHistory.length === 0) return null;
+    if (!isOpen) return null;
 
     const formatFileSize = (bytes: number) => {
         if (!bytes || bytes === 0) return 'Unknown';
@@ -41,16 +42,16 @@ export default function ExportHistoryModal({
     };
 
     const getFormatIcon = (format: string) => {
-        switch (format.toLowerCase()) {
+        switch ((format || '').toLowerCase()) {
             case 'pdf':
                 return 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400';
             case 'excel':
             case 'xlsx':
-                return 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400';
+                return 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400';
             case 'csv':
                 return 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400';
             default:
-                return 'bg-gray-100 dark:bg-gray-900/30 text-gray-600 dark:text-gray-400';
+                return 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400';
         }
     };
 
@@ -71,226 +72,160 @@ export default function ExportHistoryModal({
     };
 
     return (
-        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-50 overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white dark:bg-neutral-900 rounded-xl shadow-2xl border border-neutral-200 dark:border-neutral-800 z-50 overflow-hidden">
             {/* Header with Back Button */}
-            <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20">
-                <div className="flex items-center justify-between mb-2">
+            <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-850">
+                <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-2">
                         <button
+                            type="button"
                             onClick={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
                                 onBack();
                             }}
-                            className="p-1.5 hover:bg-purple-100 dark:hover:bg-purple-900/30 rounded transition-colors"
+                            className="p-1 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 rounded-lg transition-colors cursor-pointer"
                             title="Back to Export Options"
                         >
-                            <ArrowLeft className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                            <ArrowLeft className="h-4 w-4 text-neutral-600 dark:text-neutral-300" />
                         </button>
-                        <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                            <History className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                        <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                            <History className="h-4 w-4 text-emerald-500" />
                             Export History
                         </h3>
                     </div>
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="p-1 hover:bg-white/50 dark:hover:bg-gray-700 rounded transition-colors"
+                        className="p-1 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 rounded-lg transition-colors cursor-pointer"
                     >
-                        <X className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                        <X className="h-4 w-4 text-neutral-500 dark:text-neutral-400" />
                     </button>
                 </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
-                    {exportHistory.length} export{exportHistory.length > 1 ? 's' : ''} available
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    {exportHistory.length} export{exportHistory.length === 1 ? '' : 's'} available
                 </p>
             </div>
 
             {/* Export List - Scrollable */}
-            <div className="max-h-[500px] overflow-y-auto">
-                {exportHistory.map((item, index) => (
-                    <div
-                        key={index}
-                        className="border-b border-gray-100 dark:border-gray-700 last:border-b-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                    >
-                        <div className="px-4 py-3">
-                            {/* Main Info */}
-                            <div className="flex items-start justify-between gap-3 mb-3">
-                                {/* Left: Icon + Info */}
-                                <div className="flex items-start gap-3 flex-1 min-w-0">
-                                    <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center ${getFormatIcon(item.format)}`}>
-                                        <FileText className="h-5 w-5" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                            <span className="text-xs font-medium text-gray-900 dark:text-white">
-                                                {item.format.toUpperCase()}
-                                            </span>
-                                            <span className="text-xs px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full">
-                                                {getMonthLabel(item.exported_at, item.count)}
-                                            </span>
+            <div className="max-h-[460px] overflow-y-auto">
+                {exportHistory.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center p-8 text-center">
+                        <Inbox className="h-10 w-10 text-neutral-300 dark:text-neutral-600 mb-2" />
+                        <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">No Export History Yet</p>
+                        <p className="text-[11px] text-neutral-500 max-w-[220px]">
+                            When you export reports as PDF, Excel, or CSV, your history will appear here.
+                        </p>
+                    </div>
+                ) : (
+                    exportHistory.map((item, index) => (
+                        <div
+                            key={index}
+                            className="border-b border-neutral-100 dark:border-neutral-800 last:border-b-0 hover:bg-neutral-50/60 dark:hover:bg-neutral-800/40 transition-colors"
+                        >
+                            <div className="px-4 py-3">
+                                {/* Main Info */}
+                                <div className="flex items-start justify-between gap-3 mb-2.5">
+                                    {/* Left: Icon + Info */}
+                                    <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                                        <div className={`shrink-0 w-9 h-9 rounded-lg flex items-center justify-center ${getFormatIcon(item.format)}`}>
+                                            <FileText className="h-4 w-4" />
                                         </div>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400 mb-1.5">
-                                            {new Date(item.exported_at).toLocaleString('en-US', {
-                                                month: 'short',
-                                                day: 'numeric',
-                                                year: 'numeric',
-                                                hour: 'numeric',
-                                                minute: '2-digit',
-                                                hour12: true
-                                            })}
-                                        </p>
-                                        {/* File Info */}
-                                        <div className="flex flex-wrap items-center gap-2 text-[10px] text-gray-500 dark:text-gray-400">
-                                            <span className="flex items-center gap-1">
-                                                <FileType className="h-3 w-3" />
-                                                {item.record_count || 0} records
-                                            </span>
-                                            {item.file_size && (
-                                                <span className="flex items-center gap-1">
-                                                    <HardDrive className="h-3 w-3" />
-                                                    {formatFileSize(item.file_size)}
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                                                <span className="text-xs font-bold text-neutral-900 dark:text-white">
+                                                    {(item.format || '').toUpperCase()}
                                                 </span>
-                                            )}
-                                            {item.format.toLowerCase() === 'pdf' && item.page_count && (
-                                                <span className="flex items-center gap-1">
-                                                    <FileText className="h-3 w-3" />
-                                                    {item.page_count} page{item.page_count > 1 ? 's' : ''}
+                                                <span className="text-[10px] px-1.5 py-0.2 bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 rounded-full font-medium">
+                                                    {getMonthLabel(item.exported_at, item.count)}
                                                 </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Right: Download Button */}
-                                <a
-                                    href={item.file_path}
-                                    download
-                                    className="flex-shrink-0 px-3 py-1.5 bg-green-600 hover:bg-green-700 dark:bg-green-600 dark:hover:bg-green-700 text-white text-xs font-medium rounded-md transition-colors flex items-center gap-1.5"
-                                >
-                                    <Download className="h-3.5 w-3.5" />
-                                    <span className="hidden sm:inline">Download</span>
-                                </a>
-                            </div>
-
-                            {/* Date Range Details */}
-                            {item.filters && (item.filters.start_date || item.filters.end_date) && (
-                                <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                                    <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 mb-2">
-                                        <Calendar className="h-3.5 w-3.5" />
-                                        <span className="font-medium">Date Range:</span>
-                                    </div>
-
-                                    {/* Date Range Display */}
-                                    <div className="flex items-center gap-2 text-xs mb-2">
-                                        <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded font-medium">
-                                            {item.filters.start_date
-                                                ? new Date(item.filters.start_date).toLocaleDateString('en-US', {
+                                            </div>
+                                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
+                                                {new Date(item.exported_at).toLocaleString('en-US', {
                                                     month: 'short',
                                                     day: 'numeric',
-                                                    year: 'numeric'
-                                                })
-                                                : 'Start'
-                                            }
-                                        </span>
-                                        <ArrowRight className="h-3 w-3 text-gray-400" />
-                                        <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded font-medium">
-                                            {item.filters.end_date
-                                                ? new Date(item.filters.end_date).toLocaleDateString('en-US', {
-                                                    month: 'short',
-                                                    day: 'numeric',
-                                                    year: 'numeric'
-                                                })
-                                                : 'End'
-                                            }
-                                        </span>
-                                    </div>
-
-                                    {/* Individual Dates List */}
-                                    {item.record_dates && item.record_dates.length > 0 && (
-                                        <div className="mt-2">
-                                            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1.5 flex items-center gap-1">
-                                                <Calendar className="h-3 w-3" />
-                                                Transactions on {item.record_dates.length} date{item.record_dates.length > 1 ? 's' : ''}:
+                                                    year: 'numeric',
+                                                    hour: 'numeric',
+                                                    minute: '2-digit',
+                                                    hour12: true
+                                                })}
                                             </p>
-                                            <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto p-2 bg-gray-50 dark:bg-gray-900/50 rounded">
-                                                {item.record_dates.slice(0, 15).map((date: string, idx: number) => (
-                                                    <span
-                                                        key={idx}
-                                                        className="inline-flex items-center px-2 py-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs text-gray-700 dark:text-gray-300 rounded"
-                                                    >
-                                                        {new Date(date).toLocaleDateString('en-US', {
-                                                            month: 'short',
-                                                            day: 'numeric'
-                                                        })}
+                                            {/* File Info */}
+                                            <div className="flex flex-wrap items-center gap-2 text-[10px] text-neutral-400">
+                                                <span className="flex items-center gap-1">
+                                                    <FileType className="h-3 w-3" />
+                                                    {item.record_count || 0} records
+                                                </span>
+                                                {item.file_size && (
+                                                    <span className="flex items-center gap-1">
+                                                        <HardDrive className="h-3 w-3" />
+                                                        {formatFileSize(item.file_size)}
                                                     </span>
-                                                ))}
-                                                {item.record_dates.length > 15 && (
-                                                    <span className="inline-flex items-center px-2 py-0.5 bg-gray-200 dark:bg-gray-700 text-xs text-gray-600 dark:text-gray-400 rounded">
-                                                        +{item.record_dates.length - 15} more
+                                                )}
+                                                {item.format?.toLowerCase() === 'pdf' && item.page_count && (
+                                                    <span className="flex items-center gap-1">
+                                                        <FileText className="h-3 w-3" />
+                                                        {item.page_count} page{item.page_count > 1 ? 's' : ''}
                                                     </span>
                                                 )}
                                             </div>
                                         </div>
-                                    )}
-                                </div>
-                            )}
+                                    </div>
 
-                            {/* Filters Applied */}
-                            {item.filters && (item.filters.type || item.filters.account_id || item.filters.category_id || item.filters.status || item.filters.amount_min || item.filters.amount_max) && (
-                                <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1">
-                                        <FilterIcon className="h-3 w-3" />
-                                        Filters Applied:
-                                    </p>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {item.filters.type && (
-                                            <span className="text-xs px-2 py-0.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 rounded">
-                                                Type: {Array.isArray(item.filters.type) ? item.filters.type.join(', ') : item.filters.type}
-                                            </span>
-                                        )}
-                                        {item.filters.status && (
-                                            <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded">
-                                                Status: {Array.isArray(item.filters.status) ? item.filters.status.join(', ') : item.filters.status}
-                                            </span>
-                                        )}
-                                        {item.filters.account_id && (
-                                            <span className="text-xs px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded">
-                                                {Array.isArray(item.filters.account_id) ? item.filters.account_id.length : 1} account{(Array.isArray(item.filters.account_id) && item.filters.account_id.length > 1) ? 's' : ''}
-                                            </span>
-                                        )}
-                                        {item.filters.category_id && (
-                                            <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded">
-                                                {Array.isArray(item.filters.category_id) ? item.filters.category_id.length : 1} categor{(Array.isArray(item.filters.category_id) && item.filters.category_id.length > 1) ? 'ies' : 'y'}
-                                            </span>
-                                        )}
-                                        {(item.filters.amount_min || item.filters.amount_max) && (
-                                            <span className="text-xs px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded flex items-center gap-1">
-                                                <DollarSign className="h-3 w-3" />
-                                                {item.filters.amount_min && item.filters.amount_max
-                                                    ? `${item.filters.amount_min} - ${item.filters.amount_max}`
-                                                    : item.filters.amount_min
-                                                    ? `≥ ${item.filters.amount_min}`
-                                                    : `≤ ${item.filters.amount_max}`
+                                    {/* Right: Download Button */}
+                                    <a
+                                        href={item.file_path}
+                                        download
+                                        className="shrink-0 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
+                                    >
+                                        <Download className="h-3.5 w-3.5" />
+                                        <span>Download</span>
+                                    </a>
+                                </div>
+
+                                {/* Date Range Details */}
+                                {item.filters && (item.filters.start_date || item.filters.end_date) && (
+                                    <div className="mt-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+                                        <div className="flex items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400 mb-1.5">
+                                            <Calendar className="h-3 w-3 text-emerald-500" />
+                                            <span className="font-medium">Date Range:</span>
+                                        </div>
+
+                                        <div className="flex items-center gap-1.5 text-xs mb-1">
+                                            <span className="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 rounded text-[11px] font-medium">
+                                                {item.filters.start_date
+                                                    ? new Date(item.filters.start_date).toLocaleDateString('en-US', {
+                                                        month: 'short',
+                                                        day: 'numeric',
+                                                        year: 'numeric'
+                                                    })
+                                                    : 'Start'
                                                 }
                                             </span>
-                                        )}
-                                        {item.filters.tag_ids && item.filters.tag_ids.length > 0 && (
-                                            <span className="text-xs px-2 py-0.5 bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-400 rounded flex items-center gap-1">
-                                                <Tag className="h-3 w-3" />
-                                                {item.filters.tag_ids.length} tag{item.filters.tag_ids.length > 1 ? 's' : ''}
+                                            <ArrowRight className="h-3 w-3 text-neutral-400" />
+                                            <span className="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 rounded text-[11px] font-medium">
+                                                {item.filters.end_date
+                                                    ? new Date(item.filters.end_date).toLocaleDateString('en-US', {
+                                                        month: 'short',
+                                                        day: 'numeric',
+                                                        year: 'numeric'
+                                                    })
+                                                    : 'End'
+                                                }
                                             </span>
-                                        )}
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    ))
+                )}
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-3 bg-gray-50 dark:bg-gray-900/50 border-t border-gray-200 dark:border-gray-700">
-                <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                    📦 Files are stored for 30 days
+            <div className="px-4 py-2.5 bg-neutral-50/80 dark:bg-neutral-850 border-t border-neutral-200 dark:border-neutral-800 text-center">
+                <p className="text-[11px] text-neutral-400">
+                    Files are stored safely for 30 days
                 </p>
             </div>
         </div>

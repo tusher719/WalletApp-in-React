@@ -20,7 +20,8 @@ export const calculateTotalGifts = (transaction: Transaction): number => {
 export const calculateRemaining = (transaction: Transaction): number => {
     const saved = parseFloat(transaction.saved_amount || '0');
     const target = parseFloat(transaction.target_amount || '0');
-    return saved - target;
+    const gift = calculateTotalGifts(transaction);
+    return Math.max(0, target - (saved + gift));
 };
 export const formatCurrency = (amount: string | number): string => {
     return Number(amount).toLocaleString();

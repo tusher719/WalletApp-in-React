@@ -47,12 +47,6 @@ export default function PageHeader({
     exportStats = null,
     exportHistory = [],
 }: PageHeaderProps) {
-        // ✅ ADD DEBUG
-    console.log('=== PAGE HEADER DEBUG ===');
-    console.log('exportStats:', exportStats);
-    console.log('exportHistory:', exportHistory);
-    console.log('exportHistory.length:', exportHistory?.length);
-
     const [isExporting, setIsExporting] = useState(false);
     const [showExportMenu, setShowExportMenu] = useState(false);
     const [showExportHistory, setShowExportHistory] = useState(false);
@@ -415,20 +409,9 @@ export default function PageHeader({
                 </div>
             </div>
 
-            {/* Mobile DatePicker */}
+            {/* Mobile/Tablet DatePicker */}
             {onDateRangeChange && (
-                <div className="flex justify-center sm:hidden lg:hidden">
-                    <DateRangePicker
-                        value={dateRange}
-                        onChange={handleDateRangeChange}
-                        placeholder="Select date range"
-                    />
-                </div>
-            )}
-
-            {/* Tablet DatePicker */}
-            {onDateRangeChange && (
-                <div className="hidden sm:flex lg:hidden justify-center">
+                <div className="mt-2 flex justify-center lg:hidden">
                     <DateRangePicker
                         value={dateRange}
                         onChange={handleDateRangeChange}

@@ -17,10 +17,7 @@ export default function TaskStats({ stats }: TaskStatsProps) {
     return (
         <>
             {/* Total Lists */}
-            <div
-                className="animate-fadeIn rounded-lg border border-yellow-200 bg-gradient-to-br from-yellow-50 to-amber-50 p-3 shadow-sm dark:border-yellow-800 dark:from-yellow-950 dark:to-amber-950"
-                style={{ animationDelay: '0.1s' }}
-            >
+            <div className="animate-fadeIn anim-delay-100 rounded-lg border border-yellow-200 bg-gradient-to-br from-yellow-50 to-amber-50 p-3 shadow-sm dark:border-yellow-800 dark:from-yellow-950 dark:to-amber-950">
                 <div className="flex items-center gap-2">
                     <div className="animate-pulse rounded-full bg-yellow-600 p-2 dark:bg-yellow-500">
                         <ListChecks className="h-4 w-4 text-white" />
@@ -33,10 +30,7 @@ export default function TaskStats({ stats }: TaskStatsProps) {
             </div>
 
             {/* Total Tasks */}
-            <div
-                className="animate-fadeIn rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-3 shadow-sm dark:border-blue-800 dark:from-blue-950 dark:to-indigo-950"
-                style={{ animationDelay: '0.2s' }}
-            >
+            <div className="animate-fadeIn anim-delay-200 rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-3 shadow-sm dark:border-blue-800 dark:from-blue-950 dark:to-indigo-950">
                 <div className="flex items-center gap-2">
                     <div className="animate-pulse rounded-full bg-blue-600 p-2 dark:bg-blue-500">
                         <ClipboardList className="h-4 w-4 text-white" />
@@ -51,10 +45,7 @@ export default function TaskStats({ stats }: TaskStatsProps) {
             {/* Stats Grid */}
             <div className="grid grid-cols-2 gap-2">
                 {/* Completed */}
-                <div
-                    className="animate-fadeIn rounded-lg border border-green-200 bg-gradient-to-br from-green-50 to-emerald-50 p-2.5 shadow-sm dark:border-green-900 dark:from-green-950 dark:to-emerald-950"
-                    style={{ animationDelay: '0.3s' }}
-                >
+                <div className="animate-fadeIn anim-delay-300 rounded-lg border border-green-200 bg-gradient-to-br from-green-50 to-emerald-50 p-2.5 shadow-sm dark:border-green-900 dark:from-green-950 dark:to-emerald-950">
                     <div className="flex items-center gap-1.5">
                         <div className="rounded-full bg-green-600 p-1.5">
                             <CheckCircle className="h-3 w-3 text-white" />
@@ -67,10 +58,7 @@ export default function TaskStats({ stats }: TaskStatsProps) {
                 </div>
 
                 {/* Pending */}
-                <div
-                    className="animate-fadeIn rounded-lg border border-red-200 bg-gradient-to-br from-red-50 to-rose-50 p-2.5 shadow-sm dark:border-red-900 dark:from-red-950 dark:to-rose-950"
-                    style={{ animationDelay: '0.4s' }}
-                >
+                <div className="animate-fadeIn anim-delay-400 rounded-lg border border-red-200 bg-gradient-to-br from-red-50 to-rose-50 p-2.5 shadow-sm dark:border-red-900 dark:from-red-950 dark:to-rose-950">
                     <div className="flex items-center gap-1.5">
                         <div className="rounded-full bg-red-600 p-1.5">
                             <OctagonX className="h-3 w-3 text-white" />

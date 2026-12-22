@@ -28,7 +28,13 @@ interface TaskEditModalProps {
 }
 
 export default function TaskEditModal({ task, onClose, lists }: TaskEditModalProps) {
-    const { data, setData, put, processing, errors, reset } = useForm({
+    const { data, setData, put, processing, errors, reset } = useForm<{
+        title: string;
+        description: string;
+        due_date: string;
+        task_list_id: string;
+        is_completed: boolean;
+    }>({
         title: '',
         description: '',
         due_date: '',

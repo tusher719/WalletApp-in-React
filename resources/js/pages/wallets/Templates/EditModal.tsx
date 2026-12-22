@@ -7,48 +7,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Edit2, TrendingUp, Calendar, Star, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import TemplateForm from './components/TemplateForm';
-
-interface Account {
-    id: number;
-    name: string;
-    icon?: string;
-    color?: string;
-}
-
-interface Category {
-    id: number;
-    name: string;
-    type: string;
-    icon?: string;
-    color?: string;
-    subcategories?: any[];
-}
-
-interface Tag {
-    id: number;
-    name: string;
-    color: string;
-    icon: string;
-}
-
-interface Template {
-    id: number;
-    name: string;
-    icon: string;
-    color: string;
-    type: 'income' | 'expense' | 'transfer';
-    default_amount: number;
-    account: Account;
-    category: Category;
-    subcategory?: any;
-    to_account?: Account;
-    default_note?: string;
-    payment_method?: string;
-    is_favorite: boolean;
-    usage_count: number;
-    tags: Tag[];
-    created_at: string;
-}
+import { Account, Category, Tag, Template } from './types';
 
 interface Props {
     isOpen: boolean;
@@ -80,7 +39,8 @@ export default function EditModal({ isOpen, onClose, template, accounts, categor
         });
     };
 
-    const formatDate = (dateString: string) => {
+    const formatDate = (dateString?: string) => {
+        if (!dateString) return 'N/A';
         return new Date(dateString).toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'short',
@@ -90,10 +50,10 @@ export default function EditModal({ isOpen, onClose, template, accounts, categor
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border-zinc-200/60 dark:border-zinc-700/60 rounded-2xl sm:rounded-3xl shadow-2xl [&>button]:hidden">
+            <DialogContent showCloseButton={false} className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border-zinc-200/60 dark:border-zinc-700/60 rounded-2xl sm:rounded-3xl shadow-2xl">
                 {/* Header */}
                 <div className="relative px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b border-zinc-100 dark:border-zinc-800 flex-shrink-0">
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-violet-500/5 rounded-t-2xl sm:rounded-t-3xl" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-teal-500/5 rounded-t-2xl sm:rounded-t-3xl" />
 
                     <div className="relative">
                         <div className="flex items-center justify-between mb-3 sm:mb-4">
@@ -130,8 +90,8 @@ export default function EditModal({ isOpen, onClose, template, accounts, categor
                         {/* Stats */}
                         <div className="grid grid-cols-2 gap-2 sm:gap-3">
                             <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-white/80 dark:bg-zinc-800/80 border border-zinc-200/60 dark:border-zinc-700/60">
-                                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                                    <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-600 dark:text-blue-400" />
+                                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                                    <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-600 dark:text-emerald-400" />
                                 </div>
                                 <div>
                                     <p className="text-[9px] sm:text-[10px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Usage</p>
@@ -141,8 +101,8 @@ export default function EditModal({ isOpen, onClose, template, accounts, categor
                                 </div>
                             </div>
                             <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-white/80 dark:bg-zinc-800/80 border border-zinc-200/60 dark:border-zinc-700/60">
-                                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-violet-500/10 flex items-center justify-center">
-                                    <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-violet-600 dark:text-violet-400" />
+                                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-teal-500/10 flex items-center justify-center">
+                                    <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-teal-600 dark:text-teal-400" />
                                 </div>
                                 <div>
                                     <p className="text-[9px] sm:text-[10px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Created</p>

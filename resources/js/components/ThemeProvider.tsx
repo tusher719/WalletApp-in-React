@@ -1,70 +1,33 @@
 // resources/js/components/ThemeProvider.tsx
-// VERSION: 1.0 - Dark/Light/System Mode Provider
+// VERSION: 2.0 - Unified with canonical useAppearance system
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
-
-type Theme = 'light' | 'dark' | 'system';
+import React, { createContext, useContext } from 'react';
+import { useAppearance, Appearance } from '@/hooks/use-appearance';
 
 interface ThemeContextType {
-    theme: Theme;
+    theme: Appearance;
     actualTheme: 'light' | 'dark';
-    setTheme: (theme: Theme) => void;
+    setTheme: (theme: Appearance) => void;
     toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'app-theme';
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-    const [theme, setThemeState] = useState<Theme>(() => {
-        if (typeof window !== 'undefined') {
-            const saved = localStorage.getItem(STORAGE_KEY) as Theme;
-            return saved || 'system';
-        }
-        return 'system';
-    });
+    const { appearance, updateAppearance } = useAppearance();
 
-    const [actualTheme, setActualTheme] = useState<'light' | 'dark'>('light');
-
-    useEffect(() => {
-        const root = window.document.documentElement;
-
-        const applyTheme = (isDark: boolean) => {
-            if (isDark) {
-                root.classList.add('dark');
-                root.style.colorScheme = 'dark';
-            } else {
-                root.classList.remove('dark');
-                root.style.colorScheme = 'light';
-            }
-            setActualTheme(isDark ? 'dark' : 'light');
-        };
-
-        if (theme === 'system') {
-            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-            applyTheme(mediaQuery.matches);
-
-            const handler = (e: MediaQueryListEvent) => applyTheme(e.matches);
-            mediaQuery.addEventListener('change', handler);
-            return () => mediaQuery.removeEventListener('change', handler);
-        } else {
-            applyTheme(theme === 'dark');
-        }
-    }, [theme]);
-
-    const setTheme = (newTheme: Theme) => {
-        setThemeState(newTheme);
-        localStorage.setItem(STORAGE_KEY, newTheme);
-    };
+    const actualTheme: 'light' | 'dark' =
+        appearance === 'dark' ||
+        (appearance === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+            ? 'dark'
+            : 'light';
 
     const toggleTheme = () => {
-        const newTheme = actualTheme === 'dark' ? 'light' : 'dark';
-        setTheme(newTheme);
+        updateAppearance(actualTheme === 'dark' ? 'light' : 'dark');
     };
 
     return (
-        <ThemeContext.Provider value={{ theme, actualTheme, setTheme, toggleTheme }}>
+        <ThemeContext.Provider value={{ theme: appearance, actualTheme, setTheme: updateAppearance, toggleTheme }}>
             {children}
         </ThemeContext.Provider>
     );
@@ -73,7 +36,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 export function useTheme() {
     const context = useContext(ThemeContext);
     if (!context) {
-        throw new Error('useTheme must be used within ThemeProvider');
+        return {
+            theme: 'system' as Appearance,
+            actualTheme: (typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light') as 'light' | 'dark',
+            setTheme: () => {},
+            toggleTheme: () => {},
+        };
     }
     return context;
 }

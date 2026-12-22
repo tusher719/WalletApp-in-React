@@ -67,7 +67,7 @@ export default function AccountsGrid({ accounts, recentTransactions = [] }: Prop
                     </div>
                     <Link
                         href="/account/index"
-                        className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-medium flex items-center gap-1"
+                        className="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-medium flex items-center gap-1"
                     >
                         Manage
                         <ArrowRight className="w-3 h-3" />
@@ -100,7 +100,7 @@ export default function AccountsGrid({ accounts, recentTransactions = [] }: Prop
                                     )}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-xs font-semibold text-gray-900 dark:text-white truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                                    <p className="text-xs font-semibold text-gray-900 dark:text-white truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                                         {account.name}
                                     </p>
                                     <p className="text-base font-bold text-gray-900 dark:text-white">
@@ -116,7 +116,7 @@ export default function AccountsGrid({ accounts, recentTransactions = [] }: Prop
                         <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">No Accounts Yet</p>
                         <Link
                             href="/account/index"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 text-xs font-medium rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/30 transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 text-xs font-medium rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors"
                         >
                             <Plus className="w-3.5 h-3.5" />
                             Create Account
@@ -131,7 +131,7 @@ export default function AccountsGrid({ accounts, recentTransactions = [] }: Prop
                     <h3 className="text-sm font-bold text-gray-900 dark:text-white">Last 10 Transactions</h3>
                     <Link
                         href="/wallet/records"
-                        className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-medium flex items-center gap-1"
+                        className="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-medium flex items-center gap-1"
                     >
                         View All
                         <ArrowRight className="w-3 h-3" />
@@ -150,7 +150,7 @@ export default function AccountsGrid({ accounts, recentTransactions = [] }: Prop
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">
-                                        {transaction.category.name}
+                                        {transaction.category?.name || (transaction.type === 'transfer' ? 'Transfer' : 'Uncategorized')}
                                     </p>
                                     <p className="text-[10px] text-gray-500 dark:text-gray-400">
                                         {formatDate(transaction.transaction_date)}
