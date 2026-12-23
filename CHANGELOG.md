@@ -9,6 +9,17 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.99.0] - 2026-12-23
+
+### Changed
+
+- Top bar layout: larger links in the middle of the bar, without icons, a clear mark on the current page, and the same colors as the sidebar. Components and Todos open when the mouse is over them; a click is not needed. On phones and tablets the menu lists every page in the groups of the sidebar.
+- Top bar layout: one button for the theme instead of two, and Help is in the profile menu, as in the sidebar layout. The line with the page name is only shown for pages inside another page.
+
+### Fixed
+
+- Analytics and Category rules were missing from the top bar, and Records did not open with the filters used last. The top bar and the sidebar now read the same list of pages.
+
 ## [0.98.0] - 2026-12-23
 
 ### Fixed

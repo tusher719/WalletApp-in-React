@@ -1,6 +1,6 @@
 # Dashboard Guide
 
-Version 0.94.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.99.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Dashboard-এ কাজ করার আগে এই file টা পড়ুন। কোন card কোন file-এ, হিসাব কীভাবে হয়, আর কোন design নিয়ম মানতে হবে, সব এখানে আছে।
 
@@ -51,13 +51,14 @@ Dashboard-এর বাইরে, সব page-এ চলে:
 | Help dialog | `resources/js/components/HelpCenter.tsx` |
 | Sidebar-এর নিচের profile menu (Settings, Help, Log out) | `resources/js/components/nav-user.tsx`, `user-menu-content.tsx` |
 | Ctrl+K search | `resources/js/components/GlobalCommandSearch.tsx` |
-| Sidebar ও search-এর page-এর তালিকা (নতুন page এখানে যোগ করুন) | `resources/js/lib/navigation.ts` |
+| Sidebar, top bar ও search-এর page-এর তালিকা (নতুন page এখানে যোগ করুন) | `resources/js/lib/navigation.ts` |
+| কোন page এখন খোলা, Records-এর শেষ filter মনে রাখা | `resources/js/hooks/use-nav-links.ts` |
 | Theme, রং, layout | [APPEARANCE_README.md](APPEARANCE_README.md) |
 | Profile ও profile photo | [PROFILE_README.md](PROFILE_README.md) |
 | Analytics page | [ANALYTICS_README.md](ANALYTICS_README.md) |
 | Categories, Subcategories, Tags | [CATEGORIES_README.md](CATEGORIES_README.md) |
 | Task Lists, Tasks | [TASKS_README.md](TASKS_README.md) |
-| Horizontal layout-এর Help button | `resources/js/components/app-horizontal-header.tsx` |
+| Top bar layout। `IN_BAR`-এর page-গুলো সরাসরি bar-এ থাকে, বাকিগুলো নিজে থেকেই Components menu-তে যায়। Menu দুটো mouse রাখলেই খোলে (Radix NavigationMenu), touch ও keyboard-এ চাপ দিলে | `resources/js/components/app-horizontal-header.tsx` |
 | Back to top | `resources/js/components/ScrollToTopButton.tsx`, style `resources/css/custom.css` |
 | Sidebar ও উপরের header-এর চেহারা | `resources/css/workspace-navigation.css` |
 

@@ -1,425 +1,118 @@
+import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import AppearanceToggleDropdown from '@/components/appearance-dropdown';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { UserInfo } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
-import { type BreadcrumbItem as BreadcrumbItemType, type SharedData } from '@/types';
+import { useNavLinks } from '@/hooks/use-nav-links';
+import { compoItems, mainNavItems, taskItems, walletItems } from '@/lib/navigation';
+import { type BreadcrumbItem, type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import {
-    HelpCircle,
-    Sliders,
-    Menu,
-    ChevronDown,
-    LayoutGrid,
-    Wallet,
-    ArrowLeftRight,
-    Activity,
-    TimerReset,
-    Star,
-    BadgeDollarSign,
-    Target,
-    FileText,
-    FolderTree,
-    Tag,
-    Palette,
-    ClipboardList,
-    Sun,
-    Moon,
-    Search,
-} from 'lucide-react';
+import * as NavigationMenu from '@radix-ui/react-navigation-menu';
+import { ChevronDown, Menu, Search, Sliders } from 'lucide-react';
+import { useState, type MouseEvent } from 'react';
 import AppLogo from './app-logo';
-import { useAppearance } from '@/hooks/use-appearance';
 
-interface AppHorizontalHeaderProps {
-    breadcrumbs?: BreadcrumbItemType[];
-    onOpenCustomizer?: () => void;
-}
+/** These stand in the bar itself. Any other page of lib/navigation goes into Components. */
+const IN_BAR = ['/dashboard', '/wallet/analytics', '/wallets', '/account/index', '/wallet/records', '/wallet/budgets', '/wallet/goals', '/transactions'];
+const pages = [...mainNavItems, ...compoItems, ...walletItems];
+const barItems = IN_BAR.flatMap((href) => pages.find((item) => item.href === href) ?? []);
+const menus = [
+    { title: 'Components', items: pages.filter((item) => !IN_BAR.includes(item.href)) },
+    { title: 'Todos', items: taskItems },
+];
+const drawerGroups = [
+    { title: 'Platform', items: mainNavItems },
+    { title: 'Components', items: compoItems },
+    { title: 'Wallets', items: walletItems },
+    { title: 'Todos', items: taskItems },
+];
 
-export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppHorizontalHeaderProps) {
-    const page = usePage<SharedData>();
-    const { auth } = page.props;
-    const { activePrimaryHex, actualTheme, updateAppearance } = useAppearance();
-    const isDark = actualTheme === 'dark';
+/** The mouse has opened the menu by then, so its click must not close it. Enter and a finger still open and close it. */
+const keepOpen = (event: MouseEvent) => {
+    if (event.detail > 0 && matchMedia('(hover: hover)').matches) event.preventDefault();
+};
 
-    const toggleDarkMode = () => {
-        updateAppearance(isDark ? 'light' : 'dark');
-    };
+const openWindow = (name: string) => window.dispatchEvent(new CustomEvent(name));
 
-    const isCurrent = (url: string) => {
-        return page.url === url || page.url.startsWith(url + '/');
-    };
+export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: { breadcrumbs?: BreadcrumbItem[]; onOpenCustomizer?: () => void }) {
+    const { user } = usePage<SharedData>().props.auth;
+    const { isCurrent, hrefOf } = useNavLinks();
+    const [drawer, setDrawer] = useState(false);
 
-    const compoActive =
-        isCurrent('/walletcat') ||
-        isCurrent('/walletsubcat') ||
-        isCurrent('/wallettags') ||
-        isCurrent('/colors') ||
-        isCurrent('/wallets/templates');
-
-    const todoActive = isCurrent('/tasklists') || isCurrent('/tasks');
+    const link = (item: NavItem) => ({ href: hrefOf(item.href), 'aria-current': isCurrent(item.href) ? 'page' as const : undefined });
+    const content = (item: NavItem) => <>{item.icon && <item.icon aria-hidden="true" />}<span>{item.title}</span></>;
 
     return (
-        <header
-            className="app-topbar w-full border-b border-neutral-200/80 bg-white/95 backdrop-blur-md transition-colors dark:border-neutral-800/80 dark:bg-neutral-900/95 sticky top-0 z-40"
-        >
-            <div className="workspace-body flex h-16 w-full items-center justify-between">
-                {/* Left: Mobile Menu & Logo */}
-                <div className="flex items-center gap-4">
-                    {/* Mobile Drawer Trigger */}
-                    <div className="xl:hidden">
-                        <Sheet>
-                            <SheetTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-9 w-9">
-                                    <Menu className="h-5 w-5" />
-                                    <span className="sr-only">Toggle navigation</span>
-                                </Button>
-                            </SheetTrigger>
-                            <SheetContent side="left" className="w-72 p-4">
-                                <SheetTitle className="text-left font-bold text-base flex items-center gap-2 mb-4">
-                                    <AppLogo />
-                                </SheetTitle>
-                                <nav className="flex flex-col gap-1 text-sm font-medium">
-                                    <Link
-                                        href="/dashboard"
-                                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 ${
-                                            isCurrent('/dashboard') ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'
-                                        }`}
-                                    >
-                                        <LayoutGrid className="h-4 w-4" />
-                                        Dashboard
-                                    </Link>
-                                    <Link
-                                        href="/wallets"
-                                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 ${
-                                            isCurrent('/wallets') ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'
-                                        }`}
-                                    >
-                                        <Wallet className="h-4 w-4" />
-                                        Wallets
-                                    </Link>
-                                    <Link
-                                        href="/account/index"
-                                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 ${
-                                            isCurrent('/account') ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'
-                                        }`}
-                                    >
-                                        <Activity className="h-4 w-4" />
-                                        Accounts
-                                    </Link>
-                                    <Link
-                                        href="/wallet/records"
-                                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 ${
-                                            isCurrent('/wallet/records') ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'
-                                        }`}
-                                    >
-                                        <TimerReset className="h-4 w-4" />
-                                        Records
-                                    </Link>
-                                    <Link
-                                        href="/wallet/budgets"
-                                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 ${
-                                            isCurrent('/wallet/budgets') ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'
-                                        }`}
-                                    >
-                                        <BadgeDollarSign className="h-4 w-4" />
-                                        Budgets
-                                    </Link>
-                                    <Link
-                                        href="/wallet/goals"
-                                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 ${
-                                            isCurrent('/wallet/goals') ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'
-                                        }`}
-                                    >
-                                        <Target className="h-4 w-4" />
-                                        Goals
-                                    </Link>
-                                    <Link
-                                        href="/transactions"
-                                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 ${
-                                            isCurrent('/transactions') ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'
-                                        }`}
-                                    >
-                                        <ArrowLeftRight className="h-4 w-4" />
-                                        Loans
-                                    </Link>
-                                    <div className="border-t border-neutral-200 dark:border-neutral-800 my-2 pt-2">
-                                        <p className="px-3 text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">
-                                            Components
-                                        </p>
-                                        <Link href="/walletcat" className="flex items-center gap-2 px-3 py-1.5 text-xs">
-                                            <FileText className="h-3.5 w-3.5" /> Categories
-                                        </Link>
-                                        <Link href="/walletsubcat" className="flex items-center gap-2 px-3 py-1.5 text-xs">
-                                            <FolderTree className="h-3.5 w-3.5" /> Subcategories
-                                        </Link>
-                                        <Link href="/wallettags" className="flex items-center gap-2 px-3 py-1.5 text-xs">
-                                            <Tag className="h-3.5 w-3.5" /> Tags
-                                        </Link>
-                                        <Link href="/colors/all" className="flex items-center gap-2 px-3 py-1.5 text-xs">
-                                            <Palette className="h-3.5 w-3.5" /> Colors
-                                        </Link>
-                                        <Link href="/wallets/templates" className="flex items-center gap-2 px-3 py-1.5 text-xs">
-                                            <Star className="h-3.5 w-3.5" /> Templates
-                                        </Link>
-                                    </div>
-                                    <div className="border-t border-neutral-200 dark:border-neutral-800 my-2 pt-2">
-                                        <p className="px-3 text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">
-                                            Tasks
-                                        </p>
-                                        <Link href="/tasklists" className="flex items-center gap-2 px-3 py-1.5 text-xs">
-                                            <ClipboardList className="h-3.5 w-3.5" /> Task Lists
-                                        </Link>
-                                        <Link href="/tasks" className="flex items-center gap-2 px-3 py-1.5 text-xs">
-                                            <LayoutGrid className="h-3.5 w-3.5" /> All Tasks
-                                        </Link>
-                                    </div>
-                                </nav>
-                            </SheetContent>
-                        </Sheet>
-                    </div>
+        <header className="app-topbar">
+            <div className="workspace-body app-topbar-row">
+                <Sheet open={drawer} onOpenChange={setDrawer}>
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" size="icon" className="workspace-icon-button app-topbar-toggle" aria-label="Open the menu">
+                            <Menu size={20} />
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="app-drawer" aria-describedby={undefined}>
+                        <SheetTitle className="app-drawer-title"><AppLogo /></SheetTitle>
+                        <nav aria-label="Pages">
+                            {drawerGroups.map(({ title, items }) => (
+                                <div key={title}>
+                                    <p>{title}</p>
+                                    {items.map((item) => <Link key={item.href} {...link(item)} className="app-nav-link" onClick={() => setDrawer(false)}>{content(item)}</Link>)}
+                                </div>
+                            ))}
+                        </nav>
+                    </SheetContent>
+                </Sheet>
 
-                    <Link href="/dashboard" prefetch className="flex items-center gap-2">
-                        <AppLogo />
-                    </Link>
+                <Link href="/dashboard" prefetch className="app-topbar-logo" aria-label="Wallet App, dashboard"><AppLogo /></Link>
 
-                    {/* Desktop Horizontal Navigation Links */}
-                    <nav className="app-topbar-nav hidden xl:flex items-center gap-1 ml-4 text-xs font-medium whitespace-nowrap">
-                        <Link
-                            href="/dashboard"
-                            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors ${
-                                isCurrent('/dashboard')
-                                    ? 'bg-primary/10 text-primary font-bold'
-                                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
-                            }`}
-                        >
-                            <LayoutGrid className="h-3.5 w-3.5" />
-                            Dashboard
-                        </Link>
+                <NavigationMenu.Root className="app-topbar-nav" aria-label="Pages" delayDuration={60}>
+                    <NavigationMenu.List>
+                        {barItems.map((item) => (
+                            <NavigationMenu.Item key={item.href}>
+                                <NavigationMenu.Link asChild><Link {...link(item)} prefetch className="app-nav-link">{item.title}</Link></NavigationMenu.Link>
+                            </NavigationMenu.Item>
+                        ))}
+                        {menus.map(({ title, items }) => (
+                            <NavigationMenu.Item key={title}>
+                                <NavigationMenu.Trigger className="app-nav-link" onClick={keepOpen} data-current={items.some((item) => isCurrent(item.href)) || undefined}>
+                                    {title}<ChevronDown aria-hidden="true" />
+                                </NavigationMenu.Trigger>
+                                <NavigationMenu.Content className="app-nav-menu">
+                                    <ul>{items.map((item) => <li key={item.href}><NavigationMenu.Link asChild><Link {...link(item)}>{content(item)}</Link></NavigationMenu.Link></li>)}</ul>
+                                </NavigationMenu.Content>
+                            </NavigationMenu.Item>
+                        ))}
+                    </NavigationMenu.List>
+                </NavigationMenu.Root>
 
-                        <Link
-                            href="/wallets"
-                            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors ${
-                                isCurrent('/wallets')
-                                    ? 'bg-primary/10 text-primary font-bold'
-                                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
-                            }`}
-                        >
-                            <Wallet className="h-3.5 w-3.5" />
-                            Wallets
-                        </Link>
-
-                        <Link
-                            href="/account/index"
-                            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors ${
-                                isCurrent('/account')
-                                    ? 'bg-primary/10 text-primary font-bold'
-                                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
-                            }`}
-                        >
-                            <Activity className="h-3.5 w-3.5" />
-                            Accounts
-                        </Link>
-
-                        <Link
-                            href="/wallet/records"
-                            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors ${
-                                isCurrent('/wallet/records')
-                                    ? 'bg-primary/10 text-primary font-bold'
-                                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
-                            }`}
-                        >
-                            <TimerReset className="h-3.5 w-3.5" />
-                            Records
-                        </Link>
-
-                        <Link
-                            href="/wallet/budgets"
-                            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors ${
-                                isCurrent('/wallet/budgets')
-                                    ? 'bg-primary/10 text-primary font-bold'
-                                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
-                            }`}
-                        >
-                            <BadgeDollarSign className="h-3.5 w-3.5" />
-                            Budgets
-                        </Link>
-                        <Link
-                            href="/wallet/goals"
-                            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors ${
-                                isCurrent('/wallet/goals')
-                                    ? 'bg-primary/10 text-primary font-bold'
-                                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
-                            }`}
-                        >
-                            <Target className="h-3.5 w-3.5" />
-                            Goals
-                        </Link>
-
-                        <Link
-                            href="/transactions"
-                            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors ${
-                                isCurrent('/transactions')
-                                    ? 'bg-primary/10 text-primary font-bold'
-                                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
-                            }`}
-                        >
-                            <ArrowLeftRight className="h-3.5 w-3.5" />
-                            Loans
-                        </Link>
-
-                        {/* Components Dropdown */}
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <button
-                                    className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer outline-none ${
-                                        compoActive
-                                            ? 'bg-primary/10 text-primary font-bold'
-                                            : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
-                                    }`}
-                                >
-                                    <span>Components</span>
-                                    <ChevronDown className="h-3 w-3 opacity-60" />
-                                </button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="min-w-44 p-1">
-                                <DropdownMenuItem asChild>
-                                    <Link href="/walletcat" className="flex items-center gap-2 text-xs cursor-pointer">
-                                        <FileText className="h-3.5 w-3.5" /> Categories
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                    <Link href="/walletsubcat" className="flex items-center gap-2 text-xs cursor-pointer">
-                                        <FolderTree className="h-3.5 w-3.5" /> Subcategories
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                    <Link href="/wallettags" className="flex items-center gap-2 text-xs cursor-pointer">
-                                        <Tag className="h-3.5 w-3.5" /> Tags
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                    <Link href="/colors/all" className="flex items-center gap-2 text-xs cursor-pointer">
-                                        <Palette className="h-3.5 w-3.5" /> Colors
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                    <Link href="/wallets/templates" className="flex items-center gap-2 text-xs cursor-pointer">
-                                        <Star className="h-3.5 w-3.5" /> Templates
-                                    </Link>
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-
-                        {/* Todos Dropdown */}
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <button
-                                    className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer outline-none ${
-                                        todoActive
-                                            ? 'bg-primary/10 text-primary font-bold'
-                                            : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
-                                    }`}
-                                >
-                                    <span>Todos</span>
-                                    <ChevronDown className="h-3 w-3 opacity-60" />
-                                </button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="min-w-40 p-1">
-                                <DropdownMenuItem asChild>
-                                    <Link href="/tasklists" className="flex items-center gap-2 text-xs cursor-pointer">
-                                        <ClipboardList className="h-3.5 w-3.5" /> Task Lists
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                    <Link href="/tasks" className="flex items-center gap-2 text-xs cursor-pointer">
-                                        <LayoutGrid className="h-3.5 w-3.5" /> All Tasks
-                                    </Link>
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </nav>
-                </div>
-
-                {/* Right: Search, Dark Mode, Appearance Button, Appearance Dropdown & User Avatar */}
-                <div className="flex items-center gap-2">
-                    {/* Global Search Trigger */}
-                    <button
-                        type="button"
-                        onClick={() => window.dispatchEvent(new CustomEvent('wallet-open-search'))}
-                        className="hidden sm:flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 bg-neutral-100/80 dark:bg-neutral-800/80 hover:bg-neutral-200/80 dark:hover:bg-neutral-700/80 border border-neutral-200 dark:border-neutral-700 rounded-lg px-2.5 py-1.5 transition-colors focus:outline-none"
-                        title="Search anything (Ctrl+K or ⌘K)"
-                    >
-                        <Search className="h-3.5 w-3.5" />
-                        <span className="hidden 2xl:inline">Search...</span>
-                        <kbd className="hidden 2xl:inline text-[10px] font-mono bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 px-1 py-0.5 rounded shadow-2xs">
-                            ⌘K
-                        </kbd>
+                <div className="workspace-header-actions">
+                    <button type="button" className="workspace-search" onClick={() => openWindow('wallet-open-search')} aria-label="Search workspace" title="Search (Ctrl K)">
+                        <Search size={17} aria-hidden="true" />
+                        <span className="workspace-search-label">Search</span>
+                        <kbd>Ctrl K</kbd>
                     </button>
-
-                    {/* 1-Click Dark Mode Toggle */}
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={toggleDarkMode}
-                        className="h-9 w-9 rounded-lg text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white transition-all active:scale-95"
-                        title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                        aria-label="Toggle dark mode"
-                    >
-                        {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+                    <Button variant="ghost" size="icon" className="workspace-icon-button" title="Customize workspace" aria-label="Customize workspace"
+                        onClick={onOpenCustomizer ?? (() => openWindow('wallet-open-customizer'))}>
+                        <Sliders size={18} />
                     </Button>
-
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={onOpenCustomizer || (() => window.dispatchEvent(new CustomEvent('wallet-open-customizer')))}
-                        className="h-9 w-9 rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
-                        title="Appearance"
-                    >
-                        <Sliders className="h-4 w-4" />
-                        <span className="sr-only">Open appearance settings</span>
-                    </Button>
-
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => window.dispatchEvent(new CustomEvent('wallet-open-help'))}
-                        className="h-9 w-9 rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
-                        title="Help"
-                        aria-label="Help"
-                    >
-                        <HelpCircle className="h-4 w-4" />
-                    </Button>
-
-                    <AppearanceToggleDropdown />
-
+                    <AppearanceToggleDropdown className="workspace-theme-control" />
+                    <span className="workspace-header-divider" aria-hidden="true" />
                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <button className="flex items-center gap-2 rounded-full p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer outline-none">
-                                <UserInfo user={auth.user} />
-                            </button>
+                        <DropdownMenuTrigger className="app-topbar-user" aria-label={`${user.name}, profile menu`}>
+                            <UserInfo user={user} /><ChevronDown aria-hidden="true" />
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-56" align="end">
-                            <UserMenuContent user={auth.user} />
+                        <DropdownMenuContent className="workspace-user-menu w-56" align="end" sideOffset={8}>
+                            <UserMenuContent user={user} onHelp={() => openWindow('wallet-open-help')} />
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
             </div>
 
-            {/* Breadcrumb sub-bar */}
-            {breadcrumbs && breadcrumbs.length > 0 && (
-                <div className="workspace-body border-t border-neutral-200/60 bg-neutral-50/70 py-2 dark:border-neutral-800/60 dark:bg-neutral-900/60">
-                    <div className="w-full">
-                        <Breadcrumbs breadcrumbs={breadcrumbs} />
-                    </div>
-                </div>
-            )}
+            {/* The title of a page says enough where there is no page above it. */}
+            {breadcrumbs.length > 1 && <div className="workspace-body app-topbar-path workspace-breadcrumbs"><Breadcrumbs breadcrumbs={breadcrumbs} /></div>}
         </header>
     );
 }
