@@ -60,6 +60,9 @@ class DataDownloadController extends Controller
                 ->selectRaw($names('budget_accounts', 'account_id', 'accounts', 'b', 'budget_id').' as accounts')
                 ->selectRaw($names('budget_tags', 'tag_id', 'tags', 'b', 'budget_id').' as tags')
                 ->get(),
+            'goals' => DB::table('goal_entries as e')->join('goals as g', 'g.id', '=', 'e.goal_id')->where('g.user_id', $id)
+                ->orderBy('g.name')->orderBy('e.entry_date')->orderBy('e.id')
+                ->get(['g.name as goal', 'g.target', 'g.target_date', 'g.status', 'e.entry_date as date', 'e.amount', 'e.note']),
             'loans' => DB::table('transaction_histories as h')->join('transactions as p', 'p.id', '=', 'h.transaction_id')->where('p.user_id', $id)
                 ->orderBy('p.name')->orderBy('h.date')
                 ->get(['p.name as person', 'h.date', 'h.time', 'h.type', 'h.amount', 'h.charge', 'h.payment_method', 'h.transaction_ref as reference', 'h.status', 'h.note']),
@@ -93,6 +96,9 @@ class DataDownloadController extends Controller
             'budget_subcategories' => $of('budget_subcategories', 'budget_id', 'budgets'),
             'budget_accounts' => $of('budget_accounts', 'budget_id', 'budgets'),
             'budget_tags' => $of('budget_tags', 'budget_id', 'budgets'),
+            'category_rules' => $own('category_rules'),
+            'goals' => $own('goals'),
+            'goal_entries' => $of('goal_entries', 'goal_id', 'goals'),
             'people' => $own('transactions'),
             'loan_entries' => $of('transaction_histories', 'transaction_id', 'transactions'),
             'task_lists' => $own('task_lists'),

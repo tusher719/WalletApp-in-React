@@ -8,7 +8,7 @@ export const DATE_FORMATS = {
     'YYYY-MM-DD': 'MM-DD',
 } as const;
 
-/** Filters of the Analytics page under a name. A list is written as in the address: "1,2". */
+/** Filters of Transactions and Analytics under a name. A list is written as in the address: "1,2". */
 export type SavedFilter = { name: string; query: Record<string, string> };
 
 export interface Preferences {

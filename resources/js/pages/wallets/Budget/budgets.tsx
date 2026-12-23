@@ -27,6 +27,8 @@ export interface Budget {
     daily_budget: number;
     daily_average: number;
     daily_left: number | null;
+    /** Spent at the end when every day stays like the days so far. Null when that says nothing. */
+    forecast: number | null;
     icon: string | null;
     color: string | null;
     /** Names. Empty means that all of them count. */
@@ -36,10 +38,15 @@ export interface Budget {
     status: 'active' | 'inactive' | 'closed';
 }
 
+/** The periods around the one on screen. `previous` and `next` are their first days. */
+export interface History { periods: { start: string; end: string; spent: number }[]; previous: string | null; next: string | null }
+
 export const PERIOD_LABEL: Record<string, string> = { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly', 'one-time': 'Own dates' };
 const STATE_LABEL: Record<State, string> = { ok: 'On track', near: 'Near limit', over: 'Over budget', upcoming: 'Not started', ended: 'Ended', inactive: 'Inactive', closed: 'Closed' };
 
 export const budgetUrl = (budget: { id: number }) => `/wallet/budgets/${budget.id}`;
+/** The period that runs now is the page of the budget itself. */
+export const periodUrl = (budget: { id: number }, start: string, end?: string) => (end && end >= dayjs().format('YYYY-MM-DD') ? budgetUrl(budget) : `${budgetUrl(budget)}?period=${start}`);
 export const isRunning = ({ state }: Budget) => state === 'ok' || state === 'near' || state === 'over';
 
 export function periodDates({ current_period_start, current_period_end }: Budget) {
@@ -61,6 +68,8 @@ export function Progress({ budget }: { budget: Budget }) {
     return <span className="bud-track" data-state={budget.state} role="progressbar" aria-label={`${budget.name} budget used`}
         aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(Math.round(percent), 100)} aria-valuetext={`${Math.round(percent)}% used`}>
         <span style={{ width: `${Math.min(percent, 100)}%` }} />
+        {/* How much of the time has passed: a bar that is ahead of this mark goes too fast. */}
+        {isRunning(budget) && budget.total_days > 1 && <i style={{ left: `${(budget.days_elapsed / budget.total_days) * 100}%` }} title={`Day ${budget.days_elapsed} of ${budget.total_days}`} />}
     </span>;
 }
 

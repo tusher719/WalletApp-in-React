@@ -1,6 +1,6 @@
 # Budgets Guide
 
-Version 0.91.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.97.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/wallet/budgets`। খরচের একটা সীমা ঠিক করে দেখা যায় কত খরচ হলো আর কত বাকি।
 
@@ -14,11 +14,13 @@ Frontend folder: `resources/js/pages/wallets/Budget/`
 | প্রতিটা budget-এর card (list view-ও) | `BudgetCard.tsx` |
 | Details page | `Show.tsx` |
 | Details-এর chart, ভাগ, transaction-এর list | `SpendingChart.tsx`, `BreakdownPanel.tsx`, `TransactionList.tsx` |
+| আগের period-এর chart আর তুলনা | `HistoryPanel.tsx` |
 | Add ও edit form | `Form.tsx` |
 | অবস্থার নাম, progress bar, close / reopen / delete-এর প্রশ্ন | `budgets.tsx` |
 | Style | `resources/css/budgets.css` (সাথে `collection.css`, `dashboard.css`, `account.css`) |
 | কোন খরচ ধরা হবে | `app/Models/Budget.php`, `spending()` |
 | অবস্থা, দিন, প্রতিদিনের হিসাব | `app/Services/BudgetService.php`, `formatBudgetData()` |
+| Forecast, আগের period খোঁজা | `BudgetService.php`-এর `forecast`, `periodAt()`, `history()` |
 | Category, tag, account অনুযায়ী ভাগ | `app/Services/BudgetBreakdownService.php` |
 | Save-এর নিয়ম | `app/Http/Requests/Budget/StoreBudgetRequest.php` (update-ও এটাই ব্যবহার করে) |
 
@@ -29,6 +31,10 @@ Frontend folder: `resources/js/pages/wallets/Budget/`
 - Category বাছলে পুরোটা ধরে। তার কোনো subcategory-ও বাছলে শুধু সেই subcategory-গুলো ধরে।
 - **Period**: weekly শুরু হয় Settings-এ বাছা দিনে, না বাছলে শনিবার (`User::weekStart()`)। Closed budget যে period-এ বন্ধ হয়েছে সেটাই দেখায়।
 - **You can spend**: বাকি টাকা ÷ বাকি দিন, আজকের দিনসহ।
+- **Forecast**: এ পর্যন্ত গড়ে দিনে যত খরচ, তা পুরো period চললে মোট কত হবে। প্রথম আর শেষ দিনে দেখায় না।
+- **আগের period**: details page-এর তীর বা chart-এর bar থেকে, address-এ `?period=2026-11-01`। প্রথম খরচের আগের period দেখায় না। নিজের তারিখ দেওয়া budget-এ period একটাই।
+- আগের period-ও **আজকের সীমা** দিয়ে মাপা হয়, পুরোনো সীমা database-এ রাখা হয় না।
+- Progress bar-এর দাগ দেখায় আজ পর্যন্ত কতটা খরচ হওয়া স্বাভাবিক।
 
 | অবস্থা | কখন |
 |---|---|

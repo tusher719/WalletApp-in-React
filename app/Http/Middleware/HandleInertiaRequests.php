@@ -85,6 +85,9 @@ class HandleInertiaRequests extends Middleware
                     ->orderBy('name')
                     ->get(['id', 'name', 'type', 'category_icon', 'color', 'status']),
 
+                // The form chooses the category from the note with these.
+                'rules' => \App\Models\CategoryRule::where('user_id', $request->user()->id)->get(['keywords', 'category_id', 'subcategory_id']),
+
                 'tags' => \App\Models\Tag::where('user_id', $request->user()->id)
                     ->orderBy('name')
                     ->get(['id', 'name', 'color', 'icon', 'status']),

@@ -1,6 +1,6 @@
 # Records Guide
 
-Version 0.89.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.97.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/wallet/records` (সব income, expense ও transfer)।
 
@@ -15,6 +15,8 @@ Frontend folder: `resources/js/pages/wallets/Records/`
 | Export menu, column বাছাই, export history | `components/UI/ExportMenu.tsx` |
 | Completed / All statuses যোগফল | `components/Stats/RecordTotals.tsx` |
 | বাম পাশের filter | `components/Filters/SearchAndFilters.tsx` |
+| "My filter" (Analytics-এর সাথে একই) | `components/Filters/SavedFilters.tsx` |
+| Import page, category rules | [IMPORT_README.md](IMPORT_README.md) |
 | Filter-এর menu (Budget form-ও এটা ব্যবহার করে) | `components/UI/multi-select.tsx` |
 | দিন অনুযায়ী ভাগ | `components/Records/RecordsList.tsx` |
 | একটা transaction-এর row | `components/Records/RecordCard.tsx` |
@@ -44,6 +46,7 @@ Frontend folder: `resources/js/pages/wallets/Records/`
 
 ## মনে রাখবেন
 
+- **Note থেকে category**: নতুন transaction-এ note বা type বদলালে `RecordForm.tsx` category rule খোঁজে। নিজে category বাছলে, template থেকে এলে বা edit করলে rule আর কিছু বদলায় না।
 - List, যোগফল আর export একই `RecordService::filteredQuery()` থেকে আসে। নতুন filter দিলে সেখানে, `RecordService::FILTERS`-এ আর `useFilters.ts`-এ দিন। তাহলে তিন জায়গাতেই কাজ করবে।
 - Filter সবসময় URL থেকে আসে। শেষবারের filter `records_filters` নামে browser-এ থাকে, আর sidebar-এর Records link সেটা ব্যবহার করে।
 - Filter বদলালে শুধু `RECORD_PROPS`-এর data আসে। Filter-এর উপর নির্ভর করে এমন নতুন data হলে তার নাম সেখানে দিন।

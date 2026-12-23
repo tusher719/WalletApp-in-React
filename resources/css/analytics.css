@@ -6,25 +6,6 @@
 .an-main :is(h2, p) { margin: 0; }
 .an-main h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.4; }
 .an-body { padding: 16px 20px; }
-.an-saved { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-.an-saved > div { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 6px; }
-.an-saved .rec-button { padding: 0; }
-.an-saved [data-empty] { color: var(--muted-foreground); font-weight: 400; }
-.an-saved form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-top: 6px; }
-.an-saved form .rec-button { padding: 0 12px; font-size: 0.8125rem; }
-.an-saved form small { grid-column: 1 / -1; }
-.an-saved input { min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); color: var(--foreground); font-size: 0.875rem; }
-.an-saved input:focus { border-color: var(--primary); outline: 2px solid color-mix(in srgb, var(--primary) 30%, transparent); box-shadow: none; }
-.an-saved-list { width: max(var(--radix-popover-trigger-width), 244px); max-height: 320px; overflow-y: auto; padding: 5px; }
-.an-saved-list p { margin: 0; padding: 8px 9px; color: var(--muted-foreground); font-size: 0.8125rem; }
-.an-saved-list ul { margin: 0; padding: 0; list-style: none; }
-.an-saved-list li { display: grid; grid-template-columns: minmax(0, 1fr) 36px; }
-.an-saved-list button { display: flex; min-height: 38px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 9px; border-radius: 6px; color: var(--foreground); font-size: 0.875rem; text-align: left; cursor: pointer; }
-.an-saved-list button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.an-saved-list button:hover { background: var(--muted); }
-.an-saved-list button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.an-saved-list button[aria-pressed='true'] { font-weight: 650; }
-.an-saved-list svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-foreground); }
 .an-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 20px; color: var(--dash-muted); font-size: 0.9375rem; text-align: center; }
 .an-main small { color: var(--dash-muted); font-size: 0.75rem; }
 .an-main small.is-good { color: var(--dash-good); }
@@ -80,12 +61,12 @@
 .an-calendar .dash-head svg { width: 18px; height: 18px; }
 .an-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 46px; grid-template-rows: auto; gap: 4px; }
 .an-days > small { padding-bottom: 2px; text-align: center; }
-.an-days > :is(a, span) { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; padding: 4px 7px; border-radius: 7px; font-size: 0.75rem; line-height: 1.3; }
+.an-days > :is(button, span) { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; padding: 4px 7px; border-radius: 7px; font-size: 0.75rem; line-height: 1.3; }
 .an-days > span:has(time) { background: var(--dash-hover); color: var(--dash-muted); }
 .an-days > span[data-outside] { background: none; opacity: 0.5; }
 .an-days > [data-today] { box-shadow: inset 0 0 0 1.5px var(--dash-muted); }
-.an-days > a { background: color-mix(in srgb, var(--dash-out) var(--heat), var(--dash-surface)); color: var(--foreground); }
-.an-days > a:hover { box-shadow: inset 0 0 0 1.5px var(--foreground); }
+.an-days > button { background: color-mix(in srgb, var(--dash-out) var(--heat), var(--dash-surface)); color: var(--foreground);  cursor: pointer; text-align: left; }
+.an-days > button:hover { box-shadow: inset 0 0 0 1.5px var(--foreground); }
 .an-days b { overflow: hidden; font-weight: 650; text-align: right; }
 
 /* Balance */
@@ -164,7 +145,7 @@
     .an-chart-type { min-height: 40px; }
     .an-canvas { height: 220px; }
     .an-days { gap: 3px; }
-    .an-days > :is(a, span) { padding: 4px; }
+    .an-days > :is(button, span) { padding: 4px; }
     .an-days b { font-size: 0.6875rem; }
     .an-balance dl { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
     .an-report > .dash-head { padding-inline: 14px; }

@@ -40,7 +40,6 @@ export function recordsQuery(filters: RecordFilters, { from, to }: Period, type:
     return params.toString();
 }
 
-export const recordsUrl = (...args: Parameters<typeof recordsQuery>) => `/wallet/records?${recordsQuery(...args)}`;
 
 /** "12% more" says it plainly, where "+12%" next to an expense can be read as good. */
 export function Versus({ value, before, goodWhenUp }: { value: number; before: number; goodWhenUp: boolean }) {

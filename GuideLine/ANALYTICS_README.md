@@ -1,6 +1,6 @@
 # Analytics Guide
 
-Version 0.96.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.97.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/wallet/analytics`। টাকা কোথায় গেল, আগের সময়ের চেয়ে কম না বেশি, সব এক জায়গায়।
 
@@ -16,11 +16,11 @@ Frontend folder: `resources/js/pages/wallets/Analytics/`
 | Spending calendar | `SpendingCalendar.tsx` |
 | Balance chart | `BalancePanel.tsx` |
 | নিচের report table | `ReportTable.tsx` |
-| Report-এর সংখ্যার পাশের button থেকে খোলা transaction-এর window | `RecordsDialog.tsx` (data: `AnalyticsController::records()`, `/wallet/analytics/records`) |
+| Report-এর সংখ্যার পাশের button আর calendar-এর দিন থেকে খোলা transaction-এর window | `RecordsDialog.tsx` (data: `AnalyticsController::records()`, `/wallet/analytics/records`) |
 | "12% more" লেখা, Records page-এর link | `analytics.tsx` |
 | Style, Must/Need/Want-এর রং | `resources/css/analytics.css` (সাথে `dashboard.css`, `records.css`) |
 | Filter panel (Records-এর সাথে একই, `report` দিলে type, status, sort থাকে না) | `Records/components/Filters/SearchAndFilters.tsx` |
-| "My filter" (নাম দিয়ে save করা filter) | `SavedFilters.tsx`, থাকে `users.preferences`-এর `saved_filters`-এ, সর্বোচ্চ ২০টা, তারিখ save হয় না |
+| "My filter" (নাম দিয়ে save করা filter) | `Records/components/Filters/SavedFilters.tsx` (Transactions-এও একই), থাকে `users.preferences`-এর `saved_filters`-এ, সর্বোচ্চ ২০টা, তারিখ আর sort save হয় না। Type ও status শুধু Transactions-এ কাজ করে; যেটাতে শুধু এ দুটো আছে সেটা এখানে দেখায় না |
 | পাশের panel-এর শিরোনাম ও Reset button (Records-এও) | `Records/components/Filters/FilterSide.tsx` |
 | সব হিসাব | `app/Services/AnalyticsService.php` |
 | আগের দিনের balance (Dashboard-ও ব্যবহার করে) | `app/Services/BalanceHistory.php` |

@@ -6,37 +6,40 @@ import type { SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
 import { Bookmark, Check, ChevronDown, Save, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import type { Category, Named } from '../Records/types';
+import type { Category, Named } from '../../types';
 
 const MAX_FILTERS = 20;
 
-/** What is saved: everything but the dates, and what this page does not filter by. */
-function queryOf(filters: RecordFilters) {
-    return toQuery({ ...filters, start_date: '', end_date: '', sort_by: '', type: [], status: [] });
+/** What is saved: everything but the dates and the order. A report has no filter for the type and the status. */
+function queryOf(filters: RecordFilters, report: boolean) {
+    return toQuery({ ...filters, start_date: '', end_date: '', sort_by: '', ...(report && { type: [], status: [] }) });
 }
 /** The same choice made in another order is the same filter. */
 const keyOf = (query: Record<string, string>) => JSON.stringify(Object.entries(query).map(([key, value]) => [key, key === 'search' ? value : value.split(',').sort().join()]).sort());
 
-/** Filters saved under a name, in the preferences of the account. */
-export default function SavedFilters({ filters, accounts, categories, tags, onChange }: {
-    filters: RecordFilters; accounts: Named[]; categories: Category[]; tags: Named[]; onChange: (change: FilterChange) => void;
+/** Filters saved under a name, in the preferences of the account. Transactions and Analytics (`report`) share them. */
+export default function SavedFilters({ report = false, filters, accounts, categories, tags, onChange }: {
+    report?: boolean; filters: RecordFilters; accounts: Named[]; categories: Category[]; tags: Named[]; onChange: (change: FilterChange) => void;
 }) {
-    const saved = usePage<SharedData>().props.auth.user.preferences.saved_filters;
+    const all = usePage<SharedData>().props.auth.user.preferences.saved_filters;
+    const ownQuery = (item: SavedFilter) => queryOf(parseFilters(item.query), report);
+    // One with only a type or a status would do nothing in a report.
+    const saved = all.filter((item) => Object.keys(ownQuery(item)).length > 0);
     const [open, setOpen] = useState(false);
     const [name, setName] = useState<string | null>(null);
 
-    const query = queryOf(filters);
+    const query = queryOf(filters, report);
     const empty = Object.keys(query).length === 0;
-    const active = empty ? undefined : saved.find((item) => keyOf(item.query) === keyOf(query));
+    const active = empty ? undefined : saved.find((item) => keyOf(ownQuery(item)) === keyOf(query));
     const title = name?.trim() ?? '';
-    const replaces = saved.some((item) => item.name.toLowerCase() === title.toLowerCase());
+    const replaces = all.some((item) => item.name.toLowerCase() === title.toLowerCase());
 
     const apply = (item: SavedFilter) => {
         // An account, category or tag may have been deleted since.
         const keep = (ids: string[], items: { id: number }[]) => ids.filter((id) => items.some((one) => String(one.id) === id));
-        const { search, account_id, category_id, subcategory_id, tag_ids, payment_method, amount_min, amount_max } = parseFilters(item.query);
+        const { type, status, search, account_id, category_id, subcategory_id, tag_ids, payment_method, amount_min, amount_max } = parseFilters(item.query);
         onChange({
-            search, payment_method, amount_min, amount_max,
+            search, payment_method, amount_min, amount_max, ...(!report && { type, status }),
             account_id: keep(account_id, accounts),
             category_id: keep(category_id, categories),
             subcategory_id: keep(subcategory_id, categories.flatMap((category) => category.subcategories ?? [])),
@@ -47,22 +50,22 @@ export default function SavedFilters({ filters, accounts, categories, tags, onCh
     const save = (event: FormEvent) => {
         event.preventDefault();
         if (!title || empty) return;
-        const others = saved.filter((item) => item.name.toLowerCase() !== title.toLowerCase());
+        const others = all.filter((item) => item.name.toLowerCase() !== title.toLowerCase());
         savePreferences({ saved_filters: [...others, { name: title, query }] }, 'Filter saved');
         setName(null);
     };
-    const remove = (item: SavedFilter) => savePreferences({ saved_filters: saved.filter((one) => one !== item) }, 'Filter deleted');
+    const remove = (item: SavedFilter) => savePreferences({ saved_filters: all.filter((one) => one !== item) }, 'Filter deleted');
 
-    const full = saved.length >= MAX_FILTERS;
+    const full = all.length >= MAX_FILTERS;
     const hint = empty ? 'Choose some filters first' : active ? 'Already saved' : 'Save these filters';
-    return <div className="rec-field an-saved">
+    return <div className="rec-field rec-saved">
         <span>My filter</span>
         <div>
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger className="col-dropdown" aria-label={`My filter, ${active?.name ?? 'none chosen'}`}>
                     <Bookmark aria-hidden="true" /><span data-empty={!active || undefined}>{active?.name ?? 'Select filter'}</span><ChevronDown aria-hidden="true" />
                 </PopoverTrigger>
-                <PopoverContent align="start" className="an-saved-list">
+                <PopoverContent align="start" className="rec-saved-list">
                     {saved.length === 0 ? <p>No saved filters yet. Choose some filters, then save them with the button on the right.</p>
                         : <ul>{saved.map((item) => <li key={item.name}>
                             <button type="button" aria-pressed={item === active} onClick={() => apply(item)}><span>{item.name}</span>{item === active && <Check aria-hidden="true" />}</button>

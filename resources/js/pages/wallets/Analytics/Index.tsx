@@ -11,6 +11,7 @@ import '../../../../css/dashboard.css';
 import '../../../../css/records.css';
 import '../../../../css/analytics.css';
 import FilterSide from '../Records/components/Filters/FilterSide';
+import SavedFilters from '../Records/components/Filters/SavedFilters';
 import SearchAndFilters from '../Records/components/Filters/SearchAndFilters';
 import type { Category, Named } from '../Records/types';
 import { plural } from '../WalletCollection';
@@ -18,7 +19,6 @@ import BalancePanel from './BalancePanel';
 import CashFlowPanel from './CashFlowPanel';
 import NaturePanel from './NaturePanel';
 import ReportTable from './ReportTable';
-import SavedFilters from './SavedFilters';
 import SpendingCalendar from './SpendingCalendar';
 import type { Report } from './analytics';
 
@@ -38,7 +38,7 @@ export default function Index({ report, filters: serverFilters, accounts, catego
     const count = countFilters(filters) + Number(!!filters.search);
     const clear = () => change({ ...parseFilters(null), start_date: start, end_date: end });
     const panel = <SearchAndFilters report filters={filters} accounts={accounts} categories={categories} tags={tags} onChange={change}>
-        <SavedFilters filters={filters} accounts={accounts} categories={categories} tags={tags} onChange={change} />
+        <SavedFilters report filters={filters} accounts={accounts} categories={categories} tags={tags} onChange={change} />
     </SearchAndFilters>;
 
     return <AppLayout breadcrumbs={breadcrumbs}>

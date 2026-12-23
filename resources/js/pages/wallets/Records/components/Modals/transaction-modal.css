@@ -219,3 +219,4 @@
 .dark .transaction-select-options button[aria-selected="true"] { color: #79dbad; }
 .transaction-select-options small { display: block; font-size: .7rem; opacity: .65; }
 .transaction-select-empty { padding: 12px 8px; font-size: .8rem; opacity: .65; }
+.tm-rule { color: var(--tm-muted); font-size: 0.75rem; }

@@ -1,11 +1,11 @@
 import type { RecordFilters } from '@/hooks/useFilters';
 import { formatDate, startOfWeek } from '@/lib/preferences';
-import { Link } from '@inertiajs/react';
 import dayjs from 'dayjs';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { Money, shortAmount } from '../Dashboard/format';
-import { recordsUrl, type Report } from './analytics';
+import RecordsDialog, { type Figure } from './RecordsDialog';
+import { recordsQuery, type Report } from './analytics';
 
 /** One month of the chosen period. Give it a new `key` when the period changes, to start at the latest month again. */
 export default function SpendingCalendar({ report, filters }: { report: Report; filters: RecordFilters }) {
@@ -14,6 +14,8 @@ export default function SpendingCalendar({ report, filters }: { report: Report; 
         const last = dayjs(to).isAfter(dayjs()) && !dayjs(from).isAfter(dayjs()) ? dayjs() : dayjs(to);
         return last.startOf('month');
     });
+
+    const [figure, setFigure] = useState<Figure | null>(null);
 
     const first = startOfWeek(month);
     const cells = Array.from({ length: Math.ceil((month.diff(first, 'day') + month.daysInMonth()) / 7) * 7 }, (_, index) => first.add(index, 'day'));
@@ -39,13 +41,14 @@ export default function SpendingCalendar({ report, filters }: { report: Report; 
                 if (!day.isSame(month, 'month')) return <span key={date} />;
                 const number = <time dateTime={date}>{day.date()}</time>;
                 return spent > 0
-                    ? <Link key={date} href={recordsUrl(filters, { from: date, to: date }, 'expense')} style={{ '--heat': `${Math.round(14 + 46 * (spent / highest.spent))}%` } as CSSProperties}
-                        title={`${formatDate(date)}: ৳${spent.toLocaleString('en-BD')}`} aria-label={`${formatDate(date)}, spent ৳${spent.toLocaleString('en-BD')}`}>{number}<b>{shortAmount(spent)}</b></Link>
+                    ? <button key={date} type="button" onClick={() => setFigure({ name: formatDate(date), type: 'expense', when: day.format('dddd'), query: recordsQuery(filters, { from: date, to: date }, 'expense'), page: true })} style={{ '--heat': `${Math.round(14 + 46 * (spent / highest.spent))}%` } as CSSProperties}
+                        title={`${formatDate(date)}: ৳${spent.toLocaleString('en-BD')}`} aria-label={`${formatDate(date)}, spent ৳${spent.toLocaleString('en-BD')}`}>{number}<b>{shortAmount(spent)}</b></button>
                     : <span key={date} data-today={day.isSame(dayjs(), 'day') || undefined} data-outside={day.isBefore(from, 'day') || day.isAfter(to, 'day') || undefined}>{number}</span>;
             })}
         </div>
         <p className="an-note">{total > 0
             ? <><Money value={total} /> this month. Highest <Money value={highest.spent} /> on {formatDate(highest.day, false)}. {free} {free === 1 ? 'day' : 'days'} without spending.</>
             : 'No spending in this month.'}</p>
+        {figure && <RecordsDialog figure={figure} onClose={() => setFigure(null)} />}
     </section>;
 }

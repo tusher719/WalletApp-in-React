@@ -1,8 +1,10 @@
 import { preferences } from '@/lib/preferences';
 import { currentQuery } from '@/hooks/useFilters';
 import { reportResult } from '@/hooks/useRecords';
+import { matchRule, type CategoryRule } from '@/lib/category-rules';
+import type { SharedData } from '@/types';
 import { notify } from '@/utils/toast';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { DatePickerInput } from '@mantine/dates';
 import dayjs from 'dayjs';
 import { ArrowDownLeft, ArrowRight, ArrowRightLeft, ArrowUpRight, Calendar } from 'lucide-react';
@@ -130,18 +132,31 @@ export default function RecordForm({ accounts, categories, tags, noteSuggestions
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [saving, setSaving] = useState(false);
     const [suggesting, setSuggesting] = useState(false);
+    const rules = (usePage<SharedData>().props.globalTransactionData as { rules?: CategoryRule[] } | null)?.rules ?? [];
+    /** A category from the user, a template or an old transaction stays; the one used last may be replaced by a rule. */
+    const [chosen, setChosen] = useState(!!initial || !!template?.category);
+    const [byRule, setByRule] = useState(false);
     const form = useRef<HTMLFormElement>(null);
 
     // Choosing a template fills in its values and keeps the date.
     const [applied, setApplied] = useState(template?.id);
     if (template?.id !== applied) {
         setApplied(template?.id);
-        if (template) setValues({ ...values, ...templateValues(template) });
+        if (template) {
+            setValues({ ...values, ...templateValues(template) });
+            setChosen(!!template.category);
+            setByRule(false);
+        }
     }
 
     const change = <K extends keyof Values>(key: K, value: Values[K]) => {
         if (key in REMEMBERED && value) localStorage.setItem(REMEMBERED[key as keyof typeof REMEMBERED], String(value));
-        setErrors((current) => ({ ...current, [key]: '' }));
+        const next = { ...values, [key]: value };
+        const rule = !chosen && (key === 'note' || key === 'type') && next.type !== 'transfer'
+            ? matchRule(rules, next.note, ({ category_id }) => categories.some((item) => item.id === category_id && item.type === next.type && usable(item))) : undefined;
+        if (key === 'category_id') setChosen(true);
+        if (key === 'category_id' || key === 'subcategory_id' || key === 'type' || rule) setByRule(!!rule);
+        setErrors((current) => ({ ...current, [key]: '', ...(rule && { category_id: '' }) }));
         setValues((current) => {
             const next = { ...current, [key]: value };
             if (key === 'category_id') next.subcategory_id = '';
@@ -152,6 +167,7 @@ export default function RecordForm({ accounts, categories, tags, noteSuggestions
                 const category = categories.find(({ id }) => String(id) === current.category_id);
                 if (category && !fits(category, value as Type)) Object.assign(next, { category_id: '', subcategory_id: '' });
             }
+            if (rule) Object.assign(next, { category_id: text(rule.category_id), subcategory_id: text(rule.subcategory_id) });
             return next;
         });
     };
@@ -250,6 +266,7 @@ export default function RecordForm({ accounts, categories, tags, noteSuggestions
                         options={categories.filter((category) => usable(category, initial?.category_id, values.category_id) && fits(category, values.type))
                             .map(({ id, name, category_icon, color }) => ({ value: id, label: name, icon: category_icon || 'Tag', color }))}
                         placeholder="Choose" searchPlaceholder="Search categories..." emptyMessage="No categories found" />
+                    {byRule && <small className="tm-rule">Chosen from your note</small>}
                 </Field>
                 {subcategories.length > 0 && <Field label="Subcategory" error={errors.subcategory_id} wide={!transfer}>
                     <TransactionSelect label="Subcategory" value={values.subcategory_id} onChange={(id) => change('subcategory_id', id)} onClear={() => change('subcategory_id', '')}

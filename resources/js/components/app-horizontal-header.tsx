@@ -24,6 +24,7 @@ import {
     TimerReset,
     Star,
     BadgeDollarSign,
+    Target,
     FileText,
     FolderTree,
     Tag,
@@ -129,6 +130,15 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
                                     >
                                         <BadgeDollarSign className="h-4 w-4" />
                                         Budgets
+                                    </Link>
+                                    <Link
+                                        href="/wallet/goals"
+                                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 ${
+                                            isCurrent('/wallet/goals') ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                                        }`}
+                                    >
+                                        <Target className="h-4 w-4" />
+                                        Goals
                                     </Link>
                                     <Link
                                         href="/transactions"
@@ -239,6 +249,17 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: AppH
                         >
                             <BadgeDollarSign className="h-3.5 w-3.5" />
                             Budgets
+                        </Link>
+                        <Link
+                            href="/wallet/goals"
+                            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors ${
+                                isCurrent('/wallet/goals')
+                                    ? 'bg-primary/10 text-primary font-bold'
+                                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white'
+                            }`}
+                        >
+                            <Target className="h-3.5 w-3.5" />
+                            Goals
                         </Link>
 
                         <Link

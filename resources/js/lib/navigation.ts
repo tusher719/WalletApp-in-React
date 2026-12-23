@@ -1,5 +1,5 @@
 import { type NavItem } from '@/types';
-import { Activity, ArrowLeftRight, BadgeDollarSign, ChartNoAxesCombined, ClipboardList, FileText, FolderTree, LayoutGrid, ListChecks, Palette, Star, Tag, TimerReset, Wallet } from 'lucide-react';
+import { Activity, ArrowLeftRight, BadgeDollarSign, ChartNoAxesCombined, ClipboardList, FileText, FolderTree, LayoutGrid, ListChecks, Palette, Star, Tag, Target, TimerReset, Wallet, WandSparkles } from 'lucide-react';
 
 /** The app's pages. The sidebar and the search both read them from here, so their links cannot drift apart. */
 export const mainNavItems: NavItem[] = [
@@ -30,6 +30,11 @@ export const compoItems: NavItem[] = [
         title: 'Subcategory',
         href: '/walletsubcat',
         icon: FolderTree,
+    },
+    {
+        title: 'Category rules',
+        href: '/wallet/rules',
+        icon: WandSparkles,
     },
     {
         title: 'Tags',
@@ -68,6 +73,11 @@ export const walletItems: NavItem[] = [
         title: 'Budgets',
         href: '/wallet/budgets',
         icon: BadgeDollarSign,
+    },
+    {
+        title: 'Goals',
+        href: '/wallet/goals',
+        icon: Target,
     },
 ];
 

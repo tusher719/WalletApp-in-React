@@ -14,6 +14,7 @@ import { Money, dayTitle } from '../Dashboard/format';
 import { WalletEmpty, plural } from '../WalletCollection';
 import BulkActionToolbar from './components/Bulk/BulkActionToolbar';
 import FilterSide from './components/Filters/FilterSide';
+import SavedFilters from './components/Filters/SavedFilters';
 import SearchAndFilters from './components/Filters/SearchAndFilters';
 import ShowModal from './components/Modals/ShowModal';
 import RecordsList from './components/Records/RecordsList';
@@ -80,7 +81,9 @@ export default function Index({ records, totals, dayTotals, accounts, categories
 
     const filterCount = countFilters(filters);
     const filtered = filterCount > 0 || !!filters.search || !!filters.start_date;
-    const panel = <SearchAndFilters filters={filters} accounts={accounts} categories={categories} tags={tags} onChange={change} />;
+    const panel = <SearchAndFilters filters={filters} accounts={accounts} categories={categories} tags={tags} onChange={change}>
+        <SavedFilters filters={filters} accounts={accounts} categories={categories} tags={tags} onChange={change} />
+    </SearchAndFilters>;
     const lists = { accounts, categories, tags, noteSuggestions } as unknown as Pick<ComponentProps<typeof CreateModal>, 'accounts' | 'categories' | 'tags' | 'noteSuggestions'>;
 
     return <AppLayout breadcrumbs={breadcrumbs}>

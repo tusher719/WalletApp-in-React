@@ -1,0 +1,138 @@
+import ConfirmDialog from '@/components/ui/confirm-dialog';
+import AppLayout from '@/layouts/app-layout';
+import { formatDate } from '@/lib/preferences';
+import { type BreadcrumbItem } from '@/types';
+import { notify } from '@/utils/toast';
+import { Head, Link, router } from '@inertiajs/react';
+import { Check, ChevronLeft, Minus, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import '../../../../css/dashboard.css';
+import '../../../../css/account.css';
+import '../../../../css/budgets.css';
+import '../../../../css/goals.css';
+import { Money, dayTitle } from '../Dashboard/format';
+import { plural } from '../WalletCollection';
+import GoalForm from './GoalForm';
+import HistoryChart from './HistoryChart';
+import MoneyForm, { type Kind } from './MoneyForm';
+import { DeleteGoal, GoalBadge, GoalRing, dateText, goalUrl, needed, setStatus, type Entry, type Goal } from './goals';
+
+const STEP = 10;
+
+/** What the numbers mean, in one sentence. */
+function summary(goal: Goal) {
+    const { state, forecast, target_date: date, pace, remaining, days_left: left } = goal;
+    if (state === 'reached') return remaining > 0 ? <>Marked as reached with <strong><Money value={goal.saved} /></strong>.</> : 'You saved all of it. Well done!';
+    if (state === 'paused') return 'Paused, so it is left out of the totals. The money saved stays here.';
+    const plan = needed(goal);
+    if (state === 'late') return <>The date has passed with <strong><Money value={remaining} /></strong> to go. Choose a new date to get a plan again.</>;
+    const need = plan && <>Save <strong><Money value={plan.value} /></strong> {plan.per} to be there by {formatDate(date!)}{left === 1 && ', today'}.</>;
+    if (pace === null) return need ?? 'Add a target date to see how much to save each month.';
+    if (!forecast) return <>{need} Nothing was added lately.</>;
+    return <>{need} At your pace of <strong><Money value={pace} /></strong> a month you get there around <strong>{formatDate(forecast)}</strong>.</>;
+}
+
+type Open = Kind | 'edit' | 'delete' | 'reached' | { remove: Entry } | null;
+
+export default function Show({ goal, entries }: { goal: Goal; entries: Entry[] }) {
+    const [open, setOpen] = useState<Open>(null);
+    const [limit, setLimit] = useState(STEP);
+    const [removing, setRemoving] = useState(false);
+    const close = () => setOpen(null);
+    const breadcrumbs: BreadcrumbItem[] = [{ title: 'Goals', href: '/wallet/goals' }, { title: goal.name, href: goalUrl(goal) }];
+    const { status, state } = goal;
+    const plan = needed(goal);
+    const added = entries.filter(({ amount }) => amount > 0);
+    const taken = entries.filter(({ amount }) => amount < 0);
+    const sum = (items: Entry[]) => items.reduce((total, { amount }) => total + amount, 0);
+
+    const stats = [
+        { label: 'Still to save', value: <Money value={goal.remaining} />, note: goal.target_date ? dateText(goal) : 'No target date' },
+        { label: 'To save', value: plan && state !== 'paused' ? <><Money value={plan.value} /> <small>{plan.per}</small></> : '–', note: state === 'paused' ? 'Paused' : plan ? 'To be there in time' : goal.remaining ? 'Needs a date to come' : 'Nothing more needed' },
+        { label: 'Your pace', value: goal.pace === null ? '–' : <><Money value={goal.pace} /> <small>a month</small></>, note: goal.pace === null ? 'Shown after two weeks' : 'Over the last 90 days' },
+        { label: 'Times added', value: added.length, note: taken.length ? <><Money value={sum(taken)} sign="none" /> taken out</> : added.length ? <><Money value={sum(added) / added.length} /> on average</> : 'None yet' },
+    ];
+
+    const removeEntry = (entry: Entry) => router.delete(`${goalUrl(goal)}/entries/${entry.id}`, {
+        preserveScroll: true,
+        onStart: () => setRemoving(true),
+        onFinish: () => setRemoving(false),
+        onSuccess: () => { notify.success('Entry deleted'); close(); },
+        onError: (messages) => { notify.error('It could not be deleted', Object.values(messages)[0]); close(); },
+    });
+
+    return <AppLayout breadcrumbs={breadcrumbs}>
+        <Head title={goal.name} />
+
+        <div className="dash">
+            <div className="dash-panel account-card">
+                <header className="account-bar">
+                    <Link href="/wallet/goals" className="account-back" aria-label="Back to goals"><ChevronLeft aria-hidden="true" /></Link>
+                    <h2>Goal Details</h2>
+                    <div className="account-bar-actions">
+                        <button type="button" className="account-button" onClick={() => setOpen('edit')}><Pencil aria-hidden="true" />Edit</button>
+                        <button type="button" className="account-button" data-danger onClick={() => setOpen('delete')}><Trash2 aria-hidden="true" />Delete</button>
+                    </div>
+                </header>
+
+                <div className="account-info goal-info">
+                    <GoalRing goal={goal} />
+                    <div className="account-name">
+                        <h1>{goal.name}<GoalBadge state={state} /></h1>
+                        <p>{goal.note || dateText(goal)}</p>
+                    </div>
+                    <p className="account-info-balance">
+                        <small>Saved, {Math.floor(goal.percentage)}%</small>
+                        <strong><Money value={goal.saved} /></strong>
+                        <small>of <Money value={goal.target} /></small>
+                    </p>
+                </div>
+
+                <div className="goal-plan">
+                    <p>{summary(goal)}</p>
+                    <div>
+                        {status === 'active' && <>
+                            <button type="button" className="account-button" data-primary onClick={() => setOpen('add')}><Plus aria-hidden="true" />Add money</button>
+                            {goal.saved > 0 && <button type="button" className="account-button" onClick={() => setOpen('take')}><Minus aria-hidden="true" />Take out</button>}
+                            {state !== 'reached' && <button type="button" className="account-button" onClick={() => setStatus(goal, 'paused', 'paused')}><Pause aria-hidden="true" />Pause</button>}
+                            {state !== 'reached' && goal.saved > 0 && <button type="button" className="account-button" onClick={() => setOpen('reached')}><Check aria-hidden="true" />Mark as reached</button>}
+                        </>}
+                        {status !== 'active' && <button type="button" className="account-button" data-primary onClick={() => setStatus(goal, 'active', 'is active again')}><Play aria-hidden="true" />{status === 'paused' ? 'Continue saving' : 'Reopen'}</button>}
+                    </div>
+                </div>
+
+                <dl className="bud-stats goal-stats">
+                    {stats.map(({ label, value, note }) => <div key={label}><dt>{label}</dt><dd>{value}</dd><dd>{note}</dd></div>)}
+                </dl>
+                {entries.length > 0 && <HistoryChart goal={goal} entries={entries} />}
+            </div>
+
+            <section className="dash-panel account-list">
+                <header className="dash-head">
+                    <h2>History</h2>
+                    {entries.length > 0 && <span className="dash-share">{plural(entries.length, 'entry', 'entries')}</span>}
+                </header>
+                {entries.length === 0 ? <p className="dash-empty">Nothing saved yet. Add the first amount to start.</p> : <ul className="goal-entries">
+                    {entries.slice(0, limit).map((entry) => <li key={entry.id}>
+                        <i data-out={entry.amount < 0 || undefined} aria-hidden="true">{entry.amount < 0 ? <Minus /> : <Plus />}</i>
+                        <span>{entry.note || (entry.amount < 0 ? 'Taken out' : 'Added')}<small>{dayTitle(entry.date)}</small></span>
+                        <b className={entry.amount < 0 ? 'is-bad' : 'is-good'}><Money value={entry.amount} sign={entry.amount < 0 ? '−' : '+'} exact /></b>
+                        <button type="button" aria-label="Delete this entry" title="Delete" onClick={() => setOpen({ remove: entry })}><Trash2 aria-hidden="true" /></button>
+                    </li>)}
+                </ul>}
+                {entries.length > limit && <div className="bud-more"><button type="button" className="account-button" onClick={() => setLimit(limit + 30)}>Show more ({entries.length - limit})</button></div>}
+            </section>
+        </div>
+
+        {(open === 'add' || open === 'take') && <MoneyForm goal={goal} kind={open} onClose={close} />}
+        {open === 'edit' && <GoalForm goal={goal} onClose={close} />}
+        {open === 'delete' && <DeleteGoal goal={goal} onClose={close} />}
+        {open === 'reached' && <ConfirmDialog title={`Mark ${goal.name} as reached?`} confirmLabel="Mark as reached" danger={false} onClose={close}
+            onConfirm={() => { setStatus(goal, 'reached', 'reached'); close(); }}>
+            <p>You saved <Money value={goal.saved} /> of <Money value={goal.target} />. You can reopen it later.</p>
+        </ConfirmDialog>}
+        {open && typeof open === 'object' && <ConfirmDialog title="Delete this entry?" confirmLabel="Delete" processing={removing} onConfirm={() => removeEntry(open.remove)} onClose={close}>
+            <p><strong><Money value={open.remove.amount} sign={open.remove.amount < 0 ? '−' : '+'} exact /></strong> on {dayTitle(open.remove.date)}. The saved amount changes with it.</p>
+        </ConfirmDialog>}
+    </AppLayout>;
+}

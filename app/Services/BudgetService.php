@@ -18,11 +18,11 @@ class BudgetService
     }
 
     /**
-     * Format budget data for frontend
+     * Format budget data for frontend. `$period` is for another period than the current one.
      */
-    public function formatBudgetData(Budget $budget, Carbon $currentDate): array
+    public function formatBudgetData(Budget $budget, Carbon $currentDate, ?array $period = null): array
     {
-        $period = $this->period($budget, $currentDate);
+        $period ??= $this->period($budget, $currentDate);
         $amount = (float) $budget->amount;
         $spent = round($budget->calculateSpent($period['start'], $period['end']), 2);
         $remaining = round($amount - $spent, 2);
@@ -60,6 +60,8 @@ class BudgetService
             'days_left' => $daysLeft,
             'daily_budget' => round($amount / $totalDays, 2),
             'daily_average' => $daysElapsed > 0 ? round($spent / $daysElapsed, 2) : 0,
+            // Where it ends when every day stays like the days so far. On the first day there is nothing to go by.
+            'forecast' => $running && $spent > 0 && $daysElapsed > 1 && $daysLeft > 1 ? round($spent / $daysElapsed * $totalDays, 2) : null,
             'daily_left' => $daysLeft > 0 ? round(max($remaining, 0) / $daysLeft, 2) : null,
             'icon' => $budget->categories->first()?->category_icon ?? $budget->subcategories->first()?->subcat_icon,
             'color' => $budget->categories->first()?->color ?? $budget->subcategories->first()?->color,
@@ -67,6 +69,65 @@ class BudgetService
             'accounts' => $budget->accounts->pluck('name')->all(),
             'tags' => $budget->tags->pluck('name')->all(),
             'status' => $budget->status,
+        ];
+    }
+
+    /**
+     * The period that a day is in, never later than the latest one. A budget with its own dates has only one.
+     */
+    public function periodAt(Budget $budget, ?string $day): array
+    {
+        $latest = $this->period($budget);
+        if (! $day || $budget->period === 'one-time') {
+            return $latest;
+        }
+        $date = Carbon::parse($day);
+
+        return $date->lt($latest['start']) ? $budget->getCurrentPeriod($date) : $latest;
+    }
+
+    /**
+     * This period and the ones before it, oldest first, for as long as there is something in them.
+     * The limit is always the one of today: older limits are not kept.
+     */
+    public function history(Budget $budget, array $shown, int $count = 6): array
+    {
+        if ($budget->period === 'one-time') {
+            return ['periods' => [], 'previous' => null, 'next' => null];
+        }
+
+        $before = fn (array $period) => $budget->getCurrentPeriod($period['start']->copy()->subDay());
+        $after = fn (array $period) => $budget->getCurrentPeriod($period['end']->copy()->addDay());
+        $latest = $this->period($budget);
+        $oldest = $budget->spending(Carbon::parse('1970-01-01'), $latest['end'])->min('transaction_date');
+        $hasBefore = fn (array $period) => $oldest !== null && $period['start']->toDateString() > $oldest;
+
+        // The latest ones, or when an older one is shown those that end with it.
+        $period = $latest;
+        $starts = [];
+        for ($i = 0; $i < $count; $i++) {
+            $starts[] = $period['start']->toDateString();
+            $period = $before($period);
+        }
+        $period = in_array($shown['start']->toDateString(), $starts, true) ? $latest : $shown;
+
+        $periods = [];
+        while (count($periods) < $count) {
+            array_unshift($periods, [
+                'start' => $period['start']->toDateString(),
+                'end' => $period['end']->toDateString(),
+                'spent' => round($budget->calculateSpent($period['start'], $period['end']), 2),
+            ]);
+            if (! $hasBefore($period)) {
+                break;
+            }
+            $period = $before($period);
+        }
+
+        return [
+            'periods' => $periods,
+            'previous' => $hasBefore($shown) ? $before($shown)['start']->toDateString() : null,
+            'next' => $shown['start']->lt($latest['start']) ? $after($shown)['start']->toDateString() : null,
         ];
     }
 

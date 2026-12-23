@@ -1,0 +1,26 @@
+/* Category rules */
+.rule-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; container-type: inline-size; }
+.rule-try { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px 14px; padding: 12px 16px; border-radius: calc(var(--radius) + 2px); box-shadow: var(--card-shadow); background: var(--card); }
+.rule-try label { font-size: 0.875rem; font-weight: 600; }
+.rule-try input { min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); color: var(--foreground); font-size: 0.875rem; }
+.rule-try input:focus { border-color: var(--primary); outline: 2px solid color-mix(in srgb, var(--primary) 30%, transparent); box-shadow: none; }
+.rule-try p { display: flex; min-height: 32px; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0; color: var(--muted-foreground); font-size: 0.8125rem; }
+.rule-try p span:not(.col-icon) { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground); font-size: 0.875rem; font-weight: 600; }
+.rule-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rule-list li { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 10px 14px; }
+.rule-list li > svg { width: 18px; height: 18px; color: var(--muted-foreground); }
+.rule-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.rule-words span { max-width: 100%; padding: 3px 9px; border-radius: 7px; background: color-mix(in srgb, var(--foreground) 9%, transparent); font-size: 0.8125rem; font-weight: 550; overflow-wrap: anywhere; }
+.rule-category { display: flex; min-width: 0; align-items: center; gap: 11px; }
+.rule-category > span:not(.col-icon, .col-status) { min-width: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.rule-category small { display: block; color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 400; }
+.rule-note { margin: 0; color: var(--muted-foreground); font-size: 0.8125rem; }
+.rule-note a { color: var(--foreground); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@container (max-width: 640px) {
+    .rule-try { grid-template-columns: minmax(0, 1fr); }
+    .rule-list li { grid-template-columns: minmax(0, 1fr) auto; }
+    .rule-list li > svg { display: none; }
+    .rule-words { grid-column: 1 / -1; }
+}
+/* This dialog is shorter than the list of categories, so the list may leave it. */
+.wallet-form-dialog:has(.rule-input), .wallet-form-dialog:has(.rule-input) .wallet-form-body { overflow: visible; }

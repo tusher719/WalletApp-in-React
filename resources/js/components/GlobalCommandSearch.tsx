@@ -4,7 +4,7 @@ import { useAppearance } from '@/hooks/use-appearance';
 import { compoItems, mainNavItems, taskItems, walletItems } from '@/lib/navigation';
 import { router } from '@inertiajs/react';
 import { Command, defaultFilter } from 'cmdk';
-import { HelpCircle, KeyRound, type LucideIcon, Moon, Plus, Search, SlidersHorizontal, Sun, UserRound } from 'lucide-react';
+import { FileUp, HelpCircle, KeyRound, type LucideIcon, Moon, Plus, Search, SlidersHorizontal, Sun, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import '../../css/command-search.css';
 
@@ -21,6 +21,8 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     '/wallet/records': ['transactions', 'history', 'income', 'expense', 'khoroch', 'hishab'],
     '/account/index': ['balance', 'bank', 'cash', 'bkash', 'nagad', 'taka'],
     '/wallet/budgets': ['limit', 'monthly', 'plan'],
+    '/wallet/rules': ['automatic', 'auto category', 'keyword', 'note'],
+    '/wallet/goals': ['save', 'saving', 'target', 'wish'],
     '/transactions': ['lend', 'borrow', 'debt', 'owe', 'dhar', 'dar', 'pawna'],
     '/wallets/templates': ['quick', 'repeat'],
     '/tasklists': ['todo', 'project'],
@@ -79,6 +81,7 @@ export default function GlobalCommandSearch() {
             heading: 'Actions',
             items: [
                 { title: 'Add transaction', icon: Plus, keywords: ['new', 'record', 'income', 'expense', 'transfer', 'khoroch'], run: () => openModal() },
+                { title: 'Import transactions', icon: FileUp, keywords: ['csv', 'excel', 'bank statement', 'upload', 'budgetbakers'], run: visit('/wallet/records/import') },
                 { title: 'Create budget', icon: Plus, keywords: ['new', 'add', 'limit'], run: visit('/wallet/budgets/create') },
                 {
                     title: isDark ? 'Switch to light theme' : 'Switch to dark theme',

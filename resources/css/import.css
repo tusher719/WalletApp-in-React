@@ -1,0 +1,61 @@
+/* Import of transactions */
+.imp-page { gap: 14px; }
+.imp-title { display: flex; align-items: center; gap: 10px; }
+.imp-title h1 { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+.imp-title p { color: var(--dash-muted); font-size: 0.875rem; }
+
+.imp-drop { position: relative; display: flex; min-height: 260px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; outline: 2px dashed color-mix(in srgb, var(--foreground) 20%, transparent); outline-offset: -14px; color: var(--dash-muted); cursor: pointer; font-size: 0.875rem; text-align: center; transition: background-color 140ms ease, outline-color 140ms ease; }
+.imp-drop:is(:hover, [data-over], :has(:focus-visible)) { outline-color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, var(--dash-surface)); }
+.imp-drop[aria-busy='true'] { cursor: progress; }
+.imp-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.imp-drop svg { width: 38px; height: 38px; margin-bottom: 6px; color: var(--dash-good); stroke-width: 1.5; }
+.imp-drop strong { color: var(--foreground); font-size: 1rem; font-weight: 650; }
+.imp-drop em, .imp-error, .imp-result li em { color: var(--dash-bad); font-size: 0.8125rem; font-style: normal; font-weight: 550; }
+
+.imp-page :is(.imp-past, .imp-columns, .imp-choices, .imp-names, .imp-result) { padding: 16px 20px; }
+.imp-past li, .imp-file { display: flex; align-items: center; gap: 12px; }
+.imp-past li { padding: 10px 0; }
+.imp-past li + li, .imp-columns li + li, .imp-names li + li, .imp-result li + li { border-top: 1px solid var(--dash-line); }
+.imp-file { padding: 12px 20px; }
+:is(.imp-past li, .imp-file) > svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--dash-good); }
+:is(.imp-past li, .imp-file, .imp-columns li, .imp-names li) > span { min-width: 0; flex: 1; font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }
+.imp-page li small, .imp-file small { display: block; overflow: hidden; color: var(--dash-muted); font-size: 0.8125rem; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+
+.imp-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+.imp-columns li { display: grid; grid-template-columns: minmax(0, 1fr) 190px; align-items: center; gap: 14px; padding: 8px 0; }
+.imp-columns li[data-off] > span { opacity: 0.6; }
+.imp-page .col-dropdown { width: 100%; min-width: 0; min-height: 40px; padding: 0 11px; border-radius: var(--radius); background: var(--background); font-weight: 400; }
+.imp-columns li[data-off] .col-dropdown { color: var(--dash-muted); }
+.imp-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.imp-choices .dash-head { margin-bottom: 0; }
+.imp-choices a { color: var(--foreground); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.imp-check { display: flex; min-height: 36px; align-items: center; gap: 9px; cursor: pointer; font-size: 0.875rem; }
+.imp-check input { width: 17px; height: 17px; border-radius: 4px; color: var(--primary); }
+
+.imp-names li { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); align-items: center; gap: 14px; padding: 9px 0; }
+.imp-names li > svg { width: 18px; height: 18px; color: var(--dash-muted); }
+
+.imp-result { transition: opacity 140ms ease; }
+.imp-result[aria-busy='true'] { opacity: 0.6; }
+.imp-result li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 0; }
+.imp-result li strong { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 0.875rem; font-weight: 600; }
+.imp-result li strong small { padding: 0 7px; border-radius: 6px; background: color-mix(in srgb, var(--foreground) 9%, transparent); font-size: 0.75rem; font-weight: 550; line-height: 1.6; }
+.imp-result li p { overflow: hidden; color: var(--dash-muted); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
+.imp-result li b { font-size: 0.875rem; font-weight: 650; }
+.imp-result li b span { font-size: inherit; font-weight: inherit; }
+.dash .imp-more { padding-top: 10px; border-top: 1px solid var(--dash-line); color: var(--dash-muted); font-size: 0.8125rem; text-align: center; }
+
+.imp-save { position: sticky; z-index: 5; bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 20px; box-shadow: 0 6px 22px rgb(0 0 0 / 22%); }
+.imp-save p { color: var(--dash-muted); font-size: 0.875rem; }
+.imp-save .rec-button { min-height: 42px; padding-inline: 18px; }
+
+@container dash (max-width: 760px) {
+    .imp-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@container dash (max-width: 440px) {
+    .imp-page :is(.imp-past, .imp-columns, .imp-choices, .imp-names, .imp-result) { padding: 14px 16px; }
+    .imp-columns li { grid-template-columns: minmax(0, 1fr) 150px; }
+    .imp-names li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .imp-names li > svg { display: none; }
+    .imp-save { flex-direction: column; align-items: stretch; padding: 12px 16px; text-align: center; }
+}

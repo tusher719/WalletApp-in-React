@@ -9,6 +9,23 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.97.0] - 2026-12-23
+
+Run `php artisan migrate` after updating: goals, category rules and imports get their own tables. Details: [GuideLine/GOALS_README.md](GuideLine/GOALS_README.md), [GuideLine/IMPORT_README.md](GuideLine/IMPORT_README.md)
+
+### Added
+
+- Goals page, in the sidebar and the search: save for something with a target, an optional date, an icon and a color. Put money in or take it out, and see what to save each week or month, whether you are on track, and when you get there at your own pace. Each goal has a chart and a history. Goals can be paused, marked as reached and reopened. They are a plan of their own: account balances do not change.
+- Import transactions from CSV or Excel, with the Import button on Transactions. It recognizes the columns of a bank statement, of this app's own export and of BudgetBakers, shows every row before anything is saved, marks those you already have, and says why a row is left out. Account balances can change with the import or stay as they are. An import can be undone as a whole.
+- Category rules, in the sidebar under Components: a word in the note, such as "pathao", chooses the category of a new or imported transaction. A category you chose yourself is never changed.
+- Budget details: go back to earlier periods, compare the last six in a chart, and see where the spending will end at the pace so far. The progress bar marks where you should be today.
+- "My filter" on Transactions too. Saved filters are shared with Analytics, and here they also keep the type and the status.
+
+### Changed
+
+- Clicking a day in the spending calendar shows its transactions in a window, instead of leaving Analytics.
+- "Your data" also downloads the goals, and the backup holds the category rules.
+
 ## [0.96.0] - 2026-12-23
 
 Details: [GuideLine/ANALYTICS_README.md](GuideLine/ANALYTICS_README.md)

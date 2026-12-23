@@ -38,6 +38,9 @@ use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\Wallet\AnalyticsController;
 use App\Http\Controllers\Wallet\AccountController;
 use App\Http\Controllers\Wallet\BudgetController;
+use App\Http\Controllers\Wallet\CategoryRuleController;
+use App\Http\Controllers\Wallet\GoalController;
+use App\Http\Controllers\Wallet\RecordImportController;
 use App\Http\Controllers\Wallet\CategoryController;
 use App\Http\Controllers\Wallet\ColorController;
 use App\Http\Controllers\Wallet\RecordsController;
@@ -135,6 +138,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
 
     // ========================================
+    // IMPORT AND CATEGORY RULES (before /wallet/records/{record})
+    // ========================================
+    Route::controller(RecordImportController::class)
+        ->prefix('wallet/records/import')
+        ->name('import.')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('/columns', 'columns')->name('columns');
+            Route::post('/check', 'check')->name('check');
+            Route::delete('/{import}', 'destroy')->name('destroy');
+        });
+    Route::resource('wallet/rules', CategoryRuleController::class)->only(['index', 'store', 'update', 'destroy'])->names('rules');
+
+    // ========================================
     // RECORDS (NEW TRANSACTION SYSTEM)
     // ========================================
     Route::controller(RecordsController::class)
@@ -204,6 +222,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{budget}/reactivate', 'reactivate')->name('reactivate');
             Route::post('/{budget}/reopen', 'reopen')->name('reopen');
             Route::delete('/{budget}', 'destroy')->name('destroy');
+        });
+
+    // ========================================
+    // SAVING GOALS
+    // ========================================
+    Route::controller(GoalController::class)
+        ->prefix('wallet/goals')
+        ->name('goal.')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{goal}', 'show')->name('show');
+            Route::put('/{goal}', 'update')->name('update');
+            Route::put('/{goal}/status', 'status')->name('status');
+            Route::delete('/{goal}', 'destroy')->name('destroy');
+            Route::post('/{goal}/entries', 'storeEntry')->name('entries.store');
+            Route::delete('/{goal}/entries/{entry}', 'destroyEntry')->name('entries.destroy');
         });
 
     // ========================================

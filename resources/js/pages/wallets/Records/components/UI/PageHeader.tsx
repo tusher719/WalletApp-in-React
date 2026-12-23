@@ -1,7 +1,8 @@
 import DateRangePicker from '@/components/DateRangePicker/index';
 import type { FilterChange, RecordFilters } from '@/hooks/useFilters';
 import dayjs from 'dayjs';
-import { ListFilter, Plus } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ListFilter, Plus, Upload } from 'lucide-react';
 import { useMemo } from 'react';
 import { plural } from '../../../WalletCollection';
 import ExportMenu, { type PastExport } from './ExportMenu';
@@ -26,6 +27,7 @@ export default function PageHeader({ total, filters, filterCount, exportHistory,
             <DateRangePicker allowAll value={range} onChange={({ start_date, end_date }) => onChange({ start_date, end_date })} />
         </div>
         <div className="rec-actions">
+            <Link href="/wallet/records/import" className="rec-button" aria-label="Import"><Upload aria-hidden="true" /><span>Import</span></Link>
             <ExportMenu total={total} history={exportHistory} />
             <button type="button" className="col-create bg-primary hover:bg-primary/90" onClick={onAdd}><Plus className="h-4 w-4" />Add</button>
         </div>

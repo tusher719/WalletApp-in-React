@@ -17,6 +17,11 @@ export default function SpendingChart({ budget, points, top }: { budget: Budget;
     const passed = points.filter((point) => !dayjs(point.date).isAfter(dayjs()));
     let sum = 0;
     const data = points.map((point, index) => ({ ...point, sum: (sum += point.amount), total: index < passed.length ? sum : null }));
+    // From the total of today in a straight line to the forecast.
+    const left = points.length - passed.length;
+    const last = data[passed.length - 1];
+    const expected = budget.forecast !== null && left > 0 && !monthly
+        ? data.map((point, index) => ({ ...point, expected: index >= passed.length - 1 ? last.sum + ((budget.forecast! - last.sum) * (index - passed.length + 1)) / left : null })) : data;
 
     if (!sum) return <p className="dash-empty">Nothing spent in this period{isRunning(budget) && ' yet'}.</p>;
 
@@ -28,6 +33,7 @@ export default function SpendingChart({ budget, points, top }: { budget: Budget;
         { label: `Highest ${unit}`, name: day(highest.date), value: <Money value={highest.amount} /> },
         ...(top ? [{ label: 'Most spent on', name: top.name, value: <Money value={top.amount} /> }] : []),
         { label: `${monthly ? 'Months' : 'Days'} without spending`, name: String(empty), value: `of ${passed.length}` },
+        ...(budget.forecast !== null ? [{ label: 'Expected at the end', name: 'At this pace', value: <Money value={budget.forecast} /> }] : []),
         ...(crossed ? [{ label: 'Limit passed', name: monthly ? 'In' : 'On', value: day(crossed.date) }] : []),
     ];
 
@@ -58,13 +64,14 @@ export default function SpendingChart({ budget, points, top }: { budget: Budget;
             </div>
             <div className="account-canvas">
                 <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="22%">
+                    <ComposedChart data={total ? expected : data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="22%">
                         <CartesianGrid stroke="var(--dash-line)" vertical={false} />
                         <XAxis dataKey="date" tickFormatter={(date: string) => dayjs(date).format(monthly ? 'MMM' : sameMonth ? 'D' : 'D MMM')} tickLine={false} axisLine={false} interval="equidistantPreserveStart" minTickGap={8} height={24} />
                         <YAxis tickFormatter={shortAmount} tickLine={false} axisLine={false} width={46} tickCount={4} domain={[0, (max: number) => Math.max(max, total ? budget.amount : 0)]} />
                         <Tooltip content={tooltip} cursor={{ fill: 'var(--dash-hover)', stroke: 'var(--dash-line)' }} />
                         {total
-                            ? <Line key="total" type="stepAfter" dataKey="total" stroke={color} strokeWidth={2.5} dot={false} animationDuration={350} />
+                            ? [<Line key="total" type="stepAfter" dataKey="total" stroke={color} strokeWidth={2.5} dot={false} animationDuration={350} />,
+                                <Line key="expected" type="linear" dataKey="expected" stroke="var(--dash-muted)" strokeWidth={2} strokeDasharray="2 5" strokeLinecap="round" dot={false} activeDot={false} isAnimationActive={false} />]
                             : <Bar key="each" dataKey="amount" maxBarSize={26} radius={3} animationDuration={350}>
                                 {data.map((point) => <Cell key={point.date} fill={point.amount > share ? 'var(--dash-out)' : 'var(--dash-in)'} />)}
                             </Bar>}

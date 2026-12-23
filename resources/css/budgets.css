@@ -39,8 +39,9 @@
 .bud-usage p:first-child > span:last-child { color: var(--foreground); }
 .bud-usage strong { color: var(--foreground); font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; }
 
-.bud-track { display: block; height: 7px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--foreground) 11%, transparent); }
+.bud-track { position: relative; display: block; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--foreground) 11%, transparent); }
 .bud-track span { display: block; height: 100%; border-radius: inherit; background: var(--bud-ok); }
+.bud-track i { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--foreground); box-shadow: 0 0 0 1.5px var(--card); }
 .bud-track[data-state='near'] span { background: var(--bud-near); }
 .bud-track[data-state='over'] span { background: var(--bud-over); }
 .bud-track:is([data-state='ended'], [data-state='inactive'], [data-state='closed']) span { background: var(--muted-foreground); }
@@ -111,6 +112,32 @@
 .bud-facts dt { color: var(--dash-muted); font-size: 0.8125rem; font-weight: 400; }
 .bud-facts dd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 0.9375rem; font-weight: 650; }
 .bud-facts dd > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The period on screen, with the way to the ones beside it */
+.bud-period { display: flex; min-width: 0; align-items: center; gap: 2px; }
+.bud-period :is(a, span) { display: grid; width: 28px; height: 28px; flex-shrink: 0; place-items: center; border-radius: 7px; color: var(--foreground); }
+.bud-period > :first-child:not(p) { margin-left: -7px; }
+.bud-period > span { opacity: 0.3; }
+.bud-period a:hover { background: var(--dash-hover); }
+.bud-period a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.bud-period svg { width: 17px; height: 17px; }
+
+/* Earlier periods */
+.bud-history { padding: 16px 20px; }
+.dash .bud-history ul { --height: 130px; position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; padding-top: 22px; }
+.bud-history ul::before { position: absolute; z-index: 1; top: calc(22px + var(--height) * (1 - var(--limit))); right: 0; left: 0; border-top: 2px dashed var(--dash-muted); content: ''; opacity: 0.7; pointer-events: none; }
+.bud-history li a { display: grid; gap: 6px; border-radius: 8px; color: var(--foreground); }
+.bud-history li a:hover { background: var(--dash-hover); }
+.bud-history li a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.bud-history li a > span { display: flex; height: var(--height); align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--dash-line); }
+.bud-history li i { position: relative; width: min(46px, 62%); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--dash-in); font-style: normal; opacity: 0.55; }
+.bud-history li [data-over] i { background: var(--dash-out); }
+.bud-history li [aria-current] i { opacity: 1; }
+.bud-history li b { position: absolute; bottom: 100%; left: 50%; padding-bottom: 2px; z-index: 2; padding: 0 4px 2px; background: var(--dash-surface); font-size: 0.8125rem; font-weight: 600; transform: translateX(-50%); }
+.bud-history li small { padding-bottom: 4px; color: var(--dash-muted); font-size: 0.8125rem; text-align: center; }
+.bud-history li [aria-current] small { color: var(--foreground); font-weight: 650; }
+.dash .bud-history > p { margin-top: 10px; color: var(--dash-muted); font-size: 0.8125rem; }
+.bud-history strong { color: var(--foreground); font-weight: 650; }
 
 /* Breakdown: each row can be chosen */
 .bud-breakdown { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; gap: 24px; padding: 20px; }

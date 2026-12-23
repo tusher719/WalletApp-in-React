@@ -9,6 +9,7 @@ use App\Models\Budget;
 use App\Repositories\BudgetRepository;
 use App\Services\BudgetService;
 use App\Services\BudgetBreakdownService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -65,16 +66,19 @@ class BudgetController extends Controller
     /**
      * Display a specific budget with analytics
      */
-    public function show(Budget $budget)
+    public function show(Request $request, Budget $budget)
     {
         $this->authorize('view', $budget);
 
         $budget->load(['categories', 'subcategories', 'tags', 'accounts']);
-        ['start' => $start, 'end' => $end] = $this->budgetService->period($budget);
+        $day = $request->validate(['period' => 'nullable|date_format:Y-m-d|after:1970-01-01'])['period'] ?? null;
+        $period = $this->budgetService->periodAt($budget, $day);
+        ['start' => $start, 'end' => $end] = $period;
         $transactions = $this->budgetService->getTransactions($budget, $start, $end);
 
         return Inertia::render('wallets/Budget/Show', [
-            'budget' => $this->budgetService->formatBudgetData($budget, now()),
+            'budget' => $this->budgetService->formatBudgetData($budget, now(), $period),
+            'history' => $this->budgetService->history($budget, $period),
             'transactions' => $transactions->map(fn ($record) => [
                 'id' => $record->id,
                 'date' => Carbon::parse($record->transaction_date)->toDateString(),

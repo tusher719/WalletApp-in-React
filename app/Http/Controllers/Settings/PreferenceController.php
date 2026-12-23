@@ -22,10 +22,10 @@ class PreferenceController extends Controller
             'week_start' => ['sometimes', 'required', 'integer', Rule::in([0, 1, 6])],
             'date_format' => ['sometimes', 'required', Rule::in(User::DATE_FORMATS)],
             'cover' => ['sometimes', 'required', Rule::in($covers)],
-            // Filters of the Analytics page, saved under a name.
+            // Filters of Transactions and Analytics, saved under a name.
             'saved_filters' => ['sometimes', 'array', 'max:20'],
             'saved_filters.*.name' => ['required', 'string', 'max:40', 'distinct:ignore_case'],
-            'saved_filters.*.query' => ['required', 'array:' . implode(',', AnalyticsController::FILTERS)],
+            'saved_filters.*.query' => ['required', 'array:' . implode(',', ['type', 'status', ...AnalyticsController::FILTERS])],
             'saved_filters.*.query.*' => ['string', 'max:2000'],
         ]));
         $user->save();
