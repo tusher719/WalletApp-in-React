@@ -30,6 +30,8 @@ interface MultiSelectProps {
     placeholder?: string;
     className?: string;
     disabled?: boolean;
+    /** Shown before the choice. */
+    icon?: React.ReactNode;
 }
 
 export function MultiSelect({
@@ -39,6 +41,7 @@ export function MultiSelect({
     placeholder = "Select...",
     className,
     disabled = false,
+    icon,
 }: MultiSelectProps) {
     const [open, setOpen] = useState(false);
 
@@ -144,7 +147,8 @@ export function MultiSelect({
                         className
                     )}
                 >
-                    <div className="flex flex-wrap gap-1.5 flex-1 items-center min-h-[20px]">
+                    {icon}
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1 min-h-[20px]">
                         {selected.length === 0 ? (
                             <span className="text-neutral-500 dark:text-neutral-400 text-sm">
                                 {placeholder}
@@ -154,26 +158,26 @@ export function MultiSelect({
                                 {selectedOptions.slice(0, 2).map((option) => (
                                     <span
                                         key={option.value}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border shadow-xs transition-all duration-150 bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
+                                        className="inline-flex h-[22px] min-w-0 max-w-full items-center gap-1 rounded-[5px] bg-muted pr-0.5 pl-1.5 text-xs font-medium text-foreground"
                                     >
                                         {renderIcon(option.icon, option.color)}
-                                        <span className="max-w-[100px] truncate">{option.label}</span>
+                                        <span className="max-w-[100px] min-w-0 truncate">{option.label}</span>
                                         <span role="button" aria-label={`Remove ${option.label}`} onClick={(e) => handleRemove(option.value, e)}
-                                            className="ml-0.5 rounded-full p-0.5 transition-colors hover:bg-emerald-200/60 dark:hover:bg-emerald-800/60"
+                                            className="rounded-[4px] p-0.5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
                                         >
                                             <X className="h-3 w-3" />
                                         </span>
                                     </span>
                                 ))}
                                 {selected.length > 2 && (
-                                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
-                                        +{selected.length - 2} more
+                                    <span className="inline-flex h-[22px] items-center rounded-[5px] bg-muted px-1.5 text-xs font-medium text-muted-foreground">
+                                        +{selected.length - 2}
                                     </span>
                                 )}
                             </>
                         )}
                     </div>
-                    <div className="flex items-center gap-1 ml-2 flex-shrink-0">
+                    <div className="flex flex-shrink-0 items-center gap-0.5">
                         {selected.length > 0 && (
                             <span role="button" aria-label={"Clear"} onClick={handleClearAll}
                                 className="rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 p-1 transition-all duration-200 hover:scale-110"
@@ -267,9 +271,7 @@ export function MultiSelect({
                                                     "flex w-full items-center gap-2 pl-4 py-1.5 text-xs cursor-pointer transition-all duration-150 group",
                                                     option.isCategory && "font-semibold",
                                                     option.isSubcategory && "pl-10",
-                                                    isSelected
-                                                        ? "bg-emerald-50/80 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
-                                                        : "hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
+                                                    "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-700/50"
                                                 )}
                                             >
                                                 <div

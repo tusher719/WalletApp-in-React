@@ -9,7 +9,7 @@
 .bud-view button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .bud-view svg { width: 16px; height: 16px; }
 
-.bud-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background: var(--card); }
+.bud-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 2px); background: var(--card); }
 .bud-totals > div { min-width: 0; padding: 12px 18px; }
 .bud-totals > div + div { border-left: 1px solid var(--border); }
 .bud-totals dt { color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 400; }
@@ -136,7 +136,7 @@
 .dash a.account-button { color: var(--foreground); }
 
 /* Form */
-.bud-form { width: min(100%, 760px); margin-inline: auto; border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); background: var(--card); }
+.bud-form { width: min(100%, 760px); margin-inline: auto; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 4px); background: var(--card); }
 .bud-form > header { display: flex; align-items: center; gap: 10px; padding: 14px 20px 14px 12px; border-bottom: 1px solid var(--border); }
 .bud-form > header a { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: calc(var(--radius) - 2px); color: var(--foreground); }
 .bud-form > header a:hover { background: var(--muted); }

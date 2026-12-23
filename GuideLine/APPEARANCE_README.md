@@ -47,6 +47,13 @@ Drawer শুধু X বা Done চাপলে বন্ধ হয়। খ�
 - Income, active, completed: সবুজ (`emerald`) থাকবে, কারণ এই রঙের আলাদা মানে আছে।
 - মাপ `rem`-এ দিন, `px`-এ নয়। নইলে Text size কাজ করবে না।
 
+## Card-এর border-এর নিয়ম
+
+- Card বা list-এর চারপাশে border দেবেন না। লিখুন `border: 1px solid transparent; box-shadow: var(--card-shadow);`।
+- `--card-shadow` থাকে `app.css`-এ: light mode-এ হালকা ছায়া, dark mode-এ কিছু না।
+- ভিতরের ভাগ করার line (`border-top`, `border-left`) থাকবে।
+- Input, button, বাছার option, menu ও popup-এর border থাকবে।
+
 ## জানা সমস্যা
 
 - কিছু link, ছোট icon, transaction form ও calendar-এ সবুজ এখনো সরাসরি লেখা আছে, তাই সেগুলো accent color মানে না।

@@ -98,7 +98,8 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 
 /* Panels */
 .dash-panel {
-    border: 1px solid var(--dash-line);
+    border: 1px solid transparent;
+    box-shadow: var(--card-shadow);
     border-radius: var(--dash-radius);
     background: var(--dash-surface);
 }

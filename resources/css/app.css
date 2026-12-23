@@ -83,6 +83,8 @@
 
 /* Light Mode Variables */
 :root {
+    /* Cards have no outline. On a white page a soft shadow shows where they end. */
+    --card-shadow: 0 1px 4px rgb(16 40 28 / 14%);
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -120,6 +122,7 @@
 
 /* Dark Mode Variables */
 .dark {
+    --card-shadow: none;
     --background: #1a1a1a;
     --foreground: oklch(0.985 0 0);
     --card: #242424;

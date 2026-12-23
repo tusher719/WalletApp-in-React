@@ -48,15 +48,15 @@ export function useWalletCollection<T extends Item>(items: T[], { text, nature, 
 type CollectionControls = ReturnType<typeof useWalletCollection>;
 
 /** `prefix` names the filter on the button itself, so that two of them never both read "All". */
-export function CollectionDropdown({ label, prefix, value, onChange, options }: {
-    label: string; prefix?: string; value: string; onChange: (value: string) => void; options: { value: string; label: string }[];
+export function CollectionDropdown({ label, prefix, icon, value, onChange, options }: {
+    label: string; prefix?: string; icon?: ReactNode; value: string; onChange: (value: string) => void; options: { value: string; label: string }[];
 }) {
     const triggerRef = useRef<HTMLButtonElement>(null);
     const selected = options.find((option) => option.value === value)?.label ?? 'All';
     return <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
             <button ref={triggerRef} type="button" aria-label={`${label}: ${selected}`} className="col-dropdown group">
-                <span>{prefix && <small>{prefix}</small>}{selected}</span>
+                {icon}<span>{prefix && <small>{prefix}</small>}{selected}</span>
                 <ChevronDown className="h-4 w-4 transition-transform duration-200 ease-out group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
             </button>
         </DropdownMenuTrigger>

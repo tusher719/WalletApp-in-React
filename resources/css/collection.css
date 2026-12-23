@@ -30,8 +30,8 @@
 /* Items */
 .col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; }
 
-.col-item { position: relative; display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background: var(--card); transition: border-color 140ms ease, background-color 140ms ease; }
-.col-item:hover { border-color: color-mix(in srgb, var(--foreground) 28%, var(--border)); background: color-mix(in srgb, var(--foreground) 3%, var(--card)); }
+.col-item { position: relative; display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 2px); background: var(--card); transition: border-color 140ms ease, background-color 140ms ease; }
+.col-item:hover { background: color-mix(in srgb, var(--foreground) 5%, var(--card)); }
 .col-item-main { display: flex; min-width: 0; align-items: center; gap: 12px; }
 
 .col-icon { display: grid; width: 40px; height: 40px; flex-shrink: 0; place-items: center; border-radius: calc(var(--radius) - 1px); box-shadow: inset 0 0 0 1px rgb(128 128 128 / 28%); }
@@ -64,7 +64,7 @@
 /* Subcategories, grouped under their category. Columns pack groups of different heights without gaps. */
 .col-groups { display: flex; gap: 12px; }
 .col-groups > div { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 12px; }
-.col-group { border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background: var(--card); }
+.col-group { border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 2px); background: var(--card); }
 .col-group > header { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
 .col-group > header > div { min-width: 0; flex: 1; }
 .col-group h2 { overflow: hidden; font-size: 0.9375rem; font-weight: 650; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
@@ -74,12 +74,12 @@
 .col-group > header button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .col-group > header button svg { width: 15px; height: 15px; }
 .col-group-items { padding: 6px; }
-.col-item--row { padding: 7px 8px; border-color: transparent; background: none; }
-.col-item--row:hover { border-color: transparent; background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.col-item--row { padding: 7px 8px; box-shadow: none; background: none; }
+.col-item--row:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
 .col-item--row .col-item-name button { font-size: 0.875rem; font-weight: 550; }
 .col-item--row .col-item-actions { margin-right: 0; }
 
-.col-empty { padding: 40px 20px; border: 1px dashed var(--border); border-radius: calc(var(--radius) + 2px); text-align: center; }
+.col-empty { padding: 40px 20px; box-shadow: var(--card-shadow); background: var(--card); border-radius: calc(var(--radius) + 2px); text-align: center; }
 .col-empty p { color: var(--muted-foreground); font-size: 0.875rem; }
 .col-empty button { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; margin-top: 6px; color: var(--primary); cursor: pointer; font-size: 0.875rem; font-weight: 600; }
 .col-empty svg { width: 16px; height: 16px; }

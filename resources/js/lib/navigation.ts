@@ -1,5 +1,5 @@
 import { type NavItem } from '@/types';
-import { Activity, ArrowLeftRight, BadgeDollarSign, ClipboardList, FileText, FolderTree, LayoutGrid, ListChecks, Palette, Star, Tag, TimerReset, Wallet } from 'lucide-react';
+import { Activity, ArrowLeftRight, BadgeDollarSign, ChartNoAxesCombined, ClipboardList, FileText, FolderTree, LayoutGrid, ListChecks, Palette, Star, Tag, TimerReset, Wallet } from 'lucide-react';
 
 /** The app's pages. The sidebar and the search both read them from here, so their links cannot drift apart. */
 export const mainNavItems: NavItem[] = [
@@ -7,6 +7,11 @@ export const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: '/dashboard',
         icon: LayoutGrid,
+    },
+    {
+        title: 'Analytics',
+        href: '/wallet/analytics',
+        icon: ChartNoAxesCombined,
     },
     {
         title: 'Wallets',

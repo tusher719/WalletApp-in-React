@@ -1,6 +1,6 @@
 import type { FilterChange, RecordFilters } from '@/hooks/useFilters';
 import { RangeSlider } from '@mantine/core';
-import { Search } from 'lucide-react';
+import { ArrowDownUp, ArrowRightLeft, CircleCheck, CreditCard, LayoutGrid, Search, Tag, WalletMinimal } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CollectionDropdown } from '../../../WalletCollection';
 import type { Category, Named } from '../../types';
@@ -56,10 +56,12 @@ function AmountRange({ min, max, onChange }: { min: string; max: string; onChang
     const fromSlider = ([from, to]: [number, number]) => ({ min: from > 0 ? String(from) : '', max: to < MAX_AMOUNT ? String(to) : '' });
 
     return <div className="rec-range">
+        <p><span>Amount range</span><small>BDT</small></p>
         <RangeSlider min={0} max={MAX_AMOUNT} step={500} minRange={0} size="sm" color="var(--primary)" label={null}
             thumbFromLabel="Lowest amount" thumbToLabel="Highest amount"
             value={[Math.min(Number(draft.min) || 0, MAX_AMOUNT), Math.min(Number(draft.max) || MAX_AMOUNT, MAX_AMOUNT)]}
             onChange={(value) => setDraft(fromSlider(value))} onChangeEnd={(value) => save(fromSlider(value))} />
+        <p aria-hidden="true"><small>৳0</small><small>৳{MAX_AMOUNT.toLocaleString('en-BD')}+</small></p>
         <div>
             {(['min', 'max'] as const).map((key) => <input key={key} type="number" inputMode="decimal" min={0} value={draft[key]}
                 placeholder={key === 'min' ? 'Min ৳' : 'Max ৳'} aria-label={key === 'min' ? 'Lowest amount' : 'Highest amount'}
@@ -69,8 +71,9 @@ function AmountRange({ min, max, onChange }: { min: string; max: string; onChang
     </div>;
 }
 
-export default function SearchAndFilters({ filters, accounts, categories, tags, onChange }: {
-    filters: RecordFilters; accounts: Named[]; categories: Category[]; tags: Named[]; onChange: (change: FilterChange) => void;
+/** `report` leaves out what makes no sense for totals: the type, the status and the order. `children` come first. */
+export default function SearchAndFilters({ filters, accounts, categories, tags, onChange, report = false, children }: {
+    filters: RecordFilters; accounts: Named[]; categories: Category[]; tags: Named[]; onChange: (change: FilterChange) => void; report?: boolean; children?: ReactNode;
 }) {
     const categoryOptions = useMemo<MultiSelectOption[]>(() => categories.flatMap((category) => [
         { value: `cat_${category.id}`, label: `${category.name} (${category.count ?? 0})`, icon: category.category_icon, color: category.color, isCategory: true },
@@ -87,18 +90,19 @@ export default function SearchAndFilters({ filters, accounts, categories, tags, 
     });
 
     return <div className="rec-filters">
+        {children}
         <label className="col-search">
             <Search aria-hidden="true" />
             <input type="search" value={filters.search} onChange={(event) => onChange({ search: event.target.value })} placeholder="Search notes, tags..." aria-label="Search transactions" />
         </label>
-        <Field label="Type"><MultiSelect options={typeOptions} placeholder="All types" {...list('type')} /></Field>
-        <Field label="Status"><MultiSelect options={statusOptions} placeholder="All statuses" {...list('status')} /></Field>
-        <Field label="Account"><MultiSelect options={named(accounts)} placeholder="All accounts" {...list('account_id')} /></Field>
-        <Field label="Category"><MultiSelect options={categoryOptions} placeholder="All categories" onChange={pickCategories}
+        {!report && <Field label="Type"><MultiSelect icon={<ArrowRightLeft aria-hidden="true" />} options={typeOptions} placeholder="All types" {...list('type')} /></Field>}
+        {!report && <Field label="Status"><MultiSelect icon={<CircleCheck aria-hidden="true" />} options={statusOptions} placeholder="All statuses" {...list('status')} /></Field>}
+        <Field label="Account"><MultiSelect icon={<WalletMinimal aria-hidden="true" />} options={named(accounts)} placeholder="All accounts" {...list('account_id')} /></Field>
+        <Field label="Category"><MultiSelect icon={<LayoutGrid aria-hidden="true" />} options={categoryOptions} placeholder="All categories" onChange={pickCategories}
             selected={[...filters.category_id.map((id) => `cat_${id}`), ...filters.subcategory_id.map((id) => `sub_${id}`)]} /></Field>
-        {tags.length > 0 && <Field label="Tags"><MultiSelect options={named(tags)} placeholder="All tags" {...list('tag_ids')} /></Field>}
-        <Field label="Payment method"><MultiSelect options={paymentOptions} placeholder="All methods" {...list('payment_method')} /></Field>
-        <Field label="Amount"><AmountRange min={filters.amount_min} max={filters.amount_max} onChange={onChange} /></Field>
-        <Field label="Sort"><CollectionDropdown label="Sort" value={filters.sort_by} onChange={(sort_by) => onChange({ sort_by })} options={sortOptions} /></Field>
+        {tags.length > 0 && <Field label="Tags"><MultiSelect icon={<Tag aria-hidden="true" />} options={named(tags)} placeholder="All tags" {...list('tag_ids')} /></Field>}
+        <Field label="Payment method"><MultiSelect icon={<CreditCard aria-hidden="true" />} options={paymentOptions} placeholder="All methods" {...list('payment_method')} /></Field>
+        <AmountRange min={filters.amount_min} max={filters.amount_max} onChange={onChange} />
+        {!report && <Field label="Sort"><CollectionDropdown icon={<ArrowDownUp aria-hidden="true" />} label="Sort" value={filters.sort_by} onChange={(sort_by) => onChange({ sort_by })} options={sortOptions} /></Field>}
     </div>;
 }

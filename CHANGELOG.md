@@ -9,6 +9,26 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.96.0] - 2026-12-23
+
+Details: [GuideLine/ANALYTICS_README.md](GuideLine/ANALYTICS_README.md)
+
+### Added
+
+- Analytics page, in the sidebar and the search. It opens with this year, and any other dates can be chosen.
+  - Cash flow: income, expenses, net savings and the part of the income that was saved, with a chart by day, week or month. A menu changes the chart to area, columns, up and down, lines, running total or net only, and the choice is remembered in the browser.
+  - Must, need or want: how much of the spending had to be paid and how much was a choice, from the nature of each category and subcategory.
+  - Spending calendar: what was spent on each day of a month. Click a day to see its transactions.
+  - Balance over time, with the lowest and highest day.
+  - Income and expenses report: every category and subcategory next to up to three earlier periods of the same length. Click an amount to open its transactions on the Transactions page, or the button beside it to see them in a window without leaving the report.
+- Filters on Analytics for text, account, category, tag, payment method and amount, the same ones as on Transactions. A set of filters can be saved under a name and chosen again from "My filter", on every device.
+
+### Changed
+
+- Cards and lists on every page have no outline any more, only the lines inside them. In light mode a soft shadow shows where a card ends.
+- The filters on Transactions have an icon in each field, the amount in its own box, and a "Reset filters" button that stays in view while the fields scroll.
+- The balance history of the dashboard is worked out in one place that Analytics uses too. Its figures are the same.
+
 ## [0.95.0] - 2026-12-23
 
 Run `php artisan migrate` and `npm install` after updating: users get new columns, and `react-easy-crop` is a new library. Details: [GuideLine/PROFILE_README.md](GuideLine/PROFILE_README.md)

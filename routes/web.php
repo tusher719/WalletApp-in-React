@@ -35,6 +35,7 @@ DON'T:
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskListController;
+use App\Http\Controllers\Wallet\AnalyticsController;
 use App\Http\Controllers\Wallet\AccountController;
 use App\Http\Controllers\Wallet\BudgetController;
 use App\Http\Controllers\Wallet\CategoryController;
@@ -165,6 +166,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/records/{record}', 'update')->name('update');
         Route::delete('/records/{record}', 'destroy')->name('destroy');
     });
+
+    // Analytics
+    Route::get('/wallet/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+    Route::get('/wallet/analytics/records', [AnalyticsController::class, 'records'])->name('analytics.records');
 
     // ========================================
     // TEMPLATE MANAGEMENT

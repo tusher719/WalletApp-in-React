@@ -7,7 +7,7 @@
 .task-main { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 12px; container: task-main / inline-size; }
 
 /* The panel */
-.task-panel { position: sticky; top: 16px; display: grid; gap: 14px; padding: 16px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background: var(--card); }
+.task-panel { position: sticky; top: 16px; display: grid; gap: 14px; padding: 16px; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 2px); background: var(--card); }
 .task-panel h1 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
 .task-panel-title p { margin: 0; color: var(--muted-foreground); font-size: 0.8125rem; }
 .task-panel dl { margin: 0; border-block: 1px solid var(--border); }
@@ -32,7 +32,7 @@
 .task-ring strong { display: block; color: var(--foreground); font-size: 1rem; font-weight: 650; }
 
 /* Nothing here yet */
-.task-empty { display: flex; min-height: 280px; flex-direction: column; align-items: center; justify-content: center; padding: 36px 24px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background: var(--card); text-align: center; }
+.task-empty { display: flex; min-height: 280px; flex-direction: column; align-items: center; justify-content: center; padding: 36px 24px; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 2px); background: var(--card); text-align: center; }
 .task-empty > .col-icon { width: 56px; height: 56px; margin-bottom: 14px; }
 .task-empty > .col-icon svg { width: 28px; height: 28px; }
 .task-empty h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
@@ -116,7 +116,7 @@
 .task-page .task-filters .col-search { flex: 1 1 0; order: 0; }
 .task-filters .col-dropdown span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 
-.task-table { width: 100%; border: 1px solid var(--border); border-collapse: separate; border-radius: calc(var(--radius) + 2px); border-spacing: 0; background: var(--card); table-layout: fixed; }
+.task-table { width: 100%; border: 1px solid transparent; box-shadow: var(--card-shadow); border-collapse: separate; border-radius: calc(var(--radius) + 2px); border-spacing: 0; background: var(--card); table-layout: fixed; }
 .task-table th { padding: 10px 8px; color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 500; text-align: left; }
 .task-table td { padding: 9px 8px; border-top: 1px solid var(--border); vertical-align: middle; }
 .task-table tbody tr:hover { background: color-mix(in srgb, var(--foreground) 3%, transparent); }

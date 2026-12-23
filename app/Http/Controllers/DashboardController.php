@@ -20,6 +20,7 @@ use App\Models\Account;
 use App\Models\Budget;
 use App\Models\Record;
 use App\Models\Task;
+use App\Services\BalanceHistory;
 use App\Services\BudgetService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -146,7 +147,6 @@ class DashboardController extends Controller
         $trendData,
         $userId,
         (float) $totalBalance,
-        $dateRange['start'],
         $dateRange['end']
     );
 
@@ -545,54 +545,19 @@ private function getDailyComparisonData($userId, $startDate, $endDate, $type = '
 
     /**
      * Add the closing balance to each trend point.
-     *
-     * Balances are not stored per day, so they are worked out backwards from today's total
-     * using the same rules as RecordService::updateAccountBalances(). Records dated in the
-     * future have already changed the account balance, so they count as today.
      */
-    private function withBalances(array $trendData, int $userId, float $total, string $startDate, string $endDate): array
+    private function withBalances(array $trendData, int $userId, float $total, string $endDate): array
     {
-        $today = Carbon::now()->toDateString();
-        $start = Carbon::parse($startDate)->toDateString();
         $end = Carbon::parse($endDate)->toDateString();
-        $active = Account::where('user_id', $userId)->where('status', 'active')->pluck('id')->flip();
+        $closing = fn (array $point) => strlen($point['date']) === 7 ? min(Carbon::parse($point['date'].'-01')->endOfMonth()->toDateString(), $end) : $point['date'];
+        $past = array_filter($trendData, fn ($point) => ! $point['isFuture']);
+        $active = Account::where('user_id', $userId)->where('status', 'active')->pluck('id')->all();
+        $balances = BalanceHistory::closing($userId, $active, $total, array_map($closing, array_values($past)));
 
-        $changes = [];
-        $records = Record::where('user_id', $userId)
-            ->where('status', 'completed')
-            ->where('transaction_date', '>=', min($start, $today))
-            ->toBase()
-            ->get(['type', 'amount', 'transfer_fee', 'account_id', 'to_account_id', 'transaction_date']);
-
-        foreach ($records as $record) {
-            $amount = (float) $record->amount;
-            $change = 0.0;
-            if ($active->has($record->account_id)) {
-                $change += $record->type === 'income' ? $amount : -($amount + (float) $record->transfer_fee);
-            }
-            if ($record->type === 'transfer' && $record->to_account_id && $active->has($record->to_account_id)) {
-                $change += $amount;
-            }
-            $date = min(substr($record->transaction_date, 0, 10), $today);
-            $changes[$date] = ($changes[$date] ?? 0) + $change;
+        foreach ($trendData as &$point) {
+            $point['balance'] = $point['isFuture'] ? null : $balances[$closing($point)];
         }
-        krsort($changes);
-
-        // Walk from the newest point to the oldest, undoing every change made after it.
-        $balance = $total;
-        $undoAfter = function (string $date) use (&$changes, &$balance): float {
-            while ($changes && array_key_first($changes) > $date) {
-                $balance -= array_shift($changes);
-            }
-
-            return round($balance, 2);
-        };
-
-        for ($i = count($trendData) - 1; $i >= 0; $i--) {
-            $date = $trendData[$i]['date'];
-            $closing = strlen($date) === 7 ? min(Carbon::parse($date.'-01')->endOfMonth()->toDateString(), $end) : $date;
-            $trendData[$i]['balance'] = $trendData[$i]['isFuture'] ? null : $undoAfter($closing);
-        }
+        unset($point);
 
         return $trendData;
     }

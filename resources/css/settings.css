@@ -3,7 +3,7 @@
 .settings { display: grid; gap: 16px; padding-bottom: 48px; container: settings / inline-size; }
 .settings > * { min-width: 0; }
 .settings h1, .settings h2, .settings h3, .settings p, .settings ul { margin: 0; padding: 0; }
-.settings-card { min-width: 0; border: 1px solid var(--border); border-radius: calc(var(--radius) + 6px); background: var(--card); color: var(--foreground); }
+.settings-card { min-width: 0; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 6px); background: var(--card); color: var(--foreground); }
 
 /* Header */
 .settings-hero { overflow: hidden; }
@@ -189,7 +189,7 @@
 .settings-look { display: grid; gap: 12px; }
 .settings-look > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted-foreground); font-size: 0.875rem; }
 .settings-look .look { --look-surface: var(--card); grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-.settings-look .look > * { display: flex; min-width: 0; grid-column: span 2; flex-direction: column; padding: 18px 20px 20px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 6px); background: var(--card); }
+.settings-look .look > * { display: flex; min-width: 0; grid-column: span 2; flex-direction: column; padding: 18px 20px 20px; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 6px); background: var(--card); }
 .settings-look .look > :nth-child(-n + 4) { grid-column: span 3; }
 .settings-look .look-group { display: flex; flex: 1; flex-direction: column; }
 .settings-look .look-group legend { float: left; margin-bottom: 12px; font-size: 1rem; font-weight: 650; }

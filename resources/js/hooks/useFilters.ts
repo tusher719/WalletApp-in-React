@@ -40,7 +40,7 @@ export function parseFilters(raw: Record<string, unknown> | null | undefined): R
     return filters;
 }
 
-function toQuery(filters: RecordFilters) {
+export function toQuery(filters: RecordFilters) {
     const query: Record<string, string> = {};
     for (const [key, value] of Object.entries(filters)) {
         const text = Array.isArray(value) ? value.join(',') : value;
@@ -61,7 +61,11 @@ export function countFilters(filters: RecordFilters) {
     return LISTS.reduce((sum, key) => sum + filters[key].length, 0) + Number(!!filters.amount_min) + Number(!!filters.amount_max);
 }
 
-export function useFilters(serverFilters: Record<string, unknown>) {
+/** The page that the filters belong to. Keep it outside the component, so that it stays the same object. */
+interface FilterSource { routeName: string; only: string[]; /** Open the page with these filters next time. */ remember: boolean }
+const RECORDS: FilterSource = { routeName: 'record.index', only: RECORD_PROPS, remember: true };
+
+export function useFilters(serverFilters: Record<string, unknown>, { routeName, only, remember }: FilterSource = RECORDS) {
     const [filters, setFilters] = useState(() => parseFilters(serverFilters));
     const [isLoading, setIsLoading] = useState(false);
     const latest = useRef(filters);
@@ -76,25 +80,26 @@ export function useFilters(serverFilters: Record<string, unknown>) {
     const serverKey = JSON.stringify(serverFilters);
     useEffect(() => {
         if (timer.current === undefined) show(parseFilters(JSON.parse(serverKey)));
+        if (!remember) return;
         const remembered: Partial<RecordFilters> = parseFilters(JSON.parse(serverKey));
         delete remembered.search;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(remembered));
-    }, [serverKey, show]);
+    }, [serverKey, show, remember]);
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
     const load = useCallback((replace: boolean) => {
         timer.current = undefined;
         const perPage = new URLSearchParams(window.location.search).get('per_page');
-        router.get(route('record.index'), { ...toQuery(latest.current), ...(perPage && { per_page: perPage }) }, {
+        router.get(route(routeName), { ...toQuery(latest.current), ...(perPage && { per_page: perPage }) }, {
             preserveState: true,
             preserveScroll: true,
             replace,
-            only: RECORD_PROPS,
+            only,
             onStart: () => setIsLoading(true),
             onFinish: () => setIsLoading(false),
         });
-    }, []);
+    }, [routeName, only]);
 
     /** Shows the choice at once and loads after a short pause, so that several quick choices load once. */
     const change = useCallback((patch: FilterChange) => {

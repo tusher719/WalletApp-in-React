@@ -19,7 +19,7 @@ class User extends Authenticatable
     public const DATE_FORMATS = ['D MMM YYYY', 'MMM D, YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD'];
 
     /** `week_start`: 0 is Sunday, 1 Monday and 6 Saturday. */
-    public const DEFAULT_PREFERENCES = ['default_account_id' => null, 'week_start' => 6, 'date_format' => 'D MMM YYYY', 'cover' => 'waves'];
+    public const DEFAULT_PREFERENCES = ['default_account_id' => null, 'week_start' => 6, 'date_format' => 'D MMM YYYY', 'cover' => 'waves', 'saved_filters' => []];
 
     /** Every preference, with the default for those that were never chosen. */
     public function allPreferences(): array

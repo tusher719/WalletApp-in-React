@@ -13,6 +13,7 @@ import '../../../../css/records.css';
 import { Money, dayTitle } from '../Dashboard/format';
 import { WalletEmpty, plural } from '../WalletCollection';
 import BulkActionToolbar from './components/Bulk/BulkActionToolbar';
+import FilterSide from './components/Filters/FilterSide';
 import SearchAndFilters from './components/Filters/SearchAndFilters';
 import ShowModal from './components/Modals/ShowModal';
 import RecordsList from './components/Records/RecordsList';
@@ -87,7 +88,7 @@ export default function Index({ records, totals, dayTotals, accounts, categories
 
         <div className="dash rec-page">
             <div className="rec-layout">
-                <aside className="dash-panel rec-side" aria-label="Filters">{panel}</aside>
+                <FilterSide count={filterCount + Number(!!filters.search)} canReset={filtered} onReset={clear}>{panel}</FilterSide>
 
                 <div className="rec-main">
                     <PageHeader total={records.total} filters={filters} filterCount={filterCount + Number(!!filters.search)} exportHistory={exportHistory}
