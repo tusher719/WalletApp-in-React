@@ -248,6 +248,8 @@ class RecordImportService
             $records = $import->records()->get();
             foreach ($records as $record) {
                 $this->records->deleteRecord($record);
+                // The file can be imported again, so these don't fill the list of deleted transactions.
+                $record->forceDelete();
             }
             foreach ($import->balance_shift ?? [] as $id => $difference) {
                 $account = Account::where('user_id', $import->user_id)->whereKey($id)->lockForUpdate()->first();

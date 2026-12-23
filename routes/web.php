@@ -43,7 +43,9 @@ use App\Http\Controllers\Wallet\GoalController;
 use App\Http\Controllers\Wallet\RecordImportController;
 use App\Http\Controllers\Wallet\CategoryController;
 use App\Http\Controllers\Wallet\ColorController;
+use App\Http\Controllers\Wallet\DeletedRecordController;
 use App\Http\Controllers\Wallet\RecordsController;
+use App\Http\Controllers\Wallet\RecurringController;
 use App\Http\Controllers\Wallet\SubCatController;
 use App\Http\Controllers\Wallet\TagController;
 use App\Http\Controllers\Wallet\TemplatesController;
@@ -75,15 +77,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // WALLET - CATEGORY MANAGEMENT
     // ========================================
     Route::controller(CategoryController::class)->group(function () {
-        Route::resource('walletcat', CategoryController::class);
+        Route::resource('walletcat', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 
     Route::controller(SubCatController::class)->group(function () {
-        Route::resource('walletsubcat', SubCatController::class);
+        Route::resource('walletsubcat', SubCatController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 
     Route::controller(TagController::class)->group(function () {
-        Route::resource('wallettags', TagController::class);
+        Route::resource('wallettags', TagController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 
     // ========================================
@@ -153,6 +155,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('wallet/rules', CategoryRuleController::class)->only(['index', 'store', 'update', 'destroy'])->names('rules');
 
     // ========================================
+    // DELETED RECORDS AND RECURRING (before /wallet/records/{record})
+    // ========================================
+    Route::controller(DeletedRecordController::class)->prefix('wallet/records/deleted')->name('deleted.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/{id}/restore', 'restore')->name('restore');
+        Route::delete('/{id}', 'destroy')->name('destroy');
+        Route::delete('/', 'empty')->name('empty');
+    });
+    Route::controller(RecurringController::class)->prefix('wallet/recurring')->name('recurring.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{recurring}', 'update')->name('update');
+        Route::put('/{recurring}/status', 'status')->name('status');
+        Route::post('/{recurring}/add', 'add')->name('add');
+        Route::post('/{recurring}/skip', 'skip')->name('skip');
+        Route::delete('/{recurring}', 'destroy')->name('destroy');
+    });
+
+    // ========================================
     // RECORDS (NEW TRANSACTION SYSTEM)
     // ========================================
     Route::controller(RecordsController::class)
@@ -202,7 +223,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('/{template}', 'update')->name('update');
             Route::delete('/{template}', 'destroy')->name('destroy');
             Route::post('/{template}/favorite', 'toggleFavorite')->name('favorite');
-            Route::post('/{template}/use', 'useTemplate')->name('use');
         });
 
     // ========================================

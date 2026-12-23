@@ -16,7 +16,7 @@ interface Template {
     to_account?: { id: number; name: string };
     default_note?: string;
     payment_method?: string;
-    tags: any[];
+    tags: { id: number; name: string }[];
 }
 
 interface TransactionModalContextType {

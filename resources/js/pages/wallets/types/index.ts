@@ -14,7 +14,7 @@ export interface Subcategory {
     color?: string;
     status?: string;
     category_id?: number;
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 export interface Category {

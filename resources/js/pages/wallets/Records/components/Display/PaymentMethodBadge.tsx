@@ -10,7 +10,7 @@ interface PaymentMethodBadgeProps {
     size?: 'sm' | 'md' | 'lg';
 }
 
-const PAYMENT_METHOD_CONFIG: Record<string, { icon: any; label: string; color: string }> = {
+const PAYMENT_METHOD_CONFIG: Record<string, { icon: React.ElementType; label: string; color: string }> = {
     cash: { icon: Banknote, label: 'Cash', color: 'text-emerald-600 dark:text-emerald-400' },
     card: { icon: CreditCard, label: 'Card', color: 'text-emerald-700 dark:text-emerald-300' },
     bank_transfer: { icon: Building2, label: 'Bank Transfer', color: 'text-teal-600 dark:text-teal-400' },

@@ -43,119 +43,101 @@ class RecordsController extends Controller
         $userId = auth()->id();
         $perPage = max(1, min((int) $request->get('per_page', 50), 200));
 
-        try {
-            $filters = $request->only(RecordService::FILTERS);
-            $records = $this->recordService->getFilteredRecords($filters, $userId, $perPage);
+        $filters = RecordService::cleanFilters($request->only(RecordService::FILTERS));
+        $records = $this->recordService->getFilteredRecords($filters, $userId, $perPage);
 
-            $accounts = Account::where('user_id', $userId)
-                ->orderBy('name')
-                ->get();
+        $accounts = Account::where('user_id', $userId)
+            ->orderBy('name')
+            ->get();
 
-            $categories = WalletCat::where('user_id', $userId)
-                ->with(['subcategories'])
-                ->withCount('records as count')
-                ->orderBy('name')
-                ->get();
+        $categories = WalletCat::where('user_id', $userId)
+            ->with(['subcategories'])
+            ->withCount('records as count')
+            ->orderBy('name')
+            ->get();
 
-            $tags = Tag::where('user_id', $userId)
-                ->orderBy('name')
-                ->get();
+        $tags = Tag::where('user_id', $userId)
+            ->orderBy('name')
+            ->get();
 
-            $templates = RecordTemplate::with(['account', 'category', 'subcategory', 'toAccount', 'tags'])
-                ->where('user_id', $userId)
-                ->orderByDesc('is_favorite')
-                ->orderByDesc('usage_count')
-                ->get()
-                ->map(function ($template) {
-                    return [
-                        'id' => $template->id,
-                        'name' => $template->name,
-                        'icon' => $template->icon,
-                        'color' => $template->color,
-                        'type' => $template->type,
-                        'default_amount' => (float)$template->default_amount,
-                        'account' => $template->account ? [
-                            'id' => $template->account->id,
-                            'name' => $template->account->name,
-                        ] : null,
-                        'category' => $template->category ? [
-                            'id' => $template->category->id,
-                            'name' => $template->category->name,
-                        ] : null,
-                        'subcategory' => $template->subcategory ? [
-                            'id' => $template->subcategory->id,
-                            'name' => $template->subcategory->name,
-                        ] : null,
-                        'to_account' => $template->toAccount ? [
-                            'id' => $template->toAccount->id,
-                            'name' => $template->toAccount->name,
-                        ] : null,
-                        'default_note' => $template->default_note,
-                        'payment_method' => $template->payment_method,
-                        'is_favorite' => (bool)$template->is_favorite,
-                        'usage_count' => (int)$template->usage_count,
-                        'tags' => $template->tags->map(fn($tag) => [
-                            'id' => $tag->id,
-                            'name' => $tag->name,
-                            'color' => $tag->color,
-                            'icon' => $tag->icon,
-                        ])->toArray(),
-                    ];
-                });
+        $templates = RecordTemplate::with(['account', 'category', 'subcategory', 'toAccount', 'tags'])
+            ->where('user_id', $userId)
+            ->orderByDesc('is_favorite')
+            ->orderByDesc('usage_count')
+            ->get()
+            ->map(function ($template) {
+                return [
+                    'id' => $template->id,
+                    'name' => $template->name,
+                    'icon' => $template->icon,
+                    'color' => $template->color,
+                    'type' => $template->type,
+                    'default_amount' => (float)$template->default_amount,
+                    'account' => $template->account ? [
+                        'id' => $template->account->id,
+                        'name' => $template->account->name,
+                    ] : null,
+                    'category' => $template->category ? [
+                        'id' => $template->category->id,
+                        'name' => $template->category->name,
+                    ] : null,
+                    'subcategory' => $template->subcategory ? [
+                        'id' => $template->subcategory->id,
+                        'name' => $template->subcategory->name,
+                    ] : null,
+                    'to_account' => $template->toAccount ? [
+                        'id' => $template->toAccount->id,
+                        'name' => $template->toAccount->name,
+                    ] : null,
+                    'default_note' => $template->default_note,
+                    'payment_method' => $template->payment_method,
+                    'is_favorite' => (bool)$template->is_favorite,
+                    'usage_count' => (int)$template->usage_count,
+                    'tags' => $template->tags->map(fn($tag) => [
+                        'id' => $tag->id,
+                        'name' => $tag->name,
+                        'color' => $tag->color,
+                        'icon' => $tag->icon,
+                    ])->toArray(),
+                ];
+            });
 
-            // ✅ GET NOTE SUGGESTIONS (THIS WAS MISSING!)
-            $noteSuggestions = Record::where('user_id', $userId)
-                ->whereNotNull('note')
-                ->where('note', '!=', '')
-                ->distinct()
-                ->pluck('note')
-                ->take(10);
+        // ✅ GET NOTE SUGGESTIONS (THIS WAS MISSING!)
+        $noteSuggestions = Record::where('user_id', $userId)
+            ->whereNotNull('note')
+            ->where('note', '!=', '')
+            ->distinct()
+            ->pluck('note')
+            ->take(10);
 
-            // Files are not kept, so this is what is needed to make the same export again.
-            $exportHistory = ExportLog::where('user_id', $userId)
-                ->where('status', 'success')
-                ->latest('downloaded_at')
-                ->take(10)
-                ->get()
-                ->map(fn ($item) => [
-                    'id' => $item->id,
-                    'format' => $item->format,
-                    'exported_at' => $item->downloaded_at ?? $item->created_at,
-                    'record_count' => $item->record_count ?? 0,
-                    'filters' => $item->filters,
-                    'columns' => $item->exported_columns,
-                ]);
-
-            return Inertia::render('wallets/Records/Index', [
-                'records' => $records,
-                'totals' => $this->recordService->getTotals($filters, $userId),
-                'dayTotals' => (object) $this->recordService->getDayTotals($filters, $userId, $records->pluck('transaction_date')->unique()->values()),
-                'accounts' => $accounts,
-                'categories' => $categories,
-                'tags' => $tags,
-                'templates' => $templates,
-                'noteSuggestions' => $noteSuggestions,
-                'filters' => (object) $filters,
-                'exportHistory' => $exportHistory,
+        // Files are not kept, so this is what is needed to make the same export again.
+        $exportHistory = ExportLog::where('user_id', $userId)
+            ->where('status', 'success')
+            ->latest('downloaded_at')
+            ->take(10)
+            ->get()
+            ->map(fn ($item) => [
+                'id' => $item->id,
+                'format' => $item->format,
+                'exported_at' => $item->downloaded_at ?? $item->created_at,
+                'record_count' => $item->record_count ?? 0,
+                'filters' => $item->filters,
+                'columns' => $item->exported_columns,
             ]);
 
-        } catch (\Exception $e) {
-            Log::error('Records index error: ' . $e->getMessage());
-            Log::error('Stack trace: ' . $e->getTraceAsString());
+        return Inertia::render('wallets/Records/Index', [
+            'records' => $records,
+            'totals' => $this->recordService->getTotals($filters, $userId),
+            'dayTotals' => (object) $this->recordService->getDayTotals($filters, $userId, $records->pluck('transaction_date')->unique()->values()),
+            'accounts' => $accounts,
+            'categories' => $categories,
+            'tags' => $tags,
+            'templates' => $templates,
+            'noteSuggestions' => $noteSuggestions,
+            'filters' => (object) $filters,
+            'exportHistory' => $exportHistory,
+        ]);
 
-            return Inertia::render('wallets/Records/Index', [
-                'records' => ['data' => [], 'total' => 0],
-                'accounts' => collect([]),
-                'categories' => collect([]),
-                'tags' => collect([]),
-                'templates' => collect([]),
-                'noteSuggestions' => collect([]),
-                'filters' => (object) [],
-                'totals' => null,
-                'dayTotals' => (object) [],
-                'exportHistory' => [],
-            ]);
-        }
     }
 
     public function show(Record $record)
@@ -183,10 +165,6 @@ class RecordsController extends Controller
     $validated = $request->validated();
     $validated['user_id'] = auth()->id();
 
-    Log::info('=== STORE TRANSACTION DEBUG ===');
-    Log::info('Request URL: ' . $request->fullUrl());
-    Log::info('Request Query Params: ' . json_encode($request->query()));
-    Log::info('Request All Data: ' . json_encode($request->all()));
 
     try {
         DB::beginTransaction();
@@ -208,8 +186,6 @@ class RecordsController extends Controller
         // ✅ NEW: Get filters from request body (sent by frontend)
         $filters = $request->input('_filters', []);
 
-        Log::info('Filters from request body: ' . json_encode($filters));
-        Log::info('Redirect URL: ' . route('record.index', $filters));
 
         return redirect()->route('record.index', $filters)
             ->with('success', 'Transaction created successfully');
@@ -404,7 +380,7 @@ public function bulkUpdateCategory(Request $request)
         ],
         'subcategory_id' => [
             'nullable',
-            Rule::exists('wallet_sub_cats', 'id')->where('user_id', $userId),
+            Rule::exists('wallet_sub_cats', 'id')->where('user_id', $userId)->where('category_id', $request->input('category_id')),
         ],
         '_filters' => 'sometimes|array', // ✅ Accept filters
     ]);
@@ -445,7 +421,7 @@ public function bulkUpdateCategory(Request $request)
         DB::rollBack();
 
         return redirect()->back()
-            ->with('error', 'Failed to update transaction categories: ' . $e->getMessage());
+            ->with('error', 'The category could not be changed');
     }
 }
 
@@ -474,7 +450,7 @@ public function bulkUpdateCategory(Request $request)
             }
 
             // The same records as on screen
-            $filters = array_filter($request->only([...RecordService::FILTERS, 'record_ids']), fn ($value) => filled($value));
+            $filters = array_filter(RecordService::cleanFilters($request->only([...RecordService::FILTERS, 'record_ids'])), fn ($value) => filled($value));
             $query = $this->recordService->filteredQuery($filters, $userId)
                 ->with(['account', 'toAccount', 'category', 'subcategory', 'tags']);
             $records = $this->recordService->sortRecords($query, $filters['sort_by'] ?? null)->get();

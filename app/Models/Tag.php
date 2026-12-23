@@ -37,7 +37,7 @@ class Tag extends Model
     {
         return $this->belongsToMany(
             Task::class,
-            'task_tag',
+            'task_tags',
             'tag_id',
             'task_id'
         )->withTimestamps();

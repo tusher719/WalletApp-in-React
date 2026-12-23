@@ -111,7 +111,7 @@ export function SearchableSelect({
                                     }}
                                 >
                                     {(() => {
-                                        const IconComponent = (Icon as any)[selectedOption.icon] || Icon.Circle;
+                                        const IconComponent = (Icon as unknown as Record<string, React.ElementType | undefined>)[selectedOption.icon] || Icon.Circle;
                                         return (
                                             <IconComponent
                                                 className="w-3 h-3"
@@ -189,7 +189,7 @@ export function SearchableSelect({
                         {filteredOptions.length > 0 ? (
                             filteredOptions.map((option) => {
                                 const isSelected = String(option.value) === String(value);
-                                const IconComponent = option.icon ? (Icon as any)[option.icon] || Icon.Circle : null;
+                                const IconComponent = option.icon ? (Icon as unknown as Record<string, React.ElementType | undefined>)[option.icon] || Icon.Circle : null;
 
                                 return (
                                     <button

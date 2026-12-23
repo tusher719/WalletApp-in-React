@@ -133,7 +133,7 @@ export default function Index({ records, totals, dayTotals, accounts, categories
         {open?.mode === 'show' && <ShowModal record={open.record} onClose={close} onCopy={() => copy(open.record)} onEdit={() => edit(open.record)} onDelete={() => askDelete(open.record)} />}
         {open?.mode === 'delete' && <ConfirmDialog title="Delete this transaction?" confirmLabel="Delete" processing={deleting} onConfirm={() => remove(open.record)} onClose={close}>
             <p><strong>{recordTitle(open.record)}, <Money value={Number(open.record.amount)} sign={recordSign(open.record)} exact /></strong> on {dayTitle(open.record.transaction_date)}.</p>
-            <p>{open.record.status === 'completed' ? 'Your account balance will go back to what it was without it. ' : ''}This cannot be undone.</p>
+            <p>{open.record.status === 'completed' ? 'Your account balance will go back to what it was without it. ' : ''}You can restore it from Recently deleted.</p>
         </ConfirmDialog>}
     </AppLayout>;
 }

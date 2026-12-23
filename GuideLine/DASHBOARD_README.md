@@ -1,6 +1,6 @@
 # Dashboard Guide
 
-Version 0.99.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.100.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Dashboard-এ কাজ করার আগে এই file টা পড়ুন। কোন card কোন file-এ, হিসাব কীভাবে হয়, আর কোন design নিয়ম মানতে হবে, সব এখানে আছে।
 
@@ -13,6 +13,8 @@ Dashboard-এ কাজ করার আগে এই file টা পড়ু�
 │ Safe to spend | Today | Expected at month end │  SafeToSpendPanel
 ├───────────────────────────────────────────────┤
 │ Today's tasks                                 │  TodayTasksPanel
+├───────────────────────────────────────────────┤
+│ Coming up (recurring থাকলে)                   │  UpcomingPanel
 ├──────────────┬────────────────────────────────┤
 │ Accounts     │ Income | Expenses | Net savings│  WalletPanel, IncomeExpensePanel
 ├──────────────┼────────────────────────────────┤
@@ -80,7 +82,8 @@ window.dispatchEvent(new CustomEvent('wallet-open-help'));
 - Account-এ যত টাকা আছে তার বেশি কখনো দেখায় না। তখন card-এ "Limited by your balance" লেখা আসে।
 - এই মাসে income যোগ না করলে সীমা ০ দেখায়, আর card-এ সেটা লেখা থাকে।
 - **মাস শেষে কত থাকবে** = এখন যা বাকি − (এ মাসের গড় দৈনিক খরচ × আজকের পরের দিনগুলো)।
-- Recurring bill ধরা হয় না, কারণ app-এ এখনো bill যোগ করার page নেই। সেটা হলে `getSafeToSpend()`-এ বাকি bill বাদ দিতে হবে।
+- এই মাসে যে recurring expense এখনো বাকি (late-সহ), তা আগেই বাদ যায়: "kept for bills"। আসবে এমন recurring income ধরা হয় না।
+- দেওয়া হয়ে যাওয়া recurring bill খরচ হিসেবে ধরা হয়, কিন্তু "spent today" বা গড় দৈনিক খরচে না, কারণ সেটা রোজ আসে না।
 
 ### Today's tasks
 
@@ -90,6 +93,10 @@ window.dispatchEvent(new CustomEvent('wallet-open-help'));
 - আজকের task শেষ করলে কাটা দাগ দিয়ে থেকে যায়। Late task শেষ করলে card থেকে চলে যায়।
 - কিছু না থাকলে পরের task আর তার তারিখ দেখায়।
 - Checkbox আর list-এর রং আসে `Task & List/tasks.tsx` থেকে।
+
+### Coming up
+
+আগামী ৩০ দিনের recurring, late গুলো আগে, সবচেয়ে বেশি ৬টা। কোনো recurring চালু না থাকলে card টা দেখায় না। নিয়ম: [RECURRING_README.md](RECURRING_README.md)
 
 ### Money check gauge
 
@@ -190,5 +197,4 @@ git tag -a v0.86.0 -m "Version 0.86.0"
 
 ## এরপর যা করা যায়
 
-- Upcoming bills: `recurring_transactions` table আগে থেকেই আছে, কিন্তু bill যোগ করার page আগে বানাতে হবে।
 - Help-এর form দুটো বাদ দেওয়া বা আসলেই কাজ করানো।

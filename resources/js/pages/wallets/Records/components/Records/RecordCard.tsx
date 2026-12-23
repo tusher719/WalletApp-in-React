@@ -1,5 +1,4 @@
 import { formatDate } from '@/lib/preferences';
-import dayjs from 'dayjs';
 import { CopyPlus, Pencil, Trash2 } from 'lucide-react';
 import { memo, type CSSProperties } from 'react';
 import { Money } from '../../../Dashboard/format';

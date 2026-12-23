@@ -5,6 +5,8 @@ import { Money } from './format';
 export interface SafeToSpend {
     income: number;
     available: number;
+    /** Recurring expenses that still come this month. */
+    bills: number;
     limited_by_balance: boolean;
     per_day: number;
     spent_today: number;
@@ -24,7 +26,7 @@ export default function SafeToSpendPanel({ data }: { data: SafeToSpend }) {
     else if (data.available < 0 && !data.limited_by_balance)
         note = (
             <>
-                Spent <Money value={data.available} sign="none" /> more than this month's income
+                {data.bills > 0 ? 'Spending and bills are' : 'Spent'} <Money value={data.available} sign="none" /> more than this month's income
             </>
         );
     else if (data.limited_by_balance) note = <>{`Limited by your balance · ${data.days_left} ${data.days_left === 1 ? 'day' : 'days'} left`}</>;
@@ -37,6 +39,11 @@ export default function SafeToSpendPanel({ data }: { data: SafeToSpend }) {
                     <Money value={data.per_day} /> <span>a day</span>
                 </p>
                 <small>{note}</small>
+                {data.bills > 0 && (
+                    <small>
+                        <Money value={data.bills} /> kept for bills
+                    </small>
+                )}
             </div>
 
             <div>

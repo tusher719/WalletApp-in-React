@@ -179,6 +179,11 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 .dash-tasks .dash-row-name > span { display: block; overflow: hidden; text-overflow: ellipsis; }
 .dash-tasks li[data-done] .dash-row-name > span { color: var(--dash-muted); text-decoration: line-through; }
 .dash-tasks li[data-done] .dash-task-due { color: var(--dash-muted); font-weight: 400; }
+.dash-tasks .dash-coming { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 8px; font-size: 0.875rem; font-weight: 550; line-height: 1.35; }
+.dash-tasks .dash-coming:hover { background: var(--dash-hover); }
+.dash-coming .dash-row-name { flex: 1; }
+.dash-coming small[data-late] { color: var(--dash-bad); font-weight: 600; }
+.dash-coming .dash-money { flex-shrink: 0; }
 .dash-tasks > p { color: var(--dash-muted); font-size: 0.875rem; }
 .dash-tasks > p strong { color: var(--foreground); font-weight: 600; }
 

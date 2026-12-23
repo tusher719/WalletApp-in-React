@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -145,7 +144,7 @@ return new class extends Migration
     protected function addIndexIfNotExists($table, $column, $indexName)
     {
         if (!$this->indexExists($table, $indexName)) {
-            DB::statement("ALTER TABLE `{$table}` ADD INDEX `{$indexName}` (`{$column}`)");
+            Schema::table($table, fn (Blueprint $blueprint) => $blueprint->index($column, $indexName));
         }
     }
 
@@ -155,16 +154,15 @@ return new class extends Migration
     protected function dropIndexIfExists($table, $indexName)
     {
         if ($this->indexExists($table, $indexName)) {
-            DB::statement("ALTER TABLE `{$table}` DROP INDEX `{$indexName}`");
+            Schema::table($table, fn (Blueprint $blueprint) => $blueprint->dropIndex($indexName));
         }
     }
 
     /**
-     * Check if index exists (MySQL compatible)
+     * Check if index exists
      */
     protected function indexExists($table, $indexName)
     {
-        $indexes = DB::select("SHOW INDEX FROM `{$table}` WHERE Key_name = ?", [$indexName]);
-        return !empty($indexes);
+        return Schema::hasIndex($table, $indexName);
     }
 };

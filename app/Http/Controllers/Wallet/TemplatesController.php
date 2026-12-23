@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Wallet;
 
 use App\Http\Controllers\Controller;
 use App\Models\RecordTemplate;
-use App\Models\Record;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -161,86 +160,4 @@ class TemplatesController extends Controller
                 ->withErrors(['error' => 'Failed to update template']);
         }
     }
-
-    /**
-     * Create a transaction from template
-     */
-    public function useTemplate(RecordTemplate $template)
-    {
-        $this->authorize('view', $template);
-
-        try {
-            DB::beginTransaction();
-
-            // Create record from template
-            $record = Record::create([
-                'user_id' => auth()->id(),
-                'type' => $template->type,
-                'amount' => $template->default_amount ?? 0,
-                'account_id' => $template->account_id,
-                'category_id' => $template->category_id,
-                'subcategory_id' => $template->subcategory_id,
-                'to_account_id' => $template->to_account_id,
-                'transaction_date' => now()->format('Y-m-d'),
-                'transaction_time' => now()->format('H:i'),
-                'note' => $template->default_note,
-                'payment_method' => $template->payment_method,
-                'status' => 'completed',
-            ]);
-
-            // Attach tags
-            if ($template->tags()->exists()) {
-                $record->tags()->attach($template->tags->pluck('id'));
-            }
-
-            // Update account balances (if completed)
-            if ($record->status === 'completed') {
-                $this->updateAccountBalances($record);
-            }
-
-            // Increment template usage count
-            $template->increment('usage_count');
-            $template->update(['last_used_at' => now()]);
-
-            DB::commit();
-
-            return redirect()
-                ->route('template.index')
-                ->with('success', "Transaction created from template '{$template->name}'! 🎉");
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            Log::error('Template use failed: ' . $e->getMessage(), [
-                'template_id' => $template->id,
-                'user_id' => auth()->id(),
-            ]);
-
-            return redirect()
-                ->back()
-                ->withErrors(['error' => 'Failed to create transaction from template']);
-        }
-    }
-
-    /**
-     * Update account balances after transaction
-     */
-    private function updateAccountBalances($record)
-    {
-        if ($record->type === 'income') {
-            $record->account->increment('amount', $record->amount);
-        } elseif ($record->type === 'expense') {
-            $record->account->decrement('amount', $record->amount);
-        } elseif ($record->type === 'transfer') {
-            $record->account->decrement('amount', $record->amount);
-            if ($record->toAccount) {
-                $record->toAccount->increment('amount', $record->amount);
-            }
-            // Deduct transfer fee if applicable
-            if ($record->transfer_fee && $record->transfer_fee > 0) {
-                $record->account->decrement('amount', $record->transfer_fee);
-            }
-        }
-    }
-
 }

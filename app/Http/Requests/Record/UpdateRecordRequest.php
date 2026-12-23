@@ -18,7 +18,7 @@ class UpdateRecordRequest extends BaseRecordRequest
 
         return [
             'type' => 'required|in:income,expense,transfer',
-            'amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|min:0.01|max:9999999999',
 
             // ✅ FIXED: Ownership check for account
             'account_id' => [
@@ -62,12 +62,12 @@ class UpdateRecordRequest extends BaseRecordRequest
                 },
             ],
 
-            'transaction_date' => 'required|date',
+            'transaction_date' => 'required|date|after_or_equal:1970-01-01|before_or_equal:2100-01-01',
             'transaction_time' => ['required', 'regex:/^([0-1]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/'],
             'note' => 'nullable|string|max:1000',
             'payment_method' => 'nullable|in:cash,card,bank_transfer,mobile_banking,check,other',
             'reference_number' => 'nullable|string|max:100',
-            'transfer_fee' => 'nullable|numeric|min:0',
+            'transfer_fee' => 'nullable|numeric|min:0|max:9999999999',
             'status' => 'required|in:completed,pending,cancelled',
 
             // ✅ FIXED: Ownership check for tags

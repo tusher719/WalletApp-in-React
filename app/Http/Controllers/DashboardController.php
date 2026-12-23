@@ -22,6 +22,7 @@ use App\Models\Record;
 use App\Models\Task;
 use App\Services\BalanceHistory;
 use App\Services\BudgetService;
+use App\Services\RecurringService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -38,10 +39,14 @@ class DashboardController extends Controller
     // ============================================
     // DATE RANGE HANDLING
     // ============================================
-    $startDate = $request->get('start_date');
-    $endDate = $request->get('end_date');
+    // Dates the page can't use are left out, and this month is shown.
+    $dates = validator($request->only('start_date', 'end_date'), [
+        'start_date' => 'required|date_format:Y-m-d|after_or_equal:2000-01-01',
+        'end_date' => 'required|date_format:Y-m-d|after_or_equal:start_date|before_or_equal:2100-01-01',
+    ]);
 
-    if ($startDate && $endDate) {
+    if ($dates->passes()) {
+        ['start_date' => $startDate, 'end_date' => $endDate] = $dates->validated();
         $dateRange = [
             'start' => $startDate,
             'end' => $endDate,
@@ -249,6 +254,7 @@ class DashboardController extends Controller
         'budgets' => $budgets,
         'safeToSpend' => $this->getSafeToSpend($userId, $now, (float) $totalBalance),
         'todayTasks' => $this->getTodayTasks($request, $userId),
+        'upcoming' => app(RecurringService::class)->upcoming($userId),
     ]);
 }
 
@@ -568,6 +574,9 @@ private function getDailyComparisonData($userId, $startDate, $endDate, $type = '
      * This month's income minus its expenses, never more than the account balance, shared over
      * the days left. Today's spending is added back first, so the daily limit stays the same
      * during the day. Always the current month, whatever date range the page shows.
+     *
+     * Recurring expenses that still come this month are kept aside. Those already paid count as
+     * spent, but not as today's spending or in the average: a rent does not come back every day.
      */
     private function getSafeToSpend(int $userId, Carbon $now, float $balance): array
     {
@@ -582,17 +591,19 @@ private function getDailyComparisonData($userId, $startDate, $endDate, $type = '
             ->toBase()
             ->selectRaw('COALESCE(SUM(CASE WHEN type = "income" THEN amount END), 0) as income')
             ->selectRaw('COALESCE(SUM(CASE WHEN type = "expense" THEN amount END), 0) as expense')
-            ->selectRaw('COALESCE(SUM(CASE WHEN type = "expense" AND DATE(transaction_date) = ? THEN amount END), 0) as today', [$today])
-            ->selectRaw('COALESCE(SUM(CASE WHEN type = "expense" AND DATE(transaction_date) <= ? THEN amount END), 0) as to_date', [$today])
+            ->selectRaw('COALESCE(SUM(CASE WHEN type = "expense" AND is_recurring = 0 AND DATE(transaction_date) = ? THEN amount END), 0) as today', [$today])
+            ->selectRaw('COALESCE(SUM(CASE WHEN type = "expense" AND is_recurring = 0 AND DATE(transaction_date) <= ? THEN amount END), 0) as to_date', [$today])
             ->first();
 
         $unspent = (float) $totals->income - (float) $totals->expense;
-        $available = min($unspent, $balance);
+        $bills = app(RecurringService::class)->billsUntil($userId, $monthEnd);
+        $available = min($unspent, $balance) - $bills;
         $average = (float) $totals->to_date / $now->day;
 
         return [
             'income' => (float) $totals->income,
             'available' => round($available, 2),
+            'bills' => round($bills, 2),
             'limited_by_balance' => $balance < $unspent,
             'per_day' => max(0, floor(($available + (float) $totals->today) / $daysLeft)),
             'spent_today' => (float) $totals->today,

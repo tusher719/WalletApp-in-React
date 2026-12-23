@@ -56,6 +56,8 @@ abstract class BaseRecordRequest extends FormRequest
             'type.in' => 'Invalid transaction type',
             'amount.required' => 'Amount is required',
             'amount.min' => 'Amount must be at least 0.01',
+            'amount.max' => 'This amount is too large',
+            'transfer_fee.max' => 'This fee is too large',
             'account_id.required' => 'Account is required',
             'account_id.exists' => 'Selected account does not exist',
             'category_id.required' => 'Category is required',

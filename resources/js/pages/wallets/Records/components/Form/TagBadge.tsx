@@ -29,7 +29,7 @@ export default function TagBadge({
     showIcon = true,
     size = 'md'
 }: TagBadgeProps) {
-    const TagIcon = (Icon as any)[tag.icon] || Icon.Tag;
+    const TagIcon = (Icon as unknown as Record<string, React.ElementType | undefined>)[tag.icon] || Icon.Tag;
 
     const sizeClasses = {
         sm: 'text-xs px-2 py-0.5',

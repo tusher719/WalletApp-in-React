@@ -17,6 +17,7 @@ import IncomeExpensePanel, { type TrendPoint } from './IncomeExpensePanel';
 import RecentActivity, { type Transaction } from './RecentActivity';
 import SafeToSpendPanel, { type SafeToSpend } from './SafeToSpendPanel';
 import TodayTasksPanel, { type TodayTasks } from './TodayTasksPanel';
+import UpcomingPanel, { type Upcoming } from './UpcomingPanel';
 import WalletPanel, { type Account } from './WalletPanel';
 
 interface Props {
@@ -40,6 +41,7 @@ interface Props {
     budgets: Budget[];
     safeToSpend: SafeToSpend;
     todayTasks: TodayTasks;
+    upcoming: Upcoming | null;
 }
 
 export default function DashboardIndex({
@@ -54,6 +56,7 @@ export default function DashboardIndex({
     budgets = [],
     safeToSpend,
     todayTasks,
+    upcoming,
 }: Props) {
     const { openModal } = useTransactionModal();
 
@@ -94,6 +97,7 @@ export default function DashboardIndex({
 
                 <SafeToSpendPanel data={safeToSpend} />
                 <TodayTasksPanel data={todayTasks} />
+                {upcoming && <UpcomingPanel data={upcoming} />}
 
                 <div className="dash-overview">
                     <WalletPanel accounts={accounts} total={summary.total_balance} />

@@ -32,12 +32,14 @@ export const syncedColorSchemeManager: MantineColorSchemeManager = {
             const appearance = value === 'auto' ? 'system' : value;
             window.localStorage.setItem('appearance', appearance);
             window.localStorage.setItem('mantine-color-scheme-value', value);
-        } catch {}
+        } catch {
+            // Private windows can refuse storage; the choice then lasts until the page closes.
+        }
     },
     subscribe: (onUpdate: (colorScheme: MantineColorScheme) => void) => {
         if (typeof window === 'undefined') return;
-        const handler = (e: any) => {
-            const app = e.detail;
+        const handler = (e: Event) => {
+            const app = (e as CustomEvent<string>).detail;
             if (app === 'dark') onUpdate('dark');
             else if (app === 'light') onUpdate('light');
             else onUpdate('auto');

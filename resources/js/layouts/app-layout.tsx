@@ -18,8 +18,7 @@ import { useAppearance } from '@/hooks/use-appearance';
 export interface AppLayoutProps {
     children: ReactNode;
     breadcrumbs?: BreadcrumbItem[];
-    user?: any;
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 export default function AppLayout({ children, breadcrumbs = [], ...props }: AppLayoutProps) {

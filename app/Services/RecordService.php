@@ -78,6 +78,19 @@ class RecordService
         return $query;
     }
 
+    /** Drops what an address can hold but a filter can't use, such as a date that is no date. */
+    public static function cleanFilters(array $filters): array
+    {
+        $lists = ['type', 'account_id', 'status', 'category_id', 'subcategory_id', 'tag_ids', 'payment_method', 'record_ids'];
+
+        return array_filter($filters, fn ($value, $key) => match (true) {
+            in_array($key, $lists, true) => is_scalar($value) || (is_array($value) && array_is_list($value) && ! array_filter($value, fn ($item) => ! is_scalar($item))),
+            in_array($key, ['start_date', 'end_date'], true) => $value === null || (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}/', $value) && strtotime($value) !== false),
+            in_array($key, ['amount_min', 'amount_max'], true) => $value === null || is_numeric($value),
+            default => $value === null || is_scalar($value),
+        }, ARRAY_FILTER_USE_BOTH);
+    }
+
     public function sortRecords(Builder $query, ?string $sort): Builder
     {
         [$column, $direction] = match ($sort) {
@@ -253,8 +266,7 @@ class RecordService
                 $this->revertAccountBalances($record);
             }
 
-            // Detach tags
-            $record->tags()->detach();
+            // The tags stay, so that the record can be restored with them.
 
             // Delete the record
             $record->delete();
@@ -265,6 +277,19 @@ class RecordService
             DB::rollBack();
             throw $e;
         }
+    }
+
+    /** Brings a deleted record back, and what it did to the accounts. */
+    public function restoreRecord(Record $record): void
+    {
+        DB::transaction(function () use ($record) {
+            // Two clicks must not count it twice.
+            $deleted = Record::onlyTrashed()->whereKey($record->id)->lockForUpdate()->first();
+            if ($deleted) {
+                $deleted->restore();
+                $this->updateAccountBalances($deleted);
+            }
+        });
     }
 
     /**

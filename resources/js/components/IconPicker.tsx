@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import * as LucideIcons from 'lucide-react';
 import { ChevronDown, Search, Sparkles } from 'lucide-react';
-import { Modal, TextInput, Tabs, Button, Badge, ActionIcon, ScrollArea } from '@mantine/core';
+import { Modal, TextInput, Tabs, Badge, ScrollArea } from '@mantine/core';
 
 export interface IconPickerProps {
     selectedIcon?: string;
@@ -77,7 +77,7 @@ export default function IconPicker({
         return CATEGORIES[activeTab || 'Popular'] || ALL_ICONS;
     }, [search, activeTab]);
 
-    const CurrentIconComponent = ((LucideIcons as any)[currentIcon] || LucideIcons.Wallet) as React.ElementType;
+    const CurrentIconComponent = ((LucideIcons as unknown as Record<string, React.ElementType | undefined>)[currentIcon] || LucideIcons.Wallet) as React.ElementType;
 
     const handleSelect = (iconName: string) => {
         setIcon(iconName);
@@ -166,7 +166,7 @@ export default function IconPicker({
                     <ScrollArea h={300} offsetScrollbars>
                         <div className="grid grid-cols-6 gap-2 p-1 sm:grid-cols-8">
                             {filteredIcons.map((iconName) => {
-                                const IconComp = ((LucideIcons as any)[iconName] || LucideIcons.HelpCircle) as React.ElementType;
+                                const IconComp = ((LucideIcons as unknown as Record<string, React.ElementType | undefined>)[iconName] || LucideIcons.HelpCircle) as React.ElementType;
                                 const isSelected = iconName === currentIcon;
 
                                 return (

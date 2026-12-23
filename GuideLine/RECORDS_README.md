@@ -1,6 +1,6 @@
 # Records Guide
 
-Version 0.98.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.100.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/wallet/records` (সব income, expense ও transfer)।
 
@@ -16,6 +16,8 @@ Frontend folder: `resources/js/pages/wallets/Records/`
 | Completed / All statuses যোগফল | `components/Stats/RecordTotals.tsx` |
 | বাম পাশের filter | `components/Filters/SearchAndFilters.tsx` |
 | "My filter" (Analytics-এর সাথে একই) | `components/Filters/SavedFilters.tsx` |
+| মুছে ফেলা transaction: ফেরত আনা, একেবারে মোছা | `Deleted.tsx`, `app/Http/Controllers/Wallet/DeletedRecordController.php` |
+| প্রতি মাসে ফিরে আসা transaction | [RECURRING_README.md](RECURRING_README.md) |
 | Import page, category rules | [IMPORT_README.md](IMPORT_README.md) |
 | Filter-এর menu (Budget form-ও এটা ব্যবহার করে) | `components/UI/multi-select.tsx` |
 | দিন অনুযায়ী ভাগ | `components/Records/RecordsList.tsx` |
@@ -57,3 +59,5 @@ Frontend folder: `resources/js/pages/wallets/Records/`
 - Export-এর file server-এ রাখা হয় না। History-র "Export again" একই filter দিয়ে নতুন করে বানায়।
 - Export-এর column-এর নাম `ExportMenu.tsx` আর `RecordExportService.php` দুই জায়গায় এক হতে হবে।
 - Completed record delete করলে বা pending করলে account balance আগের মতো হয়ে যায়।
+- Delete করা transaction "Recently deleted"-এ থাকে। Restore করলে tag আর balance দুটোই ফেরে (`RecordService::restoreRecord()`)। নিজে থেকে কখনো মোছে না।
+- Amount ও fee সর্বোচ্চ 9,999,999,999, আর তারিখ ১৯৭০ থেকে ২১০০-এর মধ্যে হতে হবে।

@@ -11,7 +11,7 @@ export default function GlobalTransactionModal() {
     const { isOpen, template, closeModal } = useTransactionModal();
 
     // ✅ Get data from shared global props
-    const { globalTransactionData } = usePage().props as any;
+    const { globalTransactionData } = usePage().props as unknown as { globalTransactionData?: React.ComponentProps<typeof CreateModal> };
 
     // Don't render if user not logged in or data missing
     if (!globalTransactionData) {

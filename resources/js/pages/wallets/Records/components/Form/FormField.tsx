@@ -19,8 +19,8 @@ interface FormFieldProps {
     label: string;
     id?: string;
     type?: 'text' | 'number' | 'time' | 'date' | 'textarea' | 'select';
-    value: any;
-    onChange: (value: any) => void;
+    value: string | number;
+    onChange: (value: string) => void;
     placeholder?: string;
     required?: boolean;
     icon?: LucideIcon;

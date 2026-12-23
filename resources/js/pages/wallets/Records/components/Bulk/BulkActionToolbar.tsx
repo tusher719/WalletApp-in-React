@@ -58,7 +58,7 @@ export default function BulkActionToolbar({ records, total, categories, saving, 
                 onPick={(format) => (format === 'pdf' ? download('pdf', exported) : setColumns(true))} />
             <button type="button" data-danger disabled={!some} onClick={() => setChange({
                 route: 'record.bulk-delete', data: {}, title: `Delete ${count}?`, danger: true,
-                text: 'Completed ones will be taken out of your account balances. This cannot be undone.', label: 'Delete', done: `${count} deleted`,
+                text: 'Completed ones will be taken out of your account balances. You can restore them from Recently deleted.', label: 'Delete', done: `${count} deleted`,
             })}><Trash2 aria-hidden="true" />Delete</button>
         </div>
         {some && <p className={net > 0 ? 'is-good' : undefined}><Money value={Math.abs(net)} sign={net > 0 ? '+' : net < 0 ? '−' : 'none'} exact /></p>}

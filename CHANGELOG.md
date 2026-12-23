@@ -9,6 +9,35 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.100.0] - 2026-12-23
+
+Run `composer install` and `npm install` after updating. Details: [GuideLine/RECURRING_README.md](GuideLine/RECURRING_README.md)
+
+### Added
+
+- Recurring page, in the sidebar under Wallets: rent, salary and other transactions that come back every day, week, month or year. They are added by themselves on the day, or wait until you confirm with Paid or Skip. They can be paused and can have a last day. The dashboard shows what comes in the next 30 days in a new Coming up card.
+- Recently deleted, behind the bin button on Transactions: restore a deleted transaction with its tags and its effect on the balance, or delete it for good.
+- A page of the app's own for an address that does not exist or is not yours.
+- Tests for transactions, recurring, deleted transactions and who may open what.
+
+### Changed
+
+- Safe to spend keeps the recurring expenses that still come this month aside.
+- "Your data" also contains the recurring transactions.
+
+### Fixed
+
+- An amount or fee that is too large, or an impossible date, gave an error page. The form now says what is wrong.
+- Nine addresses, such as `/walletcat/create`, gave a server error.
+- Dates that make no sense in the address of the dashboard no longer break it, and an error on Transactions no longer looks like an empty list.
+- Changing the category of several transactions at once could combine a subcategory with the wrong category.
+
+### Security
+
+- The limit on failed sign-ins could be avoided with a false sender address. Registration, password reset and password confirmation now have a limit too.
+- Whole requests are no longer written to the log, and error details are no longer shown to visitors.
+- Updated the PHP and JavaScript packages, which had known security problems.
+
 ## [0.99.0] - 2026-12-23
 
 ### Changed

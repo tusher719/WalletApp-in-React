@@ -32,7 +32,7 @@ const IconDisplay: React.FC<IconDisplayProps> = ({
     };
 
     // Get icon component from lucide-react
-    const IconComponent = iconName ? (Icons as any)[iconName] : null;
+    const IconComponent = iconName ? (Icons as unknown as Record<string, React.ElementType | undefined>)[iconName] : null;
 
     // If icon not found, show placeholder
     if (!IconComponent) {

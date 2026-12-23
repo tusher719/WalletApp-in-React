@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { Calendar as AntCalendar, ConfigProvider } from 'antd';
+import type { ThemeConfig } from 'antd';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import { cn } from '@/lib/utils';
@@ -21,7 +22,7 @@ interface CalendarProps {
 }
 
 // Green Theme
-const greenTheme: any = {
+const greenTheme: ThemeConfig = {
     token: {
         colorPrimary: '#16a34a',
         colorPrimaryHover: '#15803d',
@@ -31,10 +32,8 @@ const greenTheme: any = {
         borderRadius: 8,
     },
     components: {
-        Calendar: {
-            cellActiveWithRangeBg: '#dcfce7',
-            cellHoverBg: '#f0fdf4',
-        },
+        // The calendar takes these from the date picker it is built on; its own type does not list them.
+        Calendar: { cellActiveWithRangeBg: '#dcfce7', cellHoverBg: '#f0fdf4' } as object,
     },
 };
 
