@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/preferences';
 import { Checkbox } from '@/components/ui/checkbox';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { notify } from '@/utils/toast';
@@ -84,7 +85,7 @@ export function DueDate({ task }: { task: Task }) {
     const state = task.is_completed ? undefined : days < 0 ? 'late' : days === 0 ? 'today' : undefined;
     const text = task.is_completed ? null : days < 0 ? `${plural(-days, 'day')} late` : days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`;
     return <span className="task-due" data-state={state}>
-        <span>{date.format('D MMM YYYY')}</span>
+        <span>{formatDate(date)}</span>
         {text && <small>{text}</small>}
     </span>;
 }

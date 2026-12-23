@@ -25,7 +25,7 @@ interface Props {
 }
 
 const HINT: Record<string, string> = {
-    daily: 'Starts again every day', weekly: 'Runs from Saturday to Friday', monthly: 'Starts again on the 1st', yearly: 'Starts again on 1 January', 'one-time': 'Counts once, between two dates',
+    daily: 'Starts again every day', weekly: 'Starts again every week', monthly: 'Starts again on the 1st', yearly: 'Starts again on 1 January', 'one-time': 'Counts once, between two dates',
 };
 const toggle = (ids: number[], id: number) => (ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]);
 const options = (items: Item[]) => items.map(({ id, name, icon, color }) => ({ value: id, label: name, icon: icon ?? undefined, color: color ?? undefined }));

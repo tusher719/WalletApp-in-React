@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/preferences';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Link } from '@inertiajs/react';
 import dayjs from 'dayjs';
@@ -37,4 +38,4 @@ export function WalletDetails({ title, description, color, icon, status, fields,
     </Dialog>;
 }
 
-export const detailDate = (value?: string) => (value && dayjs(value).isValid() ? dayjs(value).format('D MMM YYYY') : '');
+export const detailDate = (value?: string) => (value && dayjs(value).isValid() ? formatDate(value) : '');

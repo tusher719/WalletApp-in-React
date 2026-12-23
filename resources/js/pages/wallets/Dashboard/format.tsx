@@ -1,3 +1,4 @@
+import { formatDate, formatRange } from '@/lib/preferences';
 import dayjs from 'dayjs';
 
 export function amountText(value: number, exact = false) {
@@ -26,21 +27,19 @@ export function periodTitle(start: string, end: string) {
     const from = dayjs(start);
     const to = dayjs(end);
     if (!start || !end || !from.isValid() || !to.isValid()) return 'Dashboard';
-    if (from.isSame(to, 'day')) return from.format('D MMMM YYYY');
+    if (from.isSame(to, 'day')) return formatDate(from);
 
     const wholeMonths = from.date() === 1 && to.isSame(to.endOf('month'), 'day');
     if (wholeMonths && from.isSame(to, 'month')) return from.format('MMMM YYYY');
     if (wholeMonths && from.month() === 0 && to.month() === 11 && from.isSame(to, 'year')) return from.format('YYYY');
-    if (from.isSame(to, 'month')) return `${from.format('D')}–${to.format('D MMMM YYYY')}`;
-    if (from.isSame(to, 'year')) return `${from.format('D MMM')} – ${to.format('D MMM YYYY')}`;
-    return `${from.format('D MMM YYYY')} – ${to.format('D MMM YYYY')}`;
+    return formatRange(from, to);
 }
 
 export function dayTitle(date: string) {
     const day = dayjs(date);
     if (day.isSame(dayjs(), 'day')) return 'Today';
     if (day.isSame(dayjs().subtract(1, 'day'), 'day')) return 'Yesterday';
-    return day.format(day.isSame(dayjs(), 'year') ? 'ddd, D MMM' : 'D MMM YYYY');
+    return day.isSame(dayjs(), 'year') ? `${day.format('ddd')}, ${formatDate(day, false)}` : formatDate(day);
 }
 
 function percentText(value: number) {

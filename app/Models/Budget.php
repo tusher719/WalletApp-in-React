@@ -116,10 +116,11 @@ class Budget extends Model
                 ];
 
             case 'weekly':
-                // Saturday to Friday
+                $start = $now->copy()->startOfWeek(User::weekStart());
+
                 return [
-                    'start' => $now->copy()->startOfWeek(Carbon::SATURDAY),
-                    'end' => $now->copy()->endOfWeek(Carbon::FRIDAY),
+                    'start' => $start,
+                    'end' => $start->copy()->addDays(6)->endOfDay(),
                 ];
 
             case 'monthly':

@@ -53,6 +53,7 @@ Dashboard-এর বাইরে, সব page-এ চলে:
 | Ctrl+K search | `resources/js/components/GlobalCommandSearch.tsx` |
 | Sidebar ও search-এর page-এর তালিকা (নতুন page এখানে যোগ করুন) | `resources/js/lib/navigation.ts` |
 | Theme, রং, layout | [APPEARANCE_README.md](APPEARANCE_README.md) |
+| Profile ও profile photo | [PROFILE_README.md](PROFILE_README.md) |
 | Categories, Subcategories, Tags | [CATEGORIES_README.md](CATEGORIES_README.md) |
 | Task Lists, Tasks | [TASKS_README.md](TASKS_README.md) |
 | Horizontal layout-এর Help button | `resources/js/components/app-horizontal-header.tsx` |

@@ -1,5 +1,6 @@
 /* Appearance settings: the drawer and Settings > Appearance share these controls. */
-.look { display: grid; gap: 22px; }
+.look,
+.look-section { display: grid; gap: 22px; }
 
 .look-group { min-width: 0; margin: 0; padding: 0; border: 0; }
 

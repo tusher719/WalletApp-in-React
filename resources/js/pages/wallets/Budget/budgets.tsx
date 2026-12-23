@@ -1,3 +1,4 @@
+import { formatDate, formatRange } from '@/lib/preferences';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { notify } from '@/utils/toast';
 import { router } from '@inertiajs/react';
@@ -43,9 +44,8 @@ export const isRunning = ({ state }: Budget) => state === 'ok' || state === 'nea
 
 export function periodDates({ current_period_start, current_period_end }: Budget) {
     const [from, to] = [dayjs(current_period_start), dayjs(current_period_end)];
-    if (from.isSame(to, 'day')) return from.format('D MMM YYYY');
-    const year = from.isSame(to, 'year') && to.isSame(dayjs(), 'year') ? '' : ' YYYY';
-    return `${from.format(from.isSame(to, 'year') ? 'D MMM' : 'D MMM YYYY')} – ${to.format(`D MMM${year}`)}`;
+    if (!from.isSame(to, 'day') && from.isSame(to, 'year') && to.isSame(dayjs(), 'year')) return `${formatDate(from, false)} – ${formatDate(to, false)}`;
+    return formatRange(from, to);
 }
 
 export function StateBadge({ state }: { state: State }) {

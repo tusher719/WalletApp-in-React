@@ -3,6 +3,7 @@ import '@mantine/dates/styles.css';
 import '@mantine/notifications/styles.css';
 import '../css/app.css';
 
+import { type SharedData } from '@/types';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
@@ -11,6 +12,7 @@ import { TransactionModalProvider } from '@/contexts/TransactionModalContext';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
+import { setPreferences } from '@/lib/preferences';
 import { mantineTheme, syncedColorSchemeManager } from '@/lib/mantine';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -26,7 +28,12 @@ createInertiaApp({
                 <Notifications position="top-right" zIndex={1000} />
                 <ThemeProvider>
                     <TransactionModalProvider>
-                        <App {...props} />
+                        <App {...props}>
+                            {({ Component, key, props: page }) => {
+                                setPreferences((page as unknown as SharedData).auth?.user?.preferences);
+                                return <Component key={key} {...page} />;
+                            }}
+                        </App>
                     </TransactionModalProvider>
                 </ThemeProvider>
             </MantineProvider>

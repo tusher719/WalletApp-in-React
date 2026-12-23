@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/preferences';
 import dayjs from 'dayjs';
 import { Pencil, Play, Star, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
@@ -8,7 +9,7 @@ import { TYPE_LABEL, type Template } from './types';
 function usage({ usage_count, last_used_at }: Template) {
     if (!usage_count) return 'Not used yet';
     const day = last_used_at && dayjs(last_used_at);
-    return `Used ${usage_count}×${day ? `, last ${day.format(day.isSame(dayjs(), 'year') ? 'D MMM' : 'D MMM YYYY')}` : ''}`;
+    return `Used ${usage_count}×${day ? `, last ${formatDate(day, !day.isSame(dayjs(), 'year'))}` : ''}`;
 }
 
 export default function TemplateCard({ template, onUse, onEdit, onDelete, onFavorite }: {

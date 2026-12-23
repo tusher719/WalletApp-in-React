@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/preferences';
 import dayjs from 'dayjs';
 import { CopyPlus, Pencil, Trash2 } from 'lucide-react';
 import { memo, type CSSProperties } from 'react';
@@ -26,7 +27,7 @@ const tint = (color?: string) => ({ '--tag': color || 'var(--primary)' }) as CSS
 /** One transaction. The name opens the details, and its click area covers the whole row. */
 function RecordCard({ record, selected, withDate, onSelect, onShow, onCopy, onEdit, onDelete }: Props) {
     const title = recordTitle(record);
-    const label = `${title}, ${dayjs(record.transaction_date).format('D MMM')}`;
+    const label = `${title}, ${formatDate(record.transaction_date, false)}`;
     const tags = record.tags ?? [];
     const time = timeText(record.transaction_time);
 
@@ -52,7 +53,7 @@ function RecordCard({ record, selected, withDate, onSelect, onShow, onCopy, onEd
             <Money value={Number(record.amount)} sign={recordSign(record)} exact />
             <small>
                 {record.status !== 'completed' && <b>{statusLabel[record.status] ?? record.status}</b>}
-                <time>{withDate ? dayjs(record.transaction_date).format('D MMM YYYY') : time}</time>
+                <time>{withDate ? formatDate(record.transaction_date) : time}</time>
             </small>
         </div>
         <div className="col-item-actions">

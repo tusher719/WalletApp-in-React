@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/preferences';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -29,12 +30,15 @@ type Metric = 'expense' | 'income' | 'net';
 
 const metricNames: Record<Metric, string> = { income: 'Income', expense: 'Expenses', net: 'Net savings' };
 
+/** Points are days, or months such as "Dec 2026" in a long period. */
+const pointName = ({ date, label }: TrendPoint) => (date.length === 10 && !/\d{4}$/.test(label) ? formatDate(date, false) : label);
+
 function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload: TrendPoint }> }) {
     const point = payload?.[0]?.payload;
     if (!active || !point || point.isFuture) return null;
     return (
         <div className="dash-tooltip">
-            <p>{point.label}</p>
+            <p>{pointName(point)}</p>
             <dl>
                 <dt>Income</dt>
                 <dd>
@@ -98,7 +102,7 @@ export default function IncomeExpensePanel({ summary, trendData }: Props) {
                                 {peak && metric !== 'net' && (
                                     <>
                                         {' '}
-                                        · Highest <Money value={peak[metric]} /> on {peak.label}
+                                        · Highest <Money value={peak[metric]} /> on {pointName(peak)}
                                     </>
                                 )}
                             </span>

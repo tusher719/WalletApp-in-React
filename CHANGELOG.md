@@ -9,6 +9,30 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.95.0] - 2026-12-23
+
+Run `php artisan migrate` and `npm install` after updating: users get new columns, and `react-easy-crop` is a new library. Details: [GuideLine/PROFILE_README.md](GuideLine/PROFILE_README.md)
+
+### Added
+
+- Profile photo: upload, change and remove it on the profile page. It is shown in the sidebar and the top bar as well. Only its owner can open it.
+- Adjust a picture before it is saved: drag to move it, and scroll, pinch or use the slider to zoom.
+- Cover: five drawn ones in the accent color (Waves, Rosettes, Coins, Weave, Plain) or your own picture.
+- Personal information: phone, birthday, occupation and a short text about you. All are optional; the last two are shown in the profile header.
+- "Your year" on the profile page: how many records were added on each day of the last year, the days in a row now and the longest run.
+- Preferences: the account for new transactions, the first day of the week, and how dates look. They belong to the account, so they are the same on every device.
+- "Your data": download everything as one ZIP with CSV files for Excel and a full `backup.json`.
+- Signed-in devices: see which browsers are signed in, and sign out one or all others. "Remember me" stops working on them too.
+
+### Changed
+
+- Settings has a new design. Every page starts with a profile header: a cover in the accent color with the woven lines of a banknote, the photo, and the number of accounts, records, budgets and tasks. The menu became tabs in it.
+- Profile page: a photo card to choose or drop a picture on, a Save button that is only active when something changed, and a smaller Delete account card.
+- The Password tab is now called Security. It has a button to show each password, a strength meter with a checklist, and a note when the two new passwords differ.
+- Appearance page: the options are cards that use the whole width, instead of one long list.
+- Dates look the same on every page and follow the chosen format. The date range button showed "Dec 1, 2026" where other places showed "1 Dec 2026".
+- "This week" in the date range, the calendars and weekly budgets all start on the chosen day, Saturday unless changed. Before, some of them started on Sunday.
+
 ## [0.94.0] - 2026-12-23
 
 ### Changed

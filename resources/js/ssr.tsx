@@ -6,6 +6,8 @@ import { type RouteName, route } from 'ziggy-js';
 
 import { MantineProvider } from '@mantine/core';
 import { mantineTheme } from '@/lib/mantine';
+import { setPreferences } from '@/lib/preferences';
+import { type SharedData } from '@/types';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -26,6 +28,8 @@ createServer((page) =>
                     location: new URL(page.props.ziggy.location),
                 });
             /* eslint-enable */
+
+            setPreferences((page.props as unknown as SharedData).auth?.user?.preferences);
 
             return (
                 <MantineProvider theme={mantineTheme}>

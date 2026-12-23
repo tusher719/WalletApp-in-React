@@ -1,3 +1,4 @@
+import { preferences } from '@/lib/preferences';
 import { currentQuery } from '@/hooks/useFilters';
 import { reportResult } from '@/hooks/useRecords';
 import { notify } from '@/utils/toast';
@@ -116,9 +117,11 @@ export default function RecordForm({ accounts, categories, tags, noteSuggestions
     const [values, setValues] = useState<Values>(() => {
         if (initial) return initial;
         const last = (key: keyof typeof REMEMBERED) => localStorage.getItem(REMEMBERED[key]) ?? '';
+        // The account chosen in Settings, or else the one used last.
+        const preferred = accounts.find((item) => item.id === preferences().default_account_id && usable(item));
         return {
             type: 'expense', amount: '', to_account_id: '', subcategory_id: '', note: '', reference_number: '', transfer_fee: '', status: 'completed', tags: [], ...now(),
-            account_id: accounts.some(({ id }) => String(id) === last('account_id')) ? last('account_id') : '',
+            account_id: preferred ? String(preferred.id) : accounts.some(({ id }) => String(id) === last('account_id')) ? last('account_id') : '',
             category_id: categories.some((category) => String(category.id) === last('category_id') && usable(category) && fits(category, 'expense')) ? last('category_id') : '',
             payment_method: last('payment_method'),
             ...(template && templateValues(template)),
@@ -255,7 +258,7 @@ export default function RecordForm({ accounts, categories, tags, noteSuggestions
                 </Field>}
                 <Field label="Date" error={errors.transaction_date}>
                     {/* Inside the dialog, because everything beside it is switched off while it is open. */}
-                    <DatePickerInput aria-label="Date" value={values.transaction_date} maxDate={dayjs().format('YYYY-MM-DD')} firstDayOfWeek={0}
+                    <DatePickerInput aria-label="Date" value={values.transaction_date} maxDate={dayjs().format('YYYY-MM-DD')} firstDayOfWeek={preferences().week_start}
                         onChange={(date) => date && change('transaction_date', date)} valueFormatter={({ date }) => (typeof date === 'string' ? dayTitle(date) : '')}
                         leftSection={<Calendar size={16} aria-hidden="true" />} popoverProps={{ withinPortal: false }} />
                 </Field>

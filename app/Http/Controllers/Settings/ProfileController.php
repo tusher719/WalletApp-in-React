@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\Account;
+use App\Services\ProfileActivity;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,6 +24,8 @@ class ProfileController extends Controller
         return Inertia::render('settings/profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'activity' => ProfileActivity::forUser($request->user()->id),
+            'accounts' => Account::where('user_id', $request->user()->id)->where('status', 'active')->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -54,6 +59,8 @@ class ProfileController extends Controller
         Auth::logout();
 
         $user->delete();
+
+        Storage::disk('local')->delete(array_filter([$user->photo_path, $user->cover_path]));
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

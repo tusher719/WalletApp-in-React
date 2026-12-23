@@ -1,3 +1,4 @@
+import { formatRange, preferences, startOfWeek } from '@/lib/preferences';
 import React, { useState, useEffect } from 'react';
 import { Popover, Button, Badge } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
@@ -108,8 +109,8 @@ export default function DateRangePicker({
                 to = dayjs().subtract(1, 'day').endOf('day');
                 break;
             case 'this_week':
-                from = dayjs().startOf('week');
-                to = dayjs().endOf('week');
+                from = startOfWeek();
+                to = from.add(6, 'day');
                 break;
             case 'this_month':
                 from = dayjs().startOf('month');
@@ -160,7 +161,7 @@ export default function DateRangePicker({
     };
 
     const displayText = range[0] && range[1]
-        ? `${dayjs(range[0]).format('MMM D, YYYY')} - ${dayjs(range[1]).format('MMM D, YYYY')}`
+        ? formatRange(range[0], range[1])
         : allowAll ? 'All dates' : placeholder;
 
     return (
@@ -226,6 +227,7 @@ export default function DateRangePicker({
                         <div className="w-full sm:w-auto">
                             <DatePicker
                                 type="range"
+                                firstDayOfWeek={preferences().week_start}
                                 value={range}
                                 onChange={(val: [string | null, string | null]) => {
                                     setRange(val);

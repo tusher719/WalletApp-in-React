@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/preferences';
 import dayjs from 'dayjs';
 
 export interface Entry {
@@ -71,4 +72,4 @@ export function withBalances(entries: Entry[]) {
 
 export const today = () => dayjs().format('YYYY-MM-DD');
 export const shortDate = (date: string | null) =>
-    date ? dayjs(date).format(dayjs(date).isSame(dayjs(), 'year') ? 'D MMM' : 'D MMM YYYY') : 'No date';
+    date ? formatDate(date, !dayjs(date).isSame(dayjs(), 'year')) : 'No date';

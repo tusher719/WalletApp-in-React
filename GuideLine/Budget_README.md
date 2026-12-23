@@ -27,7 +27,7 @@ Frontend folder: `resources/js/pages/wallets/Budget/`
 - শুধু **completed expense** ধরা হয়। Income, transfer, pending ধরা হয় না।
 - Category, account বা tag খালি থাকলে সবগুলো ধরা হয়।
 - Category বাছলে পুরোটা ধরে। তার কোনো subcategory-ও বাছলে শুধু সেই subcategory-গুলো ধরে।
-- **Period**: weekly চলে শনি থেকে শুক্র। Closed budget যে period-এ বন্ধ হয়েছে সেটাই দেখায়।
+- **Period**: weekly শুরু হয় Settings-এ বাছা দিনে, না বাছলে শনিবার (`User::weekStart()`)। Closed budget যে period-এ বন্ধ হয়েছে সেটাই দেখায়।
 - **You can spend**: বাকি টাকা ÷ বাকি দিন, আজকের দিনসহ।
 
 | অবস্থা | কখন |

@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/preferences';
 import dayjs from 'dayjs';
 import { Money } from './format';
 
@@ -52,7 +53,7 @@ export default function SafeToSpendPanel({ data }: { data: SafeToSpend }) {
             </div>
 
             <div>
-                <h3>Expected on {end.format('D MMM')}</h3>
+                <h3>Expected on {formatDate(end, false)}</h3>
                 <p className={data.projected < 0 ? 'is-bad' : undefined}>
                     <Money value={data.projected} sign="none" /> {data.projected < 0 ? 'short' : 'left'}
                 </p>

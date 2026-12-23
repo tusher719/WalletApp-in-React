@@ -189,14 +189,16 @@ export default function AppearanceOptions() {
         <div className="look">
             <Choices title="Theme" options={themes} value={appearance} onChange={(value) => update({ appearance: value })} />
             <AccentPicker />
-            <Choices title="Navigation" options={layouts} value={layoutMode} onChange={(value) => update({ layoutMode: value })} />
-            <label className="look-toggle">
-                <span>
-                    Keep the top bar visible
-                    <small>It stays in place while you scroll</small>
-                </span>
-                <input type="checkbox" role="switch" checked={stickyHeader} onChange={(event) => update({ stickyHeader: event.target.checked })} />
-            </label>
+            <div className="look-section">
+                <Choices title="Navigation" options={layouts} value={layoutMode} onChange={(value) => update({ layoutMode: value })} />
+                <label className="look-toggle">
+                    <span>
+                        Keep the top bar visible
+                        <small>It stays in place while you scroll</small>
+                    </span>
+                    <input type="checkbox" role="switch" checked={stickyHeader} onChange={(event) => update({ stickyHeader: event.target.checked })} />
+                </label>
+            </div>
             <Choices title="Text size" options={textSizes} value={textSize} onChange={(value) => update({ textSize: value })} />
             <Choices title="Spacing" options={densities} value={density} onChange={(value) => update({ density: value })} />
             {/* Only shown on screens wide enough for it to make a difference. */}

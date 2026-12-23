@@ -1,125 +1,121 @@
-import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Transition } from '@headlessui/react';
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { FormEventHandler } from 'react';
-
 import DeleteUser from '@/components/delete-user';
-import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { formatDate, preferences } from '@/lib/preferences';
+import { type BreadcrumbItem, type SharedData } from '@/types';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { DatePickerInput } from '@mantine/dates';
+import dayjs from 'dayjs';
+import { Download } from 'lucide-react';
+import { type FormEventHandler } from 'react';
+import ActivityChart, { type Activity } from './ActivityChart';
+import PreferencesCard from './PreferencesCard';
+import ProfilePhoto from './ProfilePhoto';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Profile settings',
-        href: '/settings/profile',
-    },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Profile settings', href: '/settings/profile' }];
+const BIO_LENGTH = 300;
 
-type ProfileForm = {
-    name: string;
-    email: string;
+interface Props {
+    mustVerifyEmail: boolean;
+    status?: string;
+    activity: Activity;
+    accounts: { id: number; name: string }[];
 }
 
-export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {
-    const { auth } = usePage<SharedData>().props;
-
-    const { data, setData, patch, errors, processing, recentlySuccessful } = useForm<Required<ProfileForm>>({
-        name: auth.user.name,
-        email: auth.user.email,
+export default function Profile({ mustVerifyEmail, status, activity, accounts }: Props) {
+    const { user } = usePage<SharedData>().props.auth;
+    const { data, setData, patch, errors, processing, recentlySuccessful, isDirty, setDefaults } = useForm({
+        name: user.name,
+        email: user.email,
+        phone: user.phone ?? '',
+        birthday: user.birthday ?? '',
+        occupation: user.occupation ?? '',
+        bio: user.bio ?? '',
     });
 
-    const submit: FormEventHandler = (e) => {
-        e.preventDefault();
-
-        patch(route('profile.update'), {
-            preserveScroll: true,
-        });
+    const submit: FormEventHandler = (event) => {
+        event.preventDefault();
+        patch(route('profile.update'), { preserveScroll: true, onSuccess: () => setDefaults() });
     };
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Profile settings" />
-
             <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall title="Profile information" description="Update your name and email address" />
-
-                    <form onSubmit={submit} className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="name">Name</Label>
-
-                            <Input
-                                id="name"
-                                className="mt-1 block w-full"
-                                value={data.name}
-                                onChange={(e) => setData('name', e.target.value)}
-                                required
-                                autoComplete="name"
-                                placeholder="Full name"
-                            />
-
-                            <InputError className="mt-2" message={errors.name} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="email">Email address</Label>
-
-                            <Input
-                                id="email"
-                                type="email"
-                                className="mt-1 block w-full"
-                                value={data.email}
-                                onChange={(e) => setData('email', e.target.value)}
-                                required
-                                autoComplete="username"
-                                placeholder="Email address"
-                            />
-
-                            <InputError className="mt-2" message={errors.email} />
-                        </div>
-
-                        {mustVerifyEmail && auth.user.email_verified_at === null && (
+                <div className="settings-columns">
+                    <form onSubmit={submit} className="settings-card settings-form">
+                        <header className="settings-head">
+                            <h2>Personal information</h2>
+                        </header>
+                        <div className="settings-fields">
                             <div>
-                                <p className="text-muted-foreground -mt-4 text-sm">
-                                    Your email address is unverified.{' '}
-                                    <Link
-                                        href={route('verification.send')}
-                                        method="post"
-                                        as="button"
-                                        className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                    >
-                                        Click here to resend the verification email.
-                                    </Link>
-                                </p>
-
-                                {status === 'verification-link-sent' && (
-                                    <div className="mt-2 text-sm font-medium text-green-600">
-                                        A new verification link has been sent to your email address.
-                                    </div>
-                                )}
+                                <label htmlFor="name">Name</label>
+                                <Input id="name" value={data.name} onChange={(event) => setData('name', event.target.value)} required maxLength={255} autoComplete="name" />
+                                <InputError className="mt-2" message={errors.name} />
                             </div>
-                        )}
-
-                        <div className="flex items-center gap-4">
-                            <Button disabled={processing}>Save</Button>
-
-                            <Transition
-                                show={recentlySuccessful}
-                                enter="transition ease-in-out"
-                                enterFrom="opacity-0"
-                                leave="transition ease-in-out"
-                                leaveTo="opacity-0"
-                            >
-                                <p className="text-sm text-neutral-600">Saved</p>
-                            </Transition>
+                            <div>
+                                <label htmlFor="email">Email address</label>
+                                <Input id="email" type="email" value={data.email} onChange={(event) => setData('email', event.target.value)} required autoComplete="username" />
+                                <InputError className="mt-2" message={errors.email} />
+                            </div>
+                            {mustVerifyEmail && user.email_verified_at === null && (
+                                <p className="is-wide text-muted-foreground text-sm">
+                                    Your email address is unverified.{' '}
+                                    <Link href={route('verification.send')} method="post" as="button" className="text-foreground cursor-pointer underline underline-offset-4">
+                                        Send the verification email again.
+                                    </Link>
+                                    {status === 'verification-link-sent' && ' A new link has been sent.'}
+                                </p>
+                            )}
+                            <div>
+                                <label htmlFor="phone">Phone</label>
+                                <Input id="phone" type="tel" value={data.phone} onChange={(event) => setData('phone', event.target.value)} maxLength={20} autoComplete="tel" placeholder="Optional" />
+                                <InputError className="mt-2" message={errors.phone} />
+                            </div>
+                            <div>
+                                <label htmlFor="birthday">Birthday</label>
+                                <DatePickerInput id="birthday" value={data.birthday || null} onChange={(date) => setData('birthday', date ?? '')} clearable placeholder="Optional"
+                                    defaultLevel="decade" defaultDate={data.birthday || '2000-01-01'} minDate="1900-01-02" maxDate={dayjs().subtract(1, 'day').format('YYYY-MM-DD')}
+                                    firstDayOfWeek={preferences().week_start} valueFormatter={({ date }) => (typeof date === 'string' ? formatDate(date) : '')} />
+                                <InputError className="mt-2" message={errors.birthday} />
+                            </div>
+                            <div className="is-wide">
+                                <label htmlFor="occupation">Occupation</label>
+                                <Input id="occupation" value={data.occupation} onChange={(event) => setData('occupation', event.target.value)} maxLength={80} autoComplete="organization-title" placeholder="Optional" />
+                                <InputError className="mt-2" message={errors.occupation} />
+                            </div>
+                            <div className="is-wide">
+                                <label htmlFor="bio">About you <span>{data.bio.length} of {BIO_LENGTH}</span></label>
+                                <textarea id="bio" rows={3} value={data.bio} onChange={(event) => setData('bio', event.target.value)} maxLength={BIO_LENGTH} placeholder="Optional" />
+                                <InputError className="mt-2" message={errors.bio} />
+                            </div>
                         </div>
+                        <footer className="settings-foot">
+                            <span role="status">{recentlySuccessful ? 'Saved' : isDirty ? 'Not saved yet' : 'You sign in with this email.'}</span>
+                            <button type="submit" className="settings-button" data-primary disabled={processing || !isDirty}>
+                                Save changes
+                            </button>
+                        </footer>
                     </form>
-                </div>
 
+                    <div className="settings-stack">
+                        <ProfilePhoto user={user} />
+                        <section className="settings-card settings-row">
+                            <div>
+                                <h2>Your data</h2>
+                                <p>Everything you entered, as Excel-ready files and a full backup in one ZIP.</p>
+                            </div>
+                            <a href={route('settings.download')} download className="settings-button">
+                                <Download aria-hidden="true" />
+                                Download
+                            </a>
+                        </section>
+                    </div>
+                </div>
+                <ActivityChart activity={activity} />
+                <PreferencesCard preferences={user.preferences} accounts={accounts} />
                 <DeleteUser />
             </SettingsLayout>
         </AppLayout>

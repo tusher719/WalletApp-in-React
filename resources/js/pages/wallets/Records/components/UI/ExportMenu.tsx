@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/preferences';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -98,7 +99,7 @@ export default function ExportMenu({ total, history }: { total: number; history:
                         {history.map((item) => <li key={item.id}>
                             <div>
                                 <strong>{item.format === 'pdf' ? 'PDF' : 'Spreadsheet'}, {plural(item.record_count, 'record')}</strong>
-                                <small>{periodOf(item)}. Exported {dayjs(item.exported_at).format('D MMM YYYY, h:mm A')}</small>
+                                <small>{periodOf(item)}. Exported {formatDate(item.exported_at)}, {dayjs(item.exported_at).format('h:mm A')}</small>
                             </div>
                             <button type="button" className="rec-button" onClick={() => exportAgain(item)}>Export again</button>
                         </li>)}

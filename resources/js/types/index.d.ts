@@ -34,7 +34,14 @@ export interface User {
     id: number;
     name: string;
     email: string;
-    avatar?: string;
+    /** Addresses of the profile photo and the cover picture, if there are any. */
+    avatar?: string | null;
+    cover_picture?: string | null;
+    phone?: string | null;
+    birthday?: string | null;
+    occupation?: string | null;
+    bio?: string | null;
+    preferences: import('@/lib/preferences').Preferences;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;

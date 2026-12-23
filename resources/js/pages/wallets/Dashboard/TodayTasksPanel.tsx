@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/preferences';
 import { Link } from '@inertiajs/react';
 import dayjs from 'dayjs';
 import { TaskCheck, listLook, type Task } from '../../Task & List/tasks';
@@ -47,7 +48,7 @@ export default function TodayTasksPanel({ data: { tasks, late, today, next } }: 
             ) : (
                 <p>
                     Nothing is due today.
-                    {next && <> Next is <strong>{next.title}</strong>, {dayjs(next.due_date).format('D MMM YYYY')}.</>}
+                    {next && <> Next is <strong>{next.title}</strong>, {formatDate(next.due_date)}.</>}
                 </p>
             )}
         </section>

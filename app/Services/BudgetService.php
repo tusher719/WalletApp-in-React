@@ -108,12 +108,12 @@ class BudgetService
     }
 
     /**
-     * Generate weekly spending (7 days: Sat-Fri)
+     * Generate weekly spending (7 days, from the user's first day of the week)
      */
     private function generateWeeklySpending($transactions, Carbon $periodStart): array
     {
         $dailySpending = [];
-        $startOfWeek = $periodStart->copy()->startOfWeek(Carbon::SATURDAY);
+        $startOfWeek = $periodStart->copy()->startOfDay();
         $endOfWeek = $startOfWeek->copy()->addDays(6);
 
         for ($date = $startOfWeek->copy(); $date <= $endOfWeek; $date->addDay()) {
