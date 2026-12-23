@@ -1,6 +1,6 @@
 # Dashboard Guide
 
-Version 0.93.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.94.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Dashboard-এ কাজ করার আগে এই file টা পড়ুন। কোন card কোন file-এ, হিসাব কীভাবে হয়, আর কোন design নিয়ম মানতে হবে, সব এখানে আছে।
 
@@ -49,7 +49,7 @@ Dashboard-এর বাইরে, সব page-এ চলে:
 | জিনিস | File |
 |---|---|
 | Help dialog | `resources/js/components/HelpCenter.tsx` |
-| Sidebar-এর Help button | `resources/js/components/nav-footer.tsx` |
+| Sidebar-এর নিচের profile menu (Settings, Help, Log out) | `resources/js/components/nav-user.tsx`, `user-menu-content.tsx` |
 | Ctrl+K search | `resources/js/components/GlobalCommandSearch.tsx` |
 | Sidebar ও search-এর page-এর তালিকা (নতুন page এখানে যোগ করুন) | `resources/js/lib/navigation.ts` |
 | Theme, রং, layout | [APPEARANCE_README.md](APPEARANCE_README.md) |
@@ -57,7 +57,7 @@ Dashboard-এর বাইরে, সব page-এ চলে:
 | Task Lists, Tasks | [TASKS_README.md](TASKS_README.md) |
 | Horizontal layout-এর Help button | `resources/js/components/app-horizontal-header.tsx` |
 | Back to top | `resources/js/components/ScrollToTopButton.tsx`, style `resources/css/custom.css` |
-| উপরের header | `resources/css/workspace-navigation.css` |
+| Sidebar ও উপরের header-এর চেহারা | `resources/css/workspace-navigation.css` |
 
 Help যেকোনো জায়গা থেকে খোলা যায়:
 

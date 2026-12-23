@@ -1,4 +1,5 @@
 import { Wallet } from 'lucide-react';
+import { version } from '../../../package.json';
 
 export default function AppLogo() {
     return (
@@ -8,7 +9,7 @@ export default function AppLogo() {
             </div>
             <div className="grid min-w-0 flex-1 gap-1 text-left">
                 <span className="truncate text-sm leading-none font-semibold">Wallet App</span>
-                <span className="text-sidebar-foreground/60 truncate text-[11px] leading-none">Workspace</span>
+                <span className="text-sidebar-foreground/60 truncate text-[11px] leading-none">Version {version}</span>
             </div>
         </>
     );

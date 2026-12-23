@@ -5,9 +5,26 @@ All notable changes to WalletApp. Newest first.
 **Version rule:** `0.<commit number>.0`. The middle number is the number of commits in the project,
 so version 0.81.0 is commit 81. The first number becomes 1 at the first stable release.
 
-The current version lives in `package.json` and is shown in the Help dialog.
+The current version lives in `package.json` and is shown under the app name and in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
+
+## [0.94.0] - 2026-12-23
+
+### Changed
+
+- Sidebar: a clearer mark on the current page, softer icons, even spacing between the groups, and a scrollbar that only shows while the mouse is over it. The profile button also shows the email.
+- Tasks has its own icon in the sidebar and the search. It used the Dashboard's.
+- Help moved from the sidebar into the profile menu.
+- The app version is shown under the name in the sidebar and the top bar, in place of "Workspace".
+
+### Removed
+
+- The Repository and Documentation links above the profile. They led to the Laravel starter kit, not to this app.
+
+### Fixed
+
+- The profile menu of the narrow sidebar opened to the left, towards the edge of the screen.
 
 ## [0.93.0] - 2026-12-23
 
