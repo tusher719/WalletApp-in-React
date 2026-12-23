@@ -21,46 +21,13 @@ class BudgetRepository
     }
 
     /**
-     * Get active budgets for a user
-     */
-    public function getActiveForUser(int $userId)
-    {
-        return Budget::with(['categories', 'subcategories', 'tags', 'accounts'])
-            ->where('user_id', $userId)
-            ->where('status', 'active')
-            ->orderBy('created_at', 'desc')
-            ->get();
-    }
-
-    /**
-     * Get archived budgets for a user
-     */
-    public function getArchivedForUser(int $userId)
-    {
-        return Budget::with(['categories', 'subcategories', 'tags', 'accounts'])
-            ->where('user_id', $userId)
-            ->whereIn('status', ['inactive', 'closed'])
-            ->orderBy('created_at', 'desc')
-            ->get();
-    }
-
-    /**
-     * Find budget with relationships
-     */
-    public function findWithRelations(int $budgetId)
-    {
-        return Budget::with(['categories', 'subcategories', 'tags', 'accounts'])
-            ->findOrFail($budgetId);
-    }
-
-    /**
      * Get categories with subcategories for user
      */
-    public function getCategoriesForUser(int $userId)
+    public function getCategoriesForUser(int $userId, array $alsoIds = [])
     {
         return WalletCat::with('subcategories:id,category_id,name,subcat_icon,color')
             ->where('user_id', $userId)
-            ->where('status', 'active')
+            ->where(fn ($query) => $query->where('status', 'active')->orWhereIn('id', $alsoIds))
             ->select('id', 'name', 'category_icon', 'color', 'type')
             ->orderBy('name')
             ->get();
@@ -69,10 +36,10 @@ class BudgetRepository
     /**
      * Get accounts for user
      */
-    public function getAccountsForUser(int $userId)
+    public function getAccountsForUser(int $userId, array $alsoIds = [])
     {
         return Account::where('user_id', $userId)
-            ->where('status', 'active')
+            ->where(fn ($query) => $query->where('status', 'active')->orWhereIn('id', $alsoIds))
             ->select('id', 'name', 'icon', 'color', 'account_type')
             ->orderBy('name')
             ->get();
@@ -81,10 +48,10 @@ class BudgetRepository
     /**
      * Get tags for user
      */
-    public function getTagsForUser(int $userId)
+    public function getTagsForUser(int $userId, array $alsoIds = [])
     {
         return Tag::where('user_id', $userId)
-            ->where('status', 'active')
+            ->where(fn ($query) => $query->where('status', 'active')->orWhereIn('id', $alsoIds))
             ->select('id', 'name', 'icon', 'color')
             ->orderBy('name')
             ->get();
@@ -100,8 +67,8 @@ class BudgetRepository
             'name' => $data['name'],
             'amount' => $data['amount'],
             'period' => $data['period'],
-            'start_date' => $data['start_date'] ?? null,
-            'end_date' => $data['end_date'] ?? null,
+            'start_date' => $data['period'] === 'one-time' ? $data['start_date'] : null,
+            'end_date' => $data['period'] === 'one-time' ? $data['end_date'] : null,
             'overspent_alert' => $data['overspent_alert'] ?? true,
             'risk_alert' => $data['risk_alert'] ?? true,
             'alert_threshold' => $data['alert_threshold'] ?? 80,
@@ -122,12 +89,12 @@ class BudgetRepository
             'name' => $data['name'],
             'amount' => $data['amount'],
             'period' => $data['period'],
-            'start_date' => $data['start_date'] ?? null,
-            'end_date' => $data['end_date'] ?? null,
-            'overspent_alert' => $data['overspent_alert'] ?? true,
-            'risk_alert' => $data['risk_alert'] ?? true,
-            'alert_threshold' => $data['alert_threshold'] ?? 80,
-            'status' => $data['status'] ?? 'active',
+            'start_date' => $data['period'] === 'one-time' ? $data['start_date'] : null,
+            'end_date' => $data['period'] === 'one-time' ? $data['end_date'] : null,
+            'overspent_alert' => $data['overspent_alert'] ?? $budget->overspent_alert,
+            'risk_alert' => $data['risk_alert'] ?? $budget->risk_alert,
+            'alert_threshold' => $data['alert_threshold'] ?? $budget->alert_threshold,
+            'status' => $data['status'] ?? $budget->status,
         ]);
 
         $this->syncRelationships($budget, $data);

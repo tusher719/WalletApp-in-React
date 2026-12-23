@@ -3,122 +3,83 @@
 namespace App\Services;
 
 use App\Models\Budget;
-use App\Models\Record;
 use Illuminate\Support\Carbon;
 
 class BudgetService
 {
     /**
+     * The period a budget shows: the current one, or for a closed budget the one it was closed in.
+     */
+    public function period(Budget $budget, ?Carbon $now = null): array
+    {
+        $at = $budget->status === 'closed' ? $budget->closed_at : null;
+
+        return $budget->getCurrentPeriod($at ?? $now ?? now());
+    }
+
+    /**
      * Format budget data for frontend
      */
     public function formatBudgetData(Budget $budget, Carbon $currentDate): array
     {
-        $period = $budget->getCurrentPeriod($currentDate);
-        $spent = $budget->calculateSpent($period['start'], $period['end']);
+        $period = $this->period($budget, $currentDate);
+        $amount = (float) $budget->amount;
+        $spent = round($budget->calculateSpent($period['start'], $period['end']), 2);
+        $remaining = round($amount - $spent, 2);
+        $percentage = $amount > 0 ? ($spent / $amount) * 100 : 0;
+
+        $first = $period['start']->copy()->startOfDay();
+        $last = $period['end']->copy()->startOfDay();
+        $today = $currentDate->copy()->startOfDay();
+        $running = $budget->status === 'active' && $today->betweenIncluded($first, $last);
+        $totalDays = (int) $first->diffInDays($last) + 1;
+        $daysElapsed = $budget->status === 'closed' ? $totalDays : max(0, min($totalDays, (int) $first->diffInDays($today, false) + 1));
+        // Today still counts as a day to spend on.
+        $daysLeft = $running ? $totalDays - $daysElapsed + 1 : 0;
 
         return [
             'id' => $budget->id,
             'name' => $budget->name,
-            'amount' => (float) $budget->amount,
+            'amount' => $amount,
             'spent' => $spent,
-            'remaining' => $budget->amount - $spent,
-            'percentage' => $budget->amount > 0 ? ($spent / $budget->amount) * 100 : 0,
+            'remaining' => $remaining,
+            'percentage' => $percentage,
             'period' => $budget->period,
-            'start_date' => $budget->start_date?->format('Y-m-d'),
-            'end_date' => $budget->end_date?->format('Y-m-d'),
-            'current_period_start' => $period['start']->format('Y-m-d'),
-            'current_period_end' => $period['end']->format('Y-m-d'),
-            'alert_threshold' => $budget->alert_threshold,
-            'is_over_budget' => $spent > $budget->amount,
-            'is_near_limit' => $budget->amount > 0 && (($spent / $budget->amount) * 100) >= $budget->alert_threshold,
-            'categories' => $budget->categories,
-            'subcategories' => $budget->subcategories,
-            'tags' => $budget->tags,
-            'accounts' => $budget->accounts,
-            'tracks_all_categories' => $budget->categories->isEmpty(),
-            'tracks_all_accounts' => $budget->accounts->isEmpty(),
-            'status' => $budget->status,
-            'closed_at' => $budget->closed_at?->format('Y-m-d H:i:s'),
-            'created_at' => $budget->created_at->toDateTimeString(),
-        ];
-    }
-
-    /**
-     * Get filtered transactions for a budget
-     */
-    public function getFilteredTransactions(Budget $budget, Carbon $periodStart, Carbon $periodEnd)
-    {
-        $transactions = Record::where('user_id', $budget->user_id)
-            ->where('type', 'expense')
-            ->where('status', 'completed')
-            ->whereBetween('transaction_date', [$periodStart, $periodEnd])
-            ->with(['category', 'subcategory', 'account', 'tags'])
-            ->orderBy('transaction_date', 'asc')
-            ->get();
-
-        // Apply budget filters
-        if (!$budget->categories->isEmpty()) {
-            $categoryIds = $budget->categories->pluck('id');
-            $transactions = $transactions->whereIn('category_id', $categoryIds);
-        }
-
-        if (!$budget->subcategories->isEmpty()) {
-            $subcategoryIds = $budget->subcategories->pluck('id');
-            $transactions = $transactions->whereIn('subcategory_id', $subcategoryIds);
-        }
-
-        if (!$budget->accounts->isEmpty()) {
-            $accountIds = $budget->accounts->pluck('id');
-            $transactions = $transactions->whereIn('account_id', $accountIds);
-        }
-
-        if (!$budget->tags->isEmpty()) {
-            $tagIds = $budget->tags->pluck('id')->toArray();
-            $transactions = $transactions->filter(function ($record) use ($tagIds) {
-                return $record->tags->pluck('id')->intersect($tagIds)->isNotEmpty();
-            });
-        }
-
-        return $transactions;
-    }
-
-    /**
-     * Calculate period statistics
-     */
-    public function calculatePeriodStats(Budget $budget, Carbon $periodStart, Carbon $periodEnd, float $spent): array
-    {
-        $currentDate = now();
-        $periodStartDate = $periodStart->copy()->startOfDay();
-        $periodEndDate = $periodEnd->copy()->startOfDay();
-        $todayDate = $currentDate->copy()->startOfDay();
-
-        $totalDays = (int) $periodStartDate->diffInDays($periodEndDate) + 1;
-
-        // Days elapsed
-        if ($todayDate < $periodStartDate) {
-            $daysElapsed = 0;
-        } elseif ($todayDate > $periodEndDate) {
-            $daysElapsed = $totalDays;
-        } else {
-            $daysElapsed = (int) $periodStartDate->diffInDays($todayDate) + 1;
-        }
-
-        // Days remaining
-        if ($todayDate >= $periodEndDate) {
-            $daysRemaining = 0;
-        } elseif ($todayDate < $periodStartDate) {
-            $daysRemaining = $totalDays;
-        } else {
-            $daysRemaining = (int) $todayDate->diffInDays($periodEndDate);
-        }
-
-        return [
+            'current_period_start' => $first->toDateString(),
+            'current_period_end' => $last->toDateString(),
+            'state' => match (true) {
+                $budget->status !== 'active' => $budget->status,
+                $today->lt($first) => 'upcoming',
+                $today->gt($last) => 'ended',
+                $remaining < 0 => 'over',
+                $budget->risk_alert && $percentage >= $budget->alert_threshold => 'near',
+                default => 'ok',
+            },
             'total_days' => $totalDays,
             'days_elapsed' => $daysElapsed,
-            'days_remaining' => $daysRemaining,
-            'daily_budget' => $totalDays > 0 ? round($budget->amount / $totalDays, 2) : 0,
+            'days_left' => $daysLeft,
+            'daily_budget' => round($amount / $totalDays, 2),
             'daily_average' => $daysElapsed > 0 ? round($spent / $daysElapsed, 2) : 0,
+            'daily_left' => $daysLeft > 0 ? round(max($remaining, 0) / $daysLeft, 2) : null,
+            'icon' => $budget->categories->first()?->category_icon ?? $budget->subcategories->first()?->subcat_icon,
+            'color' => $budget->categories->first()?->color ?? $budget->subcategories->first()?->color,
+            'categories' => $budget->categories->pluck('name')->merge($budget->subcategories->pluck('name'))->all(),
+            'accounts' => $budget->accounts->pluck('name')->all(),
+            'tags' => $budget->tags->pluck('name')->all(),
+            'status' => $budget->status,
         ];
+    }
+
+    /**
+     * The transactions a budget counts, newest first
+     */
+    public function getTransactions(Budget $budget, Carbon $periodStart, Carbon $periodEnd)
+    {
+        return $budget->spending($periodStart, $periodEnd)
+            ->with(['category', 'subcategory', 'account', 'tags'])
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->get();
     }
 
     /**

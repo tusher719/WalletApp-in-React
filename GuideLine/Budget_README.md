@@ -1,192 +1,50 @@
-# Budget Controller Refactoring
+# Budgets Guide
 
-## 📁 File Structure
+Version 0.91.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
-```
-app/
-├── Http/
-│   ├── Controllers/
-│   │   └── Wallet/
-│   │       └── BudgetController.php (✅ Refactored - 150 lines)
-│   ├── Requests/
-│   │   └── Budget/
-│   │       ├── StoreBudgetRequest.php
-│   │       └── UpdateBudgetRequest.php
-│   └── Policies/
-│       └── BudgetPolicy.php
-├── Services/
-│   ├── BudgetService.php
-│   └── BudgetBreakdownService.php
-├── Repositories/
-│   └── BudgetRepository.php
-└── Providers/
-    ├── AppServiceProvider.php (Register Services)
-    └── AuthServiceProvider.php (Register Policy)
-```
+Page: `/wallet/budgets`। খরচের একটা সীমা ঠিক করে দেখা যায় কত খরচ হলো আর কত বাকি।
 
-## 🎯 What Changed?
+## কোন কাজের জন্য কোন file
 
-### Before (Original Controller):
-- ❌ 500+ lines
-- ❌ Business logic in controller
-- ❌ Repeated code
-- ❌ Hard to test
-- ❌ Low code reusability
+Frontend folder: `resources/js/pages/wallets/Budget/`
 
-### After (Refactored):
-- ✅ **Controller: ~150 lines** (clean & focused)
-- ✅ **Services**: Business logic separated
-- ✅ **Repository**: Database queries separated
-- ✅ **Form Requests**: Validation separated
-- ✅ **Policy**: Authorization separated
-- ✅ Easy to test & maintain
-- ✅ High code reusability
+| কী বদলাতে চান | File |
+|---|---|
+| List page, search, filter, তিনটা যোগফল | `Index.tsx` |
+| প্রতিটা budget-এর card (list view-ও) | `BudgetCard.tsx` |
+| Details page | `Show.tsx` |
+| Details-এর chart, ভাগ, transaction-এর list | `SpendingChart.tsx`, `BreakdownPanel.tsx`, `TransactionList.tsx` |
+| Add ও edit form | `Form.tsx` |
+| অবস্থার নাম, progress bar, close / reopen / delete-এর প্রশ্ন | `budgets.tsx` |
+| Style | `resources/css/budgets.css` (সাথে `collection.css`, `dashboard.css`, `account.css`) |
+| কোন খরচ ধরা হবে | `app/Models/Budget.php`, `spending()` |
+| অবস্থা, দিন, প্রতিদিনের হিসাব | `app/Services/BudgetService.php`, `formatBudgetData()` |
+| Category, tag, account অনুযায়ী ভাগ | `app/Services/BudgetBreakdownService.php` |
+| Save-এর নিয়ম | `app/Http/Requests/Budget/StoreBudgetRequest.php` (update-ও এটাই ব্যবহার করে) |
 
-## 📦 New Components
+## হিসাব কীভাবে হয়
 
-### 1. **BudgetService** (`App\Services\BudgetService`)
-Handles:
-- Budget data formatting
-- Transaction filtering
-- Period statistics calculation
-- Daily spending generation
+- শুধু **completed expense** ধরা হয়। Income, transfer, pending ধরা হয় না।
+- Category, account বা tag খালি থাকলে সবগুলো ধরা হয়।
+- Category বাছলে পুরোটা ধরে। তার কোনো subcategory-ও বাছলে শুধু সেই subcategory-গুলো ধরে।
+- **Period**: weekly চলে শনি থেকে শুক্র। Closed budget যে period-এ বন্ধ হয়েছে সেটাই দেখায়।
+- **You can spend**: বাকি টাকা ÷ বাকি দিন, আজকের দিনসহ।
 
-### 2. **BudgetBreakdownService** (`App\Services\BudgetBreakdownService`)
-Handles:
-- Category breakdown
-- Subcategory breakdown
-- Tag breakdown
-- Account breakdown
+| অবস্থা | কখন |
+|---|---|
+| On track | সীমার মধ্যে |
+| Near limit | "Mark as near limit"-এর শতাংশ ছুঁলে |
+| Over budget | সীমার বেশি খরচ হলে |
+| Not started / Ended | নিজের দেওয়া তারিখ শুরু হয়নি / শেষ |
+| Inactive / Closed | Archived-এ থাকে |
 
-### 3. **BudgetRepository** (`App\Repositories\BudgetRepository`)
-Handles:
-- Database queries
-- Budget CRUD operations
-- Relationship management
+## মনে রাখবেন
 
-### 4. **StoreBudgetRequest** (`App\Http\Requests\Budget\StoreBudgetRequest`)
-Handles:
-- Create budget validation
-- Custom error messages
-
-### 5. **UpdateBudgetRequest** (`App\Http\Requests\Budget\UpdateBudgetRequest`)
-Handles:
-- Update budget validation
-
-### 6. **BudgetPolicy** (`App\Policies\BudgetPolicy`)
-Handles:
-- Authorization (view, update, delete)
-
-## 🚀 Installation Steps
-
-### Step 1: Create directories
-```bash
-mkdir -p app/Services
-mkdir -p app/Repositories
-mkdir -p app/Http/Requests/Budget
-mkdir -p app/Policies
-```
-
-### Step 2: Copy files
-Copy all the provided files to their respective locations.
-
-### Step 3: Register Services in `AppServiceProvider.php`
-```php
-public function register(): void
-{
-    $this->app->singleton(BudgetRepository::class);
-    $this->app->singleton(BudgetService::class);
-    $this->app->singleton(BudgetBreakdownService::class);
-}
-```
-
-### Step 4: Register Policy in `AuthServiceProvider.php`
-```php
-protected $policies = [
-    Budget::class => BudgetPolicy::class,
-];
-```
-
-### Step 5: Clear cache
-```bash
-php artisan optimize:clear
-```
-
-## 📝 Usage Example
-
-### Before (in Controller):
-```php
-public function show(Budget $budget)
-{
-    // 100+ lines of code here...
-    // Business logic mixed with controller logic
-}
-```
-
-### After (in Controller):
-```php
-public function show(Budget $budget)
-{
-    $this->authorize('view', $budget);
-    
-    $currentDate = now();
-    $period = $budget->getCurrentPeriod($currentDate);
-    $transactions = $this->budgetService->getFilteredTransactions($budget, $period['start'], $period['end']);
-    $spent = $transactions->sum('amount');
-    
-    return Inertia::render('wallets/Budget/Show', [
-        'budget' => $this->budgetService->formatBudgetData($budget, $currentDate),
-        'transactions' => $transactions->values(),
-        'dailySpending' => $this->budgetService->generateDailySpending($budget, $transactions, $period['start'], $period['end']),
-        'periodStats' => $this->budgetService->calculatePeriodStats($budget, $period['start'], $period['end'], $spent),
-        'categoryBreakdown' => $this->breakdownService->getCategoryBreakdown($transactions, $spent),
-    ]);
-}
-```
-
-## ✅ Benefits
-
-1. **Single Responsibility**: Each class has one clear purpose
-2. **Testability**: Easy to write unit tests for services
-3. **Reusability**: Services can be used in other controllers
-4. **Maintainability**: Easy to find and fix bugs
-5. **Scalability**: Easy to add new features
-6. **Clean Code**: Following SOLID principles
-
-## 🧪 Testing
-
-Now you can easily test each component separately:
-
-```php
-// Test BudgetService
-$service = new BudgetService();
-$formatted = $service->formatBudgetData($budget, now());
-
-// Test BudgetRepository
-$repo = new BudgetRepository();
-$budgets = $repo->getAllForUser($userId);
-
-// Test BudgetBreakdownService
-$breakdown = new BudgetBreakdownService();
-$categories = $breakdown->getCategoryBreakdown($transactions, $total);
-```
-
-## 📋 No Changes Needed In:
-
-- ✅ Routes (same as before)
-- ✅ Frontend components
-- ✅ Database migrations
-- ✅ Models
-- ✅ Functionality (works exactly the same)
-
-## 🎉 Result
-
-**Before**: 500+ line monster controller  
-**After**: Clean, modular, testable architecture
-
-The refactored code is:
-- 70% less lines in controller
-- 100% same functionality
-- Infinitely more maintainable
-- Much easier to test
-- Follows Laravel best practices
+- Dashboard আর Budgets page একই `formatBudgetData()` ব্যবহার করে, তাই সংখ্যা সবসময় মেলে। হিসাব বদলালে শুধু সেখানে বদলান।
+- উপরের তিনটা যোগফল এক ধরনের period-এর: filter-এ যেটা বাছা, না হলে যেটা সবচেয়ে বেশি। মাস আর বছর একসাথে যোগ হয় না।
+- Transaction-এর একাধিক tag থাকলে Tags ভাগে সেটা প্রতিটা tag-এ ধরা হয়, তাই মোট 100%-এর বেশি হতে পারে।
+- Details-এর tab-এ কোনো সারিতে click করলে নিচে শুধু সেটার transaction দেখায়। আবার click করলে সব ফেরত আসে।
+- Tag বা subcategory ছাড়া খরচ "No tag" / "No subcategory" নামে শেষে থাকে (`id` 0), তাই ভাগগুলো পুরো খরচের সাথে মেলে।
+- Chart-এ লাল bar মানে সেই দিন বা মাসে ভাগের চেয়ে বেশি খরচ। "Total so far" দেখায় মোট খরচ কীভাবে সীমার দিকে গেছে।
+- App কোনো notification পাঠায় না। Database-এর `overspent_alert` এখন কোথাও ব্যবহার হয় না।
+- Cards / List পছন্দ `budgets_view` নামে browser-এ থাকে। Phone-এ শুধু card।

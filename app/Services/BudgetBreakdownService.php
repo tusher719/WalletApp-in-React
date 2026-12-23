@@ -2,123 +2,55 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Collection;
+
+/**
+ * Splits a budget's transactions by category, subcategory, tag or account, largest first.
+ */
 class BudgetBreakdownService
 {
-    /**
-     * Get category breakdown
-     */
-    public function getCategoryBreakdown($transactions, float $totalSpent): array
+    public function all(Collection $transactions): array
     {
-        if ($totalSpent == 0) return [];
-
-        $breakdown = [];
-        $grouped = $transactions->groupBy('category_id');
-
-        foreach ($grouped as $categoryId => $items) {
-            $category = $items->first()->category;
-            if ($category) {
-                $amount = $items->sum('amount');
-                $breakdown[] = [
-                    'name' => $category->name,
-                    'amount' => (float) $amount,
-                    'percentage' => round(($amount / $totalSpent) * 100, 1),
-                    'color' => $category->color,
-                    'icon' => $category->category_icon,
-                ];
-            }
-        }
-
-        return collect($breakdown)->sortByDesc('amount')->values()->all();
+        return [
+            'categories' => $this->split($transactions, fn ($record) => [$record->category], 'category_icon', 'No category'),
+            'subcategories' => $this->split($transactions, fn ($record) => [$record->subcategory], 'subcat_icon', 'No subcategory'),
+            // One transaction can have several tags, and counts for each of them.
+            'tags' => $this->split($transactions, fn ($record) => $record->tags, 'icon', 'No tag'),
+            'accounts' => $this->split($transactions, fn ($record) => [$record->account], 'icon', 'No account'),
+        ];
     }
 
-    /**
-     * Get subcategory breakdown
-     */
-    public function getSubcategoryBreakdown($transactions, float $totalSpent): array
+    private function split(Collection $transactions, callable $itemsOf, string $icon, string $none): array
     {
-        if ($totalSpent == 0) return [];
+        $total = (float) $transactions->sum('amount');
+        $slices = [];
+        $rest = ['id' => 0, 'name' => $none, 'color' => null, 'icon' => null, 'amount' => 0.0, 'records' => []];
 
-        $breakdown = [];
-        $grouped = $transactions->where('subcategory_id', '!=', null)->groupBy('subcategory_id');
+        foreach ($transactions as $record) {
+            $items = collect($itemsOf($record))->filter();
 
-        foreach ($grouped as $subcategoryId => $items) {
-            $subcategory = $items->first()->subcategory;
-            if ($subcategory) {
-                $amount = $items->sum('amount');
-                $breakdown[] = [
-                    'name' => $subcategory->name,
-                    'amount' => (float) $amount,
-                    'percentage' => round(($amount / $totalSpent) * 100, 1),
-                    'color' => $subcategory->color,
-                    'icon' => $subcategory->subcat_icon,
-                ];
+            if ($items->isEmpty()) {
+                $rest['amount'] += (float) $record->amount;
+                $rest['records'][] = $record->id;
+            }
+
+            foreach ($items as $item) {
+                $slices[$item->id] ??= ['id' => $item->id, 'name' => $item->name, 'color' => $item->color, 'icon' => $item->{$icon}, 'amount' => 0.0, 'records' => []];
+                $slices[$item->id]['amount'] += (float) $record->amount;
+                $slices[$item->id]['records'][] = $record->id;
             }
         }
 
-        return collect($breakdown)->sortByDesc('amount')->values()->all();
-    }
-
-    /**
-     * Get tag breakdown
-     */
-    public function getTagBreakdown($transactions, float $totalSpent): array
-    {
-        if ($totalSpent == 0) return [];
-
-        $tagAmounts = [];
-
-        foreach ($transactions as $transaction) {
-            foreach ($transaction->tags as $tag) {
-                if (!isset($tagAmounts[$tag->id])) {
-                    $tagAmounts[$tag->id] = [
-                        'name' => $tag->name,
-                        'amount' => 0,
-                        'color' => $tag->color,
-                        'icon' => $tag->icon,
-                    ];
-                }
-                $tagAmounts[$tag->id]['amount'] += $transaction->amount;
-            }
+        if (! $slices) {
+            return [];
         }
 
-        $breakdown = [];
-        foreach ($tagAmounts as $data) {
-            $breakdown[] = [
-                'name' => $data['name'],
-                'amount' => (float) $data['amount'],
-                'percentage' => round(($data['amount'] / $totalSpent) * 100, 1),
-                'color' => $data['color'],
-                'icon' => $data['icon'],
-            ];
-        }
-
-        return collect($breakdown)->sortByDesc('amount')->values()->all();
-    }
-
-    /**
-     * Get account breakdown
-     */
-    public function getAccountBreakdown($transactions, float $totalSpent): array
-    {
-        if ($totalSpent == 0) return [];
-
-        $breakdown = [];
-        $grouped = $transactions->groupBy('account_id');
-
-        foreach ($grouped as $accountId => $items) {
-            $account = $items->first()->account;
-            if ($account) {
-                $amount = $items->sum('amount');
-                $breakdown[] = [
-                    'name' => $account->name,
-                    'amount' => (float) $amount,
-                    'percentage' => round(($amount / $totalSpent) * 100, 1),
-                    'color' => $account->color,
-                    'icon' => $account->icon,
-                ];
-            }
-        }
-
-        return collect($breakdown)->sortByDesc('amount')->values()->all();
+        // What has none comes last, so that the parts add up to everything spent.
+        return collect($slices)
+            ->sortByDesc('amount')
+            ->when($rest['records'], fn ($all) => $all->push($rest))
+            ->map(fn ($slice) => [...$slice, 'amount' => round($slice['amount'], 2), 'percentage' => $total > 0 ? round($slice['amount'] / $total * 100, 1) : 0])
+            ->values()
+            ->all();
     }
 }

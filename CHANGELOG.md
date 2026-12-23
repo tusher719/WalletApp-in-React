@@ -9,6 +9,40 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.91.0] - 2026-12-23
+
+The Budgets pages keep their layout, with the look of the other wallet pages and numbers that can be trusted. Details: [GuideLine/Budget_README.md](GuideLine/Budget_README.md)
+
+### Added
+
+- Search, and filters for period and order. The chosen view, cards or list, is remembered.
+- Each card names its categories, accounts and tags, and says how much can be spent per day.
+- The calculator in the amount box, and the amount per day while typing.
+- Budgets whose dates have passed are in their own "Ended" section.
+- On the details page, choosing a category, subcategory, tag or account shows only its transactions.
+- The chart can show the total so far against the limit, with the highest day, the biggest category, the days without spending and the day the limit was passed beside it.
+
+### Changed
+
+- Title, search, filters and buttons are in one row. Active and Archived are in the Show menu.
+- The three totals are about one kind of period, such as all monthly budgets, instead of adding months and years together.
+- The details page has one row of numbers and a bar chart with the budget per day. It says in one sentence what can still be spent.
+- The tabs have icons and counts. Each row in them has its icon, number of transactions, share and a bar.
+- Adding and editing use one form with two fields per row, also in dark mode, where it was white.
+- "Notifications" is now "Mark as near limit": the app never sent any, the setting only changes the label of the budget.
+- The dashboard uses the same calculation, and leaves out budgets whose dates have passed.
+
+### Fixed
+
+- A budget over its limit said "left" instead of "over".
+- "Recent transactions" showed the oldest ones first.
+- The advice on the details page was the wrong way round: it warned when less was spent than planned.
+- A closed budget started counting again every month. It now keeps the period it was closed in.
+- Choosing a category together with a subcategory of another one counted nothing.
+- A budget could be saved with the category, account or tag of another user, or with an amount of 0.
+- A budget with its own dates can last one day.
+- The Tags and Subcategories charts left out spending without one, so a small part looked like everything. It is now shown as "No tag" and "No subcategory".
+
 ## [0.90.0] - 2026-12-23
 
 The Templates page keeps its cards and its favorites on top, with a cleaner look and a much shorter form. Details: [GuideLine/TEMPLATES_README.md](GuideLine/TEMPLATES_README.md)

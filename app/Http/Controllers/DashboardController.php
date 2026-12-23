@@ -18,7 +18,9 @@ namespace App\Http\Controllers;
 use App\Models\Account;
 use App\Models\Budget;
 use App\Models\Record;
+use App\Services\BudgetService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -198,79 +200,19 @@ class DashboardController extends Controller
     // ============================================
     // 10. BUDGET SUMMARY
     // ============================================
-    $budgets = Budget::where('user_id', $userId)
+    // Budgets with their own dates only count while they run.
+    $budgets = Budget::with(['categories', 'subcategories', 'tags', 'accounts'])
+        ->where('user_id', $userId)
         ->where('status', 'active')
-        ->select('id', 'name', 'amount', 'alert_threshold', 'period', 'start_date', 'end_date')
         ->get()
-        ->map(function ($budget) use ($userId, $now) {
-            $periodDates = $this->getBudgetPeriodDates($budget, $now);
-
-            $spent = DB::table('records')
-                ->where('user_id', $userId)
-                ->where('type', 'expense')
-                ->where('status', 'completed')
-                ->whereBetween('transaction_date', [
-                    $periodDates['start'],
-                    $periodDates['end']
-                ]);
-
-            $budgetCategories = DB::table('budget_categories')
-                ->where('budget_id', $budget->id)
-                ->pluck('category_id');
-
-            $budgetSubcategories = DB::table('budget_subcategories')
-                ->where('budget_id', $budget->id)
-                ->pluck('subcategory_id');
-
-            $budgetTags = DB::table('budget_tags')
-                ->where('budget_id', $budget->id)
-                ->pluck('tag_id');
-
-            $budgetAccounts = DB::table('budget_accounts')
-                ->where('budget_id', $budget->id)
-                ->pluck('account_id');
-
-            if ($budgetCategories->isNotEmpty()) {
-                $spent = $spent->whereIn('category_id', $budgetCategories);
-            }
-
-            if ($budgetSubcategories->isNotEmpty()) {
-                $spent = $spent->whereIn('subcategory_id', $budgetSubcategories);
-            }
-
-            if ($budgetTags->isNotEmpty()) {
-                $spent = $spent->whereExists(function ($query) use ($budgetTags) {
-                    $query->select(DB::raw(1))
-                        ->from('record_tag')
-                        ->whereColumn('record_tag.record_id', 'records.id')
-                        ->whereIn('record_tag.tag_id', $budgetTags);
-                });
-            }
-
-            if ($budgetAccounts->isNotEmpty()) {
-                $spent = $spent->whereIn('account_id', $budgetAccounts);
-            }
-
-            $spentAmount = (float)$spent->sum('amount');
-            $amount = (float)$budget->amount;
-            $percentage = $amount > 0 ? ($spentAmount / $amount) * 100 : 0;
-            $remaining = $amount - $spentAmount;
-
-            $isOverBudget = $spentAmount > $amount;
-            $isNearLimit = !$isOverBudget && $percentage >= $budget->alert_threshold;
-
-            return [
-                'id' => $budget->id,
-                'name' => $budget->name,
-                'amount' => $amount,
-                'spent' => $spentAmount,
-                'remaining' => $remaining,
-                'percentage' => round($percentage, 1),
-                'is_over_budget' => $isOverBudget,
-                'is_near_limit' => $isNearLimit,
-                'period' => $budget->period,
-            ];
-        })
+        ->map(fn ($budget) => app(BudgetService::class)->formatBudgetData($budget, $now))
+        ->whereIn('state', ['over', 'near', 'ok'])
+        ->map(fn ($budget) => [
+            ...Arr::only($budget, ['id', 'name', 'amount', 'spent', 'remaining', 'period']),
+            'percentage' => round($budget['percentage'], 1),
+            'is_over_budget' => $budget['state'] === 'over',
+            'is_near_limit' => $budget['state'] === 'near',
+        ])
         ->sortByDesc('percentage')
         ->take(6)
         ->values();
@@ -701,58 +643,5 @@ private function getDailyComparisonData($userId, $startDate, $endDate, $type = '
 
         $change = (($newValue - $oldValue) / abs($oldValue)) * 100;
         return round($change, 1);
-    }
-
-    private function getBudgetPeriodDates($budget, Carbon $now): array
-    {
-        $period = $budget->period;
-
-        if ($period === 'one-time' && $budget->start_date && $budget->end_date) {
-            return [
-                'start' => $budget->start_date,
-                'end' => $budget->end_date,
-            ];
-        }
-
-        switch ($period) {
-            case 'daily':
-                return [
-                    'start' => $now->copy()->startOfDay()->toDateString(),
-                    'end' => $now->copy()->endOfDay()->toDateString(),
-                ];
-
-            case 'weekly':
-                $currentDayOfWeek = $now->dayOfWeek;
-                if ($currentDayOfWeek == 6) {
-                    $weekStart = $now->copy()->startOfDay();
-                } else {
-                    $daysToSubtract = ($currentDayOfWeek + 1) % 7;
-                    $weekStart = $now->copy()->subDays($daysToSubtract)->startOfDay();
-                }
-                $weekEnd = $weekStart->copy()->addDays(6)->endOfDay();
-
-                return [
-                    'start' => $weekStart->toDateString(),
-                    'end' => $weekEnd->toDateString(),
-                ];
-
-            case 'monthly':
-                return [
-                    'start' => $now->copy()->startOfMonth()->toDateString(),
-                    'end' => $now->copy()->endOfMonth()->toDateString(),
-                ];
-
-            case 'yearly':
-                return [
-                    'start' => $now->copy()->startOfYear()->toDateString(),
-                    'end' => $now->copy()->endOfYear()->toDateString(),
-                ];
-
-            default:
-                return [
-                    'start' => $now->copy()->startOfMonth()->toDateString(),
-                    'end' => $now->copy()->endOfMonth()->toDateString(),
-                ];
-        }
     }
 }

@@ -9,7 +9,7 @@ use App\Models\Budget;
 use App\Repositories\BudgetRepository;
 use App\Services\BudgetService;
 use App\Services\BudgetBreakdownService;
-use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
@@ -28,26 +28,9 @@ class BudgetController extends Controller
      */
     public function index()
     {
-        $userId = auth()->id();
-        $currentDate = now();
-
-        $allBudgets = $this->budgetRepo->getAllForUser($userId);
-
-        $activeBudgets = $allBudgets
-            ->filter(fn($budget) => $budget->status === 'active')
-            ->map(fn($budget) => $this->budgetService->formatBudgetData($budget, $currentDate))
-            ->values();
-
-        $archivedBudgets = $allBudgets
-            ->filter(fn($budget) => in_array($budget->status, ['inactive', 'closed']))
-            ->map(fn($budget) => $this->budgetService->formatBudgetData($budget, $currentDate))
-            ->values();
-
         return Inertia::render('wallets/Budget/Index', [
-            'activeBudgets' => $activeBudgets,
-            'archivedBudgets' => $archivedBudgets,
-            'totalBudget' => $activeBudgets->sum('amount'),
-            'totalSpent' => $activeBudgets->sum('spent'),
+            'budgets' => $this->budgetRepo->getAllForUser(auth()->id())
+                ->map(fn ($budget) => $this->budgetService->formatBudgetData($budget, now())),
         ]);
     }
 
@@ -58,7 +41,7 @@ class BudgetController extends Controller
     {
         $userId = auth()->id();
 
-        return Inertia::render('wallets/Budget/Create', [
+        return Inertia::render('wallets/Budget/Form', [
             'categories' => $this->budgetRepo->getCategoriesForUser($userId),
             'accounts' => $this->budgetRepo->getAccountsForUser($userId),
             'tags' => $this->budgetRepo->getTagsForUser($userId),
@@ -86,39 +69,25 @@ class BudgetController extends Controller
     {
         $this->authorize('view', $budget);
 
-        $currentDate = now();
         $budget->load(['categories', 'subcategories', 'tags', 'accounts']);
-
-        $period = $budget->getCurrentPeriod($currentDate);
-        $periodStart = $period['start'];
-        $periodEnd = $period['end'];
-
-        $transactions = $this->budgetService->getFilteredTransactions($budget, $periodStart, $periodEnd);
-        $spent = $transactions->sum('amount');
-
-        $dailySpending = $this->budgetService->generateDailySpending($budget, $transactions, $periodStart, $periodEnd);
-        $periodStats = $this->budgetService->calculatePeriodStats($budget, $periodStart, $periodEnd, $spent);
-
-        $budgetData = array_merge(
-            $this->budgetService->formatBudgetData($budget, $currentDate),
-            [
-                'spent' => $spent,
-                'remaining' => $budget->amount - $spent,
-                'percentage' => $budget->amount > 0 ? ($spent / $budget->amount) * 100 : 0,
-                'is_over_budget' => $spent > $budget->amount,
-                'is_near_limit' => $budget->amount > 0 && (($spent / $budget->amount) * 100) >= $budget->alert_threshold,
-            ]
-        );
+        ['start' => $start, 'end' => $end] = $this->budgetService->period($budget);
+        $transactions = $this->budgetService->getTransactions($budget, $start, $end);
 
         return Inertia::render('wallets/Budget/Show', [
-            'budget' => $budgetData,
-            'transactions' => $transactions->values(),
-            'dailySpending' => $dailySpending,
-            'categoryBreakdown' => $this->breakdownService->getCategoryBreakdown($transactions, $spent),
-            'subcategoryBreakdown' => $this->breakdownService->getSubcategoryBreakdown($transactions, $spent),
-            'tagBreakdown' => $this->breakdownService->getTagBreakdown($transactions, $spent),
-            'accountBreakdown' => $this->breakdownService->getAccountBreakdown($transactions, $spent),
-            'periodStats' => $periodStats,
+            'budget' => $this->budgetService->formatBudgetData($budget, now()),
+            'transactions' => $transactions->map(fn ($record) => [
+                'id' => $record->id,
+                'date' => Carbon::parse($record->transaction_date)->toDateString(),
+                'amount' => (float) $record->amount,
+                'note' => $record->note,
+                'category' => $record->category?->name,
+                'subcategory' => $record->subcategory?->name,
+                'icon' => $record->category?->category_icon,
+                'color' => $record->category?->color,
+                'account' => $record->account?->name,
+            ]),
+            'dailySpending' => $this->budgetService->generateDailySpending($budget, $transactions, $start, $end),
+            'breakdowns' => $this->breakdownService->all($transactions),
         ]);
     }
 
@@ -130,7 +99,7 @@ class BudgetController extends Controller
         $this->authorize('update', $budget);
 
         if ($budget->status === 'closed') {
-            return redirect()->back()->with('error', 'Cannot edit a closed budget');
+            return redirect()->route('budget.show', $budget)->with('error', 'Reopen this budget to edit it');
         }
 
         $userId = auth()->id();
@@ -147,17 +116,16 @@ class BudgetController extends Controller
             'subcategory_ids' => $budget->subcategories->pluck('id')->toArray(),
             'tag_ids' => $budget->tags->pluck('id')->toArray(),
             'account_ids' => $budget->accounts->pluck('id')->toArray(),
-            'overspent_alert' => $budget->overspent_alert,
             'risk_alert' => $budget->risk_alert,
             'alert_threshold' => $budget->alert_threshold,
             'status' => $budget->status,
         ];
 
-        return Inertia::render('wallets/Budget/Edit', [
+        return Inertia::render('wallets/Budget/Form', [
             'budget' => $budgetData,
-            'categories' => $this->budgetRepo->getCategoriesForUser($userId),
-            'accounts' => $this->budgetRepo->getAccountsForUser($userId),
-            'tags' => $this->budgetRepo->getTagsForUser($userId),
+            'categories' => $this->budgetRepo->getCategoriesForUser($userId, $budgetData['category_ids']),
+            'accounts' => $this->budgetRepo->getAccountsForUser($userId, $budgetData['account_ids']),
+            'tags' => $this->budgetRepo->getTagsForUser($userId, $budgetData['tag_ids']),
         ]);
     }
 
@@ -220,7 +188,7 @@ class BudgetController extends Controller
 
         $budget->update(['status' => 'active']);
 
-        return redirect()->route('budget.index')
+        return back()
             ->with('success', 'Budget reactivated successfully!');
     }
 
@@ -233,7 +201,7 @@ class BudgetController extends Controller
 
         $budget->delete();
 
-        return redirect()->back()
+        return redirect()->route('budget.index')
             ->with('success', 'Budget deleted successfully!');
     }
 }

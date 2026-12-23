@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -148,83 +149,32 @@ class Budget extends Model
     }
 
     /**
-     * Calculate spent amount from Records
+     * The expenses this budget counts between two dates.
+     * A chosen category counts as a whole, unless some of its subcategories are chosen too: then only those count.
      */
+    public function spending(Carbon $start, Carbon $end): Builder
+    {
+        $subcategoryIds = $this->subcategories->pluck('id');
+        $categoryIds = $this->categories->pluck('id')->diff($this->subcategories->pluck('category_id'));
+        $accountIds = $this->accounts->pluck('id');
+        $tagIds = $this->tags->pluck('id');
+
+        return Record::where('user_id', $this->user_id)
+            ->where('type', 'expense')
+            ->where('status', 'completed')
+            ->whereBetween('transaction_date', [$start->toDateString(), $end->toDateString()])
+            ->when($categoryIds->isNotEmpty() || $subcategoryIds->isNotEmpty(), fn ($query) => $query->where(
+                fn ($query) => $query->whereIn('category_id', $categoryIds)->orWhereIn('subcategory_id', $subcategoryIds)
+            ))
+            ->when($accountIds->isNotEmpty(), fn ($query) => $query->whereIn('account_id', $accountIds))
+            ->when($tagIds->isNotEmpty(), fn ($query) => $query->whereHas('tags', fn ($query) => $query->whereIn('tags.id', $tagIds)));
+    }
+
     public function calculateSpent(?Carbon $startDate = null, ?Carbon $endDate = null): float
     {
         $period = $this->getCurrentPeriod();
-        $start = $startDate ?? $period['start'];
-        $end = $endDate ?? $period['end'];
 
-        $query = Record::where('user_id', $this->user_id)
-            ->where('type', 'expense')
-            ->where('status', 'completed')
-            ->whereBetween('transaction_date', [$start->toDateString(), $end->toDateString()]);
-
-        // Filter by categories if specified
-        $categoryIds = $this->categories->pluck('id')->toArray();
-        if (!empty($categoryIds)) {
-            $query->whereIn('category_id', $categoryIds);
-        }
-
-        // Filter by subcategories if specified
-        $subcategoryIds = $this->subcategories->pluck('id')->toArray();
-        if (!empty($subcategoryIds)) {
-            $query->whereIn('subcategory_id', $subcategoryIds);
-        }
-
-        // Filter by accounts if specified
-        $accountIds = $this->accounts->pluck('id')->toArray();
-        if (!empty($accountIds)) {
-            $query->whereIn('account_id', $accountIds);
-        }
-
-        // Filter by tags if specified (many-to-many)
-        $tagIds = $this->tags->pluck('id')->toArray();
-        if (!empty($tagIds)) {
-            $query->whereHas('tags', function ($q) use ($tagIds) {
-                $q->whereIn('tags.id', $tagIds);
-            });
-        }
-
-        return (float) $query->sum('amount');
-    }
-
-    /**
-     * Get budget progress percentage
-     */
-    public function getProgressPercentage(): float
-    {
-        if ($this->amount == 0) return 0;
-        $spent = $this->calculateSpent();
-        return min(($spent / $this->amount) * 100, 100);
-    }
-
-    /**
-     * Check if budget is over spent
-     */
-    public function isOverBudget(): bool
-    {
-        $spent = $this->calculateSpent();
-        return $spent > $this->amount;
-    }
-
-    /**
-     * Check if budget is near limit (based on threshold)
-     */
-    public function isNearLimit(): bool
-    {
-        $percentage = $this->getProgressPercentage();
-        return $percentage >= $this->alert_threshold;
-    }
-
-    /**
-     * Get remaining amount
-     */
-    public function getRemainingAmount(): float
-    {
-        $spent = $this->calculateSpent();
-        return max($this->amount - $spent, 0);
+        return (float) $this->spending($startDate ?? $period['start'], $endDate ?? $period['end'])->sum('amount');
     }
 
     /**
