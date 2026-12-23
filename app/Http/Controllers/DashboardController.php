@@ -15,9 +15,11 @@ Last Updated: 2025-01-17
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\TaskResource;
 use App\Models\Account;
 use App\Models\Budget;
 use App\Models\Record;
+use App\Models\Task;
 use App\Services\BudgetService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -246,6 +248,7 @@ class DashboardController extends Controller
         'topCategories' => $topCategories,
         'budgets' => $budgets,
         'safeToSpend' => $this->getSafeToSpend($userId, $now, (float) $totalBalance),
+        'todayTasks' => $this->getTodayTasks($request, $userId),
     ]);
 }
 
@@ -632,6 +635,32 @@ private function getDailyComparisonData($userId, $startDate, $endDate, $type = '
             'projected' => round($available - $average * ($daysLeft - 1), 2),
             'days_left' => $daysLeft,
             'month_end' => $monthEnd->toDateString(),
+        ];
+    }
+
+    /**
+     * Open tasks that are late, and everything due today, whatever date range the page shows.
+     * A task due today stays when it is done, crossed out. A late one goes away.
+     */
+    private function getTodayTasks(Request $request, int $userId): array
+    {
+        $tasks = fn () => Task::with('taskList')->whereHas('taskList', fn ($query) => $query->where('user_id', $userId));
+        $format = fn (Task $task) => (new TaskResource($task))->resolve($request);
+
+        $next = $tasks()->where('is_completed', false)->whereDate('due_date', '>', today())->orderBy('due_date')->inOrder()->first();
+
+        return [
+            'tasks' => $tasks()
+                ->where(fn ($query) => $query->where(fn ($query) => $query->overdue())->orWhereDate('due_date', today()))
+                ->orderBy('is_completed')
+                ->orderBy('due_date')
+                ->inOrder()
+                ->limit(6)
+                ->get()
+                ->map($format),
+            'late' => $tasks()->overdue()->count(),
+            'today' => $tasks()->where('is_completed', false)->whereDate('due_date', today())->count(),
+            'next' => $next ? $format($next) : null,
         ];
     }
 

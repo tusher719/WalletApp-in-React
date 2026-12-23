@@ -164,6 +164,23 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 .dash-safe .dash-budget-track { --status: var(--dash-in); }
 .dash-safe .dash-budget-track[data-over='true'] { --status: var(--dash-out); }
 
+/* Today's tasks: as many columns as fit, so the card stays low */
+.dash-tasks { padding: 14px 20px; }
+.dash-tasks .dash-head { margin-bottom: 6px; }
+.dash-tasks h2 small { margin-left: 6px; color: var(--dash-muted); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
+.dash-tasks ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 24px; margin-inline: -8px; }
+.dash-tasks label { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 0.875rem; font-weight: 550; line-height: 1.35; }
+.dash-tasks label:hover { background: var(--dash-hover); }
+.dash-tasks li small { display: block; overflow: hidden; color: var(--dash-muted); font-size: 0.75rem; font-weight: 400; text-overflow: ellipsis; }
+.dash-tasks i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
+.dash-task-due { flex-shrink: 0; color: var(--dash-warn); font-size: 0.75rem; font-weight: 600; }
+.dash-task-due[data-late] { color: var(--dash-bad); }
+.dash-tasks .dash-row-name > span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.dash-tasks li[data-done] .dash-row-name > span { color: var(--dash-muted); text-decoration: line-through; }
+.dash-tasks li[data-done] .dash-task-due { color: var(--dash-muted); font-weight: 400; }
+.dash-tasks > p { color: var(--dash-muted); font-size: 0.875rem; }
+.dash-tasks > p strong { color: var(--foreground); font-weight: 600; }
+
 /* Overview: accounts + income, expenses and savings */
 .dash-overview {
     display: grid;
@@ -555,6 +572,7 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 @container dash (max-width: 960px) {
     .dash-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dash-activity { grid-column: 1 / -1; }
+    .dash-tasks ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @container dash (max-width: 820px) {
@@ -572,6 +590,8 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
     .dash-safe > div:first-child { grid-column: 1 / -1; }
     .dash-safe > div:nth-child(2) { border-left: 0; }
     .dash-safe p { font-size: 1rem; }
+    .dash-tasks { padding: 12px 16px; }
+    .dash-tasks ul,
     .dash-details,
     .dash-compare-body { grid-template-columns: minmax(0, 1fr); }
     .dash-compare-body { gap: 14px; }

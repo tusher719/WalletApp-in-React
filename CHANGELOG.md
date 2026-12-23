@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.93.0] - 2026-12-23
+
+### Added
+
+- "Today's tasks" on the dashboard, under Safe to spend: the late tasks first, then the ones due today, with a checkbox to finish them there. When nothing is due it names the next task and its date.
+
 ## [0.92.0] - 2026-12-23
 
 The Task Lists and Tasks pages keep their layout, with the panel on the left, in the look of the other pages. Details: [GuideLine/TASKS_README.md](GuideLine/TASKS_README.md)

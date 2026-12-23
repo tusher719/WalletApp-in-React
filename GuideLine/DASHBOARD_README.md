@@ -1,6 +1,6 @@
 # Dashboard Guide
 
-Version 0.85.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.93.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Dashboard-এ কাজ করার আগে এই file টা পড়ুন। কোন card কোন file-এ, হিসাব কীভাবে হয়, আর কোন design নিয়ম মানতে হবে, সব এখানে আছে।
 
@@ -11,6 +11,8 @@ Dashboard-এ কাজ করার আগে এই file টা পড়ু�
 │ December 2026        [date range] [+ Add]     │  Index.tsx
 ├───────────────────────────────────────────────┤
 │ Safe to spend | Today | Expected at month end │  SafeToSpendPanel
+├───────────────────────────────────────────────┤
+│ Today's tasks                                 │  TodayTasksPanel
 ├──────────────┬────────────────────────────────┤
 │ Accounts     │ Income | Expenses | Net savings│  WalletPanel, IncomeExpensePanel
 ├──────────────┼────────────────────────────────┤
@@ -29,6 +31,7 @@ Frontend folder: `resources/js/pages/wallets/Dashboard/`
 |---|---|
 | Card-এর জায়গা বা ক্রম, date range | `Index.tsx` |
 | Safe to spend card | `SafeToSpendPanel.tsx`, হিসাব `getSafeToSpend()` |
+| Today's tasks card | `TodayTasksPanel.tsx`, data `getTodayTasks()` |
 | সবুজ Accounts card | `WalletPanel.tsx` |
 | Income / Expenses / Net savings chart | `IncomeExpensePanel.tsx` |
 | Gauge-এর চেহারা | `HealthPanel.tsx` |
@@ -76,6 +79,15 @@ window.dispatchEvent(new CustomEvent('wallet-open-help'));
 - **মাস শেষে কত থাকবে** = এখন যা বাকি − (এ মাসের গড় দৈনিক খরচ × আজকের পরের দিনগুলো)।
 - Recurring bill ধরা হয় না, কারণ app-এ এখনো bill যোগ করার page নেই। সেটা হলে `getSafeToSpend()`-এ বাকি bill বাদ দিতে হবে।
 
+### Today's tasks
+
+সবসময় আজকের হিসাব, উপরে যে date range-ই বাছা থাকুক।
+
+- আগে late task (পুরোনোটা আগে), তারপর আজকের। সবচেয়ে বেশি ৬টা, বাকি থাকলে "See 3 more" দেখায়।
+- আজকের task শেষ করলে কাটা দাগ দিয়ে থেকে যায়। Late task শেষ করলে card থেকে চলে যায়।
+- কিছু না থাকলে পরের task আর তার তারিখ দেখায়।
+- Checkbox আর list-এর রং আসে `Task & List/tasks.tsx` থেকে।
+
 ### Money check gauge
 
 কাঁটা ডান দিকে মানে ভালো, বাম দিকে মানে খারাপ। সীমা বদলাতে `health.ts`-এর `place(...)`-এর চারটা সংখ্যা বদলান।
@@ -119,7 +131,7 @@ Layout screen-এর নয়, content-এর width দেখে বদলা�
 | Content width | কী হয় |
 |---|---|
 | 960px-এর বেশি | উপরের ছবির মতো |
-| 960px বা কম | Latest transactions পুরো width, নিচে ২টা card |
+| 960px বা কম | Today's tasks ২ column, Latest transactions পুরো width, নিচে ২টা card |
 | 820px বা কম | Accounts/chart এবং Money check/Compared উপর-নিচে |
 | 600px বা কম | সব card একটার নিচে একটা; ৩টা gauge আর Safe to spend-এর নিচের ২টা অংশ পাশাপাশি |
 
