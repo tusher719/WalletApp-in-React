@@ -1,236 +1,69 @@
-
-// resources/js/pages/Task & List/Lists/Index.tsx
-// VERSION: 3.0 - Added Masonry Layout
-// LAST UPDATED: 2025-01-13
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { toastMixin } from '@/utils/toast';
-import { router } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
-import { ListChecks, Plus, Sparkles } from 'lucide-react';
-import { useMemo, useState, useEffect } from 'react';
-import Swal from 'sweetalert2';
-import Masonry from 'react-masonry-css'; // ✅ Import Masonry
-import ListCreateModal from './ListCreateModal';
-import ListEditModal from './ListEditModal';
+import { CircleCheck, CircleDashed, ListChecks, Plus } from 'lucide-react';
+import { useState } from 'react';
+import Masonry from 'react-masonry-css';
+import { ItemIcon, plural } from '../../wallets/WalletCollection';
+import TaskForm from '../Tasks/TaskForm';
+import { DeleteDialog, STARTERS, TaskEmpty, TaskPanel, type TaskList } from '../tasks';
 import ListCard from './ListCard';
-import ListStats from './ListStats';
-import ListShowModal from './ListShowModal';
-const breadcrumbs: BreadcrumbItem[] = [
-{ title: 'Task Lists', href: '/tasklists' },
-];
-interface Task {
-id: number;
-title: string;
-description: string;
-is_completed: boolean;
-is_starred: boolean;
-priority: 'low' | 'medium' | 'high';
-}
-interface List {
-id: number;
-title: string;
-description: string | null;
-is_starred: boolean;
-priority: 'low' | 'medium' | 'high';
-tasks_count?: number;
-tasks: Task[];
-created_at?: string;
-}
-interface Props {
-lists: List[];
-flash?: {
-success?: string;
-error?: string;
-};
-}
-export default function ListsIndex({ lists = [], flash }: Props) {
-const [showCreateModal, setShowCreateModal] = useState(false);
-const [editingList, setEditingList] = useState<List | null>(null);
-const [viewingList, setViewingList] = useState<List | null>(null);
-// Calculate statistics
-const stats = useMemo(() => {
-    const totalLists = lists.length;
-    const totalTasks = lists.reduce((sum, list) => {
-        const taskCount = Array.isArray(list.tasks) ? list.tasks.length : 0;
-        return sum + taskCount;
-    }, 0);
-    const completedTasks = lists.reduce((sum, list) => {
-        const tasks = Array.isArray(list.tasks) ? list.tasks : [];
-        return sum + tasks.filter(t => t.is_completed).length;
-    }, 0);
-    const pendingTasks = totalTasks - completedTasks;
-    const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+import ListDetails from './ListDetails';
+import ListForm from './ListForm';
 
-    return {
-        totalLists,
-        totalTasks,
-        completedTasks,
-        pendingTasks,
-        completionRate,
-    };
-}, [lists]);
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Task Lists', href: '/tasklists' }];
 
-// Show flash messages
-useEffect(() => {
-    if (flash?.success) {
-        toastMixin.fire({
-            icon: 'success',
-            title: flash.success,
-            animation: false,
-        });
-    } else if (flash?.error) {
-        toastMixin.fire({
-            icon: 'error',
-            title: flash.error,
-            animation: false,
-        });
-    }
-}, [flash]);
+/** With fewer lists than this, the page still suggests some. */
+const FEW = 4;
 
-const handleDelete = (list: List) => {
-    Swal.fire({
-        icon: 'warning',
-        title: 'Are you sure?',
-        html: `<span style="font-size: 16px;">Delete list</span> <span style="font-size: 14px; color: red; font-weight: bold;">"${list.title}"?</span>`,
-        text: list.description || 'This will also delete all tasks in this list!',
-        showCancelButton: true,
-        confirmButtonColor: '#dc2626',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: 'Yes, delete!',
-        cancelButtonText: 'Cancel',
-    }).then((result) => {
-        if (result.isConfirmed) {
-            router.delete(`/tasklists/${list.id}`, {
-                preserveScroll: true,
-                preserveState: true,
-                onSuccess: () => {
-                    toastMixin.fire({
-                        icon: 'success',
-                        title: 'List deleted successfully',
-                        animation: false,
-                    });
-                },
-            });
-        }
-    });
-};
+/** `from` is true when it was opened from the details, which come back afterwards. */
+type Open = { kind: 'new'; start?: (typeof STARTERS)[number] } | { kind: 'view'; id: number } | { kind: 'edit' | 'delete' | 'task'; id: number; from?: boolean };
 
-// ✅ Masonry breakpoint configuration
-const breakpointColumns = {
-    default: 3,  // 3 columns on large screens
-    1280: 3,     // xl screens
-    1024: 2,     // lg screens
-    768: 2,      // md screens
-    640: 1,      // sm screens
-};
+export default function ListsIndex({ lists }: { lists: TaskList[] }) {
+    const [open, setOpen] = useState<Open | null>(null);
+    // Looked up each time, so that the details follow a task being checked.
+    const list = open && 'id' in open ? lists.find((item) => item.id === open.id) : undefined;
+    const close = () => setOpen(open && 'from' in open && open.from ? { kind: 'view', id: open.id } : null);
 
-return (
-    <AppLayout breadcrumbs={breadcrumbs}>
+    const tasks = lists.flatMap((item) => item.tasks);
+    const done = tasks.filter((task) => task.is_completed).length;
+    const ideas = STARTERS.filter(({ words }) => !lists.some((item) => words.test(item.title))).slice(0, lists.length ? 3 : undefined);
+    const starters = <ul className="task-starters">
+        {ideas.map((start) => <li key={start.title}><button type="button" onClick={() => setOpen({ kind: 'new', start })}>
+            <ItemIcon icon={start.icon} color={start.color} />
+            <span><strong>{start.title}</strong>{start.description}</span>
+            <Plus aria-hidden="true" />
+        </button></li>)}
+    </ul>;
+    const add = () => setOpen({ kind: 'new' });
+
+    return <AppLayout breadcrumbs={breadcrumbs}>
         <Head title="Task Lists" />
 
-        <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                    {/* Sidebar */}
-                    <div className="lg:col-span-3">
-                        <div className="space-y-3 lg:sticky lg:top-4">
-                            {/* Header Card */}
-                            <div className="animate-fadeIn group relative overflow-hidden rounded-lg border border-neutral-200 bg-white/80 p-3 shadow-sm backdrop-blur-xl transition-all hover:shadow-md dark:border-neutral-700 dark:bg-neutral-900/80 sm:p-4">
-                                <div className="absolute right-2 top-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                                    <Sparkles className="h-4 w-4 animate-pulse text-teal-400" />
-                                </div>
+        <div className="task-page"><div className="task-layout">
+            <TaskPanel title="Task Lists" description="Organize your tasks" done={done} total={tasks.length} addLabel="Add list" onAdd={add}
+                stats={[{ label: 'Lists', value: lists.length, icon: ListChecks, tone: 'plain' }, { label: 'Pending', value: tasks.length - done, icon: CircleDashed, tone: 'open' }, { label: 'Done', value: done, icon: CircleCheck, tone: 'done' }]} />
 
-                                <div className="flex items-center gap-2">
-                                    <div className="rounded-lg bg-gradient-to-br from-teal-100 to-cyan-100 p-1.5 dark:from-teal-900 dark:to-cyan-900">
-                                        <ListChecks className="h-5 w-5 text-teal-600 dark:text-teal-300" />
-                                    </div>
-                                    <div>
-                                        <h1 className="text-base font-bold text-neutral-900 dark:text-white sm:text-lg">
-                                            Task Lists
-                                        </h1>
-                                        <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                                            Organize your tasks
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Stats */}
-                            <ListStats stats={stats} />
-
-                            {/* Create Button */}
-                            <button
-                                onClick={() => setShowCreateModal(true)}
-                                className="animate-fadeIn anim-delay-400 group flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-3 py-2.5 text-sm font-medium text-white shadow-lg shadow-teal-500/50 transition-all hover:scale-105 hover:from-teal-700 hover:to-cyan-700 hover:shadow-xl sm:py-3"
-                            >
-                                <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
-                                Create New List
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Main Content */}
-                    <div className="lg:col-span-9">
-                        {lists.length > 0 ? (
-                            /* ✅ Masonry Grid */
-                            <Masonry
-                                breakpointCols={breakpointColumns}
-                                className="masonry-grid"
-                                columnClassName="masonry-grid-column"
-                            >
-                                {lists.map((list, index) => (
-                                    <div key={`list-${list.id}`} className="mb-4">
-                                        <ListCard
-                                            list={list}
-                                            onView={(l) => setViewingList(l)}
-                                            onEdit={(l) => setEditingList(l)}
-                                            onDelete={handleDelete}
-                                            index={index}
-                                        />
-                                    </div>
-                                ))}
-                            </Masonry>
-                        ) : (
-                            <div className="animate-fadeIn rounded-lg border-2 border-dashed border-neutral-300 bg-white/80 p-8 text-center backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-900/80 sm:p-12">
-                                <ListChecks className="mx-auto h-10 w-10 animate-bounce text-neutral-400 sm:h-12 sm:w-12" />
-                                <h3 className="mt-3 text-base font-semibold text-neutral-900 dark:text-white sm:text-lg">
-                                    No lists yet
-                                </h3>
-                                <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-                                    Get started by creating your first task list
-                                </p>
-                                <button
-                                    onClick={() => setShowCreateModal(true)}
-                                    className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-teal-700"
-                                >
-                                    <Plus className="h-4 w-4" />
-                                    Create First List
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </div>
+            <div className="task-main">
+                {lists.length === 0 ? <TaskEmpty icon="ListTodo" title="Make your first list" text="A list keeps tasks that belong together. Start with an empty one, or pick an idea below." button="New empty list" onClick={add}>
+                    {starters}
+                </TaskEmpty>
+                    : <><Masonry breakpointCols={{ default: 3, 1500: 2, 700: 1 }} className="list-columns" columnClassName="">
+                        {lists.map((item) => <ListCard key={item.id} list={item} onView={() => setOpen({ kind: 'view', id: item.id })} onAddTask={() => setOpen({ kind: 'task', id: item.id })}
+                            onEdit={() => setOpen({ kind: 'edit', id: item.id })} onDelete={() => setOpen({ kind: 'delete', id: item.id })} />)}
+                    </Masonry>
+                    {lists.length < FEW && ideas.length > 0 && <section className="task-ideas"><h2>More ideas</h2>{starters}</section>}
+                </>}
             </div>
+        </div></div>
 
-        {/* Modals */}
-        <ListCreateModal
-            isOpen={showCreateModal}
-            onClose={() => setShowCreateModal(false)}
-        />
-
-        {editingList && (
-            <ListEditModal
-                list={editingList}
-                onClose={() => setEditingList(null)}
-            />
-        )}
-
-        {viewingList && (
-            <ListShowModal
-                list={viewingList}
-                onClose={() => setViewingList(null)}
-            />
-        )}
-    </AppLayout>
-);
+        {open?.kind === 'new' && <ListForm start={open.start} onClose={close} />}
+        {list && open?.kind === 'view' && <ListDetails list={list} onClose={close} onAddTask={() => setOpen({ kind: 'task', id: list.id, from: true })}
+            onEdit={() => setOpen({ kind: 'edit', id: list.id, from: true })} onDelete={() => setOpen({ kind: 'delete', id: list.id, from: true })} />}
+        {list && open?.kind === 'edit' && <ListForm list={list} onClose={close} />}
+        {list && open?.kind === 'task' && <TaskForm lists={lists} listId={list.id} onClose={close} />}
+        {list && open?.kind === 'delete' && <DeleteDialog name={list.title} url={`/tasklists/${list.id}`} onClose={close} onDeleted={() => setOpen(null)}>
+            {list.tasks.length ? `Its ${plural(list.tasks.length, 'task')} will be deleted too. ` : 'The list is empty. '}This can’t be undone.
+        </DeleteDialog>}
+    </AppLayout>;
 }

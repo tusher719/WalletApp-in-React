@@ -8,25 +8,21 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class TaskResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
-     *
      * @return array<string, mixed>
      */
-    public function toArray($request)
+    public function toArray(Request $request): array
     {
-        $this->loadMissing('taskList');
-
         return [
             'id' => $this->id,
             'title' => $this->title,
             'description' => $this->description,
             'is_completed' => $this->is_completed,
-            'due_date' => $this->due_date,
+            'is_starred' => $this->is_starred,
+            'priority' => $this->priority,
+            // Only the day. A full date and time is in UTC, which is the day before in Dhaka.
+            'due_date' => $this->due_date?->format('Y-m-d'),
             'task_list_id' => $this->task_list_id,
-            'taskList' => $this->taskList ? [ // Changed to taskList (camelCase)
-                'id' => $this->taskList->id,
-                'title' => $this->taskList->title,
-            ] : null,
+            'list_title' => $this->whenLoaded('taskList', fn () => $this->taskList->title),
         ];
     }
 }

@@ -9,6 +9,38 @@ The current version lives in `package.json` and is shown in the Help dialog.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.92.0] - 2026-12-23
+
+The Task Lists and Tasks pages keep their layout, with the panel on the left, in the look of the other pages. Details: [GuideLine/TASKS_README.md](GuideLine/TASKS_README.md)
+
+### Added
+
+- A checkbox on every task, on both pages. Before, a task could only be completed in its edit form.
+- Priority and star for tasks and lists. They already decided the order, but could not be seen or changed.
+- Tasks can be filtered by list, and by overdue. The panel counts the overdue ones.
+- An empty Task Lists page offers six ready ideas, such as Shopping and Bills, that fill in the form. With fewer than four lists, up to three more are shown below them.
+- Each list has an icon and a color, by the words in its title. The color is also shown in the tasks table.
+- The panel shows how much is done as a ring, and has an icon for each count.
+- A task can be added from the card and the details of a list, and several one after another with "Save and add another".
+
+### Changed
+
+- The colored boxes with counts are one plain panel. On a phone it takes much less room.
+- A list card shows its progress once instead of three times.
+- In the tasks table the description is under the title, and the checkbox replaces the Status column.
+- In the details of a list, "Add task" is the main button, and every button has an icon.
+- Open tasks come first, then starred ones, then by priority and due date.
+- Adding and editing use one form per page, like the wallet pages.
+
+### Fixed
+
+- Only the first 10 tasks could be seen, because the page buttons never appeared.
+- Editing a task showed its due date as empty, and saving moved it to the day before.
+- The columns of the list cards were broken.
+- A message was shown twice after adding or deleting.
+- The Tasks page loaded every task only to count them.
+- Without a list, the task form could not be saved and did not say why. The page now leads to Task Lists.
+
 ## [0.91.0] - 2026-12-23
 
 The Budgets pages keep their layout, with the look of the other wallet pages and numbers that can be trusted. Details: [GuideLine/Budget_README.md](GuideLine/Budget_README.md)

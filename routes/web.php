@@ -222,6 +222,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/', 'store')->name('store');
             Route::put('/{task}', 'update')->name('update');
+            Route::patch('/{task}', 'mark')->name('mark');
             Route::delete('/{task}', 'destroy')->name('destroy');
         });
 

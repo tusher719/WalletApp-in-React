@@ -7,9 +7,10 @@ import TransactionSelect from './Records/components/Form/TransactionSelect';
 import './Records/components/Modals/transaction-modal.css';
 import './WalletFormUI.css';
 
-export function WalletFormDialog({ open, onClose, title, description, icon, color, name, caption = 'Preview', status, children, onSubmit, onReset, processing, submitLabel, onCreateAnother }: {
+export function WalletFormDialog({ open, onClose, title, description, icon, color, name = '', caption = 'Preview', status = 'active', children, onSubmit, onReset, processing, submitLabel, onCreateAnother }: {
     open: boolean; onClose: () => void; title: string; description: string;
-    icon: string; color: string; name: string; caption?: ReactNode; status: string; children: ReactNode;
+    /** Leave out `icon` for things without one: there is no preview then. */
+    icon?: string; color?: string; name?: string; caption?: ReactNode; status?: string; children: ReactNode;
     onSubmit: (event: React.FormEvent<HTMLFormElement>) => void; onReset: () => void;
     processing: boolean; submitLabel: string; onCreateAnother?: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
@@ -66,14 +67,14 @@ export function WalletFormDialog({ open, onClose, title, description, icon, colo
                     else onSubmit(event);
                 }} className="wallet-form-form">
                     <div className="wallet-form-body">
-                        <div className="wallet-form-preview">
+                        {icon !== undefined && <div className="wallet-form-preview">
                             <ItemIcon icon={icon} color={color} />
                             <div className="min-w-0 flex-1">
                                 <span className="wallet-form-preview-label">{caption}</span>
                                 <div className="truncate font-semibold">{name.trim() || 'Untitled'}</div>
                             </div>
                             <StatusBadge status={status} />
-                        </div>
+                        </div>}
                         {children}
                     </div>
                     <footer className="wallet-form-footer">

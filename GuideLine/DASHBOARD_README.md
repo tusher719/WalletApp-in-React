@@ -51,6 +51,7 @@ Dashboard-এর বাইরে, সব page-এ চলে:
 | Sidebar ও search-এর page-এর তালিকা (নতুন page এখানে যোগ করুন) | `resources/js/lib/navigation.ts` |
 | Theme, রং, layout | [APPEARANCE_README.md](APPEARANCE_README.md) |
 | Categories, Subcategories, Tags | [CATEGORIES_README.md](CATEGORIES_README.md) |
+| Task Lists, Tasks | [TASKS_README.md](TASKS_README.md) |
 | Horizontal layout-এর Help button | `resources/js/components/app-horizontal-header.tsx` |
 | Back to top | `resources/js/components/ScrollToTopButton.tsx`, style `resources/css/custom.css` |
 | উপরের header | `resources/css/workspace-navigation.css` |

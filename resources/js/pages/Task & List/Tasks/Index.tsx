@@ -1,317 +1,83 @@
-// resources/js/pages/Task & List/Tasks/Index.tsx
-// VERSION: 2.0 - Beautiful redesign with proper structure
-// LAST UPDATED: 2025-01-13
-
+import { useDebounce } from '@/hooks/useDebounce';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { toastMixin } from '@/utils/toast';
-import { router } from '@inertiajs/react';
-import { Head } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, ClipboardList, Plus, Search, Sparkles } from 'lucide-react';
-import { useMemo, useState, useEffect } from 'react';
-import Swal from 'sweetalert2';
-import TaskCreateModal from './TaskCreateModal';
-import TaskEditModal from './TaskEditModal';
+import { Head, router } from '@inertiajs/react';
+import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleDashed, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CollectionDropdown, WalletEmpty } from '../../wallets/WalletCollection';
+import { DeleteDialog, TaskEmpty, TaskPanel, type Task } from '../tasks';
+import TaskForm from './TaskForm';
 import TaskTable from './TaskTable';
-import TaskStats from './TaskStats';
-import { useDebounce } from '@/hooks/useDebounce';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Tasks', href: '/tasks' },
-];
-
-interface Task {
-    id: number;
-    title: string;
-    description: string | null;
-    is_completed: boolean;
-    due_date: string | null;
-    task_list_id: number;
-    taskList: {
-        id: number;
-        title: string;
-    };
-}
-
-interface List {
-    id: number;
-    title: string;
-}
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Tasks', href: '/tasks' }];
 
 interface Props {
-    tasks: {
-        data: Task[];
-        current_page: number;
-        last_page: number;
-        per_page: number;
-        total: number;
-        from: number;
-        to: number;
-    };
-    taskCount: {
-        data: Task[];
-        total: number;
-    };
-    lists: List[];
-    filters: {
-        search: string;
-        filter: 'all' | 'completed' | 'pending';
-    };
-    flash?: {
-        success?: string;
-        error?: string;
-    };
+    tasks: { data: Task[]; meta: { current_page: number; last_page: number; total: number; from: number | null; to: number | null } };
+    stats: { total: number; completed: number; pending: number; overdue: number };
+    lists: { id: number; title: string }[];
+    filters: { search: string; filter: string; list: number | null };
 }
 
-export default function TasksIndex({
-    tasks,
-    taskCount,
-    lists = [],
-    filters = { search: '', filter: 'all' },
-    flash
-}: Props) {
-    const [showCreateModal, setShowCreateModal] = useState(false);
-    const [editingTask, setEditingTask] = useState<Task | null>(null);
-    const [searchTerm, setSearchTerm] = useState(filters?.search || '');
-    const [completionFilter, setCompletionFilter] = useState<'all' | 'completed' | 'pending'>(filters?.filter || 'all');
-    const debouncedSearch = useDebounce(searchTerm, 350);
+export default function TasksIndex({ tasks, stats, lists, filters }: Props) {
+    const [open, setOpen] = useState<{ kind: 'new' } | { kind: 'edit' | 'delete'; task: Task } | null>(null);
+    const [search, setSearch] = useState(filters.search);
+    const debounced = useDebounce(search, 350);
+    const { current_page: page, last_page: pages, from, to, total } = tasks.meta;
 
-    // Calculate statistics
-    const stats = useMemo(() => {
-        const totalLists = lists?.length || 0;
-        const totalTasks = taskCount?.total || 0;
-        const completedTasks = taskCount?.data?.filter(t => t.is_completed).length || 0;
-        const pendingTasks = taskCount?.data?.filter(t => !t.is_completed).length || 0;
-
-        return {
-            totalLists,
-            totalTasks,
-            completedTasks,
-            pendingTasks,
-        };
-    }, [taskCount, lists]);
-
-    // Show flash messages
+    /** Without `page` it starts at the first one again. Defaults are left out of the address. */
+    const show = (values: Partial<Props['filters']> & { page?: number }) => {
+        const next = { ...filters, search: search.trim(), ...values };
+        router.get('/tasks', {
+            ...(next.search && { search: next.search }), ...(next.filter !== 'all' && { filter: next.filter }),
+            ...(next.list && { list: next.list }), ...(values.page && values.page > 1 && { page: values.page }),
+        }, { preserveState: true, preserveScroll: true, replace: true });
+    };
     useEffect(() => {
-        if (flash?.success) {
-            toastMixin.fire({
-                icon: 'success',
-                title: flash.success,
-                animation: false,
-            });
-        } else if (flash?.error) {
-            toastMixin.fire({
-                icon: 'error',
-                title: flash.error,
-                animation: false,
-            });
-        }
-    }, [flash]);
+        if (debounced.trim() !== filters.search) show({ search: debounced.trim() });
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the typing stops
+    }, [debounced]);
 
-    // Automatically trigger search on debounced input change
-    useEffect(() => {
-        if (debouncedSearch !== (filters?.search || '')) {
-            router.get(
-                '/tasks',
-                { search: debouncedSearch, filter: completionFilter },
-                { preserveState: true, preserveScroll: true, replace: true }
-            );
-        }
-    }, [debouncedSearch]);
+    const add = lists.length ? () => setOpen({ kind: 'new' }) : undefined;
 
-    const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        router.get(
-            '/tasks',
-            { search: searchTerm, filter: completionFilter },
-            { preserveState: true, preserveScroll: true }
-        );
-    };
+    return <AppLayout breadcrumbs={breadcrumbs}>
+        <Head title="Tasks" />
 
-    const handleFilterChange = (value: 'all' | 'completed' | 'pending') => {
-        setCompletionFilter(value);
-        router.get(
-            '/tasks',
-            { search: searchTerm, filter: value },
-            { preserveState: true, preserveScroll: true }
-        );
-    };
+        <div className="task-page"><div className="task-layout">
+            <TaskPanel title="Tasks" description="Manage your tasks" done={stats.completed} total={stats.total} addLabel="Add task" onAdd={add}
+                stats={[{ label: 'Pending', value: stats.pending, icon: CircleDashed, tone: 'open' }, { label: 'Overdue', value: stats.overdue, icon: CircleAlert, tone: 'late' }, { label: 'Done', value: stats.completed, icon: CircleCheck, tone: 'done' }]} />
 
-    const handlePageChange = (page: number) => {
-        router.get(
-            '/tasks',
-            { page, search: searchTerm, filter: completionFilter },
-            { preserveState: true, preserveScroll: true }
-        );
-    };
-
-    const handleDelete = (task: Task) => {
-        Swal.fire({
-            icon: 'warning',
-            title: 'Are you sure?',
-            html: `<span style="font-size: 16px;">Delete task</span> <span style="font-size: 14px; color: red; font-weight: bold;">"${task.title}"?</span>`,
-            text: task.description || 'No description provided',
-            showCancelButton: true,
-            confirmButtonColor: '#dc2626',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: 'Yes, delete!',
-            cancelButtonText: 'Cancel',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                router.delete(`/tasks/${task.id}`, {
-                    preserveScroll: true,
-                    preserveState: true,
-                });
-            }
-        });
-    };
-
-    return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Tasks" />
-
-        <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                        {/* Sidebar */}
-                        <div className="lg:col-span-3">
-                            <div className="space-y-3 lg:sticky lg:top-4">
-                                {/* Header Card */}
-                                <div className="animate-fadeIn group relative overflow-hidden rounded-lg border border-neutral-200 bg-white/80 p-3 shadow-sm backdrop-blur-xl transition-all hover:shadow-md dark:border-neutral-700 dark:bg-neutral-900/80 sm:p-4">
-                                    <div className="absolute right-2 top-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                                        <Sparkles className="h-4 w-4 animate-pulse text-blue-400" />
-                                    </div>
-
-                                    <div className="flex items-center gap-2">
-                                        <div className="rounded-lg bg-gradient-to-br from-blue-100 to-indigo-100 p-1.5 dark:from-blue-900 dark:to-indigo-900">
-                                            <ClipboardList className="h-5 w-5 text-blue-600 dark:text-blue-300" />
-                                        </div>
-                                        <div>
-                                            <h1 className="text-base font-bold text-neutral-900 dark:text-white sm:text-lg">
-                                                Tasks
-                                            </h1>
-                                            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                                                Manage your tasks
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Stats */}
-                                <TaskStats stats={stats} />
-
-                                {/* Create Button */}
-                                <button
-                                    onClick={() => setShowCreateModal(true)}
-                                    className="animate-fadeIn anim-delay-500 group flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2.5 text-sm font-medium text-white shadow-lg shadow-blue-500/50 transition-all hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl sm:py-3"
-                                >
-                                    <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
-                                    Create New Task
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Main Content */}
-                        <div className="lg:col-span-9">
-                            {/* Search & Filter */}
-                            <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-                                <form onSubmit={handleSearch} className="relative flex-1">
-                                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-                                    <input
-                                        type="text"
-                                        placeholder="Search tasks..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        className="w-full cursor-text rounded-lg border border-neutral-300 bg-white py-2 pl-10 pr-4 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
-                                    />
-                                </form>
-
-                                <select
-                                    value={completionFilter}
-                                    onChange={(e) => handleFilterChange(e.target.value as any)}
-                                    className="cursor-pointer rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
-                                >
-                                    <option value="all">All Tasks</option>
-                                    <option value="completed">Completed</option>
-                                    <option value="pending">Pending</option>
-                                </select>
-                            </div>
-
-                            {/* Tasks Table */}
-                            <TaskTable
-                                tasks={tasks.data}
-                                onEdit={(task) => setEditingTask(task)}
-                                onDelete={handleDelete}
-                            />
-
-                            {/* Pagination */}
-                            {tasks.last_page > 1 && (
-                                <div className="mt-4 flex items-center justify-between rounded-lg border border-neutral-200 bg-white/80 p-4 backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-900/80">
-                                    <div className="text-sm text-neutral-600 dark:text-neutral-400">
-                                        Showing {tasks.from} to {tasks.to} of {tasks.total} results
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            onClick={() => handlePageChange(tasks.current_page - 1)}
-                                            disabled={tasks.current_page === 1}
-                                            className="cursor-pointer rounded-lg border border-neutral-300 p-2 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-600 dark:hover:bg-neutral-800"
-                                        >
-                                            <ChevronLeft className="h-4 w-4" />
-                                        </button>
-
-                                        <div className="flex gap-1">
-                                            {Array.from({ length: Math.min(5, tasks.last_page) }, (_, i) => {
-                                                let page = i + 1;
-                                                if (tasks.last_page > 5) {
-                                                    if (tasks.current_page > 3) {
-                                                        page = tasks.current_page - 2 + i;
-                                                    }
-                                                }
-                                                if (page > tasks.last_page) return null;
-
-                                                return (
-                                                    <button
-                                                        key={page}
-                                                        onClick={() => handlePageChange(page)}
-                                                        className={`cursor-pointer rounded-lg px-3 py-1 text-sm font-medium transition-colors ${
-                                                            page === tasks.current_page
-                                                                ? 'bg-blue-600 text-white'
-                                                                : 'border border-neutral-300 hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800'
-                                                        }`}
-                                                    >
-                                                        {page}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-
-                                        <button
-                                            onClick={() => handlePageChange(tasks.current_page + 1)}
-                                            disabled={tasks.current_page === tasks.last_page}
-                                            className="cursor-pointer rounded-lg border border-neutral-300 p-2 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-600 dark:hover:bg-neutral-800"
-                                        >
-                                            <ChevronRight className="h-4 w-4" />
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+            <div className="task-main">
+                {stats.total === 0 ? (add
+                    ? <TaskEmpty icon="ClipboardCheck" title="Nothing to do yet" text="Add a task with a due date and a priority, and the most important ones come first." button="Add your first task" onClick={add} />
+                    : <TaskEmpty icon="ListTodo" title="Start with a list" text="Every task belongs to a list, such as Shopping or Work. Make one, then add its tasks." button="Go to Task Lists" onClick={() => router.visit('/tasklists')} />
+                ) : <>
+                    <div className="task-filters">
+                        <label className="col-search">
+                            <Search aria-hidden="true" />
+                            <input type="search" value={search} maxLength={255} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Search tasks" />
+                        </label>
+                        <CollectionDropdown label="List" prefix="List" value={String(filters.list ?? 'all')} onChange={(value) => show({ list: value === 'all' ? null : Number(value) })}
+                            options={[{ value: 'all', label: 'Any' }, ...lists.map(({ id, title }) => ({ value: String(id), label: title }))]} />
+                        <CollectionDropdown label="Status" prefix="Status" value={filters.filter} onChange={(filter) => show({ filter })} options={[
+                            { value: 'all', label: 'Any' }, { value: 'pending', label: 'Pending' }, { value: 'overdue', label: 'Overdue' }, { value: 'completed', label: 'Done' },
+                        ]} />
                     </div>
-                </div>
 
-            {/* Modals */}
-            <TaskCreateModal
-                isOpen={showCreateModal}
-                onClose={() => setShowCreateModal(false)}
-                lists={lists}
-            />
+                    {tasks.data.length === 0 ? <WalletEmpty label="No tasks match these filters." />
+                        : <TaskTable tasks={tasks.data} onEdit={(task) => setOpen({ kind: 'edit', task })} onDelete={(task) => setOpen({ kind: 'delete', task })} />}
 
-            {editingTask && (
-                <TaskEditModal
-                    task={editingTask}
-                    onClose={() => setEditingTask(null)}
-                    lists={lists}
-                />
-            )}
-        </AppLayout>
-    );
+                    {pages > 1 && <nav className="task-pages" aria-label="Pages">
+                        <span>{from}–{to} of {total}</span>
+                        <button type="button" aria-label="Previous page" disabled={page === 1} onClick={() => show({ page: page - 1 })}><ChevronLeft aria-hidden="true" /></button>
+                        <span>Page {page} of {pages}</span>
+                        <button type="button" aria-label="Next page" disabled={page === pages} onClick={() => show({ page: page + 1 })}><ChevronRight aria-hidden="true" /></button>
+                    </nav>}
+                </>}
+            </div>
+        </div></div>
+
+        {open?.kind === 'new' && <TaskForm lists={lists} listId={filters.list} onClose={() => setOpen(null)} />}
+        {open?.kind === 'edit' && <TaskForm task={open.task} lists={lists} onClose={() => setOpen(null)} />}
+        {open?.kind === 'delete' && <DeleteDialog name={open.task.title} url={`/tasks/${open.task.id}`} onClose={() => setOpen(null)}>This can’t be undone.</DeleteDialog>}
+    </AppLayout>;
 }
