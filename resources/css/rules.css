@@ -22,5 +22,3 @@
     .rule-list li > svg { display: none; }
     .rule-words { grid-column: 1 / -1; }
 }
-/* This dialog is shorter than the list of categories, so the list may leave it. */
-.wallet-form-dialog:has(.rule-input), .wallet-form-dialog:has(.rule-input) .wallet-form-body { overflow: visible; }

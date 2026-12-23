@@ -114,8 +114,6 @@
 @media (max-width: 520px) {
     .tm-header { padding-left: 14px; }
     .tm-template { width: auto; flex: 1; }
-    /* The list is wider than its narrow button, so that names stay on one line. */
-    .transaction-modal .tm-template .transaction-select-menu { left: auto; width: min(260px, 72vw); }
     .tm-body { gap: 12px; padding: 12px 14px; }
     .tm-fields { gap: 10px; }
     .tm-footer { padding: 10px 14px; }
@@ -165,11 +163,13 @@
 .transaction-select-clear:hover { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
 .transaction-select-placeholder { color: color-mix(in srgb, var(--foreground) 55%, transparent); }
 .transaction-select-menu {
-    position: absolute;
-    z-index: 30;
-    top: calc(100% + 4px);
-    left: 0;
-    right: 0;
+    /* TransactionSelect sets the place and the size. */
+    position: fixed;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -177,9 +177,9 @@
     color: var(--foreground);
     box-shadow: 0 8px 24px rgb(0 0 0 / 16%);
 }
-.transaction-select-menu--up { top: auto; bottom: calc(100% + 4px); }
 .transaction-select-search {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 8px;
     padding: 9px 10px;
@@ -195,7 +195,7 @@
     color: var(--foreground);
     font-size: .875rem;
 }
-.transaction-select-options { max-height: 180px; overflow-y: auto; padding: 4px; }
+.transaction-select-options { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
 .transaction-select-options button > span { min-width: 0; flex: 1; }
 .transaction-select-icon { display: grid; width: 22px; height: 22px; flex-shrink: 0; place-items: center; border-radius: 5px; }
 .transaction-select-trigger .transaction-select-icon svg { opacity: 1; }

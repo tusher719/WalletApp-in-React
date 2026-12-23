@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { textOn } from '@/hooks/use-appearance';
 import IconDisplay from '../../../Category/IconDisplay';
@@ -9,6 +9,23 @@ function Mark({ icon, color }: Option) {
     if (!color) return null;
     return icon ? <i className="transaction-select-icon" style={{ background: color, color: textOn(color) }}><IconDisplay iconName={icon} size="xs" showTooltip={false} /></i>
         : <i className="transaction-select-dot" style={{ background: color }} />;
+}
+
+/** Puts the menu under its button, or above it where there is more room, and keeps it on the screen. */
+function place(menu: HTMLElement, button: HTMLElement) {
+    const rect = button.getBoundingClientRect();
+    // On a phone the keyboard covers a part of the window.
+    const top = window.visualViewport?.offsetTop ?? 0;
+    const bottom = top + (window.visualViewport?.height ?? window.innerHeight);
+    const below = bottom - rect.bottom - 12;
+    const above = rect.top - top - 12;
+    const up = below < 270 && above > below;
+    const width = Math.min(Math.max(rect.width, 240), document.documentElement.clientWidth - 16);
+    menu.style.width = `${width}px`;
+    menu.style.left = `${Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8))}px`;
+    menu.style.maxHeight = `${Math.max(140, Math.min(270, up ? above : below))}px`;
+    menu.style.top = up ? 'auto' : `${rect.bottom + 4}px`;
+    menu.style.bottom = up ? `${window.innerHeight - Math.min(rect.top - 4, bottom - 8)}px` : 'auto';
 }
 
 interface Props {
@@ -28,8 +45,8 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
     const root = useRef<HTMLDivElement>(null);
     const search = useRef<HTMLInputElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
+    const menu = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
-    const [up, setUp] = useState(false);
     const [query, setQuery] = useState('');
     const [active, setActive] = useState(0);
     const selected = Array.isArray(value) ? value : [value];
@@ -44,16 +61,24 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
         setActive(0);
         if (restoreFocus) trigger.current?.focus({ preventScroll: true });
     };
-    const show = () => {
-        const rect = root.current?.getBoundingClientRect();
-        const scrollArea = root.current?.closest('.tm-body, .wallet-form-body')?.getBoundingClientRect();
-        if (rect) {
-            const top = scrollArea?.top ?? 0;
-            const bottom = scrollArea?.bottom ?? window.innerHeight;
-            setUp(bottom - rect.bottom < 240 && rect.top - top > bottom - rect.bottom);
-        }
-        setOpen(true);
-    };
+
+    // As a popover it lies above everything, so a dialog that scrolls cannot cut it off.
+    useLayoutEffect(() => {
+        const list = menu.current;
+        const button = trigger.current;
+        if (!open || !list || !button) return;
+        const update = () => place(list, button);
+        list.showPopover?.();
+        update();
+        window.addEventListener('scroll', update, true);
+        window.addEventListener('resize', update);
+        window.visualViewport?.addEventListener('resize', update);
+        return () => {
+            window.removeEventListener('scroll', update, true);
+            window.removeEventListener('resize', update);
+            window.visualViewport?.removeEventListener('resize', update);
+        };
+    }, [open]);
 
     useEffect(() => {
         if (!open) return;
@@ -83,7 +108,7 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
         <div className="transaction-select" ref={root}>
             <button ref={trigger} type="button" className={`transaction-select-trigger ${selectedOptions.length && onClear ? 'transaction-select-trigger--clearable' : ''}`} aria-label={label}
                 aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined}
-                onClick={() => open ? close() : show()}>
+                onClick={() => open ? close() : setOpen(true)}>
                 {!multiple && selectedOptions[0] && <Mark {...selectedOptions[0]} />}
                 <span className={selectedOptions.length ? '' : 'transaction-select-placeholder'}>
                     {selectedOptions.length
@@ -98,7 +123,7 @@ export default function TransactionSelect({ options, value, onChange, onClear, p
                     <X size={14} aria-hidden="true" />
                 </button>
             )}
-            {open && <div className={`transaction-select-menu ${up ? 'transaction-select-menu--up' : ''}`}
+            {open && <div ref={menu} popover="manual" className="transaction-select-menu"
                 onKeyDown={(event) => {
                     if (event.key === 'Escape') {
                         event.preventDefault();

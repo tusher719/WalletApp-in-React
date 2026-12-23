@@ -45,7 +45,7 @@ export default function RuleForm({ rule, onClose }: { rule?: Rule; onClose: () =
     return <WalletFormDialog open onClose={onClose} title={rule ? 'Edit rule' : 'New rule'} description="A word in the note chooses the category for you."
         onSubmit={save} onReset={() => { reset(); clearErrors(); }} processing={processing} submitLabel={rule ? 'Save changes' : 'Add rule'}>
         <WalletField label="When the note has" error={errors.keywords}>
-            <input className="wallet-form-input rule-input" aria-label="Words in the note" data-autofocus required maxLength={500} placeholder="e.g. pathao, uber, রিকশা"
+            <input className="wallet-form-input" aria-label="Words in the note" data-autofocus required maxLength={500} placeholder="e.g. pathao, uber, রিকশা"
                 value={data.keywords} onChange={(event) => { clearErrors('keywords'); setData('keywords', event.target.value); }} />
             <p className="wallet-form-hint">One of them is enough. Put a comma between words. Large and small letters are the same.</p>
         </WalletField>

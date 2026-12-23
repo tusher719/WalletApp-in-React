@@ -1,6 +1,6 @@
 # Records Guide
 
-Version 0.97.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.98.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/wallet/records` (সব income, expense ও transfer)।
 
@@ -26,7 +26,7 @@ Frontend folder: `resources/js/pages/wallets/Records/`
 | Add ও edit form-এর field, নিয়ম, balance preview | `components/Form/RecordForm.tsx` |
 | Amount box-এর calculator | `components/Form/Calculator.tsx`, হিসাব `components/Form/calculate.ts` |
 | Form-এর popup, template বাছাই | `components/Modals/TransactionDialog.tsx`, `CreateModal.tsx`, `EditModal.tsx` |
-| Form-এর menu (অন্য wallet form-ও ব্যবহার করে) | `components/Form/TransactionSelect.tsx` |
+| Form-এর menu (অন্য wallet form-ও ব্যবহার করে) | `components/Form/TransactionSelect.tsx`। Menu browser-এর popover, তাই dialog-এর ভেতরে কাটা পড়ে না; জায়গা ও মাপ ঠিক করে `place()` |
 | Form-এর style | `components/Modals/transaction-modal.css` |
 | Filter ও URL-এর যোগাযোগ | `resources/js/hooks/useFilters.ts` |
 | Select করা ও একসাথে save | `resources/js/hooks/useRecords.ts` |

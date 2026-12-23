@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.98.0] - 2026-12-23
+
+### Fixed
+
+- The menus in forms, such as the category in New subcategory, are no longer cut off by the window they are in. They open over it, on the side with more room, and show more choices at once.
+
 ## [0.97.0] - 2026-12-23
 
 Run `php artisan migrate` after updating: goals, category rules and imports get their own tables. Details: [GuideLine/GOALS_README.md](GuideLine/GOALS_README.md), [GuideLine/IMPORT_README.md](GuideLine/IMPORT_README.md)
