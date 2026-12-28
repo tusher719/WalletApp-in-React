@@ -1,0 +1,88 @@
+/* Ctrl+K search. The markup and attributes come from cmdk. */
+.cmd-dialog {
+    top: 12vh;
+    display: block;
+    max-width: min(560px, calc(100% - 24px));
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    transform: translate(-50%, 0);
+    translate: none;
+}
+
+.cmd-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 0 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.cmd-search svg,
+.cmd-dialog [cmdk-item] svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--muted-foreground); }
+
+.cmd-search input {
+    min-width: 0;
+    height: 52px;
+    flex: 1;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    color: var(--foreground);
+    font-size: 1rem;
+}
+
+.cmd-search input::placeholder { color: var(--muted-foreground); }
+
+.cmd-search button {
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: calc(var(--radius) - 4px);
+    color: var(--muted-foreground);
+    cursor: pointer;
+    font-size: 0.8125rem;
+}
+
+.cmd-search button:hover { background: var(--muted); color: var(--foreground); }
+.cmd-search button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+.cmd-dialog [cmdk-list] {
+    max-height: min(420px, 60dvh);
+    padding: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 8px;
+}
+
+.cmd-dialog [cmdk-group]:not([hidden]) ~ [cmdk-group] { margin-top: 8px; }
+
+.cmd-dialog [cmdk-group-heading] {
+    padding: 4px 10px;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+.cmd-dialog [cmdk-item] {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px;
+    border-radius: calc(var(--radius) - 2px);
+    color: var(--foreground);
+    cursor: pointer;
+    font-size: 0.875rem;
+}
+
+.cmd-dialog [cmdk-item][data-selected='true'] { background: color-mix(in srgb, var(--primary) 14%, transparent); font-weight: 600; }
+.cmd-dialog [cmdk-item][data-selected='true'] svg { color: var(--primary); }
+
+.cmd-dialog [cmdk-empty] { padding: 32px 16px; color: var(--muted-foreground); font-size: 0.875rem; text-align: center; }
+
+/* Leaves room for the on-screen keyboard. */
+@media (max-width: 700px) {
+    .cmd-dialog { top: 12px; }
+    .cmd-dialog [cmdk-list] { max-height: 50dvh; }
+}

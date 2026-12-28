@@ -1,0 +1,13 @@
+.confirm-dialog { display: block; max-width: min(440px, calc(100% - 24px)); padding: 22px; border-radius: calc(var(--radius) + 2px); }
+.confirm-dialog h2 { font-size: 1.0625rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.confirm-text { display: grid; gap: 8px; margin-top: 8px; color: var(--muted-foreground); font-size: 0.875rem; line-height: 1.55; }
+.confirm-text strong { color: var(--foreground); font-weight: 600; }
+.confirm-dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.confirm-dialog footer button { min-height: 40px; padding: 0 16px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); color: var(--foreground); cursor: pointer; font-size: 0.875rem; font-weight: 600; }
+.confirm-dialog footer button:hover { background: var(--muted); }
+.confirm-dialog footer button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.confirm-dialog footer button:disabled { opacity: 0.55; cursor: not-allowed; }
+.confirm-dialog footer [data-confirm] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.confirm-dialog footer [data-confirm]:hover { background: color-mix(in srgb, var(--primary) 88%, #000); }
+.confirm-dialog footer [data-confirm='danger'] { background: #c9302c; color: #fff; }
+.confirm-dialog footer [data-confirm='danger']:hover { background: #ad2723; }

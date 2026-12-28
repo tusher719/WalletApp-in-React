@@ -1,0 +1,19 @@
+/* Recurring transactions. The totals, groups and cards build on budgets.css and collection.css. */
+.recur-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); }
+.recur-card h3 { overflow: hidden; margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.recur-amount { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; color: var(--muted-foreground); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.recur-amount .dash-money { color: var(--foreground); font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; }
+.recur-card footer { display: flex; min-height: 45px; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+.recur-card footer p { min-width: 0; margin: 0; font-size: 0.8125rem; line-height: 1.4; }
+.recur-card footer p[data-late] { color: var(--bud-over-text); font-weight: 600; }
+.recur-card footer small { display: block; color: var(--muted-foreground); font-size: 0.75rem; font-weight: 400; }
+.recur-card footer > div { display: flex; flex-shrink: 0; gap: 6px; }
+.recur-card footer button { min-height: 34px; padding: 0 12px; border-radius: calc(var(--radius) - 2px); background: color-mix(in srgb, var(--foreground) 8%, transparent); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.recur-card footer button:hover { background: color-mix(in srgb, var(--foreground) 14%, transparent); }
+.recur-card footer .rec-add { background: var(--primary); color: var(--primary-foreground); }
+.recur-card footer .rec-add:hover { background: color-mix(in srgb, var(--primary) 88%, #000); }
+.recur-card button:disabled { opacity: 0.5; cursor: default; }
+.recur-card footer button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.recur-totals > div:last-child dd { color: var(--foreground); }
+.recur-every { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
+.recur-every .wallet-form-label { display: none; }

@@ -1,0 +1,1 @@
+const c=e=>e.split(/[,\n]/).map(t=>t.trim().replace(/\s+/g," ").toLowerCase()).filter(Boolean);function a(e,t,s){let r,l=0;for(const o of e)if(s(o))for(const n of c(o.keywords)){const p=`(?<![\\p{L}\\p{N}\\p{M}])${n.replace(/[\\^$.*+?()[\]{}|/]/g,"\\$&")}`;n.length>l&&new RegExp(p,"iu").test(t)&&([r,l]=[o,n.length])}return r}export{a as m};

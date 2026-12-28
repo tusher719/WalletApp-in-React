@@ -1,0 +1,5 @@
+---
+# Copied to .cpanel.yml on the "deploy" branch. cPanel runs it for "Deploy HEAD Commit".
+deployment:
+  tasks:
+    - /bin/bash deploy/server.sh

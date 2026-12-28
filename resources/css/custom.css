@@ -1,0 +1,367 @@
+/* ========================================
+   Custom App Styles & Theme Overrides
+   ======================================== */
+
+/* Modern Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--muted-foreground, #94a3b8);
+    opacity: 0.3;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary, #059669);
+}
+
+.custom-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+    background: var(--muted-foreground, #94a3b8);
+    opacity: 0.3;
+    border-radius: 9999px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--primary, #059669);
+}
+
+/* Subtle Modal Backdrop */
+.modal-backdrop-blur {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+/* Reduced Motion Mode */
+.reduce-motion,
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+}
+
+/* ========================================
+   Modal & Scroll Containers
+   ======================================== */
+.scroll-container-400 {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+/* ========================================
+   Z-Index Hierarchy
+   ======================================== */
+.z-modal-surface {
+    z-index: 50 !important;
+}
+
+.z-picker-dropdown {
+    z-index: 100 !important;
+}
+
+.z-tooltip-overlay {
+    z-index: 110 !important;
+}
+
+/* ========================================
+   Animation Stagger Delays
+   ======================================== */
+.anim-delay-75 {
+    animation-delay: 75ms;
+}
+
+.anim-delay-100 {
+    animation-delay: 100ms;
+}
+
+.anim-delay-150 {
+    animation-delay: 150ms;
+}
+
+.anim-delay-200 {
+    animation-delay: 200ms;
+}
+
+.anim-delay-300 {
+    animation-delay: 300ms;
+}
+
+.anim-delay-400 {
+    animation-delay: 400ms;
+}
+
+.anim-delay-500 {
+    animation-delay: 500ms;
+}
+
+.anim-delay-600 {
+    animation-delay: 600ms;
+}
+
+/* ========================================
+   Layout & Micro-Helpers
+   ======================================== */
+.flex-gap-6 {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.border-accent-left-3 {
+    border-left-width: 3px;
+}
+
+.border-accent-left-4 {
+    border-left-width: 4px;
+}
+
+.color-pip-xs {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.color-pip-sm {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.icon-box-sm {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.icon-box-md {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ui-datepicker-control {
+    width: 100% !important;
+    height: 40px !important;
+}
+
+.transition-bar-width {
+    transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ========================================
+   Modern Glass & Surface Accents
+   ======================================== */
+.modern-glass-card {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .modern-glass-card {
+    background: rgba(24, 24, 27, 0.88);
+    border: 1px solid rgba(63, 63, 70, 0.55);
+}
+
+.modern-glass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+}
+
+.dark .modern-glass-card:hover {
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.25);
+}
+
+.modern-stat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.modern-gradient-emerald {
+    background: linear-gradient(135deg, var(--primary, #059669) 0%, #0d9488 100%);
+}
+
+.modern-gradient-surface {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+}
+
+.dark .modern-gradient-surface {
+    background: linear-gradient(180deg, rgba(24, 24, 27, 0.95) 0%, rgba(18, 18, 20, 0.95) 100%);
+}
+
+/* ========================================
+   Dynamic Animation Modes
+   ======================================== */
+.anim-fast,
+.anim-fast *,
+.anim-fast *::before,
+.anim-fast *::after {
+    transition-duration: 100ms !important;
+    animation-duration: 100ms !important;
+}
+
+.anim-smooth,
+.anim-smooth *,
+.anim-smooth *::before,
+.anim-smooth *::after {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* ========================================
+   Radius Options
+   ======================================== */
+html[data-radius="sharp"] {
+    --radius: 0.2rem !important;
+}
+html[data-radius="sharp"] .rounded-xl,
+html[data-radius="sharp"] .rounded-2xl {
+    border-radius: 0.35rem !important;
+}
+
+html[data-radius="pill"] {
+    --radius: 1.25rem !important;
+}
+html[data-radius="pill"] .rounded-xl {
+    border-radius: 1.25rem !important;
+}
+html[data-radius="pill"] .rounded-2xl {
+    border-radius: 1.75rem !important;
+}
+
+/* Back to top: a small labelled pill that slides in at the end of a page */
+.back-to-top {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.25rem;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 200ms ease, transform 200ms ease, visibility 200ms, border-color 150ms;
+}
+
+.back-to-top[data-visible='true'] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.back-to-top-icon {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.back-to-top-icon svg { transition: transform 180ms ease; }
+.back-to-top:hover { border-color: var(--primary); }
+.back-to-top:hover svg { transform: translateY(-2px); }
+.back-to-top:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .back-to-top,
+    .back-to-top-icon svg { transition: none; }
+}
+
+/* antd's unlayered reset makes buttons inherit their text color, which beats Tailwind's utilities. */
+button.bg-primary,
+a.bg-primary {
+    color: var(--primary-foreground);
+}
+
+/* Horizontal Layout Active Tab */
+.horizontal-nav-active {
+    background-color: rgba(var(--primary-rgb, 16, 185, 129), 0.12) !important;
+    color: var(--primary, #10b981) !important;
+    font-weight: 600;
+}
+
+
+
+
+
+/* Keep authentication forms readable when the system theme is dark. */
+.auth-form-panel {
+    color-scheme: light;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --color-foreground: var(--foreground);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-input: var(--input);
+    --color-border: var(--border);
+}
+
+.auth-form-panel button[data-slot="button"] {
+    color: #ffffff;
+}
+
+/* Amounts shown with <Money />, on every page. */
+.dash-money { white-space: nowrap; }
+
+/* The UI font has no taka glyph; pick one that matches its weight and size. */
+.dash-taka {
+    margin-right: 0.08em;
+    font-family: 'Noto Sans Bengali', 'Nirmala UI', 'Kohinoor Bangla', sans-serif;
+    font-size: 0.86em;
+    font-weight: 500;
+}
+
+/* Everything that can be clicked shows the hand. Tailwind 4 and the menu components turn it off by default. */
+:is(button, summary, select, [role='button'], [role^='menuitem'], [role='option'], [role='tab'], [role='switch'], [role='checkbox'], [role='radio'],
+    input:is([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='file'], [type='color'], [type='range']),
+    label:has(input:is([type='checkbox'], [type='radio'], [type='file']):not(:disabled))
+):not(:disabled, [aria-disabled='true'], [data-disabled]:not([data-disabled='false'])),
+::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+}

@@ -1,0 +1,61 @@
+/* Templates. The toolbar and the frame of a card come from collection.css. */
+.tpl-group { display: grid; gap: 10px; }
+.tpl-group > h2 { margin: 0; color: var(--foreground); font-size: 0.9375rem; font-weight: 650; }
+.tpl-group > h2 span { margin-left: 4px; color: var(--muted-foreground); font-weight: 500; }
+
+.tpl-transaction { border: 1px solid var(--border); background: var(--card); color: var(--foreground); }
+.tpl-transaction:hover { background: var(--muted); }
+
+.tpl-card { --type: #b8402b; }
+.tpl-card[data-type='income'] { --type: #08744e; }
+.tpl-card[data-type='transfer'] { --type: #2f68a8; }
+.dark .tpl-card { --type: #ff9d8a; }
+.dark .tpl-card[data-type='income'] { --type: #79dbad; }
+.dark .tpl-card[data-type='transfer'] { --type: #93bdf0; }
+
+.tpl-card h3 { overflow: hidden; color: var(--foreground); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.tpl-star[aria-pressed='true'] { color: #b7791f; }
+.dark .tpl-star[aria-pressed='true'] { color: #f5c04e; }
+.tpl-star[aria-pressed='true'] svg { fill: currentColor; }
+
+.tpl-amount { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; border-radius: var(--radius); background: color-mix(in srgb, var(--type) 9%, transparent); color: var(--type); font-size: 0.8125rem; font-weight: 600; }
+.tpl-amount strong { font-size: 1.1875rem; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.02em; }
+.tpl-amount em { color: var(--muted-foreground); font-style: normal; font-weight: 500; }
+
+.tpl-rows { display: grid; margin: 0; gap: 5px; font-size: 0.8125rem; }
+.tpl-rows > div { display: flex; justify-content: space-between; gap: 16px; }
+.tpl-rows dt { flex-shrink: 0; color: var(--muted-foreground); }
+.tpl-rows dd { min-width: 0; margin: 0; overflow: hidden; color: var(--foreground); font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+
+.tpl-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tpl-tags span { overflow: hidden; max-width: 100%; padding: 1px 7px; border-radius: 5px; background: color-mix(in srgb, var(--tag, var(--muted-foreground)) 18%, transparent); color: color-mix(in srgb, var(--tag, var(--muted-foreground)) 45%, var(--foreground)); font-size: 0.75rem; font-weight: 550; line-height: 1.55; text-overflow: ellipsis; white-space: nowrap; }
+.tpl-note { overflow: hidden; color: var(--muted-foreground); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
+
+/* At the bottom, so that the buttons of a row of cards line up. */
+.tpl-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+.tpl-use { display: inline-flex; min-height: 38px; flex: 1; align-items: center; justify-content: center; gap: 7px; border-radius: var(--radius); background: color-mix(in srgb, var(--primary) 14%, transparent); color: color-mix(in srgb, var(--primary) 72%, var(--foreground)); font-size: 0.875rem; font-weight: 600; transition: background-color 140ms ease, color 140ms ease; }
+.tpl-use:hover { background: var(--primary); color: var(--primary-foreground); }
+.tpl-use:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.tpl-use svg { width: 14px; height: 14px; fill: currentColor; }
+
+/* Form. The amount box is the one of the transaction form. */
+.tm-form.tpl-amount-field { min-height: auto; --tm-line: var(--border); --tm-muted: var(--muted-foreground); --tm-bad: #b8402b; display: block; }
+.dark .tm-form.tpl-amount-field { --tm-bad: #ff9d8a; }
+.wallet-form-body > .tpl-fields { align-items: start; gap: 15px 12px; }
+.tpl-fields > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tpl-favorite { display: flex; min-height: 32px; align-items: center; gap: 10px; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+.tpl-favorite input { appearance: auto; width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+.dark .tpl-favorite input { color-scheme: dark; }
+
+/* By the width of the content, like the toolbar in collection.css. */
+@container (max-width: 860px) {
+    .col-bar:has(.tpl-transaction) .col-title { flex-basis: calc(100% - 330px); }
+}
+@container (max-width: 500px) {
+    .col-bar:has(.tpl-transaction) .col-title { flex-basis: 0; }
+    .tpl-transaction { padding: 0 13px; }
+    .tpl-transaction span { display: none; }
+}
+@media (max-width: 520px) {
+    .wallet-form-body > .tpl-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
