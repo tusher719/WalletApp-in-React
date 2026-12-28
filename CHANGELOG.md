@@ -9,6 +9,14 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.102.0] - 2026-12-29
+
+### Added
+
+- After the tests pass, GitHub builds the app and keeps it on the branch `deploy`, from which cPanel can put it on the live site without SSH.
+- A deploy backs up the database first and stops when that fails. If a later step fails, the code of before comes back. A check mode shows what a deploy would do and changes nothing.
+- Deploying by itself after a push is off until the variable `DEPLOY_AUTO` is set on GitHub.
+
 ## [0.101.0] - 2026-12-29
 
 ### Added

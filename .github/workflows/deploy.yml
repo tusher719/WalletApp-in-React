@@ -1,0 +1,97 @@
+name: deploy
+
+# After the tests pass on main, the built app goes to the branch "deploy".
+# cPanel puts it on the live site when the variable DEPLOY_AUTO is "true", or when this is started by hand with "live".
+# Guide: GuideLine/DEPLOY_README.md
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Put it on the live site
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.source.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - id: source
+        run: echo "release=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: composer install --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Save on the branch deploy
+        env:
+          RELEASE: ${{ steps.source.outputs.release }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash deploy/branch.sh "$RELEASE"
+
+  live:
+    needs: build
+    if: vars.DEPLOY_AUTO == 'true' || inputs.live
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.CPANEL_HOST }}
+      ACCOUNT: ${{ secrets.CPANEL_USER }}
+      TOKEN: ${{ secrets.CPANEL_TOKEN }}
+      REPOSITORY: ${{ secrets.CPANEL_REPOSITORY }}
+      SITE: https://wallet.tusherdev.com
+      RELEASE: ${{ needs.build.outputs.release }}
+    steps:
+      - name: Ask cPanel to pull and deploy
+        run: |
+          for name in HOST ACCOUNT TOKEN REPOSITORY; do
+            [ -n "${!name}" ] || { echo "::error::The secret CPANEL_${name/ACCOUNT/USER} is missing"; exit 1; }
+          done
+          call() {
+            local answer
+            answer=$(printf 'header = "Authorization: cpanel %s:%s"\n' "$ACCOUNT" "$TOKEN" |
+              curl -sS --fail --max-time 120 --config - -G "https://$HOST:2083/execute/$1" --data-urlencode "repository_root=$REPOSITORY" "${@:2}")
+            jq -e '.status == 1' <<< "$answer" > /dev/null || { echo "::error::$1: $(jq -r '(.errors // ["no answer"]) | join(" ")' <<< "$answer")"; exit 1; }
+          }
+          call VersionControl/update --data-urlencode branch=deploy
+          call VersionControlDeployment/create
+
+      - name: Wait until the site shows this release
+        run: |
+          for try in $(seq 1 40); do
+            now=$(curl -s --max-time 10 "$SITE/build/release.txt?$RELEASE-$try" || true)
+            if [ "$now" = "$RELEASE" ] && curl -sf --max-time 20 -o /dev/null "$SITE/up"; then echo "$RELEASE is live"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::The site does not show this release. Read walletapp-deploy.log in the home folder of cPanel."
+          exit 1
