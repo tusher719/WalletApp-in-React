@@ -22,6 +22,7 @@ Frontend folder: `resources/js/pages/Task & List/`
 ## মনে রাখবেন
 
 - **ক্রম**: বাকি task আগে, তারপর star, priority (High, Medium, Low), তারপর যার due date আগে।
+- Table-এর header-এ click করলে সেই অনুযায়ী সাজে (`?sort=due`, উল্টো হলে `?sort=-due`)। একই মানের task-গুলো উপরের ক্রমেই থাকে (`TaskController::sortBy()`)।
 - **Overdue**: due date আজকের আগে আর task শেষ হয়নি। আজকের task overdue না।
 - Due date server থেকে `YYYY-MM-DD` হিসেবে যায় (`TaskResource`)। পুরো সময়সহ পাঠালে UTC-র কারণে এক দিন আগের তারিখ দেখায়।
 - Checkbox আর star `PATCH /tasks/{id}` ব্যবহার করে। এটা শুধু এই দুইটাই বদলায়। Form ব্যবহার করে `PUT`।

@@ -1,3 +1,4 @@
+import ProgressBar from '@/components/ui/progress';
 import { Plus } from 'lucide-react';
 import { Money } from '../Dashboard/format';
 import { WalletItem } from '../WalletCollection';
@@ -19,9 +20,7 @@ export default function PersonCard({ person, onView, onEdit, onDelete, onAddEntr
                 {overdue ? 'Overdue since' : 'Due'} {shortDate(person.due_date)}
             </span>}
         </div>
-        {debt > 0 && <div className="loan-bar" role="progressbar" aria-label="Paid back" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-            <span style={{ width: `${percent}%` }} />
-        </div>}
+        {debt > 0 && <ProgressBar value={percent} label="Paid back" />}
         <div className="col-item-foot loan-foot">
             <span>{debt > 0 && <><Money value={back} exact /> of <Money value={debt} exact /> paid back</>}</span>
             <button type="button" onClick={onAddEntry} aria-label={`Add entry for ${person.name}`}><Plus aria-hidden="true" />Entry</button>

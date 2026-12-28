@@ -1,3 +1,4 @@
+import Segmented from '@/components/ui/segmented';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -94,13 +95,12 @@ export default function ComparisonPanel({ comparison }: { comparison: Comparison
         <section className="dash-panel dash-compare">
             <header className="dash-head">
                 <h2>Compared with before</h2>
-                <div className="dash-switch" role="group" aria-label="Compare by">
-                    {(Object.keys(metrics) as Array<keyof typeof metrics>).map((key) => (
-                        <button key={key} type="button" aria-pressed={metric === key} onClick={() => setMetric(key)}>
-                            {metrics[key].label}
-                        </button>
-                    ))}
-                </div>
+                <Segmented
+                    label="Compare by"
+                    value={metric}
+                    onChange={setMetric}
+                    options={(Object.keys(metrics) as Array<keyof typeof metrics>).map((key) => ({ value: key, label: metrics[key].label }))}
+                />
             </header>
 
             <div className="dash-compare-body">

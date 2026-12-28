@@ -59,5 +59,6 @@ Frontend folder: `resources/js/pages/wallets/Records/`
 - Export-এর file server-এ রাখা হয় না। History-র "Export again" একই filter দিয়ে নতুন করে বানায়।
 - Export-এর column-এর নাম `ExportMenu.tsx` আর `RecordExportService.php` দুই জায়গায় এক হতে হবে।
 - Completed record delete করলে বা pending করলে account balance আগের মতো হয়ে যায়।
+- Delete-এর পরের message-এ **Undo** আছে (`useRecords.ts`, `reportResult()`)। এটা `POST /wallet/records/deleted/restore`-এ `record_ids` পাঠায়।
 - Delete করা transaction "Recently deleted"-এ থাকে। Restore করলে tag আর balance দুটোই ফেরে (`RecordService::restoreRecord()`)। নিজে থেকে কখনো মোছে না।
 - Amount ও fee সর্বোচ্চ 9,999,999,999, আর তারিখ ১৯৭০ থেকে ২১০০-এর মধ্যে হতে হবে।

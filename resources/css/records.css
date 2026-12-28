@@ -139,7 +139,6 @@
 .rec-amount.is-income > .dash-money { color: var(--dash-good); }
 .rec-amount.is-expense > .dash-money { color: var(--dash-bad); }
 .rec-amount small { display: flex; justify-content: flex-end; gap: 7px; color: var(--dash-muted); font-size: 0.8125rem; font-weight: 400; }
-.rec-amount b { color: var(--dash-warn); font-weight: 600; }
 .rec-row:not([data-status='completed']) .rec-amount > .dash-money { color: var(--dash-muted); }
 .rec-row[data-status='cancelled'] .rec-amount > .dash-money { text-decoration: line-through; }
 .rec-row .col-item-actions { grid-column: 5; margin-right: 0; }

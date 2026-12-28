@@ -25,8 +25,6 @@
 .loan-due[data-overdue], .loan-summary dd[data-late] { color: #c9302c; }
 .dark :is(.loan-due[data-overdue], .loan-summary dd[data-late]) { color: #f87171; }
 
-.loan-bar { height: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--foreground) 12%, transparent); }
-.loan-bar span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
 
 .loan-foot { align-items: center; margin-top: auto; padding-top: 8px; }
 .loan-foot button { position: relative; z-index: 1; display: inline-flex; min-height: 36px; flex-shrink: 0; align-items: center; gap: 5px; margin: 0 -8px -6px 0; padding: 0 10px; border-radius: calc(var(--radius) - 3px); color: var(--foreground); cursor: pointer; font-weight: 600; }

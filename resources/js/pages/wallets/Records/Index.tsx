@@ -1,8 +1,10 @@
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import Pagination from '@/components/ui/pagination';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { countFilters, currentQuery, useFilters } from '@/hooks/useFilters';
 import { reportResult, useRecords } from '@/hooks/useRecords';
+import { useSlow } from '@/hooks/use-slow';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 import { notify } from '@/utils/toast';
@@ -46,6 +48,7 @@ type Open = { mode: 'create'; template?: Named; copy?: WalletRecord } | { mode: 
 export default function Index({ records, totals, dayTotals, accounts, categories, tags, templates = [], noteSuggestions = [], filters: serverFilters, exportHistory = [] }: Props) {
     const { filters, isLoading, change, clear } = useFilters(serverFilters);
     const selection = useRecords(records.data.map((record) => record.id));
+    const slow = useSlow(isLoading);
     const [open, setOpen] = useState<Open>(null);
     const [showFilters, setShowFilters] = useState(false);
     const [density, setDensity] = useState<Density>(() => (localStorage.getItem('records_density') as Density) || 'roomy');
@@ -74,7 +77,7 @@ export default function Index({ records, totals, dayTotals, accounts, categories
         preserveScroll: true,
         preserveState: true,
         onStart: () => setDeleting(true),
-        onSuccess: (page) => { if (reportResult(page, 'Transaction deleted')) close(); },
+        onSuccess: (page) => { if (reportResult(page, 'Transaction deleted', [record.id])) close(); },
         onError: () => notify.error('The transaction could not be deleted'),
         onFinish: () => setDeleting(false),
     });
@@ -101,8 +104,8 @@ export default function Index({ records, totals, dayTotals, accounts, categories
                         categories={categories} saving={selection.isSaving} density={density} onDensity={changeDensity} onToggleAll={selection.toggleAll} onClear={selection.clear} onSave={selection.save} />}
 
                     {records.data.length > 0 ? <div className="rec-list" data-density={density} aria-busy={isLoading || selection.isSaving}>
-                        <RecordsList records={records.data} dayTotals={dayTotals} byAmount={filters.sort_by.startsWith('amount')} selected={selection.selected}
-                            onSelect={selection.toggle} onSelectMany={selection.chooseMany} onShow={show} onCopy={copy} onEdit={edit} onDelete={askDelete} />
+                        {slow ? <RowsSkeleton rows={Math.min(records.data.length, 12)} joined={density === 'compact'} /> : <RecordsList records={records.data} dayTotals={dayTotals} byAmount={filters.sort_by.startsWith('amount')} selected={selection.selected}
+                            onSelect={selection.toggle} onSelectMany={selection.chooseMany} onShow={show} onCopy={copy} onEdit={edit} onDelete={askDelete} />}
                         {records.links && <Pagination links={records.links} from={records.from} to={records.to} total={records.total} perPage={records.per_page}
                             currentPage={records.current_page} lastPage={records.last_page} />}
                     </div> : filtered

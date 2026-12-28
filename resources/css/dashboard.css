@@ -162,8 +162,6 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 .dash-safe .dash-safe-main { font-size: 1.625rem; letter-spacing: -0.035em; line-height: 1.2; }
 .dash-safe-main > span:last-child { color: var(--dash-muted); font-size: 0.875rem; font-weight: 400; letter-spacing: 0; }
 .dash-safe small { margin-top: auto; color: var(--dash-muted); font-size: 0.8125rem; }
-.dash-safe .dash-budget-track { --status: var(--dash-in); }
-.dash-safe .dash-budget-track[data-over='true'] { --status: var(--dash-out); }
 
 /* Today's tasks: as many columns as fit, so the card stays low */
 .dash-tasks { padding: 14px 20px; }
@@ -310,7 +308,7 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 }
 
 .dash-change { color: var(--dash-muted); font-size: 0.75rem; }
-.dash-change b { font-weight: 650; }
+.dash-change .ui-chip { margin-right: 3px; }
 
 .dash-flow-chart {
     display: flex;
@@ -522,42 +520,8 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 .dash-budget-left { color: var(--status-text); font-size: 0.8125rem; font-weight: 600; }
 .dash-budget small { color: var(--dash-muted); font-size: 0.75rem; }
 
-.dash-budget-track {
-    height: 6px;
-    overflow: hidden;
-    border-radius: 3px;
-    background: var(--dash-line);
-}
-
-.dash-budget-track span { display: block; height: 100%; border-radius: inherit; background: var(--status); }
-
 /* Comparison */
 .dash-compare { padding: 16px 20px; }
-
-.dash-switch {
-    display: inline-flex;
-    padding: 3px;
-    border-radius: 9px;
-    background: var(--dash-hover);
-}
-
-.dash-switch button {
-    min-height: 32px;
-    padding: 4px 12px;
-    border-radius: 7px;
-    color: var(--dash-muted);
-    font-size: 0.8125rem;
-    font-weight: 550;
-    cursor: pointer;
-}
-
-.dash-switch button[aria-pressed='true'] {
-    background: var(--dash-surface);
-    color: var(--foreground);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 16%);
-}
-
-.dark .dash-switch button[aria-pressed='true'] { background: #313835; }
 
 .dash-compare-body {
     display: grid;
@@ -613,8 +577,7 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
     .dash-compare-totals > div { flex: 1; padding-left: 8px !important; }
     .dash-compare-totals dd,
     .dash-compare-totals > div[data-period='current'] dd { font-size: 1rem; }
-    .dash-switch { width: 100%; }
-    .dash-switch button { flex: 1; min-height: 38px; }
+    .dash-compare .ui-segmented { display: flex; width: 100%; }
     .dash-actions { width: 100%; }
     .dash-actions > :first-child { width: 100%; }
     .dash-actions button[aria-haspopup] { flex: 1; justify-content: center; min-width: 0; gap: 5px; padding-inline: 6px; }

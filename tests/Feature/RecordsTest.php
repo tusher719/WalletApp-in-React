@@ -57,6 +57,25 @@ test('a deleted record can be restored once, with its balance', function () use 
     expect(Record::withTrashed()->count())->toBe(0)->and($balance($account))->toBe(1000.0);
 });
 
+test('several deleted records can be brought back together, but not those of someone else', function () use ($balance) {
+    [$owner, $theirs, $theirCategory] = wallet();
+    $foreign = app(RecordService::class)->createRecord([...recordData($theirs, $theirCategory), 'user_id' => $owner->id]);
+    app(RecordService::class)->deleteRecord($foreign);
+
+    [$user, $account, $category] = wallet();
+    $this->actingAs($user);
+    foreach ([1, 2] as $_) {
+        $this->post('/wallet/records', recordData($account, $category));
+    }
+    $ids = Record::where('user_id', $user->id)->pluck('id')->all();
+    $this->post('/wallet/records/bulk-delete', ['record_ids' => $ids]);
+    expect($balance($account))->toBe(1000.0);
+
+    $this->post('/wallet/records/deleted/restore', ['record_ids' => [...$ids, $foreign->id]])->assertRedirect();
+    $this->post('/wallet/records/deleted/restore', ['record_ids' => $ids]);
+    expect($balance($account))->toBe(800.0)->and($foreign->fresh()->trashed())->toBeTrue()->and($balance($theirs))->toBe(1000.0);
+});
+
 test('nobody reaches the deleted or recurring transactions of someone else', function () use ($balance) {
     [$owner, $account, $category] = wallet();
     $record = app(RecordService::class)->createRecord([...recordData($account, $category), 'user_id' => $owner->id]);

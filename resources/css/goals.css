@@ -7,7 +7,7 @@
 .goal-ring { position: relative; display: grid; width: 60px; height: 60px; flex-shrink: 0; place-items: center; }
 .goal-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .goal-ring circle { fill: none; stroke: color-mix(in srgb, var(--foreground) 11%, transparent); stroke-width: 3; }
-.goal-ring circle + circle { stroke: color-mix(in srgb, var(--goal) 82%, var(--foreground)); stroke-linecap: round; transition: stroke-dasharray 300ms ease; }
+.goal-ring circle + circle { stroke: color-mix(in srgb, var(--goal) 82%, var(--foreground)); stroke-linecap: round; }
 .goal-ring .col-icon, .account-info .goal-ring .col-icon { width: 40px; height: 40px; border-radius: 50%; }
 
 /* Card */
@@ -40,10 +40,6 @@
 /* Forms */
 .goal-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 15px 12px; }
 .goal-pair > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-.goal-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: calc(var(--radius) + 1px); background: var(--muted); }
-.goal-kind button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; border-radius: calc(var(--radius) - 2px); color: var(--muted-foreground); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
-.goal-kind button[aria-pressed='true'] { background: color-mix(in srgb, var(--foreground) 12%, var(--card)); box-shadow: 0 1px 2px rgb(0 0 0 / 14%); color: var(--foreground); }
-.goal-kind svg { width: 16px; height: 16px; }
 .goal-quick { display: flex; flex-wrap: wrap; gap: 6px; }
 .goal-quick button { min-height: 32px; padding: 0 11px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.8125rem; font-weight: 550; cursor: pointer; }
 .goal-quick button:hover { background: var(--muted); }

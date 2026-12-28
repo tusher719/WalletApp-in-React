@@ -25,7 +25,7 @@ createInertiaApp({
 
         root.render(
             <MantineProvider theme={mantineTheme} colorSchemeManager={syncedColorSchemeManager} defaultColorScheme="auto">
-                <Notifications position="top-right" zIndex={1000} />
+                <Notifications position="top-right" zIndex={1000} limit={4} classNames={{ progress: 'ui-toast-time' }} />
                 <ThemeProvider>
                     <TransactionModalProvider>
                         <App {...props}>

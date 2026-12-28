@@ -15,7 +15,7 @@ interface Props {
     tasks: { data: Task[]; meta: { current_page: number; last_page: number; total: number; from: number | null; to: number | null } };
     stats: { total: number; completed: number; pending: number; overdue: number };
     lists: { id: number; title: string }[];
-    filters: { search: string; filter: string; list: number | null };
+    filters: { search: string; filter: string; list: number | null; sort: string };
 }
 
 export default function TasksIndex({ tasks, stats, lists, filters }: Props) {
@@ -29,7 +29,7 @@ export default function TasksIndex({ tasks, stats, lists, filters }: Props) {
         const next = { ...filters, search: search.trim(), ...values };
         router.get('/tasks', {
             ...(next.search && { search: next.search }), ...(next.filter !== 'all' && { filter: next.filter }),
-            ...(next.list && { list: next.list }), ...(values.page && values.page > 1 && { page: values.page }),
+            ...(next.list && { list: next.list }), ...(next.sort && { sort: next.sort }), ...(values.page && values.page > 1 && { page: values.page }),
         }, { preserveState: true, preserveScroll: true, replace: true });
     };
     useEffect(() => {
@@ -64,7 +64,7 @@ export default function TasksIndex({ tasks, stats, lists, filters }: Props) {
                     </div>
 
                     {tasks.data.length === 0 ? <WalletEmpty label="No tasks match these filters." />
-                        : <TaskTable tasks={tasks.data} onEdit={(task) => setOpen({ kind: 'edit', task })} onDelete={(task) => setOpen({ kind: 'delete', task })} />}
+                        : <TaskTable tasks={tasks.data} sort={filters.sort} onSort={(sort) => show({ sort })} onEdit={(task) => setOpen({ kind: 'edit', task })} onDelete={(task) => setOpen({ kind: 'delete', task })} />}
 
                     {pages > 1 && <nav className="task-pages" aria-label="Pages">
                         <span>{from}–{to} of {total}</span>

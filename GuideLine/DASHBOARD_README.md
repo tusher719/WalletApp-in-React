@@ -1,6 +1,6 @@
 # Dashboard Guide
 
-Version 0.100.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.101.0 · 2026-12-29 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Dashboard-এ কাজ করার আগে এই file টা পড়ুন। কোন card কোন file-এ, হিসাব কীভাবে হয়, আর কোন design নিয়ম মানতে হবে, সব এখানে আছে।
 
@@ -55,6 +55,8 @@ Dashboard-এর বাইরে, সব page-এ চলে:
 | Ctrl+K search | `resources/js/components/GlobalCommandSearch.tsx` |
 | Sidebar, top bar ও search-এর page-এর তালিকা (নতুন page এখানে যোগ করুন) | `resources/js/lib/navigation.ts` |
 | কোন page এখন খোলা, Records-এর শেষ filter মনে রাখা | `resources/js/hooks/use-nav-links.ts` |
+| Menu-র group খোলা-বন্ধ (tree) | `resources/js/components/nav-main.tsx`, `hooks/use-nav-groups.ts`, style `workspace-navigation.css` |
+| সব page-এর common component | [COMPONENTS_README.md](COMPONENTS_README.md) |
 | Theme, রং, layout | [APPEARANCE_README.md](APPEARANCE_README.md) |
 | Profile ও profile photo | [PROFILE_README.md](PROFILE_README.md) |
 | Analytics page | [ANALYTICS_README.md](ANALYTICS_README.md) |

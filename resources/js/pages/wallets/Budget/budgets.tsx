@@ -1,3 +1,4 @@
+import ProgressBar, { type Tone } from '@/components/ui/progress';
 import { formatDate, formatRange } from '@/lib/preferences';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { notify } from '@/utils/toast';
@@ -63,14 +64,13 @@ export function Left({ value }: { value: number }) {
     return <><Money value={value} sign="none" /> {value < 0 ? 'over' : 'left'}</>;
 }
 
-export function Progress({ budget }: { budget: Budget }) {
-    const percent = Math.max(0, budget.percentage);
-    return <span className="bud-track" data-state={budget.state} role="progressbar" aria-label={`${budget.name} budget used`}
-        aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(Math.round(percent), 100)} aria-valuetext={`${Math.round(percent)}% used`}>
-        <span style={{ width: `${Math.min(percent, 100)}%` }} />
-        {/* How much of the time has passed: a bar that is ahead of this mark goes too fast. */}
-        {isRunning(budget) && budget.total_days > 1 && <i style={{ left: `${(budget.days_elapsed / budget.total_days) * 100}%` }} title={`Day ${budget.days_elapsed} of ${budget.total_days}`} />}
-    </span>;
+const TONE: Partial<Record<State, Tone>> = { ok: 'good', near: 'warn', over: 'bad' };
+
+export function Progress({ budget, large }: { budget: Budget; large?: boolean }) {
+    // How much of the time has passed: a bar that is ahead of this mark goes too fast.
+    const mark = isRunning(budget) && budget.total_days > 1 ? (budget.days_elapsed / budget.total_days) * 100 : undefined;
+    return <ProgressBar value={budget.percentage} label={`${budget.name} budget used`} text={`${Math.round(budget.percentage)}% used`} tone={TONE[budget.state] ?? 'muted'} size={large ? 'large' : undefined}
+        mark={mark} markTitle={`Day ${budget.days_elapsed} of ${budget.total_days}`} />;
 }
 
 export type Action = 'close' | 'reopen' | 'delete';

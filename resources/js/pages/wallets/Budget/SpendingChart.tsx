@@ -1,3 +1,4 @@
+import Segmented from '@/components/ui/segmented';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { Bar, CartesianGrid, Cell, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -56,10 +57,7 @@ export default function SpendingChart({ budget, points, top }: { budget: Budget;
     return <div className="bud-chart">
         <div>
             <div className="bud-chart-head">
-                {points.length > 1 && <div className="dash-switch" role="group" aria-label="What the chart shows">
-                    <button type="button" aria-pressed={!total} onClick={() => setView('each')}>By {unit}</button>
-                    <button type="button" aria-pressed={total} onClick={() => setView('total')}>Total so far</button>
-                </div>}
+                {points.length > 1 && <Segmented label="What the chart shows" value={view} onChange={setView} options={[{ value: 'each', label: `By ${unit}` }, { value: 'total', label: 'Total so far' }]} />}
                 <span className="bud-legend"><i aria-hidden="true" />{total || points.length === 1 ? 'Budget' : `Budget per ${unit}`}: <Money value={total ? budget.amount : share} /></span>
             </div>
             <div className="account-canvas">

@@ -66,7 +66,7 @@ export default function ReportTable({ report, filters }: { report: Report; filte
     return <section className="dash-panel an-report">
         <header className="dash-head"><h2>Income and expenses report</h2></header>
         <div className="an-scroll" tabIndex={0} role="group" aria-label="Report table">
-            <table>
+            <table className="ui-table">
                 <thead><tr>
                     <th scope="col">Category</th>
                     {periods.map((period) => <th key={period.from} scope="col">{periodName(period)}{isRunning(period) && <small>So far</small>}</th>)}

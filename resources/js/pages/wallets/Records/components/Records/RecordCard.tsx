@@ -1,3 +1,4 @@
+import Chip from '@/components/ui/chip';
 import { formatDate } from '@/lib/preferences';
 import { CopyPlus, Pencil, Trash2 } from 'lucide-react';
 import { memo, type CSSProperties } from 'react';
@@ -51,7 +52,7 @@ function RecordCard({ record, selected, withDate, onSelect, onShow, onCopy, onEd
         <div className={`rec-amount is-${record.type}`}>
             <Money value={Number(record.amount)} sign={recordSign(record)} exact />
             <small>
-                {record.status !== 'completed' && <b>{statusLabel[record.status] ?? record.status}</b>}
+                {record.status !== 'completed' && <Chip tone={record.status === 'pending' ? 'warn' : undefined}>{statusLabel[record.status] ?? record.status}</Chip>}
                 <time>{withDate ? formatDate(record.transaction_date) : time}</time>
             </small>
         </div>

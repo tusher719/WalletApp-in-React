@@ -1,17 +1,19 @@
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button } from '@/components/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { UserInfo } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
+import { useNavGroup } from '@/hooks/use-nav-groups';
 import { useNavLinks } from '@/hooks/use-nav-links';
 import { compoItems, mainNavItems, taskItems, walletItems } from '@/lib/navigation';
 import { type BreadcrumbItem, type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import * as NavigationMenu from '@radix-ui/react-navigation-menu';
-import { ChevronDown, Menu, Search, Sliders } from 'lucide-react';
-import { useState, type MouseEvent } from 'react';
+import { ChevronDown, ChevronRight, Menu, Search, Sliders } from 'lucide-react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import AppLogo from './app-logo';
 
 /** These stand in the bar itself. Any other page of lib/navigation goes into Components. */
@@ -33,6 +35,14 @@ const drawerGroups = [
 const keepOpen = (event: MouseEvent) => {
     if (event.detail > 0 && matchMedia('(hover: hover)').matches) event.preventDefault();
 };
+
+function DrawerGroup({ title, children }: { title: string; children: ReactNode }) {
+    const [open, setOpen] = useNavGroup(title);
+    return <Collapsible open={open} onOpenChange={setOpen} className="nav-tree">
+        <CollapsibleTrigger><ChevronRight aria-hidden="true" />{title}</CollapsibleTrigger>
+        <CollapsibleContent className="nav-tree-items"><ul>{children}</ul></CollapsibleContent>
+    </Collapsible>;
+}
 
 const openWindow = (name: string) => window.dispatchEvent(new CustomEvent(name));
 
@@ -57,10 +67,9 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: { br
                         <SheetTitle className="app-drawer-title"><AppLogo /></SheetTitle>
                         <nav aria-label="Pages">
                             {drawerGroups.map(({ title, items }) => (
-                                <div key={title}>
-                                    <p>{title}</p>
-                                    {items.map((item) => <Link key={item.href} {...link(item)} className="app-nav-link" onClick={() => setDrawer(false)}>{content(item)}</Link>)}
-                                </div>
+                                <DrawerGroup key={title} title={title}>
+                                    {items.map((item) => <li key={item.href}><Link {...link(item)} className="app-nav-link" onClick={() => setDrawer(false)}>{content(item)}</Link></li>)}
+                                </DrawerGroup>
                             ))}
                         </nav>
                     </SheetContent>

@@ -15,6 +15,9 @@
 /* AntD styles */
 @import 'antd/dist/reset.css';
 
+/* Shared components */
+@import './components.css';
+
 /* Tailwind Plugins */
 @plugin 'tailwindcss-animate';
 @plugin "flowbite/plugin";

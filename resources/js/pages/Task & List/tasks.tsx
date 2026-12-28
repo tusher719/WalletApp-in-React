@@ -1,3 +1,4 @@
+import ProgressBar from '@/components/ui/progress';
 import { formatDate } from '@/lib/preferences';
 import { Checkbox } from '@/components/ui/checkbox';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
@@ -94,7 +95,7 @@ export function Progress({ done, total, label }: { done: number; total: number; 
     const percent = total ? Math.round((done / total) * 100) : 0;
     return <div className="task-progress">
         <p><span>{done} of {total} done</span><span>{percent}%</span></p>
-        <span role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: `${percent}%` }} /></span>
+        <ProgressBar value={percent} label={label} />
     </div>;
 }
 

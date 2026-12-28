@@ -54,8 +54,6 @@
 .task-progress { display: grid; gap: 6px; }
 .task-progress p { display: flex; justify-content: space-between; gap: 12px; margin: 0; color: var(--muted-foreground); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 .task-progress p span:last-child { color: var(--foreground); font-weight: 600; }
-.task-progress > span { display: block; height: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--foreground) 11%, transparent); }
-.task-progress > span span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width 200ms ease; }
 
 /* Small parts of a task */
 .task-check { position: relative; width: 20px; height: 20px; border-color: color-mix(in srgb, var(--foreground) 45%, transparent); cursor: pointer; }
@@ -184,3 +182,6 @@
     .list-details > footer a { flex-basis: 100%; justify-content: flex-start; }
     .list-details > footer button { flex: 1; }
 }
+/* The header band follows the round corners of the table. */
+.task-table th:first-child { border-top-left-radius: calc(var(--radius) + 1px); }
+.task-table th:last-child { border-top-right-radius: calc(var(--radius) + 1px); }

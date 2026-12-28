@@ -1,0 +1,20 @@
+# Common components Guide
+
+সব page-এ একই রকম দেখানোর জন্য এগুলো ব্যবহার করুন, নতুন করে বানাবেন না। Style: `resources/css/components.css`।
+
+| কাজ | Component | উদাহরণ |
+|---|---|---|
+| কতটা হয়েছে বা খরচ হয়েছে | `components/ui/progress.tsx` | `<ProgressBar value={75} label="Food budget used" tone="warn" />` |
+| কতক্ষণ লাগবে জানা নেই | একই, `value` ছাড়া | `<ProgressBar label="Reading the rows" />` |
+| ২ থেকে ৪টা choice-এর একটা | `components/ui/segmented.tsx` (Mantine) | `<Segmented label="Compare by" value={…} onChange={…} options={…} />` |
+| ছোট label, যেমন +6% বা Pending | `components/ui/chip.tsx` | `<Chip tone="good">+6%</Chip>` |
+| Load হওয়ার সময়ের আকৃতি | `components/ui/skeleton.tsx` | `<RowsSkeleton rows={5} />` |
+| Message | `utils/toast.tsx` (Mantine) | `notify.success('Saved')`, `notify.undo('Deleted', restore)` |
+| Table | class `ui-table`, header-এ `ui-sort` | `Tasks/TaskTable.tsx` |
+
+## মনে রাখবেন
+
+- **Skeleton** ২৫০ms পরে আসে (`hooks/use-slow.ts`), যাতে দ্রুত load হলে ঝলক না দেয়। নতুন card-এর page হলে address-টা `components/page-body.tsx`-এর `CARDS`-এ দিন।
+- **Undo** শুধু তখনই দিন যখন সত্যিই ফেরানো যায়।
+- **রঙের মানে**: good সবুজ, warn হলুদ, bad লাল।
+- Appearance-এ animation "reduced" হলে বা device-এ motion বন্ধ থাকলে animation চলে না। নতুন animation দিলে এটাও দেখুন।

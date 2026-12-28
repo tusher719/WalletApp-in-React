@@ -1,11 +1,19 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { DueDate, PriorityLabel, StarButton, TaskCheck, listLook, starTask, type Task } from '../tasks';
 
+/** Goes from A to Z, to Z to A, and back to the usual order. A minus means the last ones first. */
+function SortHead({ name, column, sort, onSort }: { name: string; column: string; sort: string; onSort: (sort: string) => void }) {
+    const order = sort === column ? 'ascending' : sort === `-${column}` ? 'descending' : undefined;
+    return <th aria-sort={order}>
+        <button type="button" className="ui-sort" onClick={() => onSort(!order ? column : order === 'ascending' ? `-${column}` : '')}>{name}<ArrowUp aria-hidden="true" /></button>
+    </th>;
+}
+
 /** On a narrow page each row becomes two lines, see tasks.css. */
-export default function TaskTable({ tasks, onEdit, onDelete }: { tasks: Task[]; onEdit: (task: Task) => void; onDelete: (task: Task) => void }) {
-    return <table className="task-table">
+export default function TaskTable({ tasks, sort, onSort, onEdit, onDelete }: { tasks: Task[]; sort: string; onSort: (sort: string) => void; onEdit: (task: Task) => void; onDelete: (task: Task) => void }) {
+    return <table className="task-table ui-table">
         <thead><tr>
-            <th><span className="sr-only">Done</span></th><th>Title</th><th>List</th><th>Due date</th><th>Priority</th><th><span className="sr-only">Actions</span></th>
+            <th><span className="sr-only">Done</span></th>{[['title', 'Title'], ['list', 'List'], ['due', 'Due date'], ['priority', 'Priority']].map(([column, name]) => <SortHead key={column} column={column} name={name} sort={sort} onSort={onSort} />)}<th><span className="sr-only">Actions</span></th>
         </tr></thead>
         <tbody>
             {tasks.map((task) => <tr key={task.id} data-done={task.is_completed || undefined}>

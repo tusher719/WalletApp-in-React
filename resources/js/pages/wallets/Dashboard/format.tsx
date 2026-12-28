@@ -1,3 +1,4 @@
+import Chip from '@/components/ui/chip';
 import { formatDate, formatRange } from '@/lib/preferences';
 import dayjs from 'dayjs';
 
@@ -50,7 +51,7 @@ export function Change({ value, goodWhenUp }: { value: number; goodWhenUp: boole
     if (!value) return <>Same as last period</>;
     return (
         <>
-            <b className={value > 0 === goodWhenUp ? 'is-good' : 'is-bad'}>{percentText(value)}</b> vs last period
+            <Chip tone={value > 0 === goodWhenUp ? 'good' : 'bad'}>{percentText(value)}</Chip> vs last period
         </>
     );
 }

@@ -154,3 +154,6 @@
     .an-report th > :is(button, div) { gap: 7px; }
     .an-report .an-sub th > div { padding-left: 17px; }
 }
+.an-loading { padding-top: 14px; }
+.an-loading .ui-skeleton-card { background: none; box-shadow: none; }
+.an-report.an-report thead th { background: color-mix(in srgb, var(--foreground) 4%, var(--dash-surface)); }

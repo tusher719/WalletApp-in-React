@@ -39,12 +39,6 @@
 .bud-usage p:first-child > span:last-child { color: var(--foreground); }
 .bud-usage strong { color: var(--foreground); font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; }
 
-.bud-track { position: relative; display: block; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--foreground) 11%, transparent); }
-.bud-track span { display: block; height: 100%; border-radius: inherit; background: var(--bud-ok); }
-.bud-track i { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--foreground); box-shadow: 0 0 0 1.5px var(--card); }
-.bud-track[data-state='near'] span { background: var(--bud-near); }
-.bud-track[data-state='over'] span { background: var(--bud-over); }
-.bud-track:is([data-state='ended'], [data-state='inactive'], [data-state='closed']) span { background: var(--muted-foreground); }
 
 .bud-left[data-state='ok'] { color: var(--bud-ok-text); }
 .bud-left[data-state='near'] { color: var(--bud-near-text); }
@@ -81,7 +75,6 @@
 .bud-overview p:first-child > span:last-child { color: var(--foreground); font-size: 1rem; font-weight: 650; }
 .bud-overview strong { color: var(--foreground); font-weight: 650; }
 .bud-overview p:first-child strong { font-size: 1.25rem; letter-spacing: -0.02em; }
-.bud-overview .bud-track { height: 10px; border-radius: 5px; }
 .bud-overview .bud-advice { font-size: 0.875rem; }
 .bud-overview .bud-advice[data-state='over'] { color: var(--bud-over-text); }
 

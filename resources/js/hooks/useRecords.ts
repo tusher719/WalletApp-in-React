@@ -3,10 +3,21 @@ import { router } from '@inertiajs/react';
 import { useCallback, useRef, useState } from 'react';
 import { currentQuery } from './useFilters';
 
-/** The server reports a failed save as a message, not as a validation error. */
-export function reportResult(page: { props: Record<string, unknown> }, success: string) {
+/** Brings back what was just deleted. */
+function restore(ids: number[]) {
+    router.post('/wallet/records/deleted/restore', { record_ids: ids }, {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => notify.success(ids.length === 1 ? 'Transaction restored' : `${ids.length} transactions restored`),
+        onError: () => notify.error('It could not be restored', 'You can still find it in Recently deleted.'),
+    });
+}
+
+/** The server reports a failed save as a message, not as a validation error. With `deleted` the message offers to undo it. */
+export function reportResult(page: { props: Record<string, unknown> }, success: string, deleted?: number[]) {
     const flash = page.props.flash as { error?: string } | undefined;
     if (flash?.error) notify.error(flash.error);
+    else if (deleted) notify.undo(success, () => restore(deleted));
     else notify.success(success);
     return !flash?.error;
 }
@@ -41,7 +52,7 @@ export function useRecords(ids: number[]) {
             preserveScroll: true,
             preserveState: true,
             onStart: () => setIsSaving(true),
-            onSuccess: (page) => { if (reportResult(page, success)) clear(); },
+            onSuccess: (page) => { if (reportResult(page, success, name === 'record.bulk-delete' ? selected : undefined)) clear(); },
             onError: () => notify.error('The transactions could not be changed'),
             onFinish: () => setIsSaving(false),
         });

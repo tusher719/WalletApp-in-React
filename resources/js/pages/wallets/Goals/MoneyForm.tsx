@@ -1,3 +1,4 @@
+import Segmented from '@/components/ui/segmented';
 import { notify } from '@/utils/toast';
 import { useForm } from '@inertiajs/react';
 import { Minus, Plus } from 'lucide-react';
@@ -29,10 +30,8 @@ export default function MoneyForm({ goal, kind, onClose }: { goal: Goal; kind: K
     return <WalletFormDialog open onClose={onClose} title={adding ? 'Add money' : 'Take money out'} description="Counted for this goal only. Your account balance stays the same."
         icon={goal.icon ?? FALLBACK.icon} color={goal.color ?? FALLBACK.color} name={goal.name} caption={after < 0 ? `Only ${taka(goal.saved)} is saved` : `${taka(after)} of ${taka(goal.target)}`}
         onSubmit={save} onReset={() => { reset(); clearErrors(); }} processing={processing} submitLabel={adding ? 'Add money' : 'Take out'}>
-        {goal.saved > 0 && <div className="goal-kind" role="group" aria-label="What to do">
-            <button type="button" aria-pressed={adding} onClick={() => change('kind', 'add')}><Plus aria-hidden="true" />Add</button>
-            <button type="button" aria-pressed={!adding} onClick={() => change('kind', 'take')}><Minus aria-hidden="true" />Take out</button>
-        </div>}
+        {goal.saved > 0 && <Segmented wide label="What to do" value={data.kind} onChange={(value) => change('kind', value)}
+            options={[{ value: 'add', label: <><Plus aria-hidden="true" />Add</> }, { value: 'take', label: <><Minus aria-hidden="true" />Take out</> }]} />}
         <WalletField label="Amount" error={errors.amount}>
             <input className="wallet-form-input" data-autofocus type="number" inputMode="decimal" min="0.01" step="0.01" max={adding ? undefined : goal.saved} required aria-label="Amount" placeholder="0"
                 value={data.amount} onChange={(event) => change('amount', event.target.value)} />

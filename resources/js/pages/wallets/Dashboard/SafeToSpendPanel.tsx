@@ -1,3 +1,4 @@
+import ProgressBar from '@/components/ui/progress';
 import { formatDate } from '@/lib/preferences';
 import dayjs from 'dayjs';
 import { Money } from './format';
@@ -51,9 +52,7 @@ export default function SafeToSpendPanel({ data }: { data: SafeToSpend }) {
                 <p className={leftToday < 0 ? 'is-bad' : undefined}>
                     <Money value={leftToday} sign="none" /> {leftToday < 0 ? 'over' : 'left'}
                 </p>
-                <div className="dash-budget-track" data-over={leftToday < 0} aria-hidden="true">
-                    <span style={{ width: `${used}%` }} />
-                </div>
+                <ProgressBar value={used} tone={leftToday < 0 ? 'bad' : 'good'} />
                 <small>
                     <Money value={data.spent_today} /> spent today
                 </small>

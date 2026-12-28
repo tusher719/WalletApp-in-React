@@ -1,4 +1,5 @@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { Link } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
 import { Money, dayTitle } from '../Dashboard/format';
@@ -72,7 +73,7 @@ export default function RecordsDialog({ figure, onClose }: { figure: Figure; onC
                         <div data-type={type}><Money value={row.amount} sign={sign} exact /><time>{timeText(row.time)}</time></div>
                     </li>)}</ul>
                 </section>)}
-                {state === 'loading' && <p className="an-wait" role="status">Loading transactions…</p>}
+                {state === 'loading' && <div className="an-loading" role="status" aria-label="Loading transactions"><RowsSkeleton rows={result ? 2 : 5} /></div>}
                 {state === 'failed' && <p className="an-wait" role="alert">Could not load the transactions. <button type="button" onClick={() => load(result?.next ?? 1)}>Try again</button></p>}
                 {state === 'ready' && result?.next && <p className="an-wait"><button type="button" onClick={() => load(result.next!)}>Show more ({result.count - result.records.length})</button></p>}
             </div>

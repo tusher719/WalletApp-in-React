@@ -1,3 +1,5 @@
+import ProgressBar from '@/components/ui/progress';
+import Segmented from '@/components/ui/segmented';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate, formatRange, preferences } from '@/lib/preferences';
@@ -203,9 +205,9 @@ export default function Index({ accounts, categories, imports }: { accounts: Acc
                 </section>}
 
                 <section className="dash-panel imp-result" aria-busy={busy}>
-                    {!complete ? <p className="dash-empty">Choose which column has the {has('date') ? 'amount' : 'date'} to see the result.</p> : !check ? <p className="dash-empty" role={error ? 'alert' : 'status'}>{error || 'Reading the rows…'}</p> : <>
+                    {!complete ? <p className="dash-empty">Choose which column has the {has('date') ? 'amount' : 'date'} to see the result.</p> : !check ? error ? <p className="dash-empty" role="alert">{error}</p> : <div className="imp-wait"><ProgressBar label="Reading the rows" /><p>Reading the rows…</p></div> : <>
                         <header className="dash-head">
-                            <div className="dash-switch" role="group" aria-label="Rows to show">{TABS.map(({ key, label }) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}>{label} {check.counts[key]}</button>)}</div>
+                            <Segmented label="Rows to show" value={tab} onChange={setTab} options={TABS.map(({ key, label }) => ({ value: key, label: `${label} ${check.counts[key]}` }))} />
                             {check.from && check.to && <span className="dash-share">{formatRange(check.from, check.to)}</span>}
                         </header>
                         {error && <p className="imp-error" role="alert">{error}</p>}

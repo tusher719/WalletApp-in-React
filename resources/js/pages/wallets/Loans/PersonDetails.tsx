@@ -1,3 +1,4 @@
+import ProgressBar from '@/components/ui/progress';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ArrowDownLeft, ArrowUpRight, MoreVertical, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useRef } from 'react';
@@ -32,9 +33,7 @@ function Summary({ person }: { person: Person }) {
             {person.due_date && <span className="loan-due" data-overdue={overdue || undefined}>{overdue ? 'Overdue since' : 'Due'} {detailDate(person.due_date)}</span>}
         </div>
         {debt > 0 && <>
-            <div className="loan-bar" role="progressbar" aria-label="Paid back" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-                <span style={{ width: `${percent}%` }} />
-            </div>
+            <ProgressBar value={percent} label="Paid back" />
             <p className="loan-totals">
                 <span>You gave <b><Money value={person.given} exact /></b></span>
                 <span>You received <b><Money value={person.received} exact /></b></span>

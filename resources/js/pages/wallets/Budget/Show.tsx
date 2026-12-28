@@ -112,7 +112,7 @@ export default function Show({ budget, history, transactions, dailySpending, bre
 
                 <div className="bud-overview">
                     <p><span><strong><Money value={budget.spent} /></strong> spent of <Money value={budget.amount} /></span><span>{budget.percentage.toFixed(1)}%</span></p>
-                    <Progress budget={budget} />
+                    <Progress budget={budget} large />
                     <p className="bud-advice" data-state={budget.state}><span>{summary(budget)}</span></p>
                 </div>
 

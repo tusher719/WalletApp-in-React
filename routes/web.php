@@ -159,6 +159,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ========================================
     Route::controller(DeletedRecordController::class)->prefix('wallet/records/deleted')->name('deleted.')->group(function () {
         Route::get('/', 'index')->name('index');
+        Route::post('/restore', 'restoreMany')->name('restore-many');
         Route::post('/{id}/restore', 'restore')->name('restore');
         Route::delete('/{id}', 'destroy')->name('destroy');
         Route::delete('/', 'empty')->name('empty');

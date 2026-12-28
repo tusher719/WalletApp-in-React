@@ -1,3 +1,4 @@
+import ProgressBar from '@/components/ui/progress';
 import { Link } from '@inertiajs/react';
 import { Money } from './format';
 
@@ -35,17 +36,12 @@ export default function BudgetPanel({ budgets }: { budgets: Budget[] }) {
                                             <Money value={budget.remaining} sign="none" /> {budget.is_over_budget ? 'over' : 'left'}
                                         </span>
                                     </span>
-                                    <span
-                                        className="dash-budget-track"
-                                        role="progressbar"
-                                        aria-label={`${budget.name} budget used`}
-                                        aria-valuemin={0}
-                                        aria-valuemax={100}
-                                        aria-valuenow={Math.min(percent, 100)}
-                                        aria-valuetext={`${Math.round(percent)}% used`}
-                                    >
-                                        <span style={{ width: `${Math.min(percent, 100)}%` }} />
-                                    </span>
+                                    <ProgressBar
+                                        value={percent}
+                                        label={`${budget.name} budget used`}
+                                        text={`${Math.round(percent)}% used`}
+                                        tone={status === 'over' ? 'bad' : status === 'near' ? 'warn' : 'good'}
+                                    />
                                     <small>
                                         <Money value={budget.spent} /> of <Money value={budget.amount} />, {budget.period}
                                     </small>

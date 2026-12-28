@@ -9,6 +9,22 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.101.0] - 2026-12-29
+
+### Added
+
+- Undo in the message after deleting one or several transactions. It stays for 8 seconds, with a line that shows the time.
+- The groups of the menu open and close, with lines that lead to their pages, in the sidebar, on phones and in the menu of the top bar layout. The browser remembers which ones are closed, and a closed group still shows the page that is open.
+- Placeholders in the shape of the content while a page, the transactions or the window with transactions on Analytics take long to load.
+- Tasks can be sorted by title, list, due date and priority from the header of the table.
+
+### Changed
+
+- New look for the messages: an icon with a color for its meaning, and more time for errors.
+- Progress bars look and work the same on the dashboard, Budgets, Loans and Tasks, and fill in when they appear. The rings of goals and tasks do so too.
+- The switches on the dashboard, Budgets, Goals and Import slide to the choice. Changes against the last period and the status of a transaction are shown as a label.
+- The tables of Tasks and Analytics have a header band.
+
 ## [0.100.0] - 2026-12-23
 
 Run `composer install` and `npm install` after updating. Details: [GuideLine/RECURRING_README.md](GuideLine/RECURRING_README.md)
