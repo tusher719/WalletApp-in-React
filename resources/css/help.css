@@ -1,0 +1,64 @@
+/* Help window */
+.help.help { display: block; max-width: min(560px, calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 0; border-radius: calc(var(--radius) + 4px); }
+.help > * + :is(section, form) { border-top: 1px solid var(--border); }
+.help > header { padding: 16px 52px 14px 20px; }
+.help :is(h3, p) { margin: 0; }
+.help [data-slot='dialog-title'] { margin: 0; font-size: 1.0625rem; font-weight: 650; line-height: 1.4; }
+.help [data-slot='dialog-description'] { margin: 0; color: var(--muted-foreground); font-size: 0.8125rem; }
+.help :is(section, form) { padding: 16px 20px 18px; }
+.help section { padding-bottom: 8px; }
+.help :is(h3, form > label) { display: block; font-size: 0.875rem; font-weight: 600; }
+.help details + details { border-top: 1px solid var(--border); }
+.help summary { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-size: 0.875rem; list-style: none; }
+.help summary::-webkit-details-marker { display: none; }
+.help summary svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-foreground); transition: transform 160ms ease; }
+.help details[open] summary svg { transform: rotate(180deg); }
+.help summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.help details p { padding: 0 28px 14px 0; color: var(--muted-foreground); font-size: 0.875rem; line-height: 1.55; }
+.help textarea { display: block; width: 100%; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); color: var(--foreground); font-size: 0.875rem; line-height: 1.5; resize: vertical; }
+.help textarea:focus { border-color: var(--primary); outline: 2px solid color-mix(in srgb, var(--primary) 30%, transparent); }
+.help textarea[aria-invalid='true'] { border-color: var(--tone-bad); }
+.help footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.help footer p { min-width: 0; color: var(--muted-foreground); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.help footer p[role='alert'] { color: var(--tone-bad-text); }
+.help footer button { min-height: var(--control); flex-shrink: 0; padding: 0 16px; border-radius: var(--radius); background: var(--primary); color: var(--primary-foreground); cursor: pointer; font-size: 0.875rem; font-weight: 600; }
+.help footer button:disabled { opacity: 0.6; cursor: default; }
+.help footer button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Bell in the header */
+.notice-bell { position: relative; display: grid; place-items: center; color: var(--foreground); cursor: pointer; }
+.notice-bell:is(:hover, [data-state='open']) { background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+.notice-bell:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.notice-bell b { position: absolute; top: 3px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #c2412f; color: #fff; font-size: 0.625rem; font-weight: 700; line-height: 16px; text-align: center; }
+.notices.notices { width: min(340px, calc(100vw - 24px)); max-height: min(460px, calc(100dvh - 90px)); overflow-y: auto; padding: 0; border-radius: calc(var(--radius) + 2px); }
+.notices h2 { margin: 0; padding: 12px 16px; font-size: 0.9375rem; font-weight: 650; }
+.notices > :is(a, p) { display: grid; gap: 7px; margin: 0; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 0.8125rem; }
+.notices > p, .notices > a > span { color: var(--muted-foreground); }
+.notices > a:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--foreground) 5%, transparent); outline: none; }
+.notices > a:focus-visible { box-shadow: inset 0 0 0 2px var(--primary); }
+.notices > a[data-unread] { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.notices strong { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; }
+.notices strong svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted-foreground); }
+.notices small { margin-left: auto; flex-shrink: 0; color: var(--tone-warn-text); font-size: 0.75rem; }
+.notices small[data-state='over'] { color: var(--tone-bad-text); }
+
+/* Messages page, for the owner */
+.messages { display: grid; gap: 16px; }
+.messages :is(h1, h2, p, ul, blockquote) { margin: 0; padding: 0; }
+.messages h1 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
+.messages header p, .messages li p { color: var(--muted-foreground); font-size: 0.875rem; }
+.messages ul { display: grid; gap: 12px; list-style: none; }
+.messages li, .messages-empty.messages-empty { border-radius: calc(var(--radius) + 6px); background: var(--card); box-shadow: var(--card-shadow); padding: 16px 20px; }
+.messages-empty.messages-empty { padding-block: 32px; color: var(--muted-foreground); font-size: 0.9375rem; text-align: center; }
+.messages li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; }
+.messages li p { font-size: 0.8125rem; overflow-wrap: anywhere; }
+.messages h2 { display: flex; align-items: center; gap: 8px; font-size: 0.9375rem; font-weight: 600; }
+.messages h2 small { padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--tone-good-text); font-size: 0.75rem; }
+.messages li > div:nth-child(2) { display: flex; align-items: start; gap: 8px; }
+.messages :is(li a, li button, nav a) { display: inline-flex; min-height: var(--control-small); align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); cursor: pointer; font-size: 0.8125rem; font-weight: 600; }
+.messages li button { width: var(--control-small); padding: 0; }
+.messages :is(li a, li button, nav a):hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.messages :is(a, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.messages li svg { width: 16px; height: 16px; }
+.messages blockquote { grid-column: 1 / -1; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.9375rem; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+.messages nav { display: flex; gap: 8px; }

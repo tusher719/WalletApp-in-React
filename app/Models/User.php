@@ -22,6 +22,12 @@ class User extends Authenticatable
     public const DEFAULT_PREFERENCES = ['default_account_id' => null, 'week_start' => 6, 'date_format' => 'D MMM YYYY', 'cover' => 'waves', 'saved_filters' => []];
 
     /** Every preference, with the default for those that were never chosen. */
+    /** The one who runs the app and reads the messages from Help: the oldest account, unless OWNER_ID names another. */
+    public function isOwner(): bool
+    {
+        return $this->id === (int) (config('app.owner_id') ?: self::min('id'));
+    }
+
     public function allPreferences(): array
     {
         return [...self::DEFAULT_PREFERENCES, ...($this->preferences ?? [])];

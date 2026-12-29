@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // The id of the user who reads the messages from Help. Empty means the oldest account.
+    'owner_id' => env('OWNER_ID'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

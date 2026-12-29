@@ -9,6 +9,21 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.112.0] - 2026-12-29
+
+### Added
+
+- A bell in the top bar lists the budgets that are close to their limit or over it, and a message appears once when a budget gets there.
+- Messages page, only for the owner of the app, with what people sent from the Help window.
+
+### Fixed
+
+- Help: "Send message" really sends the message. Before, it only said so.
+
+### Removed
+
+- The newsletter form in Help, which did nothing, and answers there that were not true.
+
 ## [0.111.0] - 2026-12-29
 
 ### Added

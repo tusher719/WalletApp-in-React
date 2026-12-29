@@ -1,5 +1,6 @@
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import NoticeBell from '@/components/NoticeBell';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { type BreadcrumbItem } from '@/types';
@@ -42,6 +43,7 @@ export function AppSidebarHeader({
                 <Button variant="ghost" size="icon" className="workspace-icon-button" onClick={openCustomizer} title="Customize workspace" aria-label="Customize workspace">
                     <Sliders size={18} />
                 </Button>
+                <NoticeBell />
                 <AppearanceToggleDropdown className="workspace-theme-control" />
             </div>
         </header>

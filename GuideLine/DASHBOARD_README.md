@@ -50,7 +50,9 @@ Dashboard-এর বাইরে, সব page-এ চলে:
 
 | জিনিস | File |
 |---|---|
-| Help dialog | `resources/js/components/HelpCenter.tsx` |
+| Help dialog, message পাঠানোর form | `resources/js/components/HelpCenter.tsx` |
+| Messages page (`/messages`), শুধু owner দেখে | `resources/js/pages/messages/Index.tsx`, `app/Http/Controllers/SupportMessageController.php` |
+| উপরের bell | `resources/js/components/NoticeBell.tsx`, style `resources/css/help.css` |
 | Sidebar-এর নিচের profile menu (Settings, Help, Log out) | `resources/js/components/nav-user.tsx`, `user-menu-content.tsx` |
 | Ctrl+K search | `resources/js/components/GlobalCommandSearch.tsx` |
 | Sidebar, top bar ও search-এর page-এর তালিকা (নতুন page এখানে যোগ করুন) | `resources/js/lib/navigation.ts` |
@@ -191,7 +193,8 @@ git tag -a v0.86.0 -m "Version 0.86.0"
 
 ## জানা সমস্যা
 
-- Help-এর "Send Message" ও "Subscribe" form কিছুই পাঠায় না, শুধু success message দেখায়।
+- **Owner** হলো সবচেয়ে পুরোনো account। অন্য কেউ হলে `.env`-এ `OWNER_ID=` দিয়ে user-এর id দিন।
+- Help-এর message database-এ থাকে, email যায় না। Reply চাপলে নিজের email app খোলে।
 - Ant Design-এর `reset.css` Tailwind-এর button রং চাপা দেয়। `bg-primary` button-এর জন্য `custom.css`-এ ঠিক করা আছে, তাই নতুন main button-এ `bg-primary text-primary-foreground` দিন।
 - Expense বা transfer fee শুধু balance থেকে কাটে, Expenses-এর মোটে যোগ হয় না।
 - Compared with before-এর "Now … more/less" একই দিনের সাথে তুলনা, যেমন এই মাসের 29 তারিখ পর্যন্ত আর গত মাসের 29 তারিখ পর্যন্ত। উপরের Income/Expenses-এর % পুরো period-এর সাথে, তাই মাসের মাঝে দুটো আলাদা হতে পারে।
@@ -202,4 +205,4 @@ git tag -a v0.86.0 -m "Version 0.86.0"
 
 ## এরপর যা করা যায়
 
-- Help-এর form দুটো বাদ দেওয়া বা আসলেই কাজ করানো।
+- Help-এর message email-এও পাঠানো।

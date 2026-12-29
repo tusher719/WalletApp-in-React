@@ -22,6 +22,7 @@ Frontend folder: `resources/js/pages/wallets/Budget/`
 | অবস্থা, দিন, প্রতিদিনের হিসাব | `app/Services/BudgetService.php`, `formatBudgetData()` |
 | Forecast, আগের period খোঁজা | `BudgetService.php`-এর `forecast`, `periodAt()`, `history()` |
 | Category, tag, account অনুযায়ী ভাগ | `app/Services/BudgetBreakdownService.php` |
+| Limit-এর কাছে গেলে জানানো | `app/Services/BudgetAlerts.php`, bell: `resources/js/components/NoticeBell.tsx` |
 | Save-এর নিয়ম | `app/Http/Requests/Budget/StoreBudgetRequest.php` (update-ও এটাই ব্যবহার করে) |
 
 ## হিসাব কীভাবে হয়
@@ -52,5 +53,5 @@ Frontend folder: `resources/js/pages/wallets/Budget/`
 - Details-এর tab-এ কোনো সারিতে click করলে নিচে শুধু সেটার transaction দেখায়। আবার click করলে সব ফেরত আসে।
 - Tag বা subcategory ছাড়া খরচ "No tag" / "No subcategory" নামে শেষে থাকে (`id` 0), তাই ভাগগুলো পুরো খরচের সাথে মেলে।
 - Chart-এ লাল bar মানে সেই দিন বা মাসে ভাগের চেয়ে বেশি খরচ। "Total so far" দেখায় মোট খরচ কীভাবে সীমার দিকে গেছে।
-- App কোনো notification পাঠায় না। Database-এর `overspent_alert` এখন কোথাও ব্যবহার হয় না।
+- **Notification** শুধু app-এর ভেতরে, উপরের bell-এ। Budget-এর অবস্থা Near limit বা Over budget হলে একবার জানায়, একই period-এ একই অবস্থা আবার জানায় না। হিসাব হয় কিছু save করার পর, আর দিনে প্রথমবার app খুললে।
 - Cards / List পছন্দ `budgets_view` নামে browser-এ থাকে। Phone-এ শুধু card।

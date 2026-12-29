@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\SupportMessage;
+use App\Services\BudgetAlerts;
+use Closure;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -26,6 +29,17 @@ class HandleInertiaRequests extends Middleware
     public function version(Request $request): ?string
     {
         return parent::version($request);
+    }
+
+    /** Anything that was saved can change what a budget has spent. */
+    public function handle(Request $request, Closure $next)
+    {
+        $response = parent::handle($request, $next);
+        if (! $request->isMethodSafe() && $request->user()) {
+            BudgetAlerts::outdated($request->user()->id);
+        }
+
+        return $response;
     }
 
     /** The address of the profile photo or cover. It changes with the picture, so a new one is never hidden by the browser's copy. */
@@ -59,6 +73,11 @@ class HandleInertiaRequests extends Middleware
                     'preferences' => $user->allPreferences(),
                 ] : null,
             ],
+            // The bell in the header. `messages` is null for everyone but the owner.
+            'notices' => fn () => ($user = $request->user()) ? [
+                'budgets' => app(BudgetAlerts::class)->for($user),
+                'messages' => $user->isOwner() ? SupportMessage::whereNull('read_at')->count() : null,
+            ] : null,
             // The numbers in the header of the settings pages.
             'accountStats' => fn () => $request->user() && $request->routeIs('profile.edit', 'password.edit', 'appearance') ? [
                 ['label' => 'Accounts', 'value' => \App\Models\Account::where('user_id', $request->user()->id)->count(), 'href' => '/account/index'],
