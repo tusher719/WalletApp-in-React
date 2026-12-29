@@ -16,7 +16,7 @@ export default function GoalForm({ goal, accounts, start, onClose }: { goal?: Go
 
     const left = (Number(data.target) || 0) - (goal?.saved ?? (Number(data.saved) || 0));
     const months = data.target_date ? dayjs(data.target_date).diff(dayjs(), 'day') / 30.4 : 0;
-    const hint = left > 0 && months > 0 ? months >= 2 ? `That is ${taka(left / months)} a month.` : `That is ${taka(left / Math.max(months * 4.35, 1))} a week.` : 'Optional. It shows how much to save each month.';
+    const hint = left > 0 && months > 0 ? months >= 2 ? `That is ${taka(left / months)} a month.` : `That is ${taka(left / Math.max(months * 4.35, 1))} a week.` : '';
 
     const save = (event: React.FormEvent) => {
         event.preventDefault();
@@ -37,17 +37,19 @@ export default function GoalForm({ goal, accounts, start, onClose }: { goal?: Go
                 <AmountInput className="wallet-form-input" aria-label="Target amount" placeholder="Optional"
                     value={data.target} onChange={(value) => change('target', value)} />
             </WalletField>
-            {!goal && <WalletField label="Saved already" error={errors.saved}>
-                <AmountInput className="wallet-form-input" aria-label="Saved already" placeholder="Optional"
-                    value={data.saved} onChange={(value) => change('saved', value)} />
-            </WalletField>}
-            {!goal && Number(data.saved) > 0 && from.length > 0 && <WalletSelect label="Account" value={data.account_id} onChange={(value) => change('account_id', value)} options={accountOptions(from)} error={errors.account_id} />}
             <WalletField label="Target date" error={errors.target_date}>
                 <input className="wallet-form-input" type="date" aria-label="Target date" min={goal ? undefined : today()}
                     value={data.target_date} onChange={(event) => change('target_date', event.target.value)} />
-                <p className="wallet-form-hint">{hint}</p>
             </WalletField>
         </div>
+        {hint && <p className="wallet-form-hint goal-hint">{hint}</p>}
+        {!goal && <div className="goal-pair">
+            <WalletField label="Saved already" error={errors.saved}>
+                <AmountInput className="wallet-form-input" aria-label="Saved already" placeholder="0"
+                    value={data.saved} onChange={(value) => change('saved', value)} />
+            </WalletField>
+            {from.length > 0 && <WalletSelect label="Saved in" value={data.account_id} onChange={(value) => change('account_id', value)} options={accountOptions(from)} error={errors.account_id} />}
+        </div>}
         <WalletField label="Note" error={errors.note}>
             <textarea className="wallet-form-input" aria-label="Note" rows={2} maxLength={1000} placeholder="Optional" value={data.note} onChange={(event) => change('note', event.target.value)} />
         </WalletField>

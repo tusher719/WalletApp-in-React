@@ -65,6 +65,7 @@ export default function Index({ items }: { items: Recurring[] }) {
     ].filter((group) => group.items.length);
 
     const active = items.filter(({ status }) => status === 'active');
+    const times = (kind: string) => active.filter((item) => item.type === kind).length;
     const month = (kind: string) => active.filter((item) => item.type === kind).reduce((total, item) => total + perMonth(item), 0);
 
     const visit = (success: string, error: string) => ({
@@ -90,9 +91,9 @@ export default function Index({ items }: { items: Recurring[] }) {
                         { value: 'all', label: 'Any' }, { value: 'expense', label: 'Expense' }, { value: 'income', label: 'Income' },
                     ]} />} />
                 {active.length > 0 && <dl className="bud-totals recur-totals">
-                    <div><dt>In a month</dt><dd><Money value={month('income')} sign="+" /></dd></div>
-                    <div><dt>Out a month</dt><dd><Money value={month('expense')} sign="−" /></dd></div>
-                    <div><dt>Left a month</dt><dd><Money value={month('income') - month('expense')} /></dd></div>
+                    <div><dt>In a month<small>{plural(times('income'), 'income')}</small></dt><dd><Money value={month('income')} sign="+" /></dd></div>
+                    <div><dt>Out a month<small>{plural(times('expense'), 'expense')}</small></dt><dd><Money value={month('expense')} sign="−" /></dd></div>
+                    <div><dt>Left a month<small>In minus out</small></dt><dd><Money value={month('income') - month('expense')} /></dd></div>
                 </dl>}
                 {groups.length === 0 && <WalletEmpty label="Nothing matches these filters." />}
                 {groups.map((group) => <section key={group.title} className="bud-group">

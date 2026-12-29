@@ -2,7 +2,7 @@ import AmountInput from '@/components/AmountInput';
 import { notify } from '@/utils/toast';
 import { useForm } from '@inertiajs/react';
 import { WalletAppearance, WalletChoice, WalletField, WalletFields, WalletFormDialog, WalletName, WalletStatus } from '../WalletFormUI';
-import { AccountMoney, TYPES, typeOptions, type Account } from './accounts';
+import { TYPES, typeOptions, type Account } from './accounts';
 
 const blank = { name: '', account_type: 'cash', amount: '', currency: 'BDT', icon: TYPES.cash.icon, color: '#10b981', status: 'active' };
 const currencies = ['BDT', 'USD', 'EUR'];
@@ -39,7 +39,7 @@ export default function AccountForm({ account, onClose }: { account?: Account; o
 
     return <WalletFormDialog open onClose={onClose} title={account ? 'Edit account' : 'New account'}
         description={account ? 'Changes also show wherever the account is used.' : 'A place where you keep money.'}
-        icon={data.icon} color={data.color} name={data.name} caption={<AccountMoney value={amount} currency={data.currency} />} status={data.status}
+        icon={data.icon} color={data.color} name={data.name} status={data.status}
         onSubmit={submit} onReset={() => { clearErrors(); setData(initial); }} processing={processing}
         submitLabel={account ? 'Save changes' : 'Create account'} onCreateAnother={account ? undefined : (event) => submit(event, true)}>
         <WalletFields>
