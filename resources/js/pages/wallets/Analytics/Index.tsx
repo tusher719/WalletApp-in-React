@@ -17,6 +17,7 @@ import type { Category, Named } from '../Records/types';
 import { plural } from '../WalletCollection';
 import BalancePanel from './BalancePanel';
 import CashFlowPanel from './CashFlowPanel';
+import MoneyMapPanel from './MoneyMapPanel';
 import NaturePanel from './NaturePanel';
 import ReportTable from './ReportTable';
 import SpendingCalendar from './SpendingCalendar';
@@ -65,6 +66,7 @@ export default function Index({ report, filters: serverFilters, accounts, catego
                     </div>}
                     {(report.records > 0 || report.summary.some(({ income, expense }) => income || expense)) && <>
                         <CashFlowPanel report={report} />
+                        <MoneyMapPanel report={report} />
                         <div className="an-pair">
                             <NaturePanel report={report} />
                             <SpendingCalendar key={`${report.periods[0].from}${report.periods[0].to}`} report={report} filters={shown} />

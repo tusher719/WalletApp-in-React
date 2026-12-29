@@ -12,6 +12,7 @@ Frontend folder: `resources/js/pages/wallets/Analytics/`
 |---|---|
 | Page-এর গঠন, card-এর ক্রম, filter | `Index.tsx` |
 | Income, Expenses, Net, Saved আর bar chart | `CashFlowPanel.tsx` |
+| Where the money went (income থেকে category) | `MoneyMapPanel.tsx` (Recharts Sankey) |
 | Must, need or want | `NaturePanel.tsx` |
 | Spending calendar | `SpendingCalendar.tsx` |
 | Balance chart | `BalancePanel.tsx` |
@@ -33,6 +34,7 @@ Frontend folder: `resources/js/pages/wallets/Analytics/`
 - চলতি period শেষ না হলে "So far" লেখা থাকে, কিন্তু তুলনা হয় আগের **পুরো** period-এর সাথে।
 - **Chart-এর ভাগ**: ৬২ দিন পর্যন্ত দিন ধরে, ১৮৬ দিন পর্যন্ত সপ্তাহ ধরে, তার বেশি হলে মাস ধরে। সপ্তাহ শুরু হয় Settings-এ বাছা দিনে।
 - **Cash flow chart-এর ধরন**: menu থেকে Area (default), Columns, Up and down, Lines, Running total, Net only। বাছাটা localStorage-এর `analytics_cash_flow_chart`-এ থাকে। নতুন ধরন দিলে `CashFlowPanel.tsx`-এর `CHARTS`-এ যোগ করুন।
+- **Where the money went**: সবচেয়ে বড় ৪টা income আর ৭টা expense category আলাদা, বাকিগুলো "3 more"-এর মতো একসাথে। খরচ income-এর বেশি হলে "Not covered by income" দেখায়। Phone-এ income-এর ভাগ থাকে না, জায়গা নেই।
 - **Must, need, want**: আগে subcategory-র nature, সেটা না থাকলে category-র। কোনোটাই না থাকলে "Not set"।
 - **Balance**: সব active account-এর, বা filter-এ বাছা account-এর। অন্য filter এতে কাজ করে না। আজকের balance থেকে পেছনে গিয়ে বের করা হয়, তাই ভবিষ্যতের দিন দেখায় না।
 

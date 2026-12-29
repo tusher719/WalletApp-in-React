@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.113.0] - 2026-12-29
+
+### Added
+
+- Analytics: "Where the money went" shows in one picture how the income was split over the categories and how much is left over.
+
 ## [0.112.0] - 2026-12-29
 
 ### Added
