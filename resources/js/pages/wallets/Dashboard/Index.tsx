@@ -116,7 +116,7 @@ export default function DashboardIndex({
 
                 <div className="dash-details">
                     <RecentActivity transactions={recentTransactions} />
-                    <CategoryPanel categories={topCategories} totalExpense={summary.current_expense} />
+                    <CategoryPanel categories={topCategories} totalExpense={summary.current_expense} range={dateRange} />
                     <BudgetPanel budgets={budgets} />
                 </div>
             </div>

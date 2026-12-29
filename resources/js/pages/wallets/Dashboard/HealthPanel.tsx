@@ -32,7 +32,7 @@ function Dial({ gauge }: { gauge: Gauge }) {
     return (
         <svg viewBox="4 6 152 124" className="dash-dial" aria-hidden="true">
             {segments.map(({ level, path }) => (
-                <path key={level} d={path} data-level={level} />
+                <path key={level} d={path} data-level={level} data-active={level === gauge.level || undefined} />
             ))}
             <g className="dash-needle" style={{ transform: `rotate(${round((gauge.score - 0.5) * (SWEEP - 12))}deg)` }}>
                 <line x1="80" y1="80" x2="80" y2="26" />

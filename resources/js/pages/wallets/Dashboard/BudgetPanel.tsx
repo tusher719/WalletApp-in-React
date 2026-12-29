@@ -1,5 +1,6 @@
 import ProgressBar from '@/components/ui/progress';
 import { Link } from '@inertiajs/react';
+import type { CSSProperties } from 'react';
 import { Money } from './format';
 
 export interface Budget {
@@ -27,9 +28,16 @@ export default function BudgetPanel({ budgets }: { budgets: Budget[] }) {
                     {budgets.slice(0, 5).map((budget) => {
                         const percent = Math.max(0, Number(budget.percentage) || 0);
                         const status = budget.is_over_budget ? 'over' : budget.is_near_limit ? 'near' : 'ok';
+                        // Past the limit the whole bar is what was spent. The strong part of it is what went over.
+                        const limit = budget.spent > 0 ? Math.min(97, (budget.amount / budget.spent) * 100) : 0;
                         return (
                             <li key={budget.id}>
-                                <Link href={`/wallet/budgets/${budget.id}`} className="dash-budget" data-status={status}>
+                                <Link
+                                    href={`/wallet/budgets/${budget.id}`}
+                                    className="dash-budget"
+                                    data-status={status}
+                                    style={{ '--limit': `${limit}%` } as CSSProperties}
+                                >
                                     <span className="dash-budget-top">
                                         <span className="dash-row-name">{budget.name}</span>
                                         <span className="dash-budget-left">

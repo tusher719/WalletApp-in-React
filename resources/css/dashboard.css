@@ -411,6 +411,8 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 .dash-dial [data-level='low'] { fill: var(--level-low); stroke: var(--level-low); }
 .dash-dial [data-level='mid'] { fill: var(--level-mid); stroke: var(--level-mid); }
 .dash-dial [data-level='good'] { fill: var(--level-good); stroke: var(--level-good); }
+/* Only the part the needle is in keeps its full colour. */
+.dash-dial path:not([data-active]) { opacity: 0.22; }
 .dash-needle { transform-origin: 80px 80px; }
 .dash-needle line { stroke: var(--foreground); stroke-width: 5; stroke-linecap: round; }
 .dash-needle circle { fill: var(--foreground); }
@@ -431,7 +433,7 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 .dash-days { display: grid; gap: 8px; }
 
 .dash-day h3 {
-    color: var(--dash-good);
+    color: var(--dash-muted);
     font-size: 0.8125rem;
     font-weight: 600;
 }
@@ -493,16 +495,20 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 
 .dash-donut strong { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.25; }
 
-.dash-category-list { display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; }
+.dash-category-list { display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; margin-inline: -8px !important; }
+.dash-category-list li { transition: opacity 140ms; }
 
-.dash-category-list li {
+.dash-category-list li > * {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 0;
+    padding: 6px 8px;
+    border-radius: 8px;
+    color: inherit;
     font-size: 0.875rem;
-    transition: opacity 140ms;
 }
+
+.dash-category-list a:hover { background: var(--dash-hover); }
 
 .dash-category-list li[data-dim='true'] { opacity: 0.4; }
 .dash-category-list i { width: 10px; height: 10px; flex-shrink: 0; border-radius: 3px; }
@@ -531,6 +537,7 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 
 .dash-budget[data-status='over'] { --status: var(--dash-out); --status-text: var(--dash-bad); }
 .dash-budget[data-status='near'] { --status: #d99a2b; --status-text: var(--dash-warn); }
+.dash-budget[data-status='over'] .ui-progress > span { background: linear-gradient(to right, color-mix(in srgb, var(--tone) 42%, transparent) var(--limit), var(--tone) var(--limit)); }
 .dash-budget:hover { background: var(--dash-hover); }
 .dash-budget-top { display: flex; align-items: baseline; gap: 12px; font-weight: 550; }
 .dash-budget-left { color: var(--status-text); font-size: 0.8125rem; font-weight: 600; }
@@ -552,6 +559,7 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 .dash-compare-totals dt { color: var(--dash-muted); font-size: 0.8125rem; }
 .dash-compare-totals dd { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.35; }
 .dash-compare-totals > div[data-period='current'] dd { font-size: 1.5rem; }
+.dash-compare-totals small { display: block; font-size: 0.75rem; font-weight: 550; letter-spacing: 0; }
 .dash-compare-canvas { height: 230px; min-width: 0; }
 
 /* Narrower content area: tablets, or a laptop with the sidebar open */

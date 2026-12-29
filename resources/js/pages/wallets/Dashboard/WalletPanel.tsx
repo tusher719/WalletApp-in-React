@@ -3,7 +3,7 @@ import IconDisplay from '@/pages/wallets/Category/IconDisplay';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, Plus } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { Money } from './format';
+import { Money, shareText } from './format';
 
 export interface Account {
     id: number;
@@ -17,13 +17,6 @@ export interface Account {
 
 const VISIBLE = 6;
 const tint = (color?: string) => ({ '--account-color': color || '#16856b' }) as CSSProperties;
-
-function shareText(share: number) {
-    if (share <= 0) return '0%';
-    if (share < 1) return '<1%';
-    // Never 100% while another account holds money too.
-    return `${share < 100 ? Math.min(99, Math.round(share)) : 100}%`;
-}
 
 export default function WalletPanel({ accounts, total }: { accounts: Account[]; total: number }) {
     const funded = accounts.filter((account) => Number(account.amount) > 0);
