@@ -37,8 +37,8 @@ export default function Index({ templates }: { templates: Template[] }) {
     const shown = templates.filter((item) => (type === 'all' || item.type === type) && (!query || text(item).includes(query))).sort(sorters[sort]);
     const favorites = shown.filter((item) => item.is_favorite);
     const groups = [
-        { title: 'Favorites', items: favorites },
-        { title: favorites.length ? 'Other templates' : 'Templates', items: shown.filter((item) => !item.is_favorite) },
+        { title: 'Favorites', items: favorites, favorite: true },
+        { title: favorites.length ? 'Other templates' : 'Templates', items: shown.filter((item) => !item.is_favorite), favorite: false },
     ].filter(({ items }) => items.length);
 
     const used = templates.reduce((sum, item) => sum + item.usage_count, 0);
@@ -81,12 +81,12 @@ export default function Index({ templates }: { templates: Template[] }) {
                     </>} />
 
                 {groups.length === 0 && <WalletEmpty label="No templates match these filters." />}
-                {groups.map(({ title, items }) => <section key={title} className="tpl-group">
+                {groups.map(({ title, items, favorite }) => <section key={title} className="tpl-group">
                     <h2>{title} <span>{items.length}</span></h2>
-                    <div className="col-grid">
-                        {items.map((template) => <TemplateCard key={template.id} template={template} onUse={() => openModal(template as never)}
+                    <ul className={favorite ? 'col-grid' : 'tpl-list'}>
+                        {items.map((template) => <TemplateCard key={template.id} row={!favorite} template={template} onUse={() => openModal(template as never)}
                             onFavorite={() => toggleFavorite(template)} onEdit={() => setOpen({ mode: 'edit', template })} onDelete={() => setOpen({ mode: 'delete', template })} />)}
-                    </div>
+                    </ul>
                 </section>)}
             </>}
         </div>

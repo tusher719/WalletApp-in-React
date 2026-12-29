@@ -9,6 +9,13 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.119.0] - 2026-12-29
+
+### Changed
+
+- Templates: favorites are tiles and the other templates a list below them. A click anywhere on a tile or a row opens the transaction form. Favorite, Edit and Delete are in one menu (the three dots).
+- Templates: the tags and the note are no longer on the card. They are filled in on the form as before.
+
 ## [0.118.0] - 2026-12-29
 
 ### Changed
