@@ -1,0 +1,1 @@
+import{r as e,e as a,g as o}from"./app-UFqU_eSw.js";function c(r){const s=e.useId(),[u,n]=e.useState(`mantine-${s.replace(/:/g,"")}`),t=e.useRef(!1);return a(()=>{t.current||(t.current=!0,n(o()))},[]),typeof r=="string"?r:u}export{c as u};
