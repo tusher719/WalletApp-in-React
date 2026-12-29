@@ -35,37 +35,49 @@ export default function SafeToSpendPanel({ data }: { data: SafeToSpend }) {
     return (
         <section className="dash-panel dash-safe" aria-labelledby="dash-safe-title">
             <div>
-                <h2 id="dash-safe-title">Safe to spend</h2>
-                <p className="dash-safe-main">
-                    <Money value={data.per_day} /> <span>a day</span>
-                </p>
-                <small>{note}</small>
-                {data.bills > 0 && (
+                <div className="dash-safe-row">
+                    <h2 id="dash-safe-title">Safe to spend</h2>
+                    <p className="dash-safe-main">
+                        <Money value={data.per_day} /> <span>a day</span>
+                    </p>
+                </div>
+                <div className="dash-safe-note">
+                    <small>{note}</small>
+                    {data.bills > 0 && (
+                        <small>
+                            <Money value={data.bills} /> kept for bills
+                        </small>
+                    )}
+                </div>
+            </div>
+
+            <div>
+                <div className="dash-safe-row">
+                    <h3>Today</h3>
+                    <p className={leftToday < 0 ? 'is-bad' : undefined}>
+                        <Money value={leftToday} sign="none" /> {leftToday < 0 ? 'over' : 'left'}
+                    </p>
+                </div>
+                <div className="dash-safe-note">
                     <small>
-                        <Money value={data.bills} /> kept for bills
+                        <Money value={data.spent_today} /> spent today
                     </small>
-                )}
+                    <ProgressBar value={used} tone={leftToday < 0 ? 'bad' : 'good'} />
+                </div>
             </div>
 
             <div>
-                <h3>Today</h3>
-                <p className={leftToday < 0 ? 'is-bad' : undefined}>
-                    <Money value={leftToday} sign="none" /> {leftToday < 0 ? 'over' : 'left'}
-                </p>
-                <ProgressBar value={used} tone={leftToday < 0 ? 'bad' : 'good'} />
-                <small>
-                    <Money value={data.spent_today} /> spent today
-                </small>
-            </div>
-
-            <div>
-                <h3>Expected on {formatDate(end, false)}</h3>
-                <p className={data.projected < 0 ? 'is-bad' : undefined}>
-                    <Money value={data.projected} sign="none" /> {data.projected < 0 ? 'short' : 'left'}
-                </p>
-                <small>
-                    Averaging <Money value={data.average} /> a day
-                </small>
+                <div className="dash-safe-row">
+                    <h3>Expected on {formatDate(end, false)}</h3>
+                    <p className={data.projected < 0 ? 'is-bad' : undefined}>
+                        <Money value={data.projected} sign="none" /> {data.projected < 0 ? 'short' : 'left'}
+                    </p>
+                </div>
+                <div className="dash-safe-note">
+                    <small>
+                        Averaging <Money value={data.average} /> a day
+                    </small>
+                </div>
             </div>
         </section>
     );
