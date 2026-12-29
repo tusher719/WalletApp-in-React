@@ -3,15 +3,14 @@ import { ArrowUp } from 'lucide-react';
 
 /**
  * Scroll Back To Top Button
- * Appears only at the end of a long page, so it never covers content mid-scroll
+ * Appears after a little scrolling and stays until the top is reached
  */
 export default function ScrollToTopButton() {
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
         const toggleVisibility = () => {
-            const distanceToEnd = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
-            setVisible(window.scrollY > 300 && distanceToEnd < 24);
+            setVisible(window.scrollY > 200);
         };
 
         window.addEventListener('scroll', toggleVisibility, { passive: true });
@@ -32,7 +31,7 @@ export default function ScrollToTopButton() {
             <span className="back-to-top-icon">
                 <ArrowUp size={15} strokeWidth={2.5} aria-hidden="true" />
             </span>
-            Back to top
+            <span className="back-to-top-text">Back to top</span>
         </button>
     );
 }

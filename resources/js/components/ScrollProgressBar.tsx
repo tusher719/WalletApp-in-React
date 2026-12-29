@@ -1,42 +1,49 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-/**
- * Scroll Progress Bar
- * Displays reading/scroll depth progress fixed at the top of the viewport
- */
+const FOLLOW_MS = 90;
+
+/** The line at the very top that shows how far down the page is. It glides to its place on every frame, without rendering React. */
 export default function ScrollProgressBar() {
-    const [progress, setProgress] = useState(0);
+    const bar = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const handleScroll = () => {
-            const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-            if (totalHeight > 0) {
-                const currentProgress = (window.scrollY / totalHeight) * 100;
-                setProgress(Math.min(100, Math.max(0, currentProgress)));
-            } else {
-                setProgress(0);
-            }
+        const page = document.documentElement;
+        let shown = 0;
+        let last = 0;
+        let frame = 0;
+
+        const draw = (now: number) => {
+            const length = page.scrollHeight - window.innerHeight;
+            const target = length > 0 ? Math.min(1, Math.max(0, window.scrollY / length)) : 0;
+            const still = page.classList.contains('reduce-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // The same speed on a 60 Hz and a 144 Hz screen.
+            shown += (target - shown) * (1 - Math.exp(-Math.max(0, now - last) / FOLLOW_MS));
+            if (still || Math.abs(target - shown) < 0.0005) shown = target;
+            last = now;
+
+            if (bar.current) bar.current.style.transform = `scaleX(${shown})`;
+            frame = shown === target ? 0 : requestAnimationFrame(draw);
+        };
+        const start = () => {
+            if (frame) return;
+            last = performance.now();
+            frame = requestAnimationFrame(draw);
         };
 
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll();
+        // The page also gets longer or shorter without scrolling, when a list loads or a filter is set.
+        const size = new ResizeObserver(start);
+        size.observe(document.body);
+        window.addEventListener('scroll', start, { passive: true });
+        window.addEventListener('resize', start);
 
-        return () => window.removeEventListener('scroll', handleScroll);
+        return () => {
+            cancelAnimationFrame(frame);
+            size.disconnect();
+            window.removeEventListener('scroll', start);
+            window.removeEventListener('resize', start);
+        };
     }, []);
 
-    if (progress <= 0) return null;
-
-    return (
-        <div
-            className="fixed top-0 left-0 right-0 h-[3px] z-[100] pointer-events-none transition-all duration-150"
-            style={{
-                background: 'var(--primary)',
-                width: `${progress}%`,
-            }}
-            role="progressbar"
-            aria-valuenow={Math.round(progress)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-        />
-    );
+    return <div ref={bar} className="scroll-progress" aria-hidden="true" />;
 }

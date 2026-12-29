@@ -1,0 +1,1 @@
+import{r as a}from"./app-C3LWWiEt.js";import{a as t}from"./RechartsWrapper--1tZjTRD.js";import{a as o}from"./CartesianChart-Cl71U2RR.js";var p=["axis"],m=a.forwardRef((r,e)=>a.createElement(o,{chartName:"AreaChart",defaultTooltipEventType:"axis",validateTooltipEventTypes:p,tooltipPayloadSearcher:t,categoricalChartProps:r,ref:e}));export{m as A};
