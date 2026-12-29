@@ -257,6 +257,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/', 'store')->name('store');
+            Route::post('/split', 'storeSplit')->name('split.store');
+            Route::delete('/split/{split}', 'destroySplit')->name('split.destroy');
             Route::get('/{goal}', 'show')->name('show');
             Route::put('/{goal}', 'update')->name('update');
             Route::put('/{goal}/status', 'status')->name('status');

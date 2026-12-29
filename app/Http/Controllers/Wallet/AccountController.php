@@ -7,8 +7,10 @@ use App\Models\Account;
 use App\Models\Record;
 use App\Models\RecordTemplate;
 use App\Models\RecurringTransaction;
+use App\Services\GoalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -17,6 +19,8 @@ class AccountController extends Controller
 {
     /** Up to this many days the chart has one point per day, above it one per month. */
     private const DAILY_LIMIT = 92;
+
+    private ?Collection $held = null;
 
     /**
      * All accounts, archived ones included; the page filters them.
@@ -160,6 +164,11 @@ class AccountController extends Controller
             ]);
     }
 
+    private function held(): Collection
+    {
+        return $this->held ??= GoalService::held(auth()->id());
+    }
+
     private function present(Account $account): array
     {
         $lastUsed = max($account->records_max_transaction_date, $account->transfers_in_max_transaction_date);
@@ -167,6 +176,8 @@ class AccountController extends Controller
         return [
             ...$account->only(['id', 'name', 'slug', 'account_type', 'currency', 'color', 'icon', 'status']),
             'amount' => (float) $account->amount,
+            // The part of it that lies in goals.
+            'saved' => (float) $this->held()->get($account->id, 0),
             'transactions' => $account->records_count + $account->transfers_in_count,
             'last_used' => $lastUsed ? substr($lastUsed, 0, 10) : null,
             // What the database deletes together with the account.

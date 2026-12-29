@@ -6,6 +6,8 @@ export interface Account {
     slug: string;
     account_type: string;
     amount: number;
+    /** The part of it that lies in goals. */
+    saved: number;
     currency: string;
     color: string | null;
     icon: string | null;

@@ -24,6 +24,8 @@ interface Props {
     auth: { user: unknown };
     summary: {
         total_balance: number;
+        /** The part of it that lies in goals. */
+        in_savings: number;
         current_income: number;
         current_expense: number;
         current_savings: number;
@@ -100,7 +102,7 @@ export default function DashboardIndex({
                 {upcoming && <UpcomingPanel data={upcoming} />}
 
                 <div className="dash-overview">
-                    <WalletPanel accounts={accounts} total={summary.total_balance} />
+                    <WalletPanel accounts={accounts} total={summary.total_balance} saved={summary.in_savings} />
                     <IncomeExpensePanel summary={summary} trendData={trendData} />
                 </div>
 

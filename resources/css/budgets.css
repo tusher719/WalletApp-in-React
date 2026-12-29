@@ -198,7 +198,7 @@
 }
 @media (max-width: 520px) {
     .bud-totals > div { padding: 10px 11px; }
-    .bud-totals dt { font-size: 0.75rem; }
+    .bud-totals dt { flex-basis: 100%; font-size: 0.75rem; }
     .bud-totals dd { font-size: 1rem; }
     .bud-form > .wallet-form-body { padding: 16px 14px; }
     .bud-form > footer > * { flex: 1; }

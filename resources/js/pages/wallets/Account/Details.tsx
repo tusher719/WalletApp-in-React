@@ -70,6 +70,7 @@ export default function Details({ account, records, points, totals, before, rang
                         <p className="account-info-balance">
                             <small>Balance</small>
                             <strong><AccountMoney value={account.amount} currency={account.currency} /></strong>
+                            {account.saved > 0 && <small><AccountMoney value={account.amount - account.saved} currency={account.currency} /> free, <Link href="/wallet/goals"><AccountMoney value={account.saved} currency={account.currency} /> in savings</Link></small>}
                         </p>
                     </div>
 

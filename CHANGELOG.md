@@ -9,6 +9,21 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.120.0] - 2026-12-29
+
+### Added
+
+- Goals: Add savings puts one amount into several goals by percent, or all of it into one goal. The percentages have to add up to 100 and are remembered for the next time. The last divided amount can be undone in one go.
+- Goals: a goal can do without a target, as a place to save in. The target amount and the target date are both optional.
+- Goals are connected to accounts. Savings come from an account and go back to it when they are taken out. The money stays in the balance of the account but is not free, and no more than what is free can be saved.
+- Accounts, account details and the dashboard show how much of the balance is free and how much is in savings.
+
+### Changed
+
+- Safe to spend leaves out the money in savings.
+- Goals: Saved at the top counts every goal, also paused and reached ones.
+- Your data: the goals download has the account of each entry.
+
 ## [0.119.0] - 2026-12-29
 
 ### Changed

@@ -7,7 +7,7 @@ import { useState, type CSSProperties } from 'react';
 import { Money, amountText } from '../Dashboard/format';
 import { ItemIcon, plural } from '../WalletCollection';
 
-export type GoalState = 'ok' | 'behind' | 'late' | 'paused' | 'reached';
+export type GoalState = 'open' | 'ok' | 'behind' | 'late' | 'paused' | 'reached';
 
 export interface Goal {
     id: number;
@@ -16,9 +16,14 @@ export interface Goal {
     color: string | null;
     note: string | null;
     status: 'active' | 'paused' | 'reached';
-    target: number;
+    /** Null for a goal without a target: only a place to save in. */
+    target: number | null;
+    /** Its part, in percent, the last time savings were divided. */
+    share: number;
     saved: number;
-    remaining: number;
+    /** The accounts the money lies in. */
+    held: { account_id: number | null; amount: number }[];
+    remaining: number | null;
     percentage: number;
     target_date: string | null;
     /** Today included. Null without a date. */
@@ -32,7 +37,12 @@ export interface Goal {
     state: GoalState;
 }
 
-export interface Entry { id: number; amount: number; date: string; note: string | null }
+/** One amount that was divided over goals. */
+export interface Split { id: string; amount: number; goals: number; date: string }
+
+export interface Entry { id: number; amount: number; date: string; note: string | null; account_id: number | null; split: Split | null }
+
+export interface SavingsAccount { id: number; name: string; icon: string | null; color: string | null; active: boolean; free: number }
 
 export const FALLBACK = { icon: 'Target', color: '#0f9f6e' };
 
@@ -45,7 +55,27 @@ export const IDEAS = [
     { name: 'Vehicle', text: 'A bike or a car', icon: 'Car', color: '#d32f2f' },
 ];
 
-const STATE_LABEL: Record<GoalState, string> = { ok: 'On track', behind: 'Behind', late: 'Date passed', paused: 'Paused', reached: 'Reached' };
+const STATE_LABEL: Record<GoalState, string> = { open: 'Saving', ok: 'On track', behind: 'Behind', late: 'Date passed', paused: 'Paused', reached: 'Reached' };
+
+/** Money can still go into it. */
+export const isOpen = ({ state }: Goal) => state !== 'reached' && state !== 'paused';
+
+export const accountName = (accounts: SavingsAccount[], id: number | null) => accounts.find((account) => account.id === id)?.name ?? 'No account';
+
+/** The accounts to save from, the one with the most to spare first. */
+export const sources = (accounts: SavingsAccount[]) => accounts.filter(({ active }) => active).sort((a, b) => b.free - a.free);
+
+export const accountOptions = (accounts: SavingsAccount[]) => accounts.map(({ id, name, icon, color, free }) => ({
+    value: id, label: name, description: free < 0 ? 'Nothing free' : `${taka(free)} free`, icon: icon ?? 'Wallet', color: color ?? '#6b7f76',
+}));
+
+export const undoSplit = (split: Split, visit: { onStart?: () => void; onFinish?: () => void; onDone: () => void }) => router.delete(`/wallet/goals/split/${split.id}`, {
+    preserveScroll: true,
+    onStart: visit.onStart,
+    onFinish: visit.onFinish,
+    onSuccess: () => { notify.success(`${taka(split.amount)} is free again`); visit.onDone(); },
+    onError: (errors) => { notify.error('It could not be undone', Object.values(errors)[0]); visit.onDone(); },
+});
 
 export const goalUrl = (goal: { id: number }) => `/wallet/goals/${goal.id}`;
 
@@ -92,7 +122,7 @@ export function DeleteGoal({ goal, onClose }: { goal: Goal; onClose: () => void 
         onError: () => notify.error('The goal could not be deleted', 'Please try again.'),
     });
     return <ConfirmDialog title={`Delete ${goal.name}?`} confirmLabel="Delete" processing={processing} onConfirm={remove} onClose={onClose}>
-        <p>The goal and its history of <strong><Money value={goal.saved} /></strong> go away. Your accounts and transactions stay as they are. This can’t be undone.</p>
+        <p>The goal and its history of <strong><Money value={goal.saved} /></strong> go away. The money is free again in its account, and your transactions stay as they are. This can’t be undone.</p>
     </ConfirmDialog>;
 }
 

@@ -1,6 +1,6 @@
 # Accounts Guide
 
-Version 0.88.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.120.0 · 2026-12-29 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/account/index` (সব account) আর `/account/activity/{slug}` (একটা account)।
 
@@ -23,6 +23,7 @@ Frontend folder: `resources/js/pages/wallets/Account/`
 ## হিসাব কীভাবে হয়
 
 - **Total balance**: শুধু active আর BDT account-এর যোগফল। Inactive ও archived বাদ।
+- **Free / in savings**: balance থেকে goal-এ রাখা টাকা বাদ দিলে free। Goal-এ টাকা থাকলেই শুধু দেখায়। নিয়ম: [GOALS_README.md](GOALS_README.md)
 - **Money in / Money out / Net change**: বেছে নেওয়া সময়ের completed record। Transfer আর fee-ও ধরা হয়, কারণ এতে ওই account-এর balance বদলায়।
 - **Balance chart**: প্রতিদিনের balance database-এ থাকে না। এখনকার balance থেকে পেছনে গিয়ে একটা একটা record বাদ দিয়ে বের করা হয়। তাই form থেকে হাতে balance বদলালে পুরনো দিনের balance-ও ততটুকু সরে যায়।
 - ৯২ দিন পর্যন্ত chart দিন হিসেবে, তার বেশি হলে মাস হিসেবে।

@@ -100,7 +100,7 @@ export function WalletName({ value, onChange, error, placeholder }: { value: str
 }
 
 export function WalletSelect({ label, value, onChange, options, error }: {
-    label: string; value: string; onChange: (value: string) => void; options: { value: string | number; label: string }[]; error?: string;
+    label: string; value: string; onChange: (value: string) => void; options: { value: string | number; label: string; description?: string; icon?: string; color?: string }[]; error?: string;
 }) {
     return <WalletField label={label} error={error}><TransactionSelect label={label} value={value} onChange={onChange} options={options}
         placeholder={`Choose ${label.toLowerCase()}`} searchPlaceholder={`Search ${label.toLowerCase()}...`} /></WalletField>;

@@ -1,6 +1,6 @@
 # Dashboard Guide
 
-Version 0.101.0 · 2026-12-29 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.120.0 · 2026-12-29 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Dashboard-এ কাজ করার আগে এই file টা পড়ুন। কোন card কোন file-এ, হিসাব কীভাবে হয়, আর কোন design নিয়ম মানতে হবে, সব এখানে আছে।
 
@@ -85,6 +85,7 @@ window.dispatchEvent(new CustomEvent('wallet-open-help'));
 
 - **প্রতিদিনের সীমা** = (এই মাসের income − এই মাসের expense + আজকের খরচ) ÷ আজসহ মাসের বাকি দিন। আজকের খরচ আবার যোগ হয়, তাই সীমাটা দিনের মাঝে বদলায় না।
 - Account-এ যত টাকা আছে তার বেশি কখনো দেখায় না। তখন card-এ "Limited by your balance" লেখা আসে।
+- Goal-এ জমানো টাকা বাদ যায়: এ মাসে যত জমেছে তা income থেকে, আর মোট savings account-এর টাকা থেকে। Card-এ "put in savings" দেখায়।
 - এই মাসে income যোগ না করলে সীমা ০ দেখায়, আর card-এ সেটা লেখা থাকে।
 - **মাস শেষে কত থাকবে** = এখন যা বাকি − (এ মাসের গড় দৈনিক খরচ × আজকের পরের দিনগুলো)।
 - এই মাসে যে recurring expense এখনো বাকি (late-সহ), তা আগেই বাদ যায়: "kept for bills"। আসবে এমন recurring income ধরা হয় না।

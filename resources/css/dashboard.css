@@ -217,6 +217,8 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 
 .dash-wallet-head h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.4; }
 .dash-wallet-head p { color: var(--dash-muted); font-size: 0.875rem; }
+.dash-wallet-head small { font-size: inherit; }
+.dash-wallet-head small::before { margin: 0 5px; content: "·"; }
 .dash-wallet-head .dash-money { color: var(--foreground); font-weight: 600; }
 
 .dash-wallet-split {
