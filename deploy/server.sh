@@ -7,26 +7,38 @@
 #   MODE=check                           "check" only looks, "live" deploys
 #   PUBLIC=...                           only if the web folder is not $LIVE/public
 #   PHP=...                              only if the right PHP is not found
+# Everything also goes to the log. Hosting without shell access may have no /dev/fd, so no <( ) or >( ) in this file.
+LOG="$HOME/walletapp-deploy.log"
+if [ -z "${DEPLOY_LOGGED:-}" ]; then
+    DEPLOY_LOGGED=1 bash "$0" "$@" 2>&1 | tee -a "$LOG"
+    exit "${PIPESTATUS[0]}"
+fi
+
 set -Eeuo pipefail
 umask 022
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 CONF="${DEPLOY_CONF:-$HOME/walletapp-deploy.conf}"
-LOG="$HOME/walletapp-deploy.log"
 BACKUPS="$HOME/walletapp-backups"
 PREVIOUS="$HOME/walletapp-previous"
 LOCK="$HOME/walletapp-deploy.lock"
 CODE=(app bootstrap config resources routes vendor)
 
-exec > >(tee -a "$LOG") 2>&1
 echo
 echo "== $(date '+%Y-%m-%d %H:%M:%S') =="
 stop() { echo "STOPPED: $*"; exit 1; }
 
 [ -f "$CONF" ] || stop "$CONF is missing"
 LIVE='' MODE='check' PUBLIC='' PHP=''
-# shellcheck disable=SC1090
-source <(tr -d '\r' < "$CONF")
+while IFS='=' read -r key value || [ -n "$key" ]; do
+    value="${value%$'\r'}"
+    case "$key" in
+        LIVE) LIVE="$value" ;;
+        MODE) MODE="$value" ;;
+        PUBLIC) PUBLIC="$value" ;;
+        PHP) PHP="$value" ;;
+    esac
+done < "$CONF"
 PUBLIC="${PUBLIC:-$LIVE/public}"
 
 [ -n "$LIVE" ] && [ -f "$LIVE/.env" ] && [ -f "$LIVE/artisan" ] || stop "LIVE is not the folder of the live app: '$LIVE'"
@@ -56,6 +68,13 @@ find "$SRC/bootstrap/cache" -name '*.php' -delete
 CHECK="$("$PHP" "$SRC/deploy/check.php" "$LIVE")" || stop "the new code cannot work with the live settings"
 echo "$CHECK"
 [[ "$CHECK" == *"migrations waiting"* ]] || stop "the check did not finish"
+if [[ "$CHECK" != *"Database: sqlite"* ]]; then
+    DUMP="$(command -v mysqldump || command -v mariadb-dump || true)"
+    [ -n "$DUMP" ] || stop "mysqldump is not on this server, so no backup can be made"
+    "$PHP" -r 'exit(function_exists("proc_open") ? 0 : 1);' || stop "PHP may not start mysqldump (proc_open is off), so no backup can be made"
+    export DUMP
+    echo "Backup with: $DUMP"
+fi
 
 case "$MODE" in
     check) echo "CHECKED: nothing was changed. Set MODE=live to deploy."; exit 0 ;;

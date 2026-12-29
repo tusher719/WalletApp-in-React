@@ -21,7 +21,7 @@ push main → tests pass → GitHub build → branch "deploy" → cPanel pull + 
 cPanel File Manager-এ home folder-এ (`public_html`-এর ভেতরে নয়) `walletapp-deploy.conf` file:
 
 ```
-LIVE=/home/NAME/LIVE-FOLDER
+LIVE=/home/NAME/walletapp
 MODE=check
 ```
 
@@ -73,4 +73,6 @@ Token দিয়ে পুরো cPanel account চালানো যায�
 - Fail করলে **code নিজে ফেরে, database ফেরে না**। দরকার হলে `~/walletapp-backups` থেকে phpMyAdmin দিয়ে import করুন। Import করলে backup-এর পরের data হারায়।
 - তাই migration-এ column বা table মোছা আলাদা, পরের version-এ করুন।
 - Database backup-এ upload করা ছবি থাকে না, ওগুলো `storage/app`-এ।
+- `walletapp-deploy.log` খালি থাকলে cPanel-এর নিজের log দেখুন: `~/.cpanel/logs/vc_..._git_deploy.log`।
+- Server-এ `/dev/fd` নেই, তাই `deploy/server.sh`-এ `<( )` বা `>( )` ব্যবহার করবেন না।
 - `another deploy is running` এলে আর আসলে কিছু না চললে `~/walletapp-deploy.lock` folder মুছুন।

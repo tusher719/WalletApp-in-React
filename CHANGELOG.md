@@ -9,6 +9,16 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.103.0] - 2026-12-29
+
+### Fixed
+
+- A deploy stopped at its first line on hosting without shell access, because the server has no `/dev/fd`.
+
+### Changed
+
+- The check mode of a deploy also looks whether the server can make a database backup.
+
 ## [0.102.0] - 2026-12-29
 
 ### Added
