@@ -24,6 +24,13 @@ export function Money({ value, sign = 'auto', exact = false }: { value: number; 
     );
 }
 
+export function shareText(share: number) {
+    if (share <= 0) return '0%';
+    if (share < 1) return '<1%';
+    // Never 100% while something else has a part too.
+    return `${share < 100 ? Math.min(99, Math.round(share)) : 100}%`;
+}
+
 export function periodTitle(start: string, end: string) {
     const from = dayjs(start);
     const to = dayjs(end);

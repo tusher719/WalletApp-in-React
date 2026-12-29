@@ -9,6 +9,20 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.106.0] - 2026-12-29
+
+### Changed
+
+- Where it went: a category opens its transactions of the period.
+- Compared with before: shows how much more or less it is now than on the same day of the last period and a year ago.
+- Budgets: in a bar that is over its limit, the strong part is what went over, so a little over no longer looks like a lot.
+- Money check: only the part of the gauge the needle is in keeps its full colour.
+- Latest transactions: the dates are grey, as they are not links.
+
+### Fixed
+
+- Where it went showed a small category as 0%, now as <1%.
+
 ## [0.105.0] - 2026-12-29
 
 ### Changed

@@ -194,6 +194,8 @@ git tag -a v0.86.0 -m "Version 0.86.0"
 - Help-এর "Send Message" ও "Subscribe" form কিছুই পাঠায় না, শুধু success message দেখায়।
 - Ant Design-এর `reset.css` Tailwind-এর button রং চাপা দেয়। `bg-primary` button-এর জন্য `custom.css`-এ ঠিক করা আছে, তাই নতুন main button-এ `bg-primary text-primary-foreground` দিন।
 - Expense বা transfer fee শুধু balance থেকে কাটে, Expenses-এর মোটে যোগ হয় না।
+- Compared with before-এর "Now … more/less" একই দিনের সাথে তুলনা, যেমন এই মাসের 29 তারিখ পর্যন্ত আর গত মাসের 29 তারিখ পর্যন্ত। উপরের Income/Expenses-এর % পুরো period-এর সাথে, তাই মাসের মাঝে দুটো আলাদা হতে পারে।
+- Budget limit পার হলে bar-এর হালকা অংশ limit-এর ভেতরের খরচ, গাঢ় অংশ বেশি খরচ।
 - Accounts card-এর % হলো যেসব account-এ টাকা আছে তাদের মোট টাকার কত ভাগ। 1%-এর কম হলে `<1%`, আর টাকা না থাকলে বা minus হলে 0% ও খালি bar। Bar-এর রং account-এর নিজের রং।
 - সব account-এর টাকা ৳ ধরে যোগ হয়, অন্য currency convert হয় না।
 - "Dashboard Demo" account ও তার record `DashboardDemoSeeder`-এর নমুনা data।

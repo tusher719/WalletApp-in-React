@@ -91,6 +91,20 @@ export default function ComparisonPanel({ comparison }: { comparison: Comparison
         }));
     }, [comparison, series]);
 
+    // The older periods are measured on the same day, so half a month is not set against a whole one.
+    const now = data.filter((point) => point.current !== null).at(-1);
+    const difference = (key: 'previous' | 'year_ago') => {
+        const then = now?.[key];
+        if (!now || then === null || then === undefined || !Number(comparison[key]?.[total])) return null;
+        const gap = Math.round((now.current ?? 0) - then);
+        if (gap === 0) return <small>The same on day {now.day}</small>;
+        return (
+            <small title={`Compared on day ${now.day} of both periods`} className={gap > 0 === (metric !== 'expense') ? 'is-good' : 'is-bad'}>
+                Now <Money value={gap} sign="none" /> {gap > 0 ? 'more' : 'less'}
+            </small>
+        );
+    };
+
     return (
         <section className="dash-panel dash-compare">
             <header className="dash-head">
@@ -110,6 +124,7 @@ export default function ComparisonPanel({ comparison }: { comparison: Comparison
                             <dt>{label}</dt>
                             <dd>
                                 <Money value={Number(comparison[key]?.[total]) || 0} />
+                                {key !== 'current' && difference(key)}
                             </dd>
                         </div>
                     ))}

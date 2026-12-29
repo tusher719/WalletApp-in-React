@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
-import { Money } from './format';
+import { Money, shareText } from './format';
 
 export interface Category {
     id: number;
@@ -11,7 +11,13 @@ export interface Category {
     percentage: number;
 }
 
-export default function CategoryPanel({ categories, totalExpense }: { categories: Category[]; totalExpense: number }) {
+interface Props {
+    categories: Category[];
+    totalExpense: number;
+    range: { start: string; end: string };
+}
+
+export default function CategoryPanel({ categories, totalExpense, range }: Props) {
     const [activeId, setActiveId] = useState<number | null>(null);
 
     const rest = Number(totalExpense) - categories.reduce((sum, item) => sum + Number(item.total), 0);
@@ -23,6 +29,8 @@ export default function CategoryPanel({ categories, totalExpense }: { categories
               ]
             : categories;
     const active = slices.find((item) => item.id === activeId);
+    const recordsUrl = (id: number) =>
+        `/wallet/records?category_id=${id}&type=expense&status=completed&start_date=${range.start.slice(0, 10)}&end_date=${range.end.slice(0, 10)}`;
 
     return (
         <section className="dash-panel dash-categories">
@@ -68,19 +76,34 @@ export default function CategoryPanel({ categories, totalExpense }: { categories
                         </p>
                     </div>
                     <ul className="dash-category-list">
-                        {slices.map((item) => (
-                            <li
-                                key={item.id}
-                                data-dim={activeId !== null && activeId !== item.id}
-                                onMouseEnter={() => setActiveId(item.id)}
-                                onMouseLeave={() => setActiveId(null)}
-                            >
-                                <i style={{ backgroundColor: item.color || '#16856b' }} />
-                                <span className="dash-row-name">{item.name}</span>
-                                <span className="dash-share">{Math.round(item.percentage)}%</span>
-                                <Money value={item.total} />
-                            </li>
-                        ))}
+                        {slices.map((item) => {
+                            const row = (
+                                <>
+                                    <i style={{ backgroundColor: item.color || '#16856b' }} />
+                                    <span className="dash-row-name">{item.name}</span>
+                                    <span className="dash-share">{shareText((Number(item.total) / Number(totalExpense)) * 100)}</span>
+                                    <Money value={item.total} />
+                                </>
+                            );
+                            return (
+                                <li
+                                    key={item.id}
+                                    data-dim={activeId !== null && activeId !== item.id}
+                                    onMouseEnter={() => setActiveId(item.id)}
+                                    onMouseLeave={() => setActiveId(null)}
+                                    onFocus={() => setActiveId(item.id)}
+                                    onBlur={() => setActiveId(null)}
+                                >
+                                    {item.id > 0 ? (
+                                        <Link href={recordsUrl(item.id)} title={`See the ${item.name} transactions`}>
+                                            {row}
+                                        </Link>
+                                    ) : (
+                                        <div>{row}</div>
+                                    )}
+                                </li>
+                            );
+                        })}
                     </ul>
                 </div>
             ) : (
