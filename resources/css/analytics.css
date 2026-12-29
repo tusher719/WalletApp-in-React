@@ -39,6 +39,11 @@
 .an-map { overflow: hidden; }
 .an-map text { fill: var(--foreground); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 .an-map-name { font-weight: 600; }
+.an-map-flow { stroke-opacity: 0.26; transition: stroke-opacity 160ms; }
+.an-map-flow[data-active] { stroke-opacity: 0.5; }
+.an-map-flow[data-faded] { stroke-opacity: 0.07; }
+.an-map-node { cursor: default; transition: opacity 160ms; }
+.an-map-node[data-faded] { opacity: 0.35; }
 .an-map-share { fill: var(--dash-muted); }
 
 /* Must, need or want */

@@ -1,7 +1,7 @@
 import { formatDate } from '@/lib/preferences';
 import dayjs from 'dayjs';
 import { useState } from 'react';
-import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, Rectangle, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, type RectangleProps } from 'recharts';
 import { Change, Money, shortAmount } from './format';
 
 export interface TrendPoint {
@@ -57,6 +57,12 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{
     );
 }
 
+/** The full height behind each bar, so a day without money still has its place. Days that are still to come have none. */
+function DayTrack(props: unknown) {
+    const { x, y, width, height, isFuture } = props as RectangleProps & Partial<TrendPoint>;
+    return isFuture ? <g /> : <Rectangle x={x} y={y} width={width} height={height} radius={3} fill="var(--dash-track)" />;
+}
+
 export default function IncomeExpensePanel({ summary, trendData }: Props) {
     const [metric, setMetric] = useState<Metric>('expense');
 
@@ -110,7 +116,7 @@ export default function IncomeExpensePanel({ summary, trendData }: Props) {
                         <div className="dash-flow-canvas">
                             <ResponsiveContainer width="100%" height="100%" minHeight={200}>
                                 <BarChart data={trendData} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} barCategoryGap="22%">
-                                    <CartesianGrid stroke="var(--dash-line)" vertical={false} />
+                                    {metric === 'net' && <CartesianGrid stroke="var(--dash-line)" vertical={false} />}
                                     <XAxis
                                         dataKey="date"
                                         tickFormatter={(date: string) => dayjs(date).format(tickFormat)}
@@ -120,13 +126,20 @@ export default function IncomeExpensePanel({ summary, trendData }: Props) {
                                         height={24}
                                     />
                                     <YAxis tickFormatter={shortAmount} tickLine={false} axisLine={false} width={42} tickCount={4} />
-                                    <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--dash-hover)' }} />
+                                    <Tooltip content={<ChartTooltip />} cursor={metric === 'net' ? { fill: 'var(--dash-hover)' } : false} />
                                     {metric === 'net' ? (
                                         <ReferenceLine y={0} stroke="var(--dash-muted)" />
                                     ) : (
                                         <ReferenceLine y={average} stroke="var(--dash-muted)" strokeDasharray="3 4" />
                                     )}
-                                    <Bar dataKey={metric} maxBarSize={26} radius={3} animationDuration={350}>
+                                    <Bar
+                                        dataKey={metric}
+                                        maxBarSize={26}
+                                        radius={3}
+                                        animationDuration={350}
+                                        activeBar={{ stroke: 'var(--foreground)', strokeWidth: 1.5 }}
+                                        background={metric === 'net' ? undefined : DayTrack}
+                                    >
                                         {trendData.map((point) => (
                                             <Cell
                                                 key={point.date}

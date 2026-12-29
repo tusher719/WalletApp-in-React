@@ -5,6 +5,7 @@
     --dash-line: #e4e9e6;
     --dash-muted: #5f6e66;
     --dash-hover: rgb(20 50 36 / 5%);
+    --dash-track: rgb(20 50 36 / 6%);
     --dash-in: var(--primary);
     --dash-out: #d9654f;
     --dash-good: #08744e;
@@ -27,6 +28,7 @@
     --dash-line: #2b312e;
     --dash-muted: #9daaa3;
     --dash-hover: rgb(255 255 255 / 5%);
+    --dash-track: rgb(255 255 255 / 5%);
     --dash-out: #e97c66;
     --dash-good: #79dbad;
     --dash-bad: #ff9d8a;

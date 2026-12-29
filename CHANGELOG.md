@@ -9,6 +9,13 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.116.0] - 2026-12-29
+
+### Changed
+
+- Analytics: in "Where the money went" the names stand beside the colours instead of on top of them, and pointing at a category lights up only its part.
+- Dashboard: a light bar behind each day of the chart, so days without money are easy to see. Days still to come have none. The bar under the mouse gets an outline.
+
 ## [0.115.0] - 2026-12-29
 
 ### Changed
