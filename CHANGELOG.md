@@ -9,6 +9,16 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.108.0] - 2026-12-29
+
+### Changed
+
+- Home page: the green, the font, the buttons, the corners and the title sizes are the same as on the login page and in the app. The features are separate cards like the dashboard ones. The sections stay where they were.
+
+### Removed
+
+- Two Google fonts that only the home page loaded.
+
 ## [0.107.0] - 2026-12-29
 
 ### Changed

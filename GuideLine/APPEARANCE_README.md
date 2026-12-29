@@ -54,6 +54,10 @@ Drawer শুধু X বা Done চাপলে বন্ধ হয়। খ�
 - ছবি ছাড়া option হলে `Segmented` ব্যবহার করুন, যেমন Animation।
 - Gradient ব্যবহার করবেন না। শুধু রং বাছার picker আর skeleton-এর আলোয় আছে।
 
+## Home page
+
+`resources/js/pages/welcome.tsx` login page-এর মতো সবসময় light, আর একই রং ব্যবহার করে: সবুজ `#08744e`, hover `#065d40`, লেখা `#17251f`, icon-এর পেছনে `#e5f4ed`। Font app-এর নিজের, আলাদা font যোগ করবেন না। Card-এ border নেই, শুধু হালকা shadow।
+
 ## Card-এর border-এর নিয়ম
 
 - Card বা list-এর চারপাশে border দেবেন না। লিখুন `border: 1px solid transparent; box-shadow: var(--card-shadow);`।
