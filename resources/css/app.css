@@ -397,7 +397,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .wallet-details-header {
-    background: linear-gradient(115deg, color-mix(in srgb, var(--detail-color) 19%, var(--background)), var(--background) 85%);
+    background: color-mix(in srgb, var(--detail-color) 12%, var(--background));
 }
 
 .wallet-details-header::after {
@@ -416,7 +416,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .wallet-details-icon {
     z-index: 1;
-    background: linear-gradient(145deg, color-mix(in srgb, var(--detail-color) 80%, white), var(--detail-color));
+    background: var(--detail-color);
     box-shadow: 0 3px 10px color-mix(in srgb, var(--detail-color) 30%, transparent);
 }
 

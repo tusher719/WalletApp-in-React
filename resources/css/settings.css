@@ -188,15 +188,14 @@
 /* Appearance: each option of the shared list becomes a card */
 .settings-look { display: grid; gap: 12px; }
 .settings-look > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted-foreground); font-size: 0.875rem; }
-.settings-look .look { --look-surface: var(--card); grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.settings-look .look { --look-surface: var(--card); --look-height: 76px; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
 .settings-look .look > * { display: flex; min-width: 0; grid-column: span 2; flex-direction: column; padding: 18px 20px 20px; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 6px); background: var(--card); }
 .settings-look .look > :nth-child(-n + 4) { grid-column: span 3; }
-.settings-look .look-group { display: flex; flex: 1; flex-direction: column; }
-.settings-look .look-group legend { float: left; margin-bottom: 12px; font-size: 1rem; font-weight: 650; }
+.settings-look .look-group { flex: 1; }
+.settings-look .look-group .ui-segmented { margin-block: auto; }
+.settings-look .look-group legend { margin-bottom: 12px; font-size: 1rem; font-weight: 650; }
 .settings-look .look-choices { flex: 1; }
-.settings-look .look-choice { min-height: 48px; border-radius: calc(var(--radius) + 2px); }
-.settings-look .look-theme, .settings-look .look-layout { height: 72px; }
-.settings-look .look-letters { height: 44px; font-size: 26px; }
+.settings-look .look-letters { font-size: 26px; }
 .settings-look .look-letters[data-size='small'] { font-size: 20px; }
 .settings-look .look-letters[data-size='large'] { font-size: 34px; }
 .settings-look .look-swatches { width: 100%; max-width: 520px; grid-template-columns: repeat(9, minmax(0, 44px)); margin-block: auto; }

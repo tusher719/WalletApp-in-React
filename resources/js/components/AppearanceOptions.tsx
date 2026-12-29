@@ -1,3 +1,4 @@
+import Segmented from '@/components/ui/segmented';
 import { ACCENT_COLORS, type AppearanceSettings, normalizeHex, useAppearance } from '@/hooks/use-appearance';
 import { Check, Pipette } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useEffect, useId, useState } from 'react';
@@ -6,7 +7,7 @@ import '../../css/appearance.css';
 interface Choice<T extends string> {
     value: T;
     label: string;
-    preview?: ReactNode;
+    preview: ReactNode;
 }
 
 const themes: Choice<AppearanceSettings['appearance']>[] = [
@@ -42,7 +43,7 @@ const corners: Choice<AppearanceSettings['radiusMode']>[] = [
     { value: 'pill', label: 'Extra round', preview: <span className="look-corner" data-corner="pill" /> },
 ];
 
-const motions: Choice<AppearanceSettings['animations']>[] = [
+const motions: { value: AppearanceSettings['animations']; label: string }[] = [
     { value: 'smooth', label: 'Normal' },
     { value: 'fast', label: 'Fast' },
     { value: 'reduced', label: 'Off' },
@@ -64,7 +65,7 @@ function ThemePreview({ sides }: { sides: ('light' | 'dark')[] }) {
 
 function Rows({ count }: { count: number }) {
     return (
-        <span className="look-rows">
+        <span className="look-rows" data-count={count}>
             {Array.from({ length: count }, (_, index) => (
                 <i key={index} />
             ))}
@@ -100,7 +101,7 @@ function Choices<T extends string>({
                 {options.map((option) => (
                     <label key={option.value} className="look-choice">
                         <input type="radio" name={name} checked={value === option.value} onChange={() => onChange(option.value)} />
-                        {option.preview}
+                        <span className="look-preview">{option.preview}</span>
                         <span>{option.label}</span>
                     </label>
                 ))}
@@ -206,7 +207,10 @@ export default function AppearanceOptions() {
                 <Choices title="Page width" options={pageWidths} value={pageWidth} onChange={(value) => update({ pageWidth: value })} />
             </div>
             <Choices title="Corners" options={corners} value={radiusMode} onChange={(value) => update({ radiusMode: value })} />
-            <Choices title="Animation" options={motions} value={animations} onChange={(value) => update({ animations: value })} />
+            <fieldset className="look-group">
+                <legend>Animation</legend>
+                <Segmented wide label="Animation" options={motions} value={animations} onChange={(value) => update({ animations: value })} />
+            </fieldset>
         </div>
     );
 }
