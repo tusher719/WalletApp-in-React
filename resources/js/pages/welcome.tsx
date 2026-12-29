@@ -7,20 +7,13 @@ export default function Welcome() {
     return (
         <>
             <Head title="Welcome — WalletApp">
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-                <link
-                    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&display=swap"
-                    rel="stylesheet"
-                />
                 <style>{`
 
                     .wa-root {
                         color-scheme: light;
                         min-height: 100vh;
-                        background: #f8fafc;
-                        color: #0f172a;
-                        font-family: 'Inter', sans-serif;
+                        background: #f7faf8;
+                        color: #17251f;
                         display: flex;
                         flex-direction: column;
                     }
@@ -31,10 +24,10 @@ export default function Welcome() {
                         align-items: center;
                         justify-content: space-between;
                         padding: 24px 48px;
-                        border-bottom: 1px solid #e2e8f0;
+                        border-bottom: 1px solid #e0e7e2;
                         position: sticky;
                         top: 0;
-                        background: #f8fafceF;
+                        background: #f7faf8ef;
                         backdrop-filter: blur(12px);
                         z-index: 10;
                     }
@@ -47,7 +40,7 @@ export default function Welcome() {
                     .wa-logo-icon {
                         width: 32px;
                         height: 32px;
-                        background: #1D4ED8;
+                        background: #08744e;
                         border-radius: 8px;
                         display: flex;
                         align-items: center;
@@ -57,38 +50,44 @@ export default function Welcome() {
                     .wa-logo-text {
                         font-size: 18px;
                         font-weight: 600;
-                        color: #0f172a;
+                        color: #17251f;
                         letter-spacing: -0.3px;
                     }
                     .wa-nav-actions { display: flex; align-items: center; gap: 12px; }
                     .wa-btn-ghost {
-                        padding: 8px 18px;
-                        border-radius: 6px;
-                        border: 1px solid #cbd5e1;
-                        background: transparent;
-                        color: #475569;
-                        font-family: 'Inter', sans-serif;
-                        font-size: 14px;
+                        display: inline-flex;
+                        min-height: 36px;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 8px;
+                        padding: 0 16px;
+                        border-radius: 8px;
+                        border: 1px solid #cbd5cf;
+                        background: #ffffff;
+                        color: #17251f;
+                        font-size: 0.875rem;
                         font-weight: 500;
                         text-decoration: none;
-                        cursor: pointer;
-                        transition: border-color 0.15s, color 0.15s;
-                    }
-                    .wa-btn-ghost:hover { border-color: #475569; color: #0f172a; }
-                    .wa-btn-primary {
-                        padding: 8px 18px;
-                        border-radius: 6px;
-                        border: 1px solid #2563eb;
-                        background: #2563eb;
-                        color: #fff;
-                        font-family: 'Inter', sans-serif;
-                        font-size: 14px;
-                        font-weight: 500;
-                        text-decoration: none;
-                        cursor: pointer;
                         transition: background 0.15s, border-color 0.15s;
                     }
-                    .wa-btn-primary:hover { background: #2563EB; border-color: #2563EB; }
+                    .wa-btn-ghost:hover { background: #f1f5f2; }
+                    .wa-btn-primary {
+                        display: inline-flex;
+                        min-height: 36px;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 8px;
+                        padding: 0 16px;
+                        border-radius: 8px;
+                        border: 1px solid #08744e;
+                        background: #08744e;
+                        color: #fff;
+                        font-size: 0.875rem;
+                        font-weight: 500;
+                        text-decoration: none;
+                        transition: background 0.15s, border-color 0.15s;
+                    }
+                    .wa-btn-primary:hover { background: #065d40; border-color: #065d40; }
 
                     /* ── HERO ── */
                     .wa-hero {
@@ -103,45 +102,32 @@ export default function Welcome() {
                         overflow: hidden;
                     }
                     .wa-badge {
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 6px;
-                        padding: 5px 14px;
-                        border-radius: 20px;
-                        border: 1px solid #e2e8f0;
-                        background: #ffffff;
-                        font-size: 12px;
-                        font-weight: 500;
-                        color: #2563eb;
-                        letter-spacing: 0.4px;
-                        text-transform: uppercase;
-                        margin-bottom: 32px;
-                    }
-                    .wa-badge-dot {
-                        width: 6px;
-                        height: 6px;
-                        border-radius: 50%;
-                        background: #2563eb;
+                        padding: 5px 12px;
+                        border-radius: 8px;
+                        background: #e5f4ed;
+                        font-size: 0.8125rem;
+                        font-weight: 600;
+                        color: #08744e;
+                        margin-bottom: 28px;
                     }
                     .wa-hero-title {
-                        font-family: 'DM Serif Display', Georgia, serif;
-                        font-size: clamp(42px, 6vw, 72px);
-                        font-weight: 400;
-                        line-height: 1.08;
-                        letter-spacing: -1.5px;
-                        color: #0f172a;
+                        font-size: clamp(2.5rem, 4.6vw, 3.75rem);
+                        font-weight: 600;
+                        line-height: 1.12;
+                        letter-spacing: -0.045em;
+                        color: #17251f;
                         max-width: 700px;
                         margin-bottom: 24px;
                     }
                     .wa-hero-title em {
-                        font-style: italic;
-                        color: #2563eb;
+                        font-style: normal;
+                        color: #08744e;
                     }
                     .wa-hero-sub {
                         font-size: 17px;
-                        font-weight: 300;
+                        font-weight: 400;
                         line-height: 1.7;
-                        color: #475569;
+                        color: #52635b;
                         max-width: 480px;
                         margin-bottom: 48px;
                     }
@@ -153,71 +139,39 @@ export default function Welcome() {
                         justify-content: center;
                     }
                     .wa-btn-cta-primary {
-                        padding: 13px 32px;
-                        border-radius: 8px;
-                        border: 1px solid #2563eb;
-                        background: #2563eb;
-                        color: #fff;
-                        font-family: 'Inter', sans-serif;
-                        font-size: 15px;
-                        font-weight: 500;
-                        text-decoration: none;
-                        cursor: pointer;
-                        transition: background 0.15s, transform 0.1s;
                         display: inline-flex;
+                        min-height: 44px;
                         align-items: center;
+                        justify-content: center;
                         gap: 8px;
-                    }
-                    .wa-btn-cta-primary:hover { background: #2563EB; transform: translateY(-1px); }
-                    .wa-btn-cta-secondary {
-                        padding: 13px 32px;
+                        padding: 0 24px;
                         border-radius: 8px;
-                        border: 1px solid #cbd5e1;
-                        background: transparent;
-                        color: #0f172a;
-                        font-family: 'Inter', sans-serif;
-                        font-size: 15px;
+                        border: 1px solid #08744e;
+                        background: #08744e;
+                        color: #fff;
+                        font-size: 0.9375rem;
                         font-weight: 500;
                         text-decoration: none;
-                        cursor: pointer;
-                        transition: border-color 0.15s, background 0.15s;
+                        transition: background 0.15s, border-color 0.15s;
                     }
-                    .wa-btn-cta-secondary:hover { border-color: #475569; background: #ffffff; }
-
-                    /* ── STATS ROW ── */
-                    .wa-stats {
-                        display: flex;
+                    .wa-btn-cta-primary:hover { background: #065d40; border-color: #065d40; }
+                    .wa-btn-cta-secondary {
+                        display: inline-flex;
+                        min-height: 44px;
                         align-items: center;
-                        gap: 0;
-                        border: 1px solid #e2e8f0;
-                        border-radius: 12px;
+                        justify-content: center;
+                        gap: 8px;
+                        padding: 0 24px;
+                        border-radius: 8px;
+                        border: 1px solid #cbd5cf;
                         background: #ffffff;
-                        margin: 72px auto 0;
-                        max-width: 680px;
-                        width: 100%;
-                        overflow: hidden;
-                    }
-                    .wa-stat {
-                        flex: 1;
-                        padding: 28px 32px;
-                        text-align: center;
-                        border-right: 1px solid #e2e8f0;
-                    }
-                    .wa-stat:last-child { border-right: none; }
-                    .wa-stat-value {
-                        font-family: 'DM Serif Display', serif;
-                        font-size: 32px;
-                        color: #0f172a;
-                        letter-spacing: -0.5px;
-                        margin-bottom: 4px;
-                    }
-                    .wa-stat-label {
-                        font-size: 12px;
+                        color: #17251f;
+                        font-size: 0.9375rem;
                         font-weight: 500;
-                        color: #64748b;
-                        text-transform: uppercase;
-                        letter-spacing: 0.6px;
+                        text-decoration: none;
+                        transition: background 0.15s, border-color 0.15s;
                     }
+                    .wa-btn-cta-secondary:hover { background: #f1f5f2; }
 
                     /* ── FEATURES ── */
                     .wa-features {
@@ -227,65 +181,57 @@ export default function Welcome() {
                         width: 100%;
                     }
                     .wa-section-label {
-                        font-size: 11px;
+                        font-size: 0.875rem;
                         font-weight: 600;
-                        letter-spacing: 1.2px;
-                        text-transform: uppercase;
-                        color: #2563eb;
-                        margin-bottom: 16px;
+                        color: #08744e;
+                        margin-bottom: 12px;
                     }
                     .wa-section-title {
-                        font-family: 'DM Serif Display', serif;
-                        font-size: clamp(28px, 4vw, 40px);
-                        font-weight: 400;
-                        color: #0f172a;
-                        letter-spacing: -0.8px;
-                        margin-bottom: 64px;
+                        font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+                        font-weight: 600;
+                        line-height: 1.2;
+                        letter-spacing: -0.045em;
+                        color: #17251f;
                         max-width: 480px;
                     }
                     .wa-grid {
                         display: grid;
-                        grid-template-columns: repeat(3, 1fr);
-                        gap: 1px;
-                        background: #e2e8f0;
-                        border: 1px solid #e2e8f0;
-                        border-radius: 12px;
-                        overflow: hidden;
+                        grid-template-columns: repeat(3, minmax(0, 1fr));
+                        gap: 14px;
                     }
                     .wa-card {
-                        background: #f8fafc;
-                        padding: 36px 32px;
-                        transition: background 0.15s;
+                        background: #ffffff;
+                        padding: 24px;
+                        border-radius: 14px;
+                        box-shadow: 0 1px 4px rgb(16 40 28 / 14%);
                     }
-                    .wa-card:hover { background: #ffffff; }
                     .wa-card-icon {
                         width: 40px;
                         height: 40px;
                         border-radius: 10px;
-                        background: #ffffff;
-                        border: 1px solid #e2e8f0;
+                        background: #e5f4ed;
                         display: flex;
                         align-items: center;
                         justify-content: center;
-                        margin-bottom: 20px;
+                        margin-bottom: 18px;
                     }
-                    .wa-card-icon svg { width: 20px; height: 20px; color: #2563eb; }
+                    .wa-card-icon svg { width: 20px; height: 20px; color: #08744e; }
                     .wa-card-title {
                         font-size: 15px;
                         font-weight: 600;
-                        color: #0f172a;
+                        color: #17251f;
                         margin-bottom: 10px;
                     }
                     .wa-card-desc {
                         font-size: 14px;
-                        font-weight: 300;
+                        font-weight: 400;
                         line-height: 1.65;
-                        color: #475569;
+                        color: #52635b;
                     }
 
                     /* ── FOOTER ── */
                     .wa-footer {
-                        border-top: 1px solid #e2e8f0;
+                        border-top: 1px solid #e0e7e2;
                         padding: 28px 48px;
                         display: flex;
                         align-items: center;
@@ -293,15 +239,15 @@ export default function Welcome() {
                     }
                     .wa-footer-copy {
                         font-size: 13px;
-                        color: #64748b;
+                        color: #64746c;
                     }
                     .wa-footer-link {
                         font-size: 13px;
-                        color: #64748b;
+                        color: #64746c;
                         text-decoration: none;
                         transition: color 0.15s;
                     }
-                    .wa-footer-link:hover { color: #475569; }
+                    .wa-footer-link:hover { color: #52635b; }
                     .wa-footer-links {
                         display: flex;
                         gap: 24px;
@@ -321,7 +267,7 @@ export default function Welcome() {
                         margin-bottom: 0;
                     }
                     .wa-root a:focus-visible {
-                        outline: 2px solid #2563eb;
+                        outline: 2px solid #08744e;
                         outline-offset: 3px;
                     }
                     @media (min-width: 769px) and (max-width: 1024px) {
@@ -330,9 +276,6 @@ export default function Welcome() {
                     @media (max-width: 768px) {
                         .wa-nav { padding: 16px 20px; }
                         .wa-hero { padding: 64px 20px 56px; }
-                        .wa-stats { flex-direction: column; }
-                        .wa-stat { border-right: none; border-bottom: 1px solid #e2e8f0; }
-                        .wa-stat:last-child { border-bottom: none; }
                         .wa-features { padding: 64px 20px; }
                         .wa-grid { grid-template-columns: 1fr; }
                         .wa-footer { flex-direction: column; gap: 12px; padding: 24px 20px; }
@@ -342,10 +285,10 @@ export default function Welcome() {
                         .wa-logo { gap: 6px; }
                         .wa-logo-text { font-size: 15px; }
                         .wa-nav-actions { gap: 6px; }
-                        .wa-nav-actions a { padding: 9px 10px; font-size: 12px; }
+                        .wa-nav-actions a { padding: 0 12px; font-size: 0.8125rem; }
                         .wa-hero-cta { width: 100%; }
                         .wa-hero-cta a { text-align: center; justify-content: center; }
-                        .wa-card { padding: 24px 20px; }
+                        .wa-card { padding: 20px; }
                     }
 
                     @media (prefers-reduced-motion: reduce) {
@@ -389,8 +332,7 @@ export default function Welcome() {
                 {/* HERO */}
                 <section className="wa-hero">
                     <span className="wa-badge">
-                        <span className="wa-badge-dot" />
-                        Personal Finance
+                        Personal finance
                     </span>
 
                     <h1 className="wa-hero-title">
@@ -488,7 +430,7 @@ export default function Welcome() {
                             </div>
                             <div className="wa-card-title">Visual reports</div>
                             <div className="wa-card-desc">
-                                Charts and summaries that make your financial habits easy to read at a glance — weekly or monthly.
+                                Charts and summaries that make your financial habits easy to read at a glance, weekly or monthly.
                             </div>
                         </div>
 
