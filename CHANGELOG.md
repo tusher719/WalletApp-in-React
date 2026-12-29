@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.118.0] - 2026-12-29
+
+### Changed
+
+- Templates: new cards. The amount is large with Use beside it, the category is under the name, and the tags and the note share one line. No coloured box or empty space, so the cards are lower.
+
 ## [0.117.0] - 2026-12-29
 
 ### Changed
