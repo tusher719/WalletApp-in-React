@@ -1,3 +1,4 @@
+import AmountInput from '@/components/AmountInput';
 import { notify } from '@/utils/toast';
 import { useForm } from '@inertiajs/react';
 import { WalletAppearance, WalletChoice, WalletField, WalletFields, WalletFormDialog, WalletName, WalletStatus } from '../WalletFormUI';
@@ -45,8 +46,8 @@ export default function AccountForm({ account, onClose }: { account?: Account; o
             <WalletName value={data.name} onChange={(value) => setData('name', value)} error={errors.name} placeholder={TYPES[data.account_type].example} />
             <WalletChoice label="Type" value={data.account_type} onChange={setType} options={typeOptions} error={errors.account_type} />
             <WalletField label={account ? 'Balance' : 'Balance now'} error={errors.amount}>
-                <input className="wallet-form-input" type="number" inputMode="decimal" step="0.01" placeholder="0" aria-label="Balance" required={!!account}
-                    value={data.amount} onChange={(event) => setData('amount', event.target.value)} />
+                <AmountInput negative className="wallet-form-input" placeholder="0" aria-label="Balance" required={!!account}
+                    value={data.amount} onChange={(value) => setData('amount', value)} />
                 {account && amount !== account.amount && <p className="wallet-form-hint">Corrects the balance without adding a transaction.</p>}
             </WalletField>
             <WalletChoice label="Currency" value={data.currency} onChange={(value) => setData('currency', value)} error={errors.currency}

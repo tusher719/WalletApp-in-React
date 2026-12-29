@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.111.0] - 2026-12-29
+
+### Added
+
+- Amount fields put the commas in while you type: 12500 shows as 12,500.
+
 ## [0.110.0] - 2026-12-29
 
 ### Changed

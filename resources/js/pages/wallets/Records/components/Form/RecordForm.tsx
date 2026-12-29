@@ -1,3 +1,4 @@
+import AmountInput from '@/components/AmountInput';
 import { preferences } from '@/lib/preferences';
 import { currentQuery } from '@/hooks/useFilters';
 import { reportResult } from '@/hooks/useRecords';
@@ -239,8 +240,8 @@ export default function RecordForm({ accounts, categories, tags, noteSuggestions
                 <label htmlFor="amount">Amount</label>
                 <div>
                     <span aria-hidden="true">৳</span>
-                    <input id="amount" type="number" inputMode="decimal" step="0.01" min="0" placeholder="0" autoComplete="off" value={values.amount}
-                        autoFocus={!editing && matchMedia('(hover: hover)').matches} onChange={(event) => change('amount', event.target.value)} />
+                    <AmountInput id="amount" placeholder="0" value={values.amount}
+                        autoFocus={!editing && matchMedia('(hover: hover)').matches} onChange={(value) => change('amount', value)} />
                     <Calculator amount={values.amount} onInsert={(amount) => change('amount', amount)} />
                 </div>
                 {errors.amount && <p role="alert">{errors.amount}</p>}
@@ -290,7 +291,7 @@ export default function RecordForm({ accounts, categories, tags, noteSuggestions
                         options={PAYMENT_METHODS} placeholder="Optional" />
                 </Field>
                 {hasFee && <Field label={transfer ? 'Transfer fee' : 'Transaction fee'} error={errors.transfer_fee} wide={!byBank}>
-                    <input type="number" inputMode="decimal" step="0.01" min="0" aria-label="Fee" placeholder="Optional" value={values.transfer_fee} onChange={(event) => change('transfer_fee', event.target.value)} />
+                    <AmountInput aria-label="Fee" placeholder="Optional" value={values.transfer_fee} onChange={(value) => change('transfer_fee', value)} />
                 </Field>}
                 {byBank && <Field label="Reference number" error={errors.reference_number} wide={!hasFee}>
                     <input aria-label="Reference number" placeholder="Optional" maxLength={100} value={values.reference_number} onChange={(event) => change('reference_number', event.target.value)} />

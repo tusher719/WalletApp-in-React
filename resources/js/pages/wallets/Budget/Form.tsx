@@ -1,3 +1,4 @@
+import AmountInput from '@/components/AmountInput';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { notify } from '@/utils/toast';
@@ -106,8 +107,8 @@ export default function Form({ budget, categories, accounts, tags }: Props) {
                         <label htmlFor="budget-amount">Amount</label>
                         <div>
                             <span aria-hidden="true">৳</span>
-                            <input id="budget-amount" type="number" inputMode="decimal" min="0.01" step="0.01" required placeholder="0" autoComplete="off"
-                                value={data.amount} onChange={(event) => change({ amount: event.target.value })} />
+                            <AmountInput id="budget-amount" required placeholder="0"
+                                value={data.amount} onChange={(value) => change({ amount: value })} />
                             <Calculator amount={data.amount} onInsert={(value) => change({ amount: value })} />
                         </div>
                         <p>{errors.amount || (amount > 0 && days > 1 ? <>About <strong><Money value={amount / days} /></strong> a day</> : 'The most you want to spend')}</p>

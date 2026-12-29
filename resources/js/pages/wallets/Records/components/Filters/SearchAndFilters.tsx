@@ -1,3 +1,4 @@
+import AmountInput from '@/components/AmountInput';
 import type { FilterChange, RecordFilters } from '@/hooks/useFilters';
 import { RangeSlider } from '@mantine/core';
 import { ArrowDownUp, ArrowRightLeft, CircleCheck, CreditCard, LayoutGrid, Search, Tag, WalletMinimal } from 'lucide-react';
@@ -63,9 +64,9 @@ function AmountRange({ min, max, onChange }: { min: string; max: string; onChang
             onChange={(value) => setDraft(fromSlider(value))} onChangeEnd={(value) => save(fromSlider(value))} />
         <p aria-hidden="true"><small>৳0</small><small>৳{MAX_AMOUNT.toLocaleString('en-BD')}+</small></p>
         <div>
-            {(['min', 'max'] as const).map((key) => <input key={key} type="number" inputMode="decimal" min={0} value={draft[key]}
+            {(['min', 'max'] as const).map((key) => <AmountInput key={key} value={draft[key]}
                 placeholder={key === 'min' ? 'Min ৳' : 'Max ৳'} aria-label={key === 'min' ? 'Lowest amount' : 'Highest amount'}
-                onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+                onChange={(value) => setDraft({ ...draft, [key]: value })}
                 onBlur={() => save()} onKeyDown={(event) => event.key === 'Enter' && save()} />)}
         </div>
     </div>;

@@ -1,3 +1,4 @@
+import AmountInput from '@/components/AmountInput';
 import Segmented from '@/components/ui/segmented';
 import { notify } from '@/utils/toast';
 import { useForm } from '@inertiajs/react';
@@ -33,8 +34,8 @@ export default function MoneyForm({ goal, kind, onClose }: { goal: Goal; kind: K
         {goal.saved > 0 && <Segmented wide label="What to do" value={data.kind} onChange={(value) => change('kind', value)}
             options={[{ value: 'add', label: <><Plus aria-hidden="true" />Add</> }, { value: 'take', label: <><Minus aria-hidden="true" />Take out</> }]} />}
         <WalletField label="Amount" error={errors.amount}>
-            <input className="wallet-form-input" data-autofocus type="number" inputMode="decimal" min="0.01" step="0.01" max={adding ? undefined : goal.saved} required aria-label="Amount" placeholder="0"
-                value={data.amount} onChange={(event) => change('amount', event.target.value)} />
+            <AmountInput className="wallet-form-input" data-autofocus required aria-label="Amount" placeholder="0"
+                value={data.amount} onChange={(value) => change('amount', value)} />
             {quick.length > 0 && <div className="goal-quick">{quick.map((value) => <button key={value} type="button" aria-pressed={Number(data.amount) === value} onClick={() => change('amount', String(value))}>
                 {adding ? value === goal.remaining ? `All of it, ${taka(value)}` : taka(value) : value === goal.saved ? `Everything, ${taka(value)}` : taka(value)}
             </button>)}</div>}

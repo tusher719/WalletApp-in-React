@@ -1,3 +1,4 @@
+import AmountInput from '@/components/AmountInput';
 import { notify } from '@/utils/toast';
 import { useForm, usePage } from '@inertiajs/react';
 import Calculator from '../Records/components/Form/Calculator';
@@ -78,8 +79,8 @@ export default function TemplateForm({ template, onClose }: { template?: Templat
                 <label htmlFor="template-amount">Amount (optional)</label>
                 <div>
                     <span aria-hidden="true">৳</span>
-                    <input id="template-amount" type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" autoComplete="off"
-                        value={data.default_amount} onChange={(event) => change({ default_amount: event.target.value })} />
+                    <AmountInput id="template-amount" placeholder="0"
+                        value={data.default_amount} onChange={(value) => change({ default_amount: value })} />
                     <Calculator amount={data.default_amount} onInsert={(default_amount) => change({ default_amount })} />
                 </div>
                 <p>{errors.default_amount || (Number(data.default_amount) > 0 ? 'You can still change it when you use the template' : 'Leave it empty if it is different each time')}</p>
