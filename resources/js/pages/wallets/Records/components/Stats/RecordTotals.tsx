@@ -4,12 +4,18 @@ import type { Sums, Totals } from '../../types';
 function TotalCard({ title, note, sums }: { title: string; note: React.ReactNode; sums: Sums }) {
     const net = sums.income - sums.expense;
     return <section className="dash-panel rec-total">
-        <h2>{title}</h2>
-        <p>{note}</p>
+        <header>
+            <h2>{title}</h2>
+            <p className={net < 0 ? 'is-bad' : undefined}><span>Net</span> <Money value={net} /></p>
+        </header>
+        <p className="rec-total-note">{note}</p>
+        <span className="rec-split" aria-hidden="true">
+            {sums.income > 0 && <i style={{ flexGrow: sums.income }} />}
+            {sums.expense > 0 && <i data-out style={{ flexGrow: sums.expense }} />}
+        </span>
         <dl>
             <div><dt>Income</dt><dd className="is-good"><Money value={sums.income} /></dd></div>
             <div><dt>Expense</dt><dd className="is-bad"><Money value={sums.expense} /></dd></div>
-            <div><dt>Net</dt><dd><Money value={net} /></dd></div>
         </dl>
     </section>;
 }

@@ -74,14 +74,21 @@
 
 /* Totals */
 .rec-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.rec-total { padding: 14px 16px; }
-.rec-total h2 { font-size: 0.9375rem; font-weight: 650; line-height: 1.4; }
-.rec-total > p { color: var(--dash-muted); font-size: 0.8125rem; }
-.rec-total dl { margin-top: 8px; }
-.rec-total dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; font-size: 0.875rem; line-height: 1.75; }
+/* Net at the top right, then how income and expense compare, each amount under its own colour. */
+.rec-total { display: flex; flex-direction: column; padding: 12px 18px; }
+.rec-total > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.rec-total h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.4; }
+.rec-total > header p { font-size: 1.375rem; font-weight: 650; letter-spacing: -0.035em; line-height: 1.25; }
+.rec-total > header p > span:first-child { margin-right: 3px; color: var(--dash-muted); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
+.rec-total-note { flex: 1; color: var(--dash-muted); font-size: 0.8125rem; }
+.rec-split { display: flex; height: 6px; gap: 3px; overflow: hidden; margin: 8px 0 5px; border-radius: 3px; background: var(--dash-track); }
+.rec-split:not(:empty) { background: none; }
+.rec-split i { min-width: 4px; flex-basis: 0; border-radius: 3px; background: var(--dash-in); }
+.rec-split [data-out] { background: var(--dash-out); }
+.rec-total dl, .rec-total dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
+.rec-total dl { font-size: 0.875rem; line-height: 1.5; }
 .rec-total dt { color: var(--dash-muted); }
 .rec-total dd { font-weight: 600; }
-.rec-total dl > div:last-child { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--dash-line); font-size: 1rem; }
 
 /* Select bar */
 .rec-bulk { position: sticky; z-index: 5; top: 72px; display: flex; min-height: 54px; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px 8px 15px; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: var(--dash-radius); background: var(--dash-surface); font-size: 0.875rem; transition: background-color 140ms ease, border-color 140ms ease; }
@@ -244,8 +251,9 @@
     .rec-tools button[aria-haspopup] > svg:first-child { display: none; }
     .rec-totals { gap: 8px; }
     .rec-total { padding: 12px; }
-    .rec-total dl > div { gap: 0 4px; font-size: 0.8125rem; }
-    .rec-total dl > div:last-child { font-size: 0.9375rem; }
+    .rec-total > header p { font-size: 1.125rem; }
+    .rec-total dl { font-size: 0.8125rem; }
+    .rec-total dl > div { width: 100%; }
     .rec-day > header { padding-inline: 12px 4px; }
     .rec-day > header > small { display: none; }
     .rec-row { grid-template-columns: 17px var(--row-icon) minmax(0, 1fr) auto; column-gap: 10px; padding-inline: 12px 4px; }
