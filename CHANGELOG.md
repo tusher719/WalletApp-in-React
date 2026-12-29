@@ -9,6 +9,13 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.117.0] - 2026-12-29
+
+### Changed
+
+- Transactions: Completed and All statuses show Net large at the top right, and one bar for income against expense with the amounts below it. The cards are a third lower.
+- Budgets, Goals and Recurring: the totals at the top have the names on the left and the amounts on the right, as on the dashboard.
+
 ## [0.116.0] - 2026-12-29
 
 ### Changed

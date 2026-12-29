@@ -41,7 +41,7 @@ Frontend folder: `resources/js/pages/wallets/Records/`
 ## হিসাব কীভাবে হয়
 
 - **যোগফল**: filter-এর সাথে মেলা সব record ধরে, সব page মিলিয়ে। শুধু সামনের page-এর না।
-- **Completed**: এগুলোই account balance-এ ধরা হয়। **All statuses**-এ pending ও cancelled-ও থাকে।
+- **Completed**: এগুলোই account balance-এ ধরা হয়। **All statuses**-এ pending ও cancelled-ও থাকে। উপরে ডানে **Net**, নিচের এক bar-এ সবুজ income আর লাল expense, কোনটা কত বড় তা দেখা যায়।
 - **দিনের যোগফল**: পুরো দিনের completed record, দিনটা দুই page-এ ভাগ হলেও। দিনের checkbox কিন্তু শুধু এই page-এর গুলো select করে।
 - Transfer income বা expense কোনোটাতেই ধরা হয় না।
 - **Form-এর balance preview**: `RecordForm.tsx`-এর `effects()` হিসাব করে, `RecordService::updateAccountBalances()`-এর একই নিয়মে। একটা বদলালে অন্যটাও বদলান।

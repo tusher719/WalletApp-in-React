@@ -10,7 +10,7 @@
 .bud-view svg { width: 16px; height: 16px; }
 
 .bud-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 2px); background: var(--card); }
-.bud-totals > div { min-width: 0; padding: 12px 18px; }
+.bud-totals > div { display: flex; min-width: 0; flex-wrap: wrap; align-items: baseline; align-content: space-between; justify-content: space-between; gap: 0 12px; padding: 9px 18px; }
 .bud-totals > div + div { border-left: 1px solid var(--border); }
 .bud-totals dt { color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 400; }
 .bud-totals dt small { font-size: inherit; }
