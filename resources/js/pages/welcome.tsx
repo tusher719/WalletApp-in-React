@@ -411,7 +411,7 @@ export default function Welcome() {
                             </div>
                             <div className="wa-card-title">Budget planning</div>
                             <div className="wa-card-desc">
-                                Set monthly budgets per category. Get notified before you overspend and stay within your limits.
+                                Set monthly budgets per category. See which budgets are close to their limit.
                             </div>
                         </div>
 
