@@ -46,7 +46,7 @@ try {
         file_put_contents($login, implode("\n", $lines)."\n");
 
         // The password is in a file only this account can read, not in the command.
-        $command = ['mysqldump', '--defaults-extra-file='.$login, '--single-transaction', '--skip-lock-tables', '--no-tablespaces', '--default-character-set=utf8mb4', '--result-file='.$file, $db->getDatabaseName()];
+        $command = [getenv('DUMP') ?: 'mysqldump', '--defaults-extra-file='.$login, '--single-transaction', '--skip-lock-tables', '--no-tablespaces', '--default-character-set=utf8mb4', '--result-file='.$file, $db->getDatabaseName()];
         $process = proc_open($command, [1 => STDOUT, 2 => STDERR], $pipes);
         if ($process === false || proc_close($process) !== 0) {
             @unlink($file);
