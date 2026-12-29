@@ -18,7 +18,7 @@ export interface Account {
 const VISIBLE = 6;
 const tint = (color?: string) => ({ '--account-color': color || '#16856b' }) as CSSProperties;
 
-export default function WalletPanel({ accounts, total }: { accounts: Account[]; total: number }) {
+export default function WalletPanel({ accounts, total, saved }: { accounts: Account[]; total: number; saved: number }) {
     const funded = accounts.filter((account) => Number(account.amount) > 0);
     const held = funded.reduce((sum, account) => sum + Number(account.amount), 0);
 
@@ -28,6 +28,7 @@ export default function WalletPanel({ accounts, total }: { accounts: Account[]; 
                 <h2 id="dash-accounts">Accounts</h2>
                 <p>
                     <Money value={total} /> total
+                    {saved > 0 && <small><Money value={saved} /> in savings</small>}
                 </p>
             </div>
 

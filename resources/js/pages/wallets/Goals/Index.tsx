@@ -1,15 +1,18 @@
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
+import { PiggyBank } from 'lucide-react';
 import { useState } from 'react';
 import '../../../../css/budgets.css';
 import '../../../../css/goals.css';
-import { Money } from '../Dashboard/format';
+import { Money, dayTitle } from '../Dashboard/format';
 import { CollectionDropdown, ItemIcon, WalletCollectionToolbar, WalletEmpty, plural } from '../WalletCollection';
 import GoalCard from './GoalCard';
 import GoalForm from './GoalForm';
 import MoneyForm from './MoneyForm';
-import { DeleteGoal, IDEAS, type Goal } from './goals';
+import SplitForm from './SplitForm';
+import { DeleteGoal, IDEAS, isOpen, undoSplit, type Goal, type SavingsAccount, type Split } from './goals';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Goals', href: '/wallet/goals' }];
 const NEVER = '9999-12-31';
@@ -21,26 +24,26 @@ const sorters: Record<string, (a: Goal, b: Goal) => number> = {
     az: (a, b) => a.name.localeCompare(b.name),
 };
 
-type Open = { mode: 'new'; start?: (typeof IDEAS)[number] } | { mode: 'add' | 'edit' | 'delete'; goal: Goal } | null;
+type Open = { mode: 'split' | 'undo' } | { mode: 'new'; start?: (typeof IDEAS)[number] } | { mode: 'add' | 'edit' | 'delete'; goal: Goal } | null;
 
-export default function Index({ goals }: { goals: Goal[] }) {
+export default function Index({ goals, accounts, lastSplit }: { goals: Goal[]; accounts: SavingsAccount[]; lastSplit: Split | null }) {
     const [search, setSearch] = useState('');
     const [show, setShow] = useState('all');
     const [sort, setSort] = useState('date');
     const [open, setOpen] = useState<Open>(null);
+    const [undoing, setUndoing] = useState(false);
     const close = () => setOpen(null);
 
     const query = search.trim().toLowerCase();
     const shown = goals.filter(({ name }) => !query || name.toLowerCase().includes(query)).sort(sorters[sort]);
     const groups = [
-        { key: 'active', title: 'Saving for', items: shown.filter(({ state }) => state !== 'reached' && state !== 'paused') },
+        { key: 'active', title: 'Saving for', items: shown.filter(isOpen) },
         { key: 'paused', title: 'Paused', items: shown.filter(({ state }) => state === 'paused') },
         { key: 'reached', title: 'Reached', items: shown.filter(({ state }) => state === 'reached') },
     ].filter(({ key, items }) => items.length && (show === 'all' || show === key));
 
-    const active = goals.filter(({ state }) => state !== 'reached' && state !== 'paused');
-    const sum = (value: (goal: Goal) => number) => active.reduce((total, goal) => total + value(goal), 0);
-    const monthly = active.reduce((total, { per_day: day, days_left: left, remaining }) => total + (day ? Math.min(remaining, day * Math.min(30.4, left ?? 0)) : 0), 0);
+    const active = goals.filter(isOpen);
+    const monthly = active.reduce((total, { per_day: day, days_left: left, remaining }) => total + (day ? Math.min(remaining ?? 0, day * Math.min(30.4, left ?? 0)) : 0), 0);
     const behind = active.filter(({ state }) => state === 'behind' || state === 'late').length;
 
     const ideas = <ul className="goal-ideas">{IDEAS.map((idea) => <li key={idea.name}>
@@ -64,27 +67,38 @@ export default function Index({ goals }: { goals: Goal[] }) {
                         <CollectionDropdown label="Sort" prefix="Sort" value={sort} onChange={setSort} options={[
                             { value: 'date', label: 'Target date' }, { value: 'newest', label: 'Newest' }, { value: 'progress', label: 'Progress' }, { value: 'az', label: 'Name A–Z' },
                         ]} />
+                        {active.length > 0 && <button type="button" className="col-create goal-save" aria-label="Add savings" title="Add savings" onClick={() => setOpen({ mode: 'split' })}>
+                            <PiggyBank className="h-4 w-4" aria-hidden="true" /><span>Add savings</span>
+                        </button>}
                     </>} />
 
                 {active.length > 0 && <dl className="bud-totals">
-                    <div><dt>Saved</dt><dd><Money value={sum((goal) => goal.saved)} /></dd></div>
-                    <div><dt>Still to save</dt><dd><Money value={sum((goal) => goal.remaining)} /></dd></div>
+                    <div><dt>Saved</dt><dd><Money value={goals.reduce((total, goal) => total + goal.saved, 0)} /></dd></div>
+                    <div><dt>Still to save</dt><dd><Money value={active.reduce((total, goal) => total + (goal.remaining ?? 0), 0)} /></dd></div>
                     <div><dt>Next 30 days</dt><dd>{monthly > 0 ? <Money value={monthly} /> : 'No dates set'}</dd></div>
                 </dl>}
+
+                {lastSplit && <p className="goal-last"><span>Last divided: <strong><Money value={lastSplit.amount} exact /></strong> over {plural(lastSplit.goals, 'goal')}, {dayTitle(lastSplit.date)}</span>
+                    <button type="button" onClick={() => setOpen({ mode: 'undo' })}>Undo</button></p>}
 
                 {groups.length === 0 && <WalletEmpty label="No goals match these filters." />}
                 {groups.map(({ key, title, items }) => <section key={key} className="bud-group">
                     <h2>{title} <span>{items.length}</span></h2>
-                    <div className="col-grid">{items.map((goal) => <GoalCard key={goal.id} goal={goal}
+                    <div className="col-grid">{items.map((goal) => <GoalCard key={goal.id} goal={goal} accounts={accounts}
                         onAdd={() => setOpen({ mode: 'add', goal })} onEdit={() => setOpen({ mode: 'edit', goal })} onDelete={() => setOpen({ mode: 'delete', goal })} />)}</div>
                 </section>)}
                 {goals.length < 3 && !query && show === 'all' && <section className="bud-group"><h2>More ideas</h2>{ideas}</section>}
             </>}
         </div>
 
-        {open?.mode === 'new' && <GoalForm start={open.start} onClose={close} />}
-        {open?.mode === 'edit' && <GoalForm goal={open.goal} onClose={close} />}
-        {open?.mode === 'add' && <MoneyForm goal={open.goal} kind="add" onClose={close} />}
+        {open?.mode === 'split' && <SplitForm goals={active} accounts={accounts} onClose={close} />}
+        {open?.mode === 'undo' && lastSplit && <ConfirmDialog title="Undo the last savings?" confirmLabel="Undo" processing={undoing} onClose={close}
+            onConfirm={() => undoSplit(lastSplit, { onStart: () => setUndoing(true), onFinish: () => setUndoing(false), onDone: close })}>
+            <p><strong><Money value={lastSplit.amount} exact /></strong> leaves {plural(lastSplit.goals, 'goal')} and is free in the account again.</p>
+        </ConfirmDialog>}
+        {open?.mode === 'new' && <GoalForm start={open.start} accounts={accounts} onClose={close} />}
+        {open?.mode === 'edit' && <GoalForm goal={open.goal} accounts={accounts} onClose={close} />}
+        {open?.mode === 'add' && <MoneyForm goal={open.goal} accounts={accounts} kind="add" onClose={close} />}
         {open?.mode === 'delete' && <DeleteGoal goal={open.goal} onClose={close} />}
     </AppLayout>;
 }

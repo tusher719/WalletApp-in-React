@@ -8,6 +8,8 @@ export interface SafeToSpend {
     available: number;
     /** Recurring expenses that still come this month. */
     bills: number;
+    /** Put into goals this month; below zero when more came out. */
+    saved: number;
     limited_by_balance: boolean;
     per_day: number;
     spent_today: number;
@@ -27,7 +29,7 @@ export default function SafeToSpendPanel({ data }: { data: SafeToSpend }) {
     else if (data.available < 0 && !data.limited_by_balance)
         note = (
             <>
-                {data.bills > 0 ? 'Spending and bills are' : 'Spent'} <Money value={data.available} sign="none" /> more than this month's income
+                {data.saved > 0 ? 'Spending and savings are' : data.bills > 0 ? 'Spending and bills are' : 'Spent'} <Money value={data.available} sign="none" /> more than this month's income
             </>
         );
     else if (data.limited_by_balance) note = <>{`Limited by your balance · ${data.days_left} ${data.days_left === 1 ? 'day' : 'days'} left`}</>;
@@ -43,6 +45,11 @@ export default function SafeToSpendPanel({ data }: { data: SafeToSpend }) {
                 </div>
                 <div className="dash-safe-note">
                     <small>{note}</small>
+                    {data.saved > 0 && (
+                        <small>
+                            <Money value={data.saved} /> put in savings
+                        </small>
+                    )}
                     {data.bills > 0 && (
                         <small>
                             <Money value={data.bills} /> kept for bills

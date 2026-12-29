@@ -60,9 +60,9 @@ class DataDownloadController extends Controller
                 ->selectRaw($names('budget_accounts', 'account_id', 'accounts', 'b', 'budget_id').' as accounts')
                 ->selectRaw($names('budget_tags', 'tag_id', 'tags', 'b', 'budget_id').' as tags')
                 ->get(),
-            'goals' => DB::table('goal_entries as e')->join('goals as g', 'g.id', '=', 'e.goal_id')->where('g.user_id', $id)
+            'goals' => DB::table('goal_entries as e')->join('goals as g', 'g.id', '=', 'e.goal_id')->leftJoin('accounts as a', 'a.id', '=', 'e.account_id')->where('g.user_id', $id)
                 ->orderBy('g.name')->orderBy('e.entry_date')->orderBy('e.id')
-                ->get(['g.name as goal', 'g.target', 'g.target_date', 'g.status', 'e.entry_date as date', 'e.amount', 'e.note']),
+                ->get(['g.name as goal', 'g.target', 'g.target_date', 'g.status', 'e.entry_date as date', 'e.amount', 'a.name as account', 'e.note']),
             'loans' => DB::table('transaction_histories as h')->join('transactions as p', 'p.id', '=', 'h.transaction_id')->where('p.user_id', $id)
                 ->orderBy('p.name')->orderBy('h.date')
                 ->get(['p.name as person', 'h.date', 'h.time', 'h.type', 'h.amount', 'h.charge', 'h.payment_method', 'h.transaction_ref as reference', 'h.status', 'h.note']),

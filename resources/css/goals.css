@@ -10,7 +10,9 @@
 .goal-ring circle + circle { stroke: color-mix(in srgb, var(--goal) 82%, var(--foreground)); stroke-linecap: round; }
 .goal-ring .col-icon, .account-info .goal-ring .col-icon { width: 40px; height: 40px; border-radius: 50%; }
 
-/* Card */
+/* Card. The last row is filled too. */
+.col-grid:has(> .goal-card) { display: flex; flex-wrap: wrap; }
+.col-grid > .goal-card { flex: 1 1 270px; }
 .goal-card { gap: 14px; }
 .goal-card h3 { overflow: hidden; margin: 0; font-size: 0.9375rem; font-weight: 650; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
 .goal-card .col-item-text p { overflow: visible; white-space: normal; }
@@ -21,7 +23,7 @@
 .goal-card[data-retired] .goal-ring { opacity: 0.55; }
 .goal-amount { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; color: var(--muted-foreground); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 .goal-amount strong { color: var(--foreground); font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; }
-.goal-amount > span:last-child { color: var(--foreground); font-weight: 650; }
+.goal-amount > span + span { color: var(--foreground); font-weight: 650; }
 .goal-card footer { display: flex; min-height: 47px; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
 .goal-card footer > div { display: flex; min-width: 0; align-items: center; gap: 8px; }
 .goal-card footer p { overflow: hidden; margin: 0; font-size: 0.8125rem; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
@@ -37,6 +39,40 @@
 .goal-ideas button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .goal-ideas small { display: block; color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 400; }
 
+/* Next to Add */
+.goal-save { border: 1px solid var(--border); background: var(--card); color: var(--foreground); }
+.goal-save:hover { background: var(--muted); }
+.goal-last { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: var(--muted-foreground); font-size: 0.875rem; }
+.goal-last strong { color: var(--foreground); font-weight: 600; }
+.goal-last button { min-height: var(--control-small); flex-shrink: 0; padding: 0 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); color: var(--foreground); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.goal-last button:hover { background: var(--muted); }
+:is(.goal-last, .goal-split-total) button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Dividing an amount */
+.wallet-form-body > .ui-segmented { flex-shrink: 0; }
+.goal-split { display: grid; flex-shrink: 0; gap: 10px; }
+.goal-split-bar { display: flex; height: 8px; gap: 2px; }
+.goal-split-bar span { min-width: 0; flex: 0 1 0; border-radius: 3px; background: color-mix(in srgb, var(--foreground) 10%, transparent); transition: flex-grow 180ms ease; }
+.goal-split ul { margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); list-style: none; }
+.goal-split li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
+.goal-split li + li { border-top: 1px solid var(--border); }
+.goal-split label { display: flex; min-width: 0; flex: 1; align-items: center; gap: 10px; }
+.goal-split label:has(input) { cursor: pointer; }
+.goal-split label > span:last-child { min-width: 0; font-size: 0.875rem; font-weight: 550; line-height: 1.35; overflow-wrap: anywhere; }
+.goal-split small { display: block; color: var(--muted-foreground); font-size: 0.75rem; font-weight: 400; }
+.goal-split small[data-over] { color: #a05a00; }
+.dark .goal-split small[data-over] { color: #f5c04e; }
+.goal-split input[type='radio'], .goal-whole input { appearance: auto; width: 17px; height: 17px; flex-shrink: 0; accent-color: var(--primary); cursor: pointer; }
+.dark :is(.goal-split, .goal-whole) input { color-scheme: dark; }
+.goal-share { display: flex; flex-shrink: 0; align-items: center; gap: 5px; color: var(--muted-foreground); font-size: 0.875rem; }
+.goal-share .wallet-form-input { width: 66px; text-align: right; }
+.goal-split b { min-width: 78px; flex-shrink: 0; font-size: 0.9375rem; font-variant-numeric: tabular-nums; font-weight: 650; text-align: right; }
+.goal-split-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: var(--muted-foreground); font-size: 0.8125rem; }
+.goal-split-total [data-bad] { color: #dc2626; font-weight: 600; }
+.dark .goal-split-total [data-bad] { color: #ff9d8a; }
+.goal-split-total button { color: var(--foreground); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.goal-whole { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: var(--foreground); font-size: 0.875rem; cursor: pointer; }
+
 /* Forms */
 .goal-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 15px 12px; }
 .goal-pair > :last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -51,6 +87,7 @@
 .goal-info .account-name h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .goal-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 0 20px 18px; }
 .dash .goal-plan p { min-width: 0; flex: 1 1 320px; color: var(--dash-muted); font-size: 0.875rem; }
+.goal-plan p > span { display: block; margin-top: 2px; }
 .goal-plan strong { color: var(--foreground); font-weight: 650; }
 .goal-plan > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .dash .account-button[data-primary] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
@@ -81,4 +118,14 @@
     .goal-info { flex-wrap: wrap; }
     .goal-info .account-name { flex: 1; }
     .goal-info .account-info-balance { display: flex; width: 100%; align-items: baseline; gap: 6px; text-align: left; }
+}
+
+/* By the width of the content, like the toolbar in collection.css. */
+@container (max-width: 860px) {
+    .col-bar:has(.goal-save) .col-title { flex-basis: calc(100% - 330px); }
+}
+@container (max-width: 500px) {
+    .col-bar:has(.goal-save) .col-title { flex-basis: 0; }
+    .col-bar:has(.goal-save) .col-create { padding: 0 11px; }
+    .goal-save svg { display: none; }
 }

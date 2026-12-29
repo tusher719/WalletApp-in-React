@@ -17,14 +17,14 @@ export default function HistoryChart({ goal, entries }: { goal: Goal; entries: E
     const long = dayjs(now).diff(points[0].date, 'day') > 400;
 
     return <div className="goal-chart">
-        <p className="bud-legend"><i aria-hidden="true" />Target: <Money value={goal.target} /></p>
+        {goal.target !== null && <p className="bud-legend"><i aria-hidden="true" />Target: <Money value={goal.target} /></p>}
         <div className="account-canvas">
             <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <CartesianGrid stroke="var(--dash-line)" vertical={false} />
                     <XAxis dataKey="time" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={(time: number) => (long ? dayjs(time).format('MMM YY') : formatDate(time, false))} tickLine={false} axisLine={false} minTickGap={36} height={24} />
-                    <YAxis tickFormatter={shortAmount} tickLine={false} axisLine={false} width={46} domain={[0, (max: number) => Math.max(max, goal.target)]} />
-                    <ReferenceLine y={goal.target} stroke="var(--dash-muted)" strokeDasharray="4 4" />
+                    <YAxis tickFormatter={shortAmount} tickLine={false} axisLine={false} width={46} domain={[0, (max: number) => Math.max(max, goal.target ?? 0)]} />
+                    {goal.target !== null && <ReferenceLine y={goal.target} stroke="var(--dash-muted)" strokeDasharray="4 4" />}
                     <Tooltip cursor={{ stroke: 'var(--dash-muted)' }} content={({ active, payload }) => {
                         const point = payload?.[0]?.payload as (typeof points)[number] | undefined;
                         return active && point ? <div className="dash-tooltip"><p>{formatDate(point.date)}</p><dl>

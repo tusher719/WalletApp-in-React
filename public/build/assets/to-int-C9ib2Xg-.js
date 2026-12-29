@@ -1,0 +1,1 @@
+import{r as e}from"./app-BHrhBfny.js";function o(t){const r=e.useRef(t);return e.useEffect(()=>{r.current=t}),e.useMemo(()=>(...s)=>{var n;return(n=r.current)==null?void 0:n.call(r,...s)},[])}function f(t){return t?parseInt(t,10):0}export{f as t,o as u};

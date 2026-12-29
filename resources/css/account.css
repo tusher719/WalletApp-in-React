@@ -30,7 +30,9 @@
 .account-rows a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .account-page .col-icon, .account-info .col-icon { width: 52px; height: 52px; border-radius: var(--radius); }
 .account-page .col-icon svg, .account-info .col-icon svg { width: 26px; height: 26px; }
-.account-rows a > strong { flex-shrink: 0; font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.02em; }
+.account-row-balance { flex-shrink: 0; text-align: right; }
+.account-row-balance small { display: block; color: var(--muted-foreground); font-size: 0.8125rem; }
+.account-row-balance strong { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.02em; }
 .account-rows a > svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--muted-foreground); }
 .account-name { min-width: 0; flex: 1; }
 .account-name :is(h1, h3) { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 1.0625rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
@@ -57,7 +59,8 @@
     .account-overview h2 { font-size: 1rem; }
     .account-overview-total strong { font-size: 1.25rem; }
     .account-rows a { gap: 12px; padding: 12px; }
-    .account-rows a > strong { font-size: 1.0625rem; }
+    .account-row-balance { max-width: 55%; }
+    .account-row-balance strong { font-size: 1.0625rem; }
     .account-rows a > svg { display: none; }
     .account-page .col-icon { width: 44px; height: 44px; }
     .account-row-actions { padding: 10px 12px; }
@@ -81,6 +84,7 @@
 .account-info h1 { font-size: 1.25rem; font-weight: 700; }
 .account-info-balance { flex-shrink: 0; text-align: right; }
 .account-info-balance small { display: block; color: var(--dash-muted); font-size: 0.8125rem; }
+.account-info-balance a { text-decoration: underline; text-underline-offset: 3px; }
 .account-info-balance strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
 
 .account-tabs { display: flex; padding: 0 8px; border-bottom: 1px solid var(--dash-line); }

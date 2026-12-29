@@ -19,6 +19,7 @@ export default function Index({ accounts, showArchived }: { accounts: Account[];
 
     const shown = accounts.filter((account) => (account.status === 'archive') === archive);
     const active = accounts.filter((account) => account.status === 'active');
+    const saved = active.reduce((sum, account) => sum + account.saved, 0);
     const total = active.reduce((sum, account) => sum + (account.currency === 'BDT' ? account.amount : 0), 0);
 
     return (
@@ -46,7 +47,7 @@ export default function Index({ accounts, showArchived }: { accounts: Account[];
                             </div>
                             <p className="account-overview-total">
                                 <strong>{archive ? shown.length : <Money value={total} exact />}</strong>
-                                <small>{archive ? 'archived' : 'Total balance'}</small>
+                                <small>{archive ? 'archived' : saved > 0 ? <>Total balance, <Money value={saved} /> in savings</> : 'Total balance'}</small>
                             </p>
                         </section>
 
@@ -61,7 +62,10 @@ export default function Index({ accounts, showArchived }: { accounts: Account[];
                                             <h3>{account.name}{!archive && <StatusBadge status={account.status} />}</h3>
                                             <p>{typeLabel(account.account_type)}</p>
                                         </div>
-                                        <strong><AccountMoney value={account.amount} currency={account.currency} /></strong>
+                                        <p className="account-row-balance">
+                                            <strong><AccountMoney value={account.amount} currency={account.currency} /></strong>
+                                            {account.saved > 0 && <small><Money value={account.amount - account.saved} exact /> free, <Money value={account.saved} exact /> in savings</small>}
+                                        </p>
                                         <ChevronRight aria-hidden="true" />
                                     </Link>
                                     {archive && <div className="account-row-actions">

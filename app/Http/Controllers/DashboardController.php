@@ -18,10 +18,12 @@ namespace App\Http\Controllers;
 use App\Http\Resources\TaskResource;
 use App\Models\Account;
 use App\Models\Budget;
+use App\Models\GoalEntry;
 use App\Models\Record;
 use App\Models\Task;
 use App\Services\BalanceHistory;
 use App\Services\BudgetService;
+use App\Services\GoalService;
 use App\Services\RecurringService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -138,6 +140,8 @@ class DashboardController extends Controller
         ->select('id', 'name', 'slug', 'account_type', 'amount', 'currency', 'color', 'icon')
         ->orderBy('amount', 'desc')
         ->get();
+    // What lies in goals is still in the balance, but not free to spend.
+    $held = GoalService::held($userId)->only($accounts->modelKeys());
 
     // ============================================
     // 7. TREND DATA
@@ -227,6 +231,7 @@ class DashboardController extends Controller
     return Inertia::render('wallets/Dashboard/Index', [
         'summary' => [
             'total_balance' => (float)$totalBalance,
+            'in_savings' => round($held->sum(), 2),
             'current_income' => $currentStats['total_income'],
             'current_expense' => $currentStats['total_expense'],
             'current_savings' => $currentStats['net_savings'],
@@ -252,7 +257,7 @@ class DashboardController extends Controller
         'recentTransactions' => $recentTransactions,
         'topCategories' => $topCategories,
         'budgets' => $budgets,
-        'safeToSpend' => $this->getSafeToSpend($userId, $now, (float) $totalBalance),
+        'safeToSpend' => $this->getSafeToSpend($userId, $now, (float) $totalBalance - $held->sum()),
         'todayTasks' => $this->getTodayTasks($request, $userId),
         'upcoming' => app(RecurringService::class)->upcoming($userId),
     ]);
@@ -575,6 +580,8 @@ private function getDailyComparisonData($userId, $startDate, $endDate, $type = '
      * the days left. Today's spending is added back first, so the daily limit stays the same
      * during the day. Always the current month, whatever date range the page shows.
      *
+     * What went into goals this month is not there to spend, and what came out is.
+     *
      * Recurring expenses that still come this month are kept aside. Those already paid count as
      * spent, but not as today's spending or in the average: a rent does not come back every day.
      */
@@ -595,7 +602,9 @@ private function getDailyComparisonData($userId, $startDate, $endDate, $type = '
             ->selectRaw('COALESCE(SUM(CASE WHEN type = "expense" AND is_recurring = 0 AND DATE(transaction_date) <= ? THEN amount END), 0) as to_date', [$today])
             ->first();
 
-        $unspent = (float) $totals->income - (float) $totals->expense;
+        $saved = (float) GoalEntry::whereNotNull('account_id')->whereRelation('goal', 'user_id', $userId)
+            ->whereDate('entry_date', '>=', $now->copy()->startOfMonth()->toDateString())->sum('amount');
+        $unspent = (float) $totals->income - (float) $totals->expense - $saved;
         $bills = app(RecurringService::class)->billsUntil($userId, $monthEnd);
         $available = min($unspent, $balance) - $bills;
         $average = (float) $totals->to_date / $now->day;
@@ -604,6 +613,7 @@ private function getDailyComparisonData($userId, $startDate, $endDate, $type = '
             'income' => (float) $totals->income,
             'available' => round($available, 2),
             'bills' => round($bills, 2),
+            'saved' => round($saved, 2),
             'limited_by_balance' => $balance < $unspent,
             'per_day' => max(0, floor(($available + (float) $totals->today) / $daysLeft)),
             'spent_today' => (float) $totals->today,
