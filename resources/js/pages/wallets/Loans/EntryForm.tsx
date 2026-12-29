@@ -1,3 +1,4 @@
+import AmountInput from '@/components/AmountInput';
 import { notify } from '@/utils/toast';
 import { useForm } from '@inertiajs/react';
 import { Money } from '../Dashboard/format';
@@ -46,8 +47,8 @@ export default function EntryForm({ person, entry, onClose }: { person: Person; 
             <WalletChoice label="Type" value={data.type} onChange={(value) => setData('type', value as Entry['type'])} error={errors.type}
                 options={(['expense', 'income', ...(entry?.type === 'gift' ? ['gift' as const] : [])] as const).map((value) => ({ value, label: ENTRY_LABEL[value] }))} />
             <WalletField label="Amount" error={errors.amount}>
-                <input className="wallet-form-input" type="number" inputMode="decimal" min="0.01" step="0.01" required data-autofocus placeholder="0" aria-label="Amount"
-                    value={data.amount} onChange={(event) => setData('amount', event.target.value)} />
+                <AmountInput className="wallet-form-input" required data-autofocus placeholder="0" aria-label="Amount"
+                    value={data.amount} onChange={(value) => setData('amount', value)} />
             </WalletField>
             <WalletField label="Date" error={errors.date}>
                 <input className="wallet-form-input" type="date" required aria-label="Date" value={data.date} onChange={(event) => setData('date', event.target.value)} />
@@ -55,8 +56,8 @@ export default function EntryForm({ person, entry, onClose }: { person: Person; 
             <WalletChoice label="Method" value={data.payment_method} onChange={(value) => setData('payment_method', value)} options={methodOptions} error={errors.payment_method} />
             {!cash && <>
                 <WalletField label="Fee (not counted)" error={errors.charge}>
-                    <input className="wallet-form-input" type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" aria-label="Fee"
-                        value={data.charge} onChange={(event) => setData('charge', event.target.value)} />
+                    <AmountInput className="wallet-form-input" placeholder="0" aria-label="Fee"
+                        value={data.charge} onChange={(value) => setData('charge', value)} />
                 </WalletField>
                 <WalletField label="Reference (optional)" error={errors.transaction_ref}>
                     <input className="wallet-form-input" aria-label="Reference" maxLength={255} placeholder="e.g. TrxID" value={data.transaction_ref}

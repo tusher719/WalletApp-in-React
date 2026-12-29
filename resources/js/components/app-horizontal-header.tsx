@@ -1,5 +1,6 @@
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import NoticeBell from '@/components/NoticeBell';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -107,6 +108,7 @@ export function AppHorizontalHeader({ breadcrumbs = [], onOpenCustomizer }: { br
                         onClick={onOpenCustomizer ?? (() => openWindow('wallet-open-customizer'))}>
                         <Sliders size={18} />
                     </Button>
+                    <NoticeBell />
                     <AppearanceToggleDropdown className="workspace-theme-control" />
                     <span className="workspace-header-divider" aria-hidden="true" />
                     <DropdownMenu>

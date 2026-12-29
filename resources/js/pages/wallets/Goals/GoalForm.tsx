@@ -1,3 +1,4 @@
+import AmountInput from '@/components/AmountInput';
 import { notify } from '@/utils/toast';
 import { useForm } from '@inertiajs/react';
 import dayjs from 'dayjs';
@@ -32,12 +33,12 @@ export default function GoalForm({ goal, start, onClose }: { goal?: Goal; start?
         <WalletName value={data.name} onChange={(name) => change('name', name)} error={errors.name} placeholder="e.g. New phone" />
         <div className="goal-pair">
             <WalletField label="Target amount" error={errors.target}>
-                <input className="wallet-form-input" type="number" inputMode="decimal" min="0.01" step="0.01" required aria-label="Target amount" placeholder="0"
-                    value={data.target} onChange={(event) => change('target', event.target.value)} />
+                <AmountInput className="wallet-form-input" required aria-label="Target amount" placeholder="0"
+                    value={data.target} onChange={(value) => change('target', value)} />
             </WalletField>
             {!goal && <WalletField label="Saved already" error={errors.saved}>
-                <input className="wallet-form-input" type="number" inputMode="decimal" min="0" step="0.01" aria-label="Saved already" placeholder="Optional"
-                    value={data.saved} onChange={(event) => change('saved', event.target.value)} />
+                <AmountInput className="wallet-form-input" aria-label="Saved already" placeholder="Optional"
+                    value={data.saved} onChange={(value) => change('saved', value)} />
             </WalletField>}
             <WalletField label="Target date" error={errors.target_date}>
                 <input className="wallet-form-input" type="date" aria-label="Target date" min={goal ? undefined : today()}

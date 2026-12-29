@@ -24,7 +24,7 @@
 .imp-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 14px; }
 .imp-columns li { display: grid; grid-template-columns: minmax(0, 1fr) 190px; align-items: center; gap: 14px; padding: 8px 0; }
 .imp-columns li[data-off] > span { opacity: 0.6; }
-.imp-page .col-dropdown { width: 100%; min-width: 0; min-height: 40px; padding: 0 11px; border-radius: var(--radius); background: var(--background); font-weight: 400; }
+.imp-page .col-dropdown { width: 100%; min-width: 0; min-height: var(--control); padding: 0 11px; border-radius: var(--radius); background: var(--background); font-weight: 400; }
 .imp-columns li[data-off] .col-dropdown { color: var(--dash-muted); }
 .imp-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .imp-choices .dash-head { margin-bottom: 0; }
@@ -47,7 +47,7 @@
 
 .imp-save { position: sticky; z-index: 5; bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 20px; box-shadow: 0 6px 22px rgb(0 0 0 / 22%); }
 .imp-save p { color: var(--dash-muted); font-size: 0.875rem; }
-.imp-save .rec-button { min-height: 42px; padding-inline: 18px; }
+.imp-save .rec-button { min-height: var(--control); padding-inline: 18px; }
 
 @container dash (max-width: 760px) {
     .imp-layout { grid-template-columns: minmax(0, 1fr); }

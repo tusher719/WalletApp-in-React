@@ -1,3 +1,4 @@
+import AmountInput from '@/components/AmountInput';
 import type { SharedData } from '@/types';
 import { notify } from '@/utils/toast';
 import { useForm, usePage } from '@inertiajs/react';
@@ -47,7 +48,7 @@ export default function RecurringForm({ item, onClose }: { item?: Recurring; onC
         <WalletName value={data.name} onChange={(name) => change('name', name)} error={errors.name} placeholder="e.g. House rent" />
         <WalletFields>
             <WalletField label="Amount" error={errors.amount}>
-                <input className="wallet-form-input" type="number" inputMode="decimal" min="0.01" max="9999999999" step="0.01" required aria-label="Amount" placeholder="0" value={data.amount} onChange={(event) => change('amount', event.target.value)} />
+                <AmountInput className="wallet-form-input" required aria-label="Amount" placeholder="0" value={data.amount} onChange={(value) => change('amount', value)} />
             </WalletField>
             <WalletChoice label="Type" value={data.type} error={errors.type} options={[{ value: 'expense', label: 'Expense' }, { value: 'income', label: 'Income' }]}
                 onChange={(type) => { clearErrors(); if (type !== data.type) setData((current) => ({ ...current, type, category_id: '', subcategory_id: '' })); }} />

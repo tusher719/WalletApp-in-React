@@ -8,7 +8,7 @@
 .recur-card footer p[data-late] { color: var(--bud-over-text); font-weight: 600; }
 .recur-card footer small { display: block; color: var(--muted-foreground); font-size: 0.75rem; font-weight: 400; }
 .recur-card footer > div { display: flex; flex-shrink: 0; gap: 6px; }
-.recur-card footer button { min-height: 34px; padding: 0 12px; border-radius: calc(var(--radius) - 2px); background: color-mix(in srgb, var(--foreground) 8%, transparent); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.recur-card footer button { min-height: var(--control-small); padding: 0 12px; border-radius: calc(var(--radius) - 2px); background: color-mix(in srgb, var(--foreground) 8%, transparent); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
 .recur-card footer button:hover { background: color-mix(in srgb, var(--foreground) 14%, transparent); }
 .recur-card footer .rec-add { background: var(--primary); color: var(--primary-foreground); }
 .recur-card footer .rec-add:hover { background: color-mix(in srgb, var(--primary) 88%, #000); }

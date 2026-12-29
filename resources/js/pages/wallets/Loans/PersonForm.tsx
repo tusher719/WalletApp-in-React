@@ -1,3 +1,4 @@
+import AmountInput from '@/components/AmountInput';
 import { notify } from '@/utils/toast';
 import { useForm } from '@inertiajs/react';
 import { WalletAppearance, WalletChoice, WalletField, WalletFields, WalletFormDialog, WalletName, WalletStatus } from '../WalletFormUI';
@@ -53,8 +54,8 @@ export default function PersonForm({ person, onClose }: { person?: Person; onClo
                 <WalletChoice label="First entry" value={data.type} onChange={(value) => setData('type', value)} error={errors.type}
                     options={(['expense', 'income'] as const).map((value) => ({ value, label: ENTRY_LABEL[value] }))} />
                 <WalletField label="Amount (optional)" error={errors.amount}>
-                    <input className="wallet-form-input" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder="0" aria-label="Amount"
-                        value={data.amount} onChange={(event) => setData('amount', event.target.value)} />
+                    <AmountInput className="wallet-form-input" placeholder="0" aria-label="Amount"
+                        value={data.amount} onChange={(value) => setData('amount', value)} />
                 </WalletField>
                 <WalletField label="Date" error={errors.date}>
                     <input className="wallet-form-input" type="date" aria-label="Date" required={!!data.amount} value={data.date} onChange={(event) => setData('date', event.target.value)} />

@@ -33,6 +33,7 @@ DON'T:
 */
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SupportMessageController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\Wallet\AnalyticsController;
@@ -52,6 +53,8 @@ use App\Http\Controllers\Wallet\TemplatesController;
 use App\Http\Controllers\Wallet\TransactionController;
 use App\Http\Controllers\Wallet\TransactionHistoryController;
 use App\Http\Controllers\WalletsController;
+use App\Services\BudgetAlerts;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -286,6 +289,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('/{task}', 'mark')->name('mark');
             Route::delete('/{task}', 'destroy')->name('destroy');
         });
+
+    // ========================================
+    // HELP MESSAGES AND NOTICES
+    // ========================================
+    Route::controller(SupportMessageController::class)->prefix('messages')->name('messages.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store')->middleware('throttle:5,1');
+        Route::delete('/{message}', 'destroy')->name('destroy');
+    });
+    Route::post('/notices/read', function (Request $request, BudgetAlerts $alerts) {
+        $alerts->markRead($request->user());
+
+        return back();
+    })->name('notices.read');
 
 }); // End of auth middleware
 

@@ -26,13 +26,20 @@
 .an-legend p { color: var(--dash-muted); font-size: 0.8125rem; }
 .an-tools { display: flex; align-items: center; gap: 16px; margin-left: auto; }
 .an-legend ul { display: flex; gap: 14px; margin: 0; font-size: 0.8125rem; }
-.an-chart-type { min-height: 36px; padding: 0 10px; font-size: 0.8125rem; }
+.an-chart-type { min-height: var(--control-small); padding: 0 10px; font-size: 0.8125rem; }
 .an-legend li { display: flex; align-items: center; gap: 6px; }
 .an-legend li::before { width: 10px; height: 10px; border-radius: 3px; background: var(--dash-in); content: ''; }
 .an-legend li[data-key='out']::before { background: var(--dash-out); }
 .an-legend li[data-key='net']::before { width: 14px; height: 2px; border-radius: 0; background: var(--foreground); }
 
 .an-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+/* Where the money went */
+.an-map-text { color: var(--dash-muted); font-size: 0.8125rem; }
+.an-map { overflow: hidden; }
+.an-map text { fill: var(--foreground); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.an-map-name { font-weight: 600; }
+.an-map-share { fill: var(--dash-muted); }
 
 /* Must, need or want */
 .an-share { display: flex; height: 14px; gap: 2px; overflow: hidden; border-radius: 5px; }
@@ -54,7 +61,7 @@
 .an-calendar { display: flex; flex-direction: column; }
 .an-calendar .dash-head > div { display: flex; align-items: center; gap: 4px; font-size: 0.875rem; font-weight: 600; }
 .an-calendar .dash-head span { min-width: 124px; text-align: center; }
-.an-calendar .dash-head button { display: grid; width: 34px; height: 34px; border-radius: 8px; place-items: center; cursor: pointer; }
+.an-calendar .dash-head button { display: grid; width: var(--control-small); height: var(--control-small); border-radius: 8px; place-items: center; cursor: pointer; }
 .an-calendar .dash-head button:not(:disabled):hover { background: var(--dash-hover); }
 .an-calendar .dash-head button:disabled { opacity: 0.3; cursor: default; }
 .an-calendar .dash-head button:focus-visible { outline: 2px solid var(--primary); }
