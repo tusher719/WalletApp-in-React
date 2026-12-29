@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.109.0] - 2026-12-29
+
+### Fixed
+
+- Home page: the Budget planning card no longer promises a notification that the app does not send. It says you can see which budgets are close to their limit.
+
 ## [0.108.0] - 2026-12-29
 
 ### Changed
