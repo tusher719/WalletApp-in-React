@@ -158,3 +158,56 @@ test('savings are left out of what is safe to spend', function () {
     expect($safe()['safeToSpend'])->toMatchArray(['available' => 400.0, 'saved' => 600.0])
         ->and($safe()['summary'])->toMatchArray(['total_balance' => 1000.0, 'in_savings' => 600.0]);
 });
+
+test('deleting savings gives the money back to its account', function () {
+    [$bkash, $cash] = [savingsAccount($this->user, 'bKash', 1000), savingsAccount($this->user, 'Cash', 500)];
+    [$eid, $trip] = [goal($this->user, 'Eid', ['target' => 900]), goal($this->user, 'Trip')];
+    $free = fn () => [free($this->user, $bkash), free($this->user, $cash)];
+    $send = fn (string $kind, float $amount, Account $account) => $this->post("/wallet/goals/{$eid->id}/entries", ['kind' => $kind, 'amount' => $amount, 'account_id' => $account->id, 'entry_date' => today()->toDateString()])->assertSessionHasNoErrors();
+    $delete = fn (GoalEntry $entry) => $this->delete("/wallet/goals/{$entry->goal_id}/entries/{$entry->id}");
+
+    $send('add', 300, $bkash);
+    $send('add', 200, $cash);
+    split($this, $bkash, 400, [$eid->id => 25, $trip->id => 75])->assertSessionHasNoErrors();
+    expect($free())->toBe([300.0, 300.0]);
+
+    // One entry, and one part of a divided amount.
+    $delete(GoalEntry::where('amount', 200)->sole())->assertSessionHasNoErrors();
+    expect($free())->toBe([300.0, 500.0]);
+    $delete($trip->entries()->sole())->assertSessionHasNoErrors();
+    expect($free())->toBe([600.0, 500.0]);
+
+    // Money taken out is saved again without its entry, so it has to be free.
+    $send('take', 400, $bkash);
+    expect($free())->toBe([1000.0, 500.0]);
+    $bkash->update(['amount' => 100]);
+    $delete(GoalEntry::where('amount', '<', 0)->sole())->assertSessionHasErrors('entry');
+    $bkash->update(['amount' => 1000]);
+    $delete(GoalEntry::where('amount', '<', 0)->sole())->assertSessionHasNoErrors();
+    expect($free())->toBe([600.0, 500.0]);
+
+    // The whole goal, and never the entry of someone else.
+    $this->actingAs(User::factory()->create())->delete("/wallet/goals/{$eid->id}")->assertForbidden();
+    $this->actingAs($this->user)->delete("/wallet/goals/{$trip->id}/entries/{$eid->entries()->first()->id}")->assertNotFound();
+    $this->delete("/wallet/goals/{$eid->id}")->assertRedirect('/wallet/goals');
+    expect($free())->toBe([1000.0, 500.0])->and(GoalEntry::count())->toBe(0)
+        ->and((float) $bkash->fresh()->amount)->toBe(1000.0);
+});
+
+test('the saved amount was never below zero, on any day', function () {
+    $account = savingsAccount($this->user);
+    $goal = goal($this->user, 'Eid');
+    $send = fn (string $kind, float $amount, int $daysAgo) => $this->post("/wallet/goals/{$goal->id}/entries", ['kind' => $kind, 'amount' => $amount, 'account_id' => $account->id, 'entry_date' => today()->subDays($daysAgo)->toDateString()]);
+
+    $send('add', 100, 10)->assertSessionHasNoErrors();
+    $send('add', 500, 2)->assertSessionHasNoErrors();
+    $send('take', 300, 5)->assertSessionHasErrors('entry_date');
+    $send('take', 100, 12)->assertSessionHasErrors('entry_date');
+    $send('take', 100, 5)->assertSessionHasNoErrors();
+    $send('take', 601, 0)->assertSessionHasErrors('amount');
+
+    // The first 100 went out before the 500 came in.
+    $this->delete("/wallet/goals/{$goal->id}/entries/" . $goal->entries()->where('amount', 100)->value('id'))->assertSessionHasErrors('entry');
+    $this->delete("/wallet/goals/{$goal->id}/entries/" . $goal->entries()->where('amount', 500)->value('id'))->assertSessionHasNoErrors();
+    expect(free($this->user, $account))->toBe(10000.0);
+});

@@ -9,6 +9,21 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.121.0] - 2026-12-29
+
+### Changed
+
+- Forms in a dialog are lower: the icon is beside the title instead of in a preview row, Icon and Color have no heading of their own, and a note starts as one line and grows with the text. All forms share this.
+- Goals: the history is a timeline, grouped by month, with what was saved in it. Each entry tells the account the money came from or went back to, and has the amount on the right, with the total so far below it and a tag with an arrow for how many percent more or less it is than the time before. Money taken out is not compared.
+- Goals: the chart has a curved line with a dot for each day. With fewer than four days it has a dot for each entry instead, so it also shows when everything was saved on one day.
+- The totals on Goals, Budgets and Recurring say what they are counted over. A bar shows how much of all targets is saved, and how much of the budgets is used, with a mark for the part of the period that has passed.
+- Goals: Saved, Target and Done stand side by side at the top of the details page, each with its name above it.
+- Goals: Target amount and Target date sit side by side, and so do Saved already and the account it is in. The amount to save each month shows only when it can be worked out.
+
+### Fixed
+
+- Goals: money could be taken out on a date before it was saved, or an entry deleted that was taken out later, so the total in the history went below zero. Both are refused now, with the reason.
+
 ## [0.120.0] - 2026-12-29
 
 ### Added

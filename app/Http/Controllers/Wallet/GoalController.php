@@ -8,6 +8,7 @@ use App\Models\Goal;
 use App\Models\GoalEntry;
 use App\Services\GoalService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -112,7 +113,7 @@ class GoalController extends Controller
         $this->authorizeOwner($goal);
         abort_unless($entry->goal_id === $goal->id, 404);
         DB::transaction(function () use ($goal, $entry) {
-            $this->check($goal, $entry->account_id, -$entry->amount, 'entry');
+            $this->check($goal, $entry->account_id, -$entry->amount, 'entry', $entry);
             $entry->delete();
         });
 
@@ -165,7 +166,7 @@ class GoalController extends Controller
             abort_if($entries->isEmpty(), 404);
 
             foreach ($entries as $entry) {
-                $this->check($goals[$entry->goal_id], $entry->account_id, -$entry->amount, 'split');
+                $this->check($goals[$entry->goal_id], $entry->account_id, -$entry->amount, 'split', $entry);
                 $entry->delete();
             }
         });
@@ -194,12 +195,15 @@ class GoalController extends Controller
     /** Puts money from an account into a goal, or back when the amount is below zero. Call it in a transaction. */
     private function move(Goal $goal, ?int $accountId, float $change, array $entry, string $field = 'amount'): void
     {
-        $this->check($goal, $accountId, $change, $field);
+        $this->check($goal, $accountId, $change, $field, $entry['entry_date']);
         $goal->entries()->create([...$entry, 'account_id' => $accountId, 'amount' => $change]);
     }
 
-    /** No more can leave a goal than lies there, or go into it than is free in the account, also not when two requests arrive together. */
-    private function check(Goal $goal, ?int $accountId, float $change, string $field = 'amount'): void
+    /**
+     * No more can leave a goal than lies there, or go into it than is free in the account, also not when two requests arrive together.
+     * `$from` is the date of the change, or the entry that is deleted.
+     */
+    private function check(Goal $goal, ?int $accountId, float $change, string $field = 'amount', GoalEntry|\DateTimeInterface|string|null $from = null): void
     {
         Goal::whereKey($goal->id)->lockForUpdate()->first();
         $account = $accountId ? Account::where('user_id', $goal->user_id)->lockForUpdate()->find($accountId) : null;
@@ -210,12 +214,36 @@ class GoalController extends Controller
             if (round($saved + $change, 2) < 0) {
                 throw ValidationException::withMessages([$field => "{$goal->name} has only ৳" . number_format($saved, 2) . $where]);
             }
+            if ($from && round($this->lowest($goal, $accountId, $from) + $change, 2) < 0) {
+                throw ValidationException::withMessages($from instanceof GoalEntry
+                    ? [$field => "Money was taken out of {$goal->name} after this. Delete that first."]
+                    : ['entry_date' => "Not all of it was in {$goal->name} on this date. Choose a later one."]);
+            }
         } elseif ($account) {
             $free = (float) $account->amount - GoalService::held($goal->user_id)->get($accountId, 0);
             if (round($free - $change, 2) < 0) {
                 throw ValidationException::withMessages([$field => 'Only ৳' . number_format(max(0, $free), 2) . " is free{$where}"]);
             }
         }
+    }
+
+    /** The least that lay in the goal from a date on, or from an entry on. The history would drop below zero if more than that left it there. */
+    private function lowest(Goal $goal, ?int $accountId, GoalEntry|\DateTimeInterface|string $from): float
+    {
+        $date = $from instanceof GoalEntry ? null : Carbon::parse($from)->endOfDay();
+        $total = $before = 0.0;
+        $later = [];
+        foreach ($goal->entries()->where('account_id', $accountId)->orderBy('entry_date')->orderBy('id')->get() as $entry) {
+            $total += (float) $entry->amount;
+            if ($later || ($date ? $entry->entry_date->gt($date) : $entry->is($from))) {
+                $later[] = $total;
+            } else {
+                $before = $total;
+            }
+        }
+
+        // Deleting an entry changes what lay there with it, not before it.
+        return min($date ? [$before, ...$later] : $later);
     }
 
     /** Needed as soon as there is an account to choose. */

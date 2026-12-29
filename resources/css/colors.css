@@ -30,5 +30,4 @@
 }
 
 /* The color button lines up with the name beside it. */
-.wallet-form-pairs .wallet-color-field > label { margin-bottom: 7.8px; }
 .wallet-form-pairs .wallet-color-trigger { min-height: var(--control); }

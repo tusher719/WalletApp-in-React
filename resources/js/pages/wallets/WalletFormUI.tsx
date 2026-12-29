@@ -7,9 +7,9 @@ import TransactionSelect from './Records/components/Form/TransactionSelect';
 import './Records/components/Modals/transaction-modal.css';
 import './WalletFormUI.css';
 
-export function WalletFormDialog({ open, onClose, title, description, icon, color, name = '', caption = 'Preview', status = 'active', children, onSubmit, onReset, processing, submitLabel, onCreateAnother }: {
+export function WalletFormDialog({ open, onClose, title, description, icon, color, name = '', caption, status = 'active', children, onSubmit, onReset, processing, submitLabel, onCreateAnother }: {
     open: boolean; onClose: () => void; title: string; description: string;
-    /** Leave out `icon` for things without one: there is no preview then. */
+    /** The icon sits beside the title, as it will look. With a `caption` it gets a row of its own, with the name of what the form is about. */
     icon?: string; color?: string; name?: string; caption?: ReactNode; status?: string; children: ReactNode;
     onSubmit: (event: React.FormEvent<HTMLFormElement>) => void; onReset: () => void;
     processing: boolean; submitLabel: string; onCreateAnother?: (event: React.FormEvent<HTMLFormElement>) => void;
@@ -54,8 +54,9 @@ export function WalletFormDialog({ open, onClose, title, description, icon, colo
         <div className="wallet-form-backdrop">
             <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="wallet-form-title" className="wallet-form-dialog">
                 <header className="wallet-form-header">
-                    <div className="min-w-0">
-                        <h2 id="wallet-form-title">{title}</h2>
+                    {icon !== undefined && !caption && <ItemIcon icon={icon} color={color} />}
+                    <div className="min-w-0 flex-1">
+                        <h2 id="wallet-form-title">{title}{!caption && <StatusBadge status={status} />}</h2>
                         <p>{description}</p>
                     </div>
                     <button type="button" className="wallet-form-close" aria-label="Close dialog" onClick={onClose}><X size={18} /></button>
@@ -67,7 +68,7 @@ export function WalletFormDialog({ open, onClose, title, description, icon, colo
                     else onSubmit(event);
                 }} className="wallet-form-form">
                     <div className="wallet-form-body">
-                        {icon !== undefined && <div className="wallet-form-preview">
+                        {icon !== undefined && caption && <div className="wallet-form-preview">
                             <ItemIcon icon={icon} color={color} />
                             <div className="min-w-0 flex-1">
                                 <span className="wallet-form-preview-label">{caption}</span>
@@ -138,10 +139,7 @@ export function WalletAppearance({ icon, color, onIcon, onColor, recentColors = 
     recentColors?: string[]; iconError?: string; colorError?: string;
 }) {
     return <div className="wallet-form-appearance">
-        <div className="wallet-form-section-title">Appearance</div>
-        <div className="wallet-form-grid">
-            <div><IconPicker compact label="Icon" selectedIcon={icon} onSelectIcon={onIcon} error={iconError} /></div>
-            <WalletColorPicker value={color} onChange={onColor} error={colorError} recentColors={recentColors} />
-        </div>
+        <IconPicker compact label="Icon" selectedIcon={icon} onSelectIcon={onIcon} error={iconError} />
+        <WalletColorPicker value={color} onChange={onColor} error={colorError} recentColors={recentColors} />
     </div>;
 }

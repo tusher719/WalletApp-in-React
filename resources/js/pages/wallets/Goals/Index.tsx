@@ -1,4 +1,5 @@
 import ConfirmDialog from '@/components/ui/confirm-dialog';
+import ProgressBar from '@/components/ui/progress';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
@@ -44,6 +45,9 @@ export default function Index({ goals, accounts, lastSplit }: { goals: Goal[]; a
 
     const active = goals.filter(isOpen);
     const monthly = active.reduce((total, { per_day: day, days_left: left, remaining }) => total + (day ? Math.min(remaining ?? 0, day * Math.min(30.4, left ?? 0)) : 0), 0);
+    const remaining = active.reduce((total, goal) => total + (goal.remaining ?? 0), 0);
+    const targets = active.reduce((total, goal) => total + (goal.target ?? 0), 0);
+    const done = targets > 0 ? ((targets - remaining) / targets) * 100 : 0;
     const behind = active.filter(({ state }) => state === 'behind' || state === 'late').length;
 
     const ideas = <ul className="goal-ideas">{IDEAS.map((idea) => <li key={idea.name}>
@@ -72,11 +76,17 @@ export default function Index({ goals, accounts, lastSplit }: { goals: Goal[]; a
                         </button>}
                     </>} />
 
-                {active.length > 0 && <dl className="bud-totals">
-                    <div><dt>Saved</dt><dd><Money value={goals.reduce((total, goal) => total + goal.saved, 0)} /></dd></div>
-                    <div><dt>Still to save</dt><dd><Money value={active.reduce((total, goal) => total + (goal.remaining ?? 0), 0)} /></dd></div>
-                    <div><dt>Next 30 days</dt><dd>{monthly > 0 ? <Money value={monthly} /> : 'No dates set'}</dd></div>
-                </dl>}
+                {active.length > 0 && <div className="bud-summary goal-totals">
+                    <dl className="bud-totals">
+                        <div><dt>Saved<small>In {plural(goals.filter(({ saved }) => saved > 0).length, 'goal')}</small></dt><dd><Money value={goals.reduce((total, goal) => total + goal.saved, 0)} /></dd></div>
+                        <div><dt>Still to save<small>{targets > 0 ? <>Of <Money value={targets} /></> : 'No targets set'}</small></dt><dd>{targets > 0 ? <Money value={remaining} /> : '–'}</dd></div>
+                        <div><dt>Next 30 days<small>{monthly > 0 ? 'To be in time' : 'No dates set'}</small></dt><dd>{monthly > 0 ? <Money value={monthly} /> : '–'}</dd></div>
+                    </dl>
+                    {targets > 0 && <div className="bud-summary-bar">
+                        <ProgressBar value={done} label="Saved of all targets" text={`${Math.floor(done)}% done`} tone="good" />
+                        <b>{Math.floor(done)}% done</b>
+                    </div>}
+                </div>}
 
                 {lastSplit && <p className="goal-last"><span>Last divided: <strong><Money value={lastSplit.amount} exact /></strong> over {plural(lastSplit.goals, 'goal')}, {dayTitle(lastSplit.date)}</span>
                     <button type="button" onClick={() => setOpen({ mode: 'undo' })}>Undo</button></p>}

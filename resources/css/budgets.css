@@ -10,13 +10,19 @@
 .bud-view svg { width: 16px; height: 16px; }
 
 .bud-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 2px); background: var(--card); }
-.bud-totals > div { display: flex; min-width: 0; flex-wrap: wrap; align-items: baseline; align-content: space-between; justify-content: space-between; gap: 0 12px; padding: 9px 18px; }
+.bud-totals > div { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; align-content: space-between; justify-content: space-between; gap: 0 12px; padding: 12px 18px; }
 .bud-totals > div + div { border-left: 1px solid var(--border); }
-.bud-totals dt { color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 400; }
-.bud-totals dt small { font-size: inherit; }
+.bud-totals dt { font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
+.bud-totals dt small { display: block; color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 400; }
 .bud-totals dd { margin: 0; font-size: 1.375rem; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
 .bud-totals > div:last-child dd { color: var(--bud-ok-text); }
 .bud-totals > div[data-over] dd { color: var(--bud-over-text); }
+/* With one bar for all of them below */
+.bud-summary { border: 1px solid transparent; border-radius: calc(var(--radius) + 2px); background: var(--card); box-shadow: var(--card-shadow); }
+.bud-summary .bud-totals { border: 0; background: none; box-shadow: none; }
+.bud-summary-bar { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-top: 1px solid var(--border); }
+.bud-summary-bar > :first-child { flex: 1; }
+.bud-summary-bar b { font-size: 0.8125rem; font-variant-numeric: tabular-nums; font-weight: 650; }
 
 .bud-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .bud-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -197,8 +203,9 @@
     .bud-breakdown { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px 8px; }
 }
 @media (max-width: 520px) {
-    .bud-totals > div { padding: 10px 11px; }
-    .bud-totals dt { flex-basis: 100%; font-size: 0.75rem; }
+    .bud-totals > div, .bud-summary-bar { padding: 11px; }
+    .bud-totals dt { flex-basis: 100%; font-size: 0.8125rem; }
+    .bud-totals dt small { font-size: 0.75rem; }
     .bud-totals dd { font-size: 1rem; }
     .bud-form > .wallet-form-body { padding: 16px 14px; }
     .bud-form > footer > * { flex: 1; }

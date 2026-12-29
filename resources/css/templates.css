@@ -39,7 +39,7 @@ em.tpl-amount { color: var(--muted-foreground); font-size: 0.875rem; font-style:
 /* Form. The amount box is the one of the transaction form. */
 .tm-form.tpl-amount-field { min-height: auto; --tm-line: var(--border); --tm-muted: var(--muted-foreground); --tm-bad: #b8402b; display: block; }
 .dark .tm-form.tpl-amount-field { --tm-bad: #ff9d8a; }
-.wallet-form-body > .tpl-fields { align-items: start; gap: 15px 12px; }
+.wallet-form-body > .tpl-fields { align-items: start; gap: 14px 12px; }
 .tpl-fields > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .tpl-favorite { display: flex; min-height: 32px; align-items: center; gap: 10px; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
 .tpl-favorite input { appearance: auto; width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }

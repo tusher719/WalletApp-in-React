@@ -4,7 +4,8 @@ import { formatDate } from '@/lib/preferences';
 import { type BreadcrumbItem } from '@/types';
 import { notify } from '@/utils/toast';
 import { Head, Link, router } from '@inertiajs/react';
-import { Check, ChevronLeft, Minus, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronLeft, Minus, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react';
+import dayjs from 'dayjs';
 import { useState } from 'react';
 import '../../../../css/dashboard.css';
 import '../../../../css/account.css';
@@ -18,6 +19,20 @@ import MoneyForm, { type Kind } from './MoneyForm';
 import { DeleteGoal, GoalBadge, GoalRing, accountName, dateText, goalUrl, needed, setStatus, taka, undoSplit, type Entry, type Goal, type SavingsAccount } from './goals';
 
 const STEP = 10;
+
+/** How much more or less was added than the time before. `entries` has the newest first; money taken out does not count. */
+function Change({ entries, index }: { entries: Entry[]; index: number }) {
+    const { amount } = entries[index];
+    const last = amount > 0 ? entries.slice(index + 1).find((entry) => entry.amount > 0)?.amount : undefined;
+    if (!last) return amount > 0 ? <small>First time</small> : null;
+    if (last === amount) return <small>Same as last time</small>;
+    const percent = Math.abs(amount / last - 1) * 100;
+    const more = amount > last;
+    return <small data-change={more ? 'more' : 'less'} title={`${taka(last)} the time before`}>
+        {more ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
+        {percent < 1 ? 'Under 1' : Math.min(Math.round(percent), more ? Infinity : 99).toLocaleString('en-BD')}%<span className="sr-only"> {more ? 'more' : 'less'} than the time before</span>
+    </small>;
+}
 
 /** What the numbers mean, in one sentence. */
 function summary(goal: Goal) {
@@ -47,6 +62,13 @@ export default function Show({ goal, entries, accounts }: { goal: Goal; entries:
     const added = entries.filter(({ amount }) => amount > 0);
     const taken = entries.filter(({ amount }) => amount < 0);
     const sum = (items: Entry[]) => items.reduce((total, { amount }) => total + amount, 0);
+
+    const months: { month: string; net: number; rows: { entry: Entry; index: number }[] }[] = [];
+    entries.slice(0, limit).forEach((entry, index) => {
+        const month = entry.date.slice(0, 7);
+        if (months.at(-1)?.month !== month) months.push({ month, net: sum(entries.filter(({ date }) => date.startsWith(month))), rows: [] });
+        months.at(-1)!.rows.push({ entry, index });
+    });
 
     const stats = [
         { label: 'Still to save', value: goal.remaining === null ? '–' : <Money value={goal.remaining} />, note: goal.target === null ? 'No target set' : goal.target_date ? dateText(goal) : 'No target date' },
@@ -83,11 +105,13 @@ export default function Show({ goal, entries, accounts }: { goal: Goal; entries:
                         <h1>{goal.name}<GoalBadge state={state} /></h1>
                         <p>{goal.note || dateText(goal)}</p>
                     </div>
-                    <p className="account-info-balance">
-                        <small>Saved{goal.target !== null && `, ${Math.floor(goal.percentage)}%`}</small>
-                        <strong><Money value={goal.saved} /></strong>
-                        {goal.target !== null && <small>of <Money value={goal.target} /></small>}
-                    </p>
+                    <dl className="goal-figures">
+                        <div><dt>Saved</dt><dd><Money value={goal.saved} /></dd></div>
+                        {goal.target !== null && <>
+                            <div><dt>Target</dt><dd><Money value={goal.target} /></dd></div>
+                            <div><dt>Done</dt><dd>{Math.floor(goal.percentage)}%</dd></div>
+                        </>}
+                    </dl>
                 </div>
 
                 <div className="goal-plan">
@@ -114,14 +138,26 @@ export default function Show({ goal, entries, accounts }: { goal: Goal; entries:
                     <h2>History</h2>
                     {entries.length > 0 && <span className="dash-share">{plural(entries.length, 'entry', 'entries')}</span>}
                 </header>
-                {entries.length === 0 ? <p className="dash-empty">Nothing saved yet. Add the first amount to start.</p> : <ul className="goal-entries">
-                    {entries.slice(0, limit).map((entry) => <li key={entry.id}>
-                        <i data-out={entry.amount < 0 || undefined} aria-hidden="true">{entry.amount < 0 ? <Minus /> : <Plus />}</i>
-                        <span>{entry.note || (entry.amount < 0 ? 'Taken out' : 'Added')}<small>{[dayTitle(entry.date), entry.account_id && accountName(accounts, entry.account_id), entry.split && entry.split.goals > 1 && `part of ${taka(entry.split.amount)}`].filter(Boolean).join(' · ')}</small></span>
-                        <b className={entry.amount < 0 ? 'is-bad' : 'is-good'}><Money value={entry.amount} sign={entry.amount < 0 ? '−' : '+'} exact /></b>
-                        <button type="button" aria-label="Delete this entry" title="Delete" onClick={() => { setWhole(false); setOpen({ remove: entry }); }}><Trash2 aria-hidden="true" /></button>
-                    </li>)}
-                </ul>}
+                {entries.length === 0 ? <p className="dash-empty">Nothing saved yet. Add the first amount to start.</p> : <div className="goal-history">
+                    {months.map(({ month, net, rows }) => <section key={month}>
+                        <h3>{dayjs(month).format('MMMM YYYY')}<span>{net < 0 ? 'Taken out' : 'Saved'} <strong className={net < 0 ? 'is-bad' : 'is-good'}><Money value={Math.abs(net)} exact /></strong></span></h3>
+                        <ul className="goal-entries">
+                            {rows.map(({ entry, index }) => {
+                                const out = entry.amount < 0;
+                                return <li key={entry.id} data-out={out || undefined}>
+                                    <p>{out ? 'Took out' : 'Saved'}
+                                        <small>{dayTitle(entry.date)}{entry.account_id && `, ${out ? 'back to' : 'from'} ${accountName(accounts, entry.account_id)}`}{entry.split && entry.split.goals > 1 && `, part of ${taka(entry.split.amount)}`}</small>
+                                        {entry.note && <small>{entry.note}</small>}</p>
+                                    <div>
+                                        <b className={out ? 'is-bad' : 'is-good'}><Money value={entry.amount} sign={out ? '−' : '+'} exact /></b>
+                                        <div><Change entries={entries} index={index} /><span title="Total so far"><span className="sr-only">Total </span><Money value={sum(entries.slice(index))} exact /></span></div>
+                                    </div>
+                                    <button type="button" aria-label={`Delete ${out ? 'taken out' : 'saved'} ${taka(Math.abs(entry.amount))}`} title="Delete" onClick={() => { setWhole(false); setOpen({ remove: entry }); }}><Trash2 aria-hidden="true" /></button>
+                                </li>;
+                            })}
+                        </ul>
+                    </section>)}
+                </div>}
                 {entries.length > limit && <div className="bud-more"><button type="button" className="account-button" onClick={() => setLimit(limit + 30)}>Show more ({entries.length - limit})</button></div>}
             </section>
         </div>
