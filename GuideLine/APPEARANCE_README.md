@@ -47,6 +47,13 @@ Drawer শুধু X বা Done চাপলে বন্ধ হয়। খ�
 - Income, active, completed: সবুজ (`emerald`) থাকবে, কারণ এই রঙের আলাদা মানে আছে।
 - মাপ `rem`-এ দিন, `px`-এ নয়। নইলে Text size কাজ করবে না।
 
+## Panel-এর চেহারার নিয়ম
+
+- Drawer-এ প্রতি section-এর মাঝে এক প্রান্ত থেকে অন্য প্রান্ত পর্যন্ত একটা line থাকে। নতুন section `.look`-এর ভিতরে দিলে line নিজে থেকেই আসে।
+- প্রতিটা option-এর ছবি `.look-preview` frame-এ: একই উচ্চতা (`--look-height`), একই border আর `--radius`। নাম থাকে frame-এর নিচে।
+- ছবি ছাড়া option হলে `Segmented` ব্যবহার করুন, যেমন Animation।
+- Gradient ব্যবহার করবেন না। শুধু রং বাছার picker আর skeleton-এর আলোয় আছে।
+
 ## Card-এর border-এর নিয়ম
 
 - Card বা list-এর চারপাশে border দেবেন না। লিখুন `border: 1px solid transparent; box-shadow: var(--card-shadow);`।

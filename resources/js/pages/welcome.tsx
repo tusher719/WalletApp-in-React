@@ -47,7 +47,7 @@ export default function Welcome() {
                     .wa-logo-icon {
                         width: 32px;
                         height: 32px;
-                        background: linear-gradient(135deg, #2563eb 0%, #1D4ED8 100%);
+                        background: #1D4ED8;
                         border-radius: 8px;
                         display: flex;
                         align-items: center;
@@ -101,17 +101,6 @@ export default function Welcome() {
                         text-align: center;
                         position: relative;
                         overflow: hidden;
-                    }
-                    .wa-hero::before {
-                        content: '';
-                        position: absolute;
-                        top: -120px;
-                        left: 50%;
-                        transform: translateX(-50%);
-                        width: 700px;
-                        height: 700px;
-                        background: radial-gradient(ellipse at center, #10b9811f 0%, transparent 70%);
-                        pointer-events: none;
                     }
                     .wa-badge {
                         display: inline-flex;

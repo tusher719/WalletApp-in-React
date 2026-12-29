@@ -233,9 +233,9 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 14px -8px 0;
-    padding: 12px 8px 6px;
-    background: linear-gradient(var(--dash-line), var(--dash-line)) center top / calc(100% - 16px) 1px no-repeat;
+    margin-top: 14px;
+    padding: 12px 0 6px;
+    border-top: 1px solid var(--dash-line);
     color: var(--dash-muted);
     font-size: 0.8125rem;
     font-weight: 550;
@@ -537,7 +537,8 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 
 .dash-budget[data-status='over'] { --status: var(--dash-out); --status-text: var(--dash-bad); }
 .dash-budget[data-status='near'] { --status: #d99a2b; --status-text: var(--dash-warn); }
-.dash-budget[data-status='over'] .ui-progress > span { background: linear-gradient(to right, color-mix(in srgb, var(--tone) 42%, transparent) var(--limit), var(--tone) var(--limit)); }
+.dash-budget[data-status='over'] .ui-progress > span { position: relative; overflow: hidden; background: color-mix(in srgb, var(--tone) 42%, transparent); }
+.dash-budget[data-status='over'] .ui-progress > span::after { position: absolute; inset: 0 0 0 var(--limit); background: var(--tone); content: ''; }
 .dash-budget:hover { background: var(--dash-hover); }
 .dash-budget-top { display: flex; align-items: baseline; gap: 12px; font-weight: 550; }
 .dash-budget-left { color: var(--status-text); font-size: 0.8125rem; font-weight: 600; }

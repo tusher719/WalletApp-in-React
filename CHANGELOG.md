@@ -9,6 +9,18 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.107.0] - 2026-12-29
+
+### Changed
+
+- Appearance panel: a line between all sections, and every choice has its drawing in the same frame with the name below it. Animation is a sliding switch.
+- The Appearance tab in Settings uses the same frames.
+- Flat colours instead of gradients on the login picture, the home page and the dashboard.
+
+### Removed
+
+- Gradient styles that no page used.
+
 ## [0.106.0] - 2026-12-29
 
 ### Changed
