@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.115.0] - 2026-12-29
+
+### Changed
+
+- Dashboard: Safe to spend, and Income, Expenses and Net savings above the chart, have the names on the left and the amounts on the right, so they are lower. The same on the page of an account.
+
 ## [0.114.0] - 2026-12-29
 
 ### Changed

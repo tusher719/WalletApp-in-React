@@ -153,15 +153,19 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 }
 
 /* Safe to spend: daily limit, today, month-end outlook */
-.dash-safe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 16px; }
-.dash-safe > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-inline: 20px; }
+.dash-safe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 14px; }
+.dash-safe > div { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: 2px; padding-inline: 20px; }
+/* The name on the left and the amount on the right. Where both do not fit, the amount goes below. */
+.dash-safe-row, .dash-safe-note { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 14px; }
+.dash-safe-note { align-items: center; }
+.dash-safe-note .ui-progress { min-width: 60px; flex: 1; }
 .dash-safe > div + div { border-left: 1px solid var(--dash-line); }
 .dash-safe h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.4; }
 .dash-safe h3 { color: var(--dash-muted); font-size: 0.875rem; font-weight: 400; line-height: 1.6; }
 .dash-safe p { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.6; }
 .dash-safe .dash-safe-main { font-size: 1.625rem; letter-spacing: -0.035em; line-height: 1.2; }
 .dash-safe-main > span:last-child { color: var(--dash-muted); font-size: 0.875rem; font-weight: 400; letter-spacing: 0; }
-.dash-safe small { margin-top: auto; color: var(--dash-muted); font-size: 0.8125rem; }
+.dash-safe small { color: var(--dash-muted); font-size: 0.8125rem; }
 
 /* Today's tasks: as many columns as fit, so the card stays low */
 .dash-tasks { padding: 14px 20px; }
@@ -298,9 +302,13 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 }
 
 .dash-flow-metrics button {
-    display: grid;
-    gap: 2px;
-    padding: 16px 20px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: center;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 12px 20px 10px;
     border-bottom: 3px solid transparent;
     text-align: left;
     cursor: pointer;
@@ -324,6 +332,7 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 }
 
 .dash-change { color: var(--dash-muted); font-size: 0.75rem; }
+.dash-flow-metrics .dash-change { width: 100%; }
 .dash-change .ui-chip { margin-right: 3px; }
 
 .dash-flow-chart {
@@ -580,10 +589,9 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 
 /* Phones */
 @container dash (max-width: 600px) {
-    .dash-safe { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
-    .dash-safe > div { padding-inline: 16px; }
-    .dash-safe > div:first-child { grid-column: 1 / -1; }
-    .dash-safe > div:nth-child(2) { border-left: 0; }
+    .dash-safe { grid-template-columns: minmax(0, 1fr); padding: 4px 16px; }
+    .dash-safe > div { padding: 9px 0; }
+    .dash-safe > div + div { border-top: 1px solid var(--dash-line); border-left: 0; }
     .dash-safe p { font-size: 1rem; }
     .dash-tasks { padding: 12px 16px; }
     .dash-tasks ul,
@@ -596,7 +604,7 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
     .dash-compare { padding: 16px; }
     .dash-flow-metrics button { align-content: start; padding: 12px 10px 10px; }
     .dash-flow-value { font-size: 1.0625rem; }
-    .dash-flow-label { font-size: 0.8125rem; }
+    .dash-flow-label { width: 100%; font-size: 0.8125rem; }
     .dash-flow-chart { padding: 12px 12px 8px; }
     .dash-compare-totals { flex-direction: row; justify-content: space-between; gap: 8px; }
     .dash-compare-totals > div { flex: 1; padding-left: 8px !important; }
