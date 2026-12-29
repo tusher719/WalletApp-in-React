@@ -34,7 +34,7 @@ Frontend folder: `resources/js/pages/wallets/Dashboard/`
 | Card-এর জায়গা বা ক্রম, date range | `Index.tsx` |
 | Safe to spend card | `SafeToSpendPanel.tsx`, হিসাব `getSafeToSpend()` |
 | Today's tasks card | `TodayTasksPanel.tsx`, data `getTodayTasks()` |
-| সবুজ Accounts card | `WalletPanel.tsx` |
+| Accounts card | `WalletPanel.tsx` |
 | Income / Expenses / Net savings chart | `IncomeExpensePanel.tsx` |
 | Gauge-এর চেহারা | `HealthPanel.tsx` |
 | Gauge-এর হিসাব ও সীমা | `health.ts` |
@@ -194,6 +194,7 @@ git tag -a v0.86.0 -m "Version 0.86.0"
 - Help-এর "Send Message" ও "Subscribe" form কিছুই পাঠায় না, শুধু success message দেখায়।
 - Ant Design-এর `reset.css` Tailwind-এর button রং চাপা দেয়। `bg-primary` button-এর জন্য `custom.css`-এ ঠিক করা আছে, তাই নতুন main button-এ `bg-primary text-primary-foreground` দিন।
 - Expense বা transfer fee শুধু balance থেকে কাটে, Expenses-এর মোটে যোগ হয় না।
+- Accounts card-এর % হলো যেসব account-এ টাকা আছে তাদের মোট টাকার কত ভাগ। 1%-এর কম হলে `<1%`, আর টাকা না থাকলে বা minus হলে 0% ও খালি bar। Bar-এর রং account-এর নিজের রং।
 - সব account-এর টাকা ৳ ধরে যোগ হয়, অন্য currency convert হয় না।
 - "Dashboard Demo" account ও তার record `DashboardDemoSeeder`-এর নমুনা data।
 

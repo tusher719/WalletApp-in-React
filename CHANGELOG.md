@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.105.0] - 2026-12-29
+
+### Changed
+
+- The Accounts card on the dashboard shows a bar and a share of the total for each account, below one bar that splits the total by account. It has the same background as the other cards instead of green, and "All accounts" moved above the list.
+
 ## [0.104.0] - 2026-12-29
 
 ### Fixed

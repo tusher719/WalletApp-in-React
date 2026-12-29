@@ -193,15 +193,12 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 }
 
 .dash-wallet {
-    --wallet-text: #f1f8f4;
-    --wallet-muted: #b4cbc0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 20px;
+    padding: 16px 20px;
     border-radius: var(--dash-radius);
-    background: color-mix(in srgb, var(--primary) 34%, #07140f);
-    color: var(--wallet-text);
+    background: var(--dash-surface);
+    box-shadow: var(--card-shadow);
 }
 
 .dash-wallet-head {
@@ -213,61 +210,80 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 }
 
 .dash-wallet-head h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.4; }
-.dash-wallet-head p { color: var(--wallet-muted); font-size: 0.875rem; }
+.dash-wallet-head p { color: var(--dash-muted); font-size: 0.875rem; }
+.dash-wallet-head .dash-money { color: var(--foreground); font-weight: 600; }
 
 .dash-wallet-split {
     display: flex;
-    gap: 2px;
+    gap: 1px;
     height: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--foreground) 11%, transparent);
 }
 
-.dash-wallet-split span {
-    flex-basis: 0;
-    min-width: 3px;
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--account-color) 78%, #fff);
-}
+.dash-wallet-split span { flex-basis: 0; min-width: 3px; background: var(--account-tone); }
 
-.dash-wallet-list { margin-inline: -8px !important; }
+/* An account keeps its own colour; dark ones are lifted a little on a dark card. */
+.dash-wallet [style*='--account-color'] { --account-tone: var(--account-color); --tone: var(--account-tone); }
+.dark .dash-wallet [style*='--account-color'] { --account-tone: color-mix(in srgb, var(--account-color) 84%, #fff); }
 
-.dash-wallet-list a {
+.dash-wallet-more {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 40px;
-    padding: 4px 8px;
+    justify-content: space-between;
+    margin: 14px -8px 0;
+    padding: 12px 8px 6px;
+    background: linear-gradient(var(--dash-line), var(--dash-line)) center top / calc(100% - 16px) 1px no-repeat;
+    color: var(--dash-muted);
+    font-size: 0.8125rem;
+    font-weight: 550;
+}
+
+.dash-wallet-more svg { transition: transform 160ms ease; }
+.dash-wallet-more:hover { color: var(--foreground); }
+.dash-wallet-more:hover svg { transform: translateX(2px); }
+
+/* Shares out the height set by the chart next to it, instead of leaving a gap under the list. */
+.dash-wallet-list { display: grid; flex: 1; align-content: space-between; margin-inline: -8px !important; }
+
+.dash-wallet-list a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 6px 8px 8px;
     border-radius: 8px;
     color: inherit;
     font-size: 0.875rem;
+    line-height: 1.4;
 }
 
-.dash-wallet-list a:hover { background: rgb(255 255 255 / 8%); }
-.dash-wallet-list svg { flex-shrink: 0; color: color-mix(in srgb, var(--account-color) 65%, #fff); }
+.dash-wallet-list a:hover { background: var(--dash-hover); }
+.dash-wallet-list svg { color: var(--account-tone); }
+.dash-wallet-name { overflow: hidden; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.dash-wallet-share { color: var(--dash-muted); font-size: 0.8125rem; }
+.dash-wallet-list .dash-money { min-width: 60px; font-weight: 600; text-align: right; }
+.dash-wallet-list .ui-progress { grid-column: 1 / -1; }
+/* A small share is still a dot, no money is an empty bar. */
+.dash-wallet-list .ui-progress:not([style*='--value: 0%']) > span { min-width: 6px; }
 
-.dash-wallet-list a > span:nth-of-type(1) {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+.dash-wallet-empty { margin-top: 12px; color: var(--dash-muted); font-size: 0.875rem; }
 
-.dash-wallet-list .dash-money { font-weight: 600; }
-.dash-wallet-empty { color: var(--wallet-muted); font-size: 0.875rem; }
-
-.dash-wallet-more {
+.dash-wallet-add {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     align-self: flex-start;
     margin-top: auto;
-    color: var(--wallet-text);
-    font-size: 0.8125rem;
+    padding-top: 16px;
+    color: var(--dash-good);
+    font-size: 0.875rem;
     font-weight: 600;
 }
 
-.dash-wallet-more:hover { text-decoration: underline; text-underline-offset: 3px; }
-.dash .dash-wallet a:focus-visible { outline-color: #fff; }
+.dash-wallet-add:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .dash-flow {
     display: flex;
@@ -549,7 +565,7 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
     .dash-overview,
     .dash-insights { grid-template-columns: minmax(0, 1fr); }
     .dash-insights > .dash-compare { grid-column: auto; }
-    .dash-wallet-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); column-gap: 12px; }
+    .dash-wallet-list { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); column-gap: 12px; }
     .dash-flow-canvas { flex: none; height: 220px; }
 }
 
@@ -586,10 +602,9 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 
 /* Appearance > Spacing > Compact */
 html[data-density='compact'] .dash { --dash-gap: 10px; }
-html[data-density='compact'] .dash-wallet { gap: 10px; padding: 14px; }
-/* Shares out the height set by the chart next to it, instead of leaving a gap under the list. */
-html[data-density='compact'] .dash-wallet-list { display: grid; flex: 1; align-content: space-between; }
-html[data-density='compact'] .dash-wallet-list a { min-height: 32px; }
+html[data-density='compact'] .dash-wallet { padding: 12px 14px; }
+html[data-density='compact'] .dash-wallet-more { margin-top: 10px; padding-block: 8px 4px; }
+html[data-density='compact'] .dash-wallet-list a { row-gap: 4px; padding-block: 4px 6px; }
 html[data-density='compact'] .dash-safe { padding-block: 10px; }
 html[data-density='compact'] .dash-flow-metrics button { padding: 10px 14px 8px; }
 html[data-density='compact'] .dash-flow-chart,
