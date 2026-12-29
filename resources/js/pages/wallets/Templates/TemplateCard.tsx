@@ -1,6 +1,6 @@
 import { formatDate } from '@/lib/preferences';
 import dayjs from 'dayjs';
-import { Pencil, Play, Star, Trash2 } from 'lucide-react';
+import { Pencil, Star, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { Money } from '../Dashboard/format';
 import { ItemIcon } from '../WalletCollection';
@@ -17,18 +17,17 @@ export default function TemplateCard({ template, onUse, onEdit, onDelete, onFavo
 }) {
     const { name, type, is_favorite: favorite, tags } = template;
     const amount = Number(template.default_amount);
-    const rows = [
-        { label: type === 'transfer' ? 'From' : 'Account', value: template.account?.name },
-        ...(type === 'transfer' ? [{ label: 'To', value: template.to_account?.name ?? 'Not set' }] : []),
-        { label: 'Category', value: [template.category?.name, template.subcategory?.name].filter(Boolean).join(' / ') },
-    ];
+    const category = [template.category?.name, template.subcategory?.name].filter(Boolean).join(' / ');
+    const accounts = type === 'transfer' ? `${template.account?.name} → ${template.to_account?.name ?? 'Not set'}` : template.account?.name;
+    const from = [TYPE_LABEL[type], accounts].filter(Boolean).join(' · ');
+    const note = template.default_note !== name ? template.default_note : null;
 
     return <article className="col-item tpl-card" data-type={type}>
         <div className="col-item-main">
             <ItemIcon icon={template.icon} color={template.color} />
             <div className="col-item-text">
                 <h3 title={name}>{name}</h3>
-                <p>{usage(template)}</p>
+                {category && <p title={category}>{category}</p>}
             </div>
             <div className="col-item-actions">
                 <button type="button" className="tpl-star" aria-pressed={favorite} aria-label={`Favorite: ${name}`} title={favorite ? 'Remove from favorites' : 'Add to favorites'} onClick={onFavorite}>
@@ -37,24 +36,22 @@ export default function TemplateCard({ template, onUse, onEdit, onDelete, onFavo
             </div>
         </div>
 
-        <p className="tpl-amount">
-            <span>{TYPE_LABEL[type]}</span>
-            {amount > 0 ? <strong><Money value={amount} sign={type === 'income' ? '+' : type === 'expense' ? '−' : 'none'} exact /></strong> : <em>Enter when used</em>}
-        </p>
+        <div className="tpl-main">
+            <div>
+                {amount > 0 ? <strong><Money value={amount} sign={type === 'income' ? '+' : type === 'expense' ? '−' : 'none'} exact /></strong> : <em>Any amount</em>}
+                <p title={from}>{from}</p>
+            </div>
+            <button type="button" className="tpl-use" aria-label={`Use ${name}`} onClick={onUse}>Use</button>
+        </div>
 
-        <dl className="tpl-rows">
-            {rows.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd title={value}>{value}</dd></div>)}
-        </dl>
-
-        {tags.length > 0 && <div className="tpl-tags" title={tags.map((tag) => tag.name).join(', ')}>
-            {tags.slice(0, 3).map((tag) => <span key={tag.id} style={{ '--tag': tag.color } as CSSProperties}>{tag.name}</span>)}
-            {tags.length > 3 && <span>+{tags.length - 3}</span>}
+        {(tags.length > 0 || note) && <div className="tpl-tags">
+            {tags.slice(0, 3).map((tag) => <span key={tag.id} title={tag.name} style={{ '--tag': tag.color } as CSSProperties}>{tag.name}</span>)}
+            {tags.length > 3 && <span title={tags.slice(3).map((tag) => tag.name).join(', ')}>+{tags.length - 3}</span>}
+            {note && <p title={note}>{note}</p>}
         </div>}
 
-        {template.default_note && template.default_note !== name && <p className="tpl-note" title={template.default_note}>{template.default_note}</p>}
-
         <footer className="tpl-foot">
-            <button type="button" className="tpl-use" aria-label={`Use ${name}`} onClick={onUse}><Play aria-hidden="true" />Use</button>
+            <p>{usage(template)}</p>
             <div className="col-item-actions">
                 <button type="button" aria-label={`Edit ${name}`} title="Edit" onClick={onEdit}><Pencil aria-hidden="true" /></button>
                 <button type="button" aria-label={`Delete ${name}`} title="Delete" data-danger onClick={onDelete}><Trash2 aria-hidden="true" /></button>
