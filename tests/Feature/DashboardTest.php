@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 
 uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
 
@@ -12,4 +14,8 @@ test('authenticated users can visit the dashboard', function () {
     $this->actingAs($user = User::factory()->create());
 
     $this->get('/dashboard')->assertOk();
+});
+
+test('no page sends the list of files to load as a header, which is too large for the live server', function () {
+    expect(app(Kernel::class)->getMiddlewareGroups()['web'])->not->toContain(AddLinkHeadersForPreloadedAssets::class);
 });

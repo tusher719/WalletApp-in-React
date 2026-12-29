@@ -74,5 +74,7 @@ Token দিয়ে পুরো cPanel account চালানো যায�
 - তাই migration-এ column বা table মোছা আলাদা, পরের version-এ করুন।
 - Database backup-এ upload করা ছবি থাকে না, ওগুলো `storage/app`-এ।
 - `walletapp-deploy.log` খালি থাকলে cPanel-এর নিজের log দেখুন: `~/.cpanel/logs/vc_..._git_deploy.log`।
+- Server প্রায় 8 KB-র বড় header নেয় না, 500 দেয় আর কোনো log রাখে না। তাই `AddLinkHeadersForPreloadedAssets` আবার যোগ করবেন না।
+- Deploy-এর পর login করা অবস্থায় Dashboard আর Records সরাসরি খুলে দেখুন। Login page ঠিক থাকলেই সব ঠিক, এমন নয়।
 - Server-এ `/dev/fd` নেই, তাই `deploy/server.sh`-এ `<( )` বা `>( )` ব্যবহার করবেন না।
 - `another deploy is running` এলে আর আসলে কিছু না চললে `~/walletapp-deploy.lock` folder মুছুন।

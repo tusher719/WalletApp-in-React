@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.104.0] - 2026-12-29
+
+### Fixed
+
+- The dashboard, Transactions and Analytics gave an error 500 on the live server when opened directly, because a header that lists the files to load was too large for it. The header is gone; the pages load the same files as before.
+
 ## [0.103.0] - 2026-12-29
 
 ### Fixed
