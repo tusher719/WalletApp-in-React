@@ -14,6 +14,7 @@
 
 ## মনে রাখবেন
 
+- **Button ও field-এর উচ্চতা** দুটোই: form ও page-এর উপরে `var(--control)` (40px), card, table ও icon button-এ `var(--control-small)` (36px)। নিজে px লিখবেন না। Login ও registration page-এর field ইচ্ছা করেই বড়।
 - **Skeleton** ২৫০ms পরে আসে (`hooks/use-slow.ts`), যাতে দ্রুত load হলে ঝলক না দেয়। নতুন card-এর page হলে address-টা `components/page-body.tsx`-এর `CARDS`-এ দিন।
 - **Undo** শুধু তখনই দিন যখন সত্যিই ফেরানো যায়।
 - **রঙের মানে**: good সবুজ, warn হলুদ, bad লাল।

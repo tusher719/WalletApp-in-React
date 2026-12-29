@@ -12,7 +12,7 @@
 
 .tm-header { display: flex; min-height: 58px; align-items: center; gap: 10px; padding: 9px 10px 9px 20px; border-bottom: 1px solid var(--tm-line); }
 .tm-header h2 { margin-right: auto; font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; }
-.tm-header > button { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: var(--radius); color: var(--tm-muted); }
+.tm-header > button { display: grid; width: var(--control-small); height: var(--control-small); flex-shrink: 0; place-items: center; border-radius: var(--radius); color: var(--tm-muted); }
 .tm-header > button:hover { background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); }
 .tm-header > button svg { width: 18px; height: 18px; }
 /* Starts on the same line as the second column of fields. */
@@ -86,7 +86,7 @@
 .tm-field[data-wide] { grid-column: 1 / -1; }
 .tm-field > span { display: block; margin-bottom: 5px; color: var(--tm-muted); font-size: 0.8125rem; font-weight: 500; }
 .tm-field > p { margin-top: 4px; color: var(--tm-bad); font-size: 0.8125rem; }
-.transaction-modal :is(.transaction-select-trigger, .mantine-DatePickerInput-input, .tm-field > input, .tm-field > textarea) { width: 100%; min-height: 40px; height: auto; border: 1px solid var(--tm-line); border-radius: var(--radius); background: var(--tm-field); color: var(--foreground); font-size: 0.875rem; font-weight: 500; box-shadow: none; }
+.transaction-modal :is(.transaction-select-trigger, .mantine-DatePickerInput-input, .tm-field > input, .tm-field > textarea) { width: 100%; min-height: var(--control); height: auto; border: 1px solid var(--tm-line); border-radius: var(--radius); background: var(--tm-field); color: var(--foreground); font-size: 0.875rem; font-weight: 500; box-shadow: none; }
 .transaction-modal :is(.tm-field > input, .tm-field > textarea) { padding: 9px 12px; }
 .transaction-modal .mantine-DatePickerInput-input { padding: 0 12px 0 38px; }
 .transaction-modal .mantine-DatePickerInput-section { color: var(--primary); }
@@ -97,14 +97,14 @@
 .transaction-modal :is(.tm-field > input, .tm-field > textarea):focus { border-color: var(--primary); outline: 2px solid color-mix(in srgb, var(--primary) 30%, transparent); }
 .transaction-modal [data-invalid] :is(.transaction-select-trigger, input) { border-color: var(--tm-bad); }
 .transaction-modal .transaction-select-menu { background: var(--card); }
-.transaction-modal .tm-template .transaction-select-trigger { min-height: 36px; padding-block: 5px; }
+.transaction-modal .tm-template .transaction-select-trigger { min-height: var(--control-small); padding-block: 5px; }
 
 .tm-notes { position: absolute; z-index: 5; right: 0; bottom: calc(100% - 18px); left: 0; padding: 4px; border: 1px solid var(--tm-line); border-radius: var(--radius); background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 18%); }
 .tm-notes button { display: block; width: 100%; padding: 8px 10px; overflow: hidden; border-radius: calc(var(--radius) - 3px); font-size: 0.875rem; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
 .tm-notes button:hover { background: var(--muted); }
 
 .tm-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--tm-line); }
-.tm-footer button { min-height: 40px; padding: 0 18px; border: 1px solid var(--tm-line); border-radius: var(--radius); font-size: 0.875rem; font-weight: 600; }
+.tm-footer button { min-height: var(--control); padding: 0 18px; border: 1px solid var(--tm-line); border-radius: var(--radius); font-size: 0.875rem; font-weight: 600; }
 .tm-footer button:hover { background: var(--muted); }
 .tm-footer button[type='submit'] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
 .tm-footer button[type='submit']:hover { background: color-mix(in srgb, var(--primary) 88%, #000); }
@@ -127,7 +127,7 @@
     justify-content: space-between;
     gap: 8px;
     width: 100%;
-    min-height: 40px;
+    min-height: var(--control);
     padding: 8px 11px;
     border: 1px solid var(--border);
     border-radius: 8px;

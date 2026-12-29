@@ -25,7 +25,7 @@
 .goal-card footer { display: flex; min-height: 47px; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
 .goal-card footer > div { display: flex; min-width: 0; align-items: center; gap: 8px; }
 .goal-card footer p { overflow: hidden; margin: 0; font-size: 0.8125rem; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
-.goal-add { position: relative; z-index: 1; display: inline-flex; min-height: 34px; flex-shrink: 0; align-items: center; gap: 5px; padding: 0 12px 0 9px; border-radius: calc(var(--radius) - 2px); background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.goal-add { position: relative; z-index: 1; display: inline-flex; min-height: var(--control-small); flex-shrink: 0; align-items: center; gap: 5px; padding: 0 12px 0 9px; border-radius: calc(var(--radius) - 2px); background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
 .goal-add:hover { background: color-mix(in srgb, var(--foreground) 14%, transparent); }
 .goal-add:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .goal-add svg { width: 15px; height: 15px; }
@@ -41,7 +41,7 @@
 .goal-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 15px 12px; }
 .goal-pair > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .goal-quick { display: flex; flex-wrap: wrap; gap: 6px; }
-.goal-quick button { min-height: 32px; padding: 0 11px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.8125rem; font-weight: 550; cursor: pointer; }
+.goal-quick button { min-height: var(--control-small); padding: 0 11px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.8125rem; font-weight: 550; cursor: pointer; }
 .goal-quick button:hover { background: var(--muted); }
 .goal-quick button[aria-pressed='true'] { border-color: var(--primary); }
 :is(.goal-kind, .goal-quick) button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
@@ -67,7 +67,7 @@
 .goal-entries small { display: block; color: var(--dash-muted); font-size: 0.8125rem; font-weight: 400; }
 .goal-entries b { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
 .goal-entries b span { font-size: inherit; font-weight: inherit; }
-.goal-entries button { display: grid; width: 36px; height: 36px; place-items: center; border-radius: calc(var(--radius) - 3px); color: var(--dash-muted); cursor: pointer; }
+.goal-entries button { display: grid; width: var(--control-small); height: var(--control-small); place-items: center; border-radius: calc(var(--radius) - 3px); color: var(--dash-muted); cursor: pointer; }
 .goal-entries button:hover { background: color-mix(in srgb, #dc2626 15%, transparent); color: var(--dash-bad); }
 .goal-entries button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 

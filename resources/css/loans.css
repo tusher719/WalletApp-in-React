@@ -27,7 +27,7 @@
 
 
 .loan-foot { align-items: center; margin-top: auto; padding-top: 8px; }
-.loan-foot button { position: relative; z-index: 1; display: inline-flex; min-height: 36px; flex-shrink: 0; align-items: center; gap: 5px; margin: 0 -8px -6px 0; padding: 0 10px; border-radius: calc(var(--radius) - 3px); color: var(--foreground); cursor: pointer; font-weight: 600; }
+.loan-foot button { position: relative; z-index: 1; display: inline-flex; min-height: var(--control-small); flex-shrink: 0; align-items: center; gap: 5px; margin: 0 -8px -6px 0; padding: 0 10px; border-radius: calc(var(--radius) - 3px); color: var(--foreground); cursor: pointer; font-weight: 600; }
 .loan-foot button:hover { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
 .loan-foot button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .loan-foot svg, .loan-add svg { width: 15px; height: 15px; }

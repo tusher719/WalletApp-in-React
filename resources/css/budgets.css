@@ -2,7 +2,7 @@
 :root { --bud-ok: var(--primary); --bud-near: #d99a2b; --bud-over: #d9654f; --bud-ok-text: #08744e; --bud-near-text: #8f5a08; --bud-over-text: #b8402b; }
 .dark { --bud-over: #e97c66; --bud-ok-text: #79dbad; --bud-near-text: #f0bd62; --bud-over-text: #ff9d8a; }
 
-.bud-view { display: inline-flex; min-height: 42px; padding: 3px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.bud-view { display: inline-flex; min-height: var(--control); padding: 3px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
 .bud-view button { display: grid; width: 36px; place-items: center; border-radius: calc(var(--radius) - 4px); color: var(--muted-foreground); }
 .bud-view button:hover { color: var(--foreground); }
 .bud-view button[aria-pressed='true'] { background: color-mix(in srgb, var(--foreground) 12%, transparent); color: var(--foreground); }
@@ -29,7 +29,7 @@
 .bud-card h3 a::after { position: absolute; inset: 0; border-radius: inherit; content: ''; }
 .bud-card h3 a:focus-visible { outline: none; }
 .bud-card:has(h3 a:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
-.bud-card .col-item-actions a { display: grid; width: 36px; height: 36px; place-items: center; border-radius: calc(var(--radius) - 3px); color: var(--muted-foreground); transition: background-color 140ms ease, color 140ms ease; }
+.bud-card .col-item-actions a { display: grid; width: var(--control-small); height: var(--control-small); place-items: center; border-radius: calc(var(--radius) - 3px); color: var(--muted-foreground); transition: background-color 140ms ease, color 140ms ease; }
 .bud-card .col-item-actions a:hover { background: color-mix(in srgb, var(--foreground) 10%, transparent); color: var(--foreground); }
 .bud-card .col-item-actions a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 
@@ -158,7 +158,7 @@
 /* Form */
 .bud-form { width: min(100%, 760px); margin-inline: auto; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 4px); background: var(--card); }
 .bud-form > header { display: flex; align-items: center; gap: 10px; padding: 14px 20px 14px 12px; border-bottom: 1px solid var(--border); }
-.bud-form > header a { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: calc(var(--radius) - 2px); color: var(--foreground); }
+.bud-form > header a { display: grid; width: var(--control-small); height: var(--control-small); flex-shrink: 0; place-items: center; border-radius: calc(var(--radius) - 2px); color: var(--foreground); }
 .bud-form > header a:hover { background: var(--muted); }
 .bud-form > header svg { width: 20px; height: 20px; }
 .bud-form h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
@@ -172,7 +172,7 @@
 .tm-form.bud-amount { min-height: auto; --tm-line: var(--border); --tm-muted: var(--muted-foreground); --tm-bad: #b8402b; display: block; }
 .dark .tm-form.bud-amount { --tm-bad: #ff9d8a; }
 .bud-form > footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--border); }
-.bud-form > footer > * { min-height: 42px; padding-inline: 18px; }
+.bud-form > footer > * { min-height: var(--control); padding-inline: 18px; }
 .bud-form > footer a { color: var(--foreground); }
 
 /* By the width of the content, like the toolbar in collection.css. */

@@ -1,5 +1,5 @@
 /* Categories, subcategories and tags. Loans use the same cards, with loans.css. */
-.col-create { display: inline-flex; min-height: 42px; align-items: center; gap: 8px; padding: 0 16px; border-radius: var(--radius); cursor: pointer; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.col-create { display: inline-flex; min-height: var(--control); align-items: center; gap: 8px; padding: 0 16px; border-radius: var(--radius); cursor: pointer; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .col-create:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Filters */
@@ -16,7 +16,7 @@
 .col-search { position: relative; min-width: 130px; flex: 1 1 0; }
 .col-search svg { position: absolute; top: 50%; left: 12px; width: 16px; height: 16px; color: var(--muted-foreground); pointer-events: none; transform: translateY(-50%); }
 .col-search input,
-.col-dropdown { min-height: 42px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); font-size: 0.875rem; }
+.col-dropdown { min-height: var(--control); border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); font-size: 0.875rem; }
 .col-search input { width: 100%; padding: 0 12px 0 38px; }
 .col-search input::placeholder { color: var(--muted-foreground); }
 .col-search input:focus { border-color: var(--primary); outline: 2px solid color-mix(in srgb, var(--primary) 30%, transparent); box-shadow: none; }
@@ -50,7 +50,7 @@
 
 /* Above the name's click area. Always visible, because touch screens have no hover. */
 .col-item-actions { position: relative; z-index: 1; display: flex; flex-shrink: 0; margin-right: -6px; }
-.col-item-actions button { display: grid; width: 36px; height: 36px; place-items: center; border-radius: calc(var(--radius) - 3px); color: var(--muted-foreground); cursor: pointer; transition: background-color 140ms ease, color 140ms ease; }
+.col-item-actions button { display: grid; width: var(--control-small); height: var(--control-small); place-items: center; border-radius: calc(var(--radius) - 3px); color: var(--muted-foreground); cursor: pointer; transition: background-color 140ms ease, color 140ms ease; }
 .col-item-actions svg { width: 16px; height: 16px; }
 .col-item-actions button:hover { background: color-mix(in srgb, var(--foreground) 10%, transparent); color: var(--foreground); }
 .col-item-actions button[data-danger]:hover { background: color-mix(in srgb, #dc2626 15%, transparent); color: #dc2626; }
@@ -69,7 +69,7 @@
 .col-group > header > div { min-width: 0; flex: 1; }
 .col-group h2 { overflow: hidden; font-size: 0.9375rem; font-weight: 650; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
 .col-group > header p { color: var(--muted-foreground); font-size: 0.8125rem; }
-.col-group > header button { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); cursor: pointer; font-size: 0.8125rem; font-weight: 600; }
+.col-group > header button { display: inline-flex; min-height: var(--control-small); align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); cursor: pointer; font-size: 0.8125rem; font-weight: 600; }
 .col-group > header button:hover { background: var(--muted); }
 .col-group > header button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .col-group > header button svg { width: 15px; height: 15px; }
@@ -81,7 +81,7 @@
 
 .col-empty { padding: 40px 20px; box-shadow: var(--card-shadow); background: var(--card); border-radius: calc(var(--radius) + 2px); text-align: center; }
 .col-empty p { color: var(--muted-foreground); font-size: 0.875rem; }
-.col-empty button { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; margin-top: 6px; color: var(--primary); cursor: pointer; font-size: 0.875rem; font-weight: 600; }
+.col-empty button { display: inline-flex; min-height: var(--control); align-items: center; gap: 6px; margin-top: 6px; color: var(--primary); cursor: pointer; font-size: 0.875rem; font-weight: 600; }
 .col-empty svg { width: 16px; height: 16px; }
 
 /* Details dialog */
@@ -90,7 +90,7 @@
 .col-details > header > div { min-width: 0; flex: 1; }
 .col-details h2 { font-size: 1.0625rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
 .col-details > header p { color: var(--muted-foreground); font-size: 0.8125rem; }
-.col-details-close { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: calc(var(--radius) - 2px); color: var(--muted-foreground); cursor: pointer; }
+.col-details-close { display: grid; width: var(--control-small); height: var(--control-small); flex-shrink: 0; place-items: center; border-radius: calc(var(--radius) - 2px); color: var(--muted-foreground); cursor: pointer; }
 .col-details-close:hover { background: var(--muted); color: var(--foreground); }
 .col-details-close svg { width: 18px; height: 18px; }
 .col-details-body { min-height: 0; padding: 6px 18px 16px; overflow-y: auto; }
@@ -105,7 +105,7 @@
 .col-details > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); }
 .col-details > footer a { margin-right: auto; color: var(--primary); font-size: 0.875rem; font-weight: 600; }
 .col-details > footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.col-details > footer button { min-height: 38px; padding: 0 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); color: var(--foreground); cursor: pointer; font-size: 0.875rem; font-weight: 600; }
+.col-details > footer button { min-height: var(--control); padding: 0 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); color: var(--foreground); cursor: pointer; font-size: 0.875rem; font-weight: 600; }
 .col-details > footer button:hover { background: var(--muted); }
 .col-details > footer button:first-of-type { margin-left: auto; }
 .col-details button:focus-visible, .col-details a:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }

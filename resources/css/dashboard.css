@@ -92,9 +92,9 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
 
 /* antd's unlayered reset makes buttons inherit color and font size, which beats
    Tailwind's layered utilities, so both are restated here. */
-.dash-actions .dash-add { min-height: 38px; color: var(--primary-foreground); font-size: 0.875rem; }
+.dash-actions .dash-add { min-height: var(--control); color: var(--primary-foreground); font-size: 0.875rem; }
 .dash-actions button[aria-haspopup] svg { flex-shrink: 0; }
-.dash-actions button[aria-haspopup] { min-height: 38px; font-size: 0.8125rem; white-space: nowrap; }
+.dash-actions button[aria-haspopup] { min-height: var(--control); font-size: 0.8125rem; white-space: nowrap; }
 
 /* Panels */
 .dash-panel {
@@ -606,7 +606,7 @@ html[data-radius='pill'] .dash { --dash-radius: 22px; }
     .dash-actions { width: 100%; }
     .dash-actions > :first-child { width: 100%; }
     .dash-actions button[aria-haspopup] { flex: 1; justify-content: center; min-width: 0; gap: 5px; padding-inline: 6px; }
-    .dash-actions .dash-add { width: 100%; min-height: 42px; }
+    .dash-actions .dash-add { width: 100%; min-height: var(--control); }
 }
 
 /* Appearance > Spacing > Compact */

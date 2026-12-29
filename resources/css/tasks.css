@@ -77,7 +77,7 @@
 .list-card-tasks label { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 6px 0; cursor: pointer; font-size: 0.875rem; }
 .list-card-tasks label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list-card-tasks .task-check::before { inset: -6px; }
-.list-card-button { position: relative; z-index: 1; min-height: 38px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); cursor: pointer; font-size: 0.8125rem; font-weight: 600; }
+.list-card-button { position: relative; z-index: 1; min-height: var(--control-small); border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); cursor: pointer; font-size: 0.8125rem; font-weight: 600; }
 .list-card-button:hover { background: var(--muted); }
 .list-card-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 [data-done] .task-title,
@@ -100,7 +100,7 @@
 .list-details > footer svg { width: 15px; height: 15px; flex-shrink: 0; }
 .list-details > footer a svg { transition: transform 140ms ease; }
 .list-details > footer a:hover svg { transform: translateX(3px); }
-.list-details > footer button { min-height: 40px; padding: 0 12px; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+.list-details > footer button { min-height: var(--control); padding: 0 12px; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
 .list-details > footer button:not([data-primary]) { border-color: transparent; background: color-mix(in srgb, var(--foreground) 8%, transparent); }
 .list-details > footer button:not([data-primary]):hover { background: color-mix(in srgb, var(--foreground) 15%, transparent); }
 .list-details > footer button[data-danger]:hover { background: color-mix(in srgb, var(--task-late) 16%, transparent); color: var(--task-late); }
@@ -135,7 +135,7 @@
 
 .task-pages { display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 .task-pages > span:first-child { margin-right: auto; }
-.task-pages button { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); cursor: pointer; }
+.task-pages button { display: grid; width: var(--control-small); height: var(--control-small); place-items: center; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); cursor: pointer; }
 .task-pages button:hover:not(:disabled) { background: var(--muted); }
 .task-pages button:disabled { cursor: not-allowed; opacity: 0.45; }
 .task-pages button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }

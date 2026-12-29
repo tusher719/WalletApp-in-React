@@ -7,7 +7,7 @@
 @container (max-width: 680px) {
     /* Wide enough that the search always starts the second row. */
     .color-page .col-title { flex-basis: calc(100% - 130px); }
-    .color-page .col-bar .col-dropdown { min-height: 42px; flex: 0 0 auto; gap: 8px; }
+    .color-page .col-bar .col-dropdown { min-height: var(--control); flex: 0 0 auto; gap: 8px; }
     .color-page .col-bar .col-dropdown small { display: inline; margin-right: 6px; font-size: 0.875rem; }
 }
 
@@ -31,4 +31,4 @@
 
 /* The color button lines up with the name beside it. */
 .wallet-form-pairs .wallet-color-field > label { margin-bottom: 7.8px; }
-.wallet-form-pairs .wallet-color-trigger { min-height: 40px; }
+.wallet-form-pairs .wallet-color-trigger { min-height: var(--control); }

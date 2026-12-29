@@ -5,7 +5,7 @@
 
 .account-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: start; gap: 16px; }
 .account-side { display: grid; gap: 10px; padding: 14px; border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: calc(var(--radius) + 2px); background: var(--card); }
-.account-side button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.account-side button { display: inline-flex; min-height: var(--control); align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .account-side button:hover { background: var(--muted); }
 .account-side button[data-primary] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
 .account-side button[data-primary]:hover { background: color-mix(in srgb, var(--primary) 88%, #000); }
@@ -37,7 +37,7 @@
 .account-name p { color: var(--muted-foreground); font-size: 0.875rem; }
 
 .account-row-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border); }
-.account-row-actions button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); font-size: 0.875rem; font-weight: 600; }
+.account-row-actions button { display: inline-flex; min-height: var(--control); align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); font-size: 0.875rem; font-weight: 600; }
 .account-row-actions button:hover { background: var(--muted); }
 .account-row-actions svg { width: 16px; height: 16px; }
 .account-page button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -67,12 +67,12 @@
 .account-card { padding: 0; overflow: hidden; }
 .account-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--dash-line); }
 .account-bar h2 { margin-right: auto; font-size: 1rem; font-weight: 650; }
-.account-back { display: grid; width: 36px; height: 36px; margin-left: -6px; place-items: center; border-radius: calc(var(--radius) - 2px); color: var(--foreground); }
+.account-back { display: grid; width: var(--control-small); height: var(--control-small); margin-left: -6px; place-items: center; border-radius: calc(var(--radius) - 2px); color: var(--foreground); }
 .account-back:hover { background: var(--dash-hover); }
 .account-back svg { width: 20px; height: 20px; }
 .account-bar-actions { display: flex; gap: 8px; }
 
-.dash .account-button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); background: var(--card); color: var(--foreground); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.dash .account-button { display: inline-flex; min-height: var(--control); align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); background: var(--card); color: var(--foreground); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 .dash .account-button:hover { background: var(--muted); }
 .dash .account-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .account-button svg { width: 15px; height: 15px; }

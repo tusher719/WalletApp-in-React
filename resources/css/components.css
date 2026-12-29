@@ -1,4 +1,6 @@
 /* Shared components: progress, switch, chip, skeleton, table and notifications. They only use the app's own variables, so they work on every page and in dialogs. */
+/* Every button, field and list has one of these two heights: --control in forms and at the top of a page, --control-small inside cards, tables and for icons. */
+:root { --control: 40px; --control-small: 36px; }
 :root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --tone-good: var(--primary); --tone-warn: #d99a2b; --tone-bad: #d9654f; --tone-info: #2a78d6; --tone-good-text: #08744e; --tone-warn-text: #8f5a08; --tone-bad-text: #b23a32; --tone-info-text: #1f5fae; }
 .dark { --tone-bad: #e97c66; --tone-info: #5b9df0; --tone-good-text: #79dbad; --tone-warn-text: #f0bd62; --tone-bad-text: #ff9b8f; --tone-info-text: #9cc4f8; }
 

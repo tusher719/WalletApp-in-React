@@ -67,7 +67,7 @@
 .settings-fields > .is-wide { grid-column: 1 / -1; }
 .settings-fields label { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.8125rem; font-weight: 600; }
 .settings-fields label span { color: var(--muted-foreground); font-weight: 400; }
-.settings-fields :is(input, select, textarea, .mantine-DatePickerInput-input) { width: 100%; min-height: 46px; padding-inline: 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background-color: color-mix(in srgb, var(--foreground) 4%, var(--card)); color: var(--foreground); font-size: 0.9375rem; }
+.settings-fields :is(input, select, textarea, .mantine-DatePickerInput-input) { width: 100%; min-height: var(--control); padding-inline: 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); background-color: color-mix(in srgb, var(--foreground) 4%, var(--card)); color: var(--foreground); font-size: 0.9375rem; }
 .settings-fields textarea { display: block; padding-block: 11px; line-height: 1.5; resize: vertical; }
 .settings-fields select { padding-right: 38px; cursor: pointer; text-overflow: ellipsis; }
 .settings-fields :is(input, textarea)::placeholder, .settings-fields .mantine-DatePickerInput-placeholder { color: var(--muted-foreground); opacity: 0.8; }
@@ -75,14 +75,14 @@
 .settings-fields small { display: block; margin-top: 6px; color: var(--muted-foreground); font-size: 0.8125rem; }
 .settings-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 0.8125rem; }
 
-.settings-button { display: inline-flex; min-height: 36px; flex-shrink: 0; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border-radius: calc(var(--radius) + 2px); background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); cursor: pointer; font-size: 0.875rem; font-weight: 600; white-space: nowrap; transition: background-color 140ms ease, color 140ms ease; }
+.settings-button { display: inline-flex; min-height: var(--control-small); flex-shrink: 0; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border-radius: calc(var(--radius) + 2px); background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); cursor: pointer; font-size: 0.875rem; font-weight: 600; white-space: nowrap; transition: background-color 140ms ease, color 140ms ease; }
 .settings-button svg { width: 15px; height: 15px; }
 .settings-button:not(:disabled):hover { background: color-mix(in srgb, var(--foreground) 15%, transparent); }
 .settings-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .settings-button:disabled { cursor: default; opacity: 0.5; }
 .settings-button[data-danger] { color: var(--danger); }
 .settings-button[data-danger]:not(:disabled):hover { background: color-mix(in srgb, var(--danger) 18%, transparent); }
-.settings-button[data-primary] { min-height: 40px; padding-inline: 18px; background: var(--primary); color: var(--primary-foreground); }
+.settings-button[data-primary] { min-height: var(--control); padding-inline: 18px; background: var(--primary); color: var(--primary-foreground); }
 .settings-button[data-primary]:not(:disabled):hover { background: color-mix(in srgb, var(--primary) 88%, #000); }
 
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -137,7 +137,7 @@
 .dark .settings-dialog { --settings-accent: color-mix(in srgb, var(--primary) 60%, #fff); --danger: #ff9d8a; }
 .settings-dialog > p { margin: -8px 0 0; }
 .settings-dialog > footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.settings-dialog .settings-button { min-height: 40px; cursor: pointer; }
+.settings-dialog .settings-button { min-height: var(--control); cursor: pointer; }
 .settings-dialog label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .settings-dialog input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .crop-area { position: relative; height: min(340px, 50dvh); overflow: hidden; border-radius: calc(var(--radius) + 2px); background: #111; }
@@ -160,7 +160,7 @@
 /* Password */
 .password-field { position: relative; }
 .password-field input { padding-right: 46px; }
-.password-field button { position: absolute; top: 0; right: 0; display: grid; width: 44px; height: 46px; place-items: center; border-radius: 8px; color: var(--muted-foreground); cursor: pointer; }
+.password-field button { position: absolute; top: 0; right: 0; display: grid; width: 44px; height: var(--control); place-items: center; border-radius: 8px; color: var(--muted-foreground); cursor: pointer; }
 .password-field button:hover { color: var(--foreground); }
 .password-field button:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; }
 .password-field svg { width: 18px; height: 18px; }

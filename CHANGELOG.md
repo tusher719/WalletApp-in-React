@@ -9,6 +9,12 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.110.0] - 2026-12-29
+
+### Changed
+
+- Buttons, fields and lists have one of two heights on all pages: 40px in forms and at the top of a page, 36px inside cards and tables. The login and registration pages keep their larger fields.
+
 ## [0.109.0] - 2026-12-29
 
 ### Fixed
