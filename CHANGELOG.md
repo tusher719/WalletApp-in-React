@@ -9,6 +9,13 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.114.0] - 2026-12-29
+
+### Changed
+
+- The line at the top that shows how far down the page is moves smoothly instead of in steps.
+- Back to top appears after a little scrolling, not only at the end of the page. On a phone it is only the arrow.
+
 ## [0.113.0] - 2026-12-29
 
 ### Added

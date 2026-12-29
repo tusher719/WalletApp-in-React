@@ -249,6 +249,8 @@ html[data-radius="pill"] .rounded-2xl {
 }
 
 /* Back to top: a small labelled pill that slides in at the end of a page */
+.scroll-progress { position: fixed; z-index: 100; top: 0; right: 0; left: 0; height: 3px; background: var(--primary); pointer-events: none; transform: scaleX(0); transform-origin: left; will-change: transform; }
+
 .back-to-top {
     position: fixed;
     right: 1.5rem;
@@ -291,6 +293,12 @@ html[data-radius="pill"] .rounded-2xl {
 
 .back-to-top-icon svg { transition: transform 180ms ease; }
 .back-to-top:hover { border-color: var(--primary); }
+
+/* On a phone only the arrow, so it covers less of the list. The words stay for screen readers. */
+@media (max-width: 639px) {
+    .back-to-top { right: 0.75rem; padding: 0 5px; }
+    .back-to-top-text { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+}
 .back-to-top:hover svg { transform: translateY(-2px); }
 .back-to-top:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 

@@ -296,6 +296,7 @@ h1, h2, h3, h4, h5, h6 {
     button:not(.print-include),
     [aria-label="Cookie consent"],
     .back-to-top,
+    .scroll-progress,
     [role="progressbar"] {
         display: none !important;
     }

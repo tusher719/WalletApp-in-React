@@ -65,7 +65,8 @@ Dashboard-এর বাইরে, সব page-এ চলে:
 | Categories, Subcategories, Tags | [CATEGORIES_README.md](CATEGORIES_README.md) |
 | Task Lists, Tasks | [TASKS_README.md](TASKS_README.md) |
 | Top bar layout। `IN_BAR`-এর page-গুলো সরাসরি bar-এ থাকে, বাকিগুলো নিজে থেকেই Components menu-তে যায়। Menu দুটো mouse রাখলেই খোলে (Radix NavigationMenu), touch ও keyboard-এ চাপ দিলে | `resources/js/components/app-horizontal-header.tsx` |
-| Back to top | `resources/js/components/ScrollToTopButton.tsx`, style `resources/css/custom.css` |
+| Back to top, 200px scroll করলেই আসে | `resources/js/components/ScrollToTopButton.tsx`, style `resources/css/custom.css` |
+| উপরের scroll bar | `resources/js/components/ScrollProgressBar.tsx`, style `resources/css/custom.css` |
 | Sidebar ও উপরের header-এর চেহারা | `resources/css/workspace-navigation.css` |
 
 Help যেকোনো জায়গা থেকে খোলা যায়:
