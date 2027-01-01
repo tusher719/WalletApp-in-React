@@ -58,7 +58,13 @@ export interface Expense {
     items: Bought[];
 }
 
-/** `waived` is what was forgiven on top of the amount. `loan` is the name in Loans, when it was moved there instead of paid. */
+/** An expense that a guest sent and that waits to be approved. `id` is its own, not that of an expense. */
+export interface Suggestion extends Expense { sent_by: number; sent_on: string }
+
+/** The page for friends. Without a `url` there is none. */
+export interface Guests { url: string | null; can_add: boolean }
+
+/** `waived` is what was forgiven on top of the amount. `loan` is the name in Loans, when it was moved there instead of paid. Guests get it without the name. */
 export interface Payment extends Transfer { id: number; date: string; waived: number; loan: string | null }
 
 export interface LoanPerson { id: number; name: string }
@@ -93,9 +99,11 @@ export function divideEqually(amount: number, count: number) {
     return Array.from({ length: count }, (_, index) => (each + (index < total - each * count ? 1 : 0)) / 100);
 }
 
+const itemLabel = ({ name, qty, unit }: Bought) => `${name}${qty === null ? '' : `, ${qty} ${unit ?? ''}`.trimEnd()}`;
+
 /** An expense and its items, a line each. */
 const expenseLines = ({ title, amount, items }: Expense, payer: string) => [`- ${title}: ${taka(amount)}, paid by ${payer}`,
-    ...items.map((item) => `   ${item.name}${item.qty === null ? '' : `, ${item.qty} ${item.unit ?? ''}`.trimEnd()}: ${taka(item.amount)}`)];
+    ...items.map((item) => `   ${itemLabel(item)}: ${taka(item.amount)}`)];
 
 /** One expense as plain text, with the share of each one. */
 export function expenseText(expense: Expense, members: Member[]) {
@@ -108,22 +116,33 @@ export function expenseText(expense: Expense, members: Member[]) {
     ].join('\n');
 }
 
-/** The whole account as plain text, with real names, because friends read it. */
-export function eventText(event: SplitEvent, expenses: Expense[], payments: Payment[]) {
+interface ShareRow { label: string; note?: string; amount: number; items?: { label: string; amount: number }[] }
+/** Without rows the title says it all. */
+export interface ShareSection { title: string; rows: ShareRow[] }
+
+/** What friends get to read, with real names. `full` adds the expenses and what everyone's share is. */
+export function eventSections(event: SplitEvent, expenses: Expense[], payments: Payment[], full: boolean): ShareSection[] {
     const name = (id: number) => event.members.find((member) => member.id === id)?.name ?? '';
-    const later = payments.filter(({ loan }) => loan !== null);
-    return [
-        `${event.name}, ${formatDate(event.date)}`,
-        `Total: ${taka(event.total)}`,
-        ...(expenses.length ? ['', 'Expenses', ...[...expenses].reverse().flatMap((expense) => expenseLines(expense, name(expense.paid_by)))] : []),
-        '',
-        'Each person',
-        ...event.members.map((member) => `- ${member.name}: paid ${taka(member.paid)}, share ${taka(member.share)}`),
-        '',
-        ...(event.transfers.length ? ['To settle up', ...event.transfers.map(({ from, to, amount }) => `- ${name(from)} gives ${name(to)} ${taka(amount)}`)] : later.length ? [] : [event.settled ? 'Everyone is even.' : 'No expenses yet.']),
-        ...(later.length ? [...(event.transfers.length ? [''] : []), 'To be paid back later', ...later.map(({ from, to, amount }) => `- ${name(from)} to ${name(to)}: ${taka(amount)}`)] : []),
-    ].join('\n');
+    const pairs = (list: Transfer[], word: string) => list.map(({ from, to, amount }) => ({ label: `${name(from)} ${word} ${name(to)}`, amount }));
+    const sections = [
+        ...(full ? [
+            { title: 'Expenses', rows: [...expenses].reverse().map(({ title, amount, paid_by: payer, items }) => ({ label: title, note: `paid by ${name(payer)}`, amount, items: items.map((item) => ({ label: itemLabel(item), amount: item.amount })) })) },
+            { title: 'Share of each person', rows: expenses.length ? event.members.map(({ name: label, paid, share }) => ({ label, note: paid > 0 ? `paid ${taka(paid)}` : undefined, amount: share })) : [] },
+        ] : []),
+        { title: 'Still to pay', rows: pairs(event.transfers, 'gives') },
+        { title: 'To be paid back later', rows: pairs(payments.filter(({ loan }) => loan !== null), 'gives') },
+        // What was forgiven is between those two: here it is only settled.
+        { title: 'Already settled', rows: pairs(payments.filter(({ loan }) => loan === null).map((payment) => ({ ...payment, amount: Math.round((payment.amount + payment.waived) * 100) / 100 })), 'to') },
+    ].filter(({ rows }) => rows.length);
+    return event.settled && !event.in_loans ? [...sections, { title: 'Everyone is even', rows: [] }] : expenses.length ? sections : [{ title: 'No expenses yet', rows: [] }];
 }
+
+export const eventText = (event: SplitEvent, sections: ShareSection[]) => [
+    `${event.name}, ${formatDate(event.date)}`,
+    `Total: ${taka(event.total)}`,
+    ...sections.flatMap(({ title, rows }) => ['', title, ...rows.flatMap(({ label, note, amount, items = [] }) => [
+        `- ${label}: ${taka(amount)}${note ? `, ${note}` : ''}`, ...items.map((item) => `   ${item.label}: ${taka(item.amount)}`)])]),
+].join('\n');
 
 /** Dark enough for white letters. */
 const COLORS = ['#1565c0', '#2e7d32', '#6a1b9a', '#b23c17', '#00707c', '#ad1457', '#4450b0', '#8a5a00'];

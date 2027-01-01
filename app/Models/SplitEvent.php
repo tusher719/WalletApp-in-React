@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Something done with friends, whose costs are divided. */
 class SplitEvent extends Model
 {
-    protected $fillable = ['user_id', 'name', 'event_date', 'icon', 'color', 'note', 'record_id'];
+    protected $fillable = ['user_id', 'name', 'event_date', 'icon', 'color', 'note', 'record_id', 'guest_token', 'guests_can_add'];
 
-    protected $casts = ['event_date' => 'date'];
+    protected $casts = ['event_date' => 'date', 'guests_can_add' => 'boolean'];
 
     public function members(): HasMany
     {
@@ -26,6 +26,12 @@ class SplitEvent extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(SplitPayment::class)->orderByDesc('paid_on')->orderByDesc('id');
+    }
+
+    /** Sent by guests and waiting to be approved, the oldest first. */
+    public function suggestions(): HasMany
+    {
+        return $this->hasMany(SplitSuggestion::class)->orderBy('id');
     }
 
     /** Null again when the record is deleted, so that it can be added once more. */

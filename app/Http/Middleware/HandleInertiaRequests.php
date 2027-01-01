@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\SplitEvent;
 use App\Models\SupportMessage;
 use App\Services\BudgetAlerts;
 use Closure;
@@ -76,6 +77,8 @@ class HandleInertiaRequests extends Middleware
             // The bell in the header. `messages` is null for everyone but the owner.
             'notices' => fn () => ($user = $request->user()) ? [
                 'budgets' => app(BudgetAlerts::class)->for($user),
+                // Expenses that guests sent, by event.
+                'split' => SplitEvent::where('user_id', $user->id)->has('suggestions')->withCount('suggestions')->get(['id', 'name'])->map->only(['id', 'name', 'suggestions_count']),
                 'messages' => $user->isOwner() ? SupportMessage::whereNull('read_at')->count() : null,
             ] : null,
             // The numbers in the header of the settings pages.

@@ -117,6 +117,7 @@ class DataDownloadController extends Controller
             'split_expenses' => $of('split_expenses', 'split_event_id', 'split_events'),
             'split_shares' => DB::table('split_shares')->whereIn('split_expense_id', DB::table('split_expenses')->whereIn('split_event_id', DB::table('split_events')->where('user_id', $user->id)->select('id'))->select('id'))->get(),
             'split_items' => DB::table('split_items')->whereIn('split_expense_id', DB::table('split_expenses')->whereIn('split_event_id', DB::table('split_events')->where('user_id', $user->id)->select('id'))->select('id'))->get(),
+            'split_suggestions' => $of('split_suggestions', 'split_event_id', 'split_events'),
             'split_payments' => $of('split_payments', 'split_event_id', 'split_events'),
             'task_lists' => $own('task_lists'),
             'tasks' => $of('tasks', 'task_list_id', 'task_lists'),

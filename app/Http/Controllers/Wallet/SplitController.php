@@ -6,12 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\SplitEvent;
 use App\Models\SplitExpense;
-use App\Models\SplitItem;
 use App\Models\SplitMember;
 use App\Models\SplitPayment;
+use App\Models\SplitSuggestion;
 use App\Models\Transaction;
 use App\Models\WalletCat;
-use App\Services\GoalService;
 use App\Services\RecordService;
 use App\Services\SplitService;
 use Illuminate\Http\Request;
@@ -56,31 +55,14 @@ class SplitController extends Controller
     public function show(SplitEvent $event)
     {
         $this->authorizeOwner($event);
-        $event->load([...SplitService::RELATIONS, 'expenses.items', 'payments.loanEntry.transaction']);
+        $event->load([...SplitService::RELATIONS, 'expenses.items', 'payments.loanEntry.transaction', 'suggestions']);
 
         return Inertia::render('wallets/Split/Show', [
             'event' => $this->splits->format($event),
-            'expenses' => $event->expenses->map(fn (SplitExpense $expense) => [
-                'id' => $expense->id,
-                'title' => $expense->title,
-                'amount' => (float) $expense->amount,
-                'date' => $expense->spent_on->toDateString(),
-                'paid_by' => $expense->paid_by,
-                'method' => $expense->method,
-                'shares' => $expense->shares->map(fn ($share) => [
-                    'member_id' => $share->split_member_id,
-                    'amount' => (float) $share->amount,
-                    'percent' => $share->percent === null ? null : (float) $share->percent,
-                ]),
-                'items' => $expense->items->map(fn (SplitItem $item) => [
-                    'name' => $item->name,
-                    'qty' => $item->qty === null ? null : (float) $item->qty,
-                    'unit' => $item->unit,
-                    'rate' => $item->rate === null ? null : (float) $item->rate,
-                    'amount' => (float) $item->amount,
-                    'is_cost' => $item->is_cost,
-                ]),
-            ]),
+            'expenses' => $event->expenses->map($this->splits->formatExpense(...)),
+            // Sent by guests, and waiting to be approved.
+            'suggestions' => $event->suggestions->map($this->splits->formatSuggestion(...)),
+            'guests' => ['url' => $event->guest_token ? route('split.guest', $event->guest_token) : null, 'can_add' => $event->guests_can_add],
             'payments' => $event->payments->map(fn (SplitPayment $payment) => [
                 'id' => $payment->id,
                 'from' => $payment->from_id,
@@ -106,7 +88,7 @@ class SplitController extends Controller
         $data = $this->validateEvent($request);
 
         DB::transaction(function () use ($event, $data) {
-            $this->lock($event);
+            $this->splits->lock($event);
             $event->update($data['event']);
             $friends = $event->members->where('is_me', false)->keyBy('id');
             $kept = collect($data['friends'])->pluck('id')->filter();
@@ -116,6 +98,11 @@ class SplitController extends Controller
             foreach ($gone as $friend) {
                 $used = $event->expenses->contains(fn ($expense) => $expense->paid_by === $friend->id || $expense->shares->contains('split_member_id', $friend->id))
                     || $event->payments->contains(fn ($payment) => in_array($friend->id, [$payment->from_id, $payment->to_id], true));
+                // Someone who leaves would take an expense that waits away with them, or make it impossible to approve.
+                $waits = $event->suggestions->contains(fn ($suggestion) => in_array($friend->id, [$suggestion->sent_by, (int) $suggestion->data['paid_by'], ...array_map(intval(...), array_column($suggestion->data['shares'], 'member_id'))], true));
+                if ($waits) {
+                    throw ValidationException::withMessages(['friends' => ($friend->is_me ? 'You are' : "{$friend->name} is") . ' part of an expense that waits for approval. Approve or reject that first.']);
+                }
                 if ($used) {
                     throw ValidationException::withMessages(['friends' => ($friend->is_me ? 'You are' : "{$friend->name} is") . ' part of an expense or a payment. Change or delete that first.']);
                 }
@@ -171,6 +158,44 @@ class SplitController extends Controller
         return back();
     }
 
+    /** Turns the guest page on or off. A new link each time it is turned on, so that an old one can be taken out of use. */
+    public function updateGuests(Request $request, SplitEvent $event)
+    {
+        $this->authorizeOwner($event);
+        $data = $request->validate(['on' => 'required|boolean', 'can_add' => 'required|boolean']);
+        $event->update(['guest_token' => $data['on'] ? $event->guest_token ?? Str::random(40) : null, 'guests_can_add' => $data['on'] && $data['can_add']]);
+
+        return back();
+    }
+
+    /** Makes an expense of what a guest sent, as it is or with the changes of the user. */
+    public function approveSuggestion(Request $request, SplitEvent $event, SplitSuggestion $suggestion)
+    {
+        $this->authorizeOwner($event);
+        abort_unless($suggestion->split_event_id === $event->id, 404);
+        $data = $this->splits->validateExpense($request->has('title') ? $request->all() : $suggestion->data);
+
+        DB::transaction(function () use ($event, $suggestion, $data) {
+            $this->splits->lock($event);
+            // A second click must not add it twice.
+            if (! $event->suggestions()->whereKey($suggestion->id)->delete()) {
+                throw ValidationException::withMessages(['title' => 'This one is answered already']);
+            }
+            $this->splits->saveExpense($event, new SplitExpense(['split_event_id' => $event->id]), $data);
+        });
+
+        return back();
+    }
+
+    public function destroySuggestion(SplitEvent $event, SplitSuggestion $suggestion)
+    {
+        $this->authorizeOwner($event);
+        abort_unless($suggestion->split_event_id === $event->id, 404);
+        $suggestion->delete();
+
+        return back();
+    }
+
     public function storePayment(Request $request, SplitEvent $event)
     {
         $this->authorizeOwner($event);
@@ -189,7 +214,7 @@ class SplitController extends Controller
 
         DB::transaction(function () use ($event, $data) {
             // A second click finds the debt paid already.
-            $this->lock($event);
+            $this->splits->lock($event);
             $this->checkOpen($event, $data);
             $event->payments()->create($data);
         });
@@ -214,7 +239,7 @@ class SplitController extends Controller
         DB::transaction(function () use ($event, $data) {
             foreach ($data['moves'] as $move) {
                 // Each one changes what is open for the next.
-                $this->lock($event);
+                $this->splits->lock($event);
                 $me = $event->members->firstWhere('is_me', true)?->id;
                 [$from, $to] = [(int) $move['from_id'], (int) $move['to_id']];
                 $friend = $event->members->firstWhere('id', $from === $me ? $to : $from);
@@ -258,7 +283,7 @@ class SplitController extends Controller
         $this->authorizeOwner($event);
 
         DB::transaction(function () use ($request, $event, $records) {
-            $this->lock($event);
+            $this->splits->lock($event);
             $now = $this->splits->format($event);
             if (! $now['settled'] || $now['my_cost'] <= 0) {
                 throw ValidationException::withMessages(['record' => $now['settled'] ? 'This cost you nothing' : 'Settle up first, then add your share']);
@@ -285,60 +310,10 @@ class SplitController extends Controller
 
     private function saveExpense(Request $request, SplitEvent $event, SplitExpense $expense): void
     {
-        $data = $request->validate([
-            'title' => 'required|string|max:255',
-            'amount' => 'required|numeric|min:0.01|max:9999999999',
-            'spent_on' => 'required|date',
-            'paid_by' => 'required|integer',
-            'method' => 'required|in:equal,amount,percent',
-            'shares' => 'required|array|min:1|max:100',
-            'shares.*.member_id' => 'required|integer|distinct',
-            // The amount or the percent. Not used when it is divided equally.
-            'shares.*.value' => 'required_unless:method,equal|nullable|numeric|min:0.01|max:9999999999',
-            // What was bought. Optional, but when it is there it has to come to the amount.
-            'items' => 'nullable|array|max:200',
-            'items.*.name' => 'required|string|max:255',
-            'items.*.qty' => 'nullable|numeric|min:0|max:99999999',
-            'items.*.unit' => 'nullable|string|max:20',
-            'items.*.rate' => 'nullable|numeric|min:0|max:9999999999',
-            'items.*.amount' => 'required|numeric|min:0.01|max:9999999999',
-            'items.*.is_cost' => 'boolean',
-        ], ['items.max' => 'A list can have 200 lines at most', 'items.*.name.required' => 'Give every line a name', 'items.*.amount.*' => 'Every line needs an amount above zero', 'shares.required' => 'Choose who it was for', 'shares.*.value.*' => 'Enter a number above zero for everyone who takes part']);
-
-        $items = collect($data['items'] ?? []);
-        if ($items->isNotEmpty() && $items->sum(fn ($item) => SplitService::paisa($item['amount'])) !== SplitService::paisa($data['amount'])) {
-            throw ValidationException::withMessages(['items' => 'The list and the amount are not the same']);
-        }
-
-        DB::transaction(function () use ($event, $expense, $data, $items) {
-            $this->lock($event);
-            $values = collect($data['shares'])->mapWithKeys(fn ($share) => [(int) $share['member_id'] => round((float) ($share['value'] ?? 0), 2)])->all();
-            $members = $event->members->pluck('id');
-            if (! $members->contains((int) $data['paid_by']) || $members->intersect(array_keys($values))->count() !== count($values)) {
-                throw ValidationException::withMessages(['shares' => 'One of these friends is gone. Reload the page and try again.']);
-            }
-
-            $sum = array_sum(array_map(SplitService::paisa(...), $values));
-            if ($data['method'] === 'percent' && $sum !== 10000) {
-                throw ValidationException::withMessages(['shares' => 'The percentages have to add up to 100']);
-            }
-            if ($data['method'] === 'amount' && $sum !== SplitService::paisa($data['amount'])) {
-                throw ValidationException::withMessages(['shares' => 'The amounts have to add up to the total']);
-            }
-
-            $parts = match ($data['method']) {
-                // In the order of the members, whatever order they were sent in.
-                'equal' => SplitService::divideEqually((float) $data['amount'], $members->intersect(array_keys($values))->values()->all()),
-                'percent' => GoalService::divide((float) $data['amount'], $values),
-                'amount' => $values,
-            };
-            $expense->fill(collect($data)->except('shares', 'items')->all())->save();
-            $expense->shares()->delete();
-            foreach ($parts as $id => $amount) {
-                $expense->shares()->create(['split_member_id' => $id, 'amount' => $amount, 'percent' => $data['method'] === 'percent' ? $values[$id] : null]);
-            }
-            $expense->items()->delete();
-            $expense->items()->createMany($items->map(fn ($item) => ! empty($item['is_cost']) ? ['qty' => null, 'unit' => null, 'rate' => null] + $item : $item)->all());
+        $data = $this->splits->validateExpense($request->all());
+        DB::transaction(function () use ($event, $expense, $data) {
+            $this->splits->lock($event);
+            $this->splits->saveExpense($event, $expense, $data);
         });
     }
 
@@ -376,13 +351,6 @@ class SplitController extends Controller
         if (SplitService::paisa($payment['amount']) + SplitService::paisa($payment['waived'] ?? 0) > $open) {
             throw ValidationException::withMessages(['amount' => $open ? 'Only ৳' . number_format($open / 100, 2) . ' is open between them' : 'Nothing is open between them any more']);
         }
-    }
-
-    /** One change at a time for an event, with what is in the database now. Call it in a transaction. */
-    private function lock(SplitEvent $event): void
-    {
-        SplitEvent::whereKey($event->id)->lockForUpdate()->first();
-        $event->refresh()->load(SplitService::RELATIONS);
     }
 
     /** The people in Loans. */

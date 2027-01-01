@@ -26,8 +26,8 @@ function Person({ member, payments, colors }: { member: Member; payments: Paymen
                 {got > 0 && <div><dt>Got from others</dt><dd><Money value={got} exact /></dd></div>}
                 {forgave > 0 && <div><dt>Forgave others</dt><dd><Money value={forgave} exact /></dd></div>}
                 {forgiven > 0 && <div><dt>Forgiven by others</dt><dd><Money value={forgiven} exact /></dd></div>}
-                {owes > 0 && <div><dt>Gives later, in Loans</dt><dd><Money value={owes} exact /></dd></div>}
-                {lent > 0 && <div><dt>Gets later, in Loans</dt><dd><Money value={lent} exact /></dd></div>}
+                {owes > 0 && <div><dt>Gives later</dt><dd><Money value={owes} exact /></dd></div>}
+                {lent > 0 && <div><dt>Gets later</dt><dd><Money value={lent} exact /></dd></div>}
                 <div data-state={balance > 0 ? 'gets' : balance < 0 ? 'owes' : undefined}>{balance ? <><dt>{balance > 0 ? 'Still get' : 'Still owe'}{!me && 's'}</dt><dd><Money value={Math.abs(balance)} exact /></dd></> : <><dt>Balance</dt><dd>Even</dd></>}</div>
             </dl>
         </TooltipContent></TooltipPortal>

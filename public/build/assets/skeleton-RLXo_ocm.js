@@ -1,1 +1,0 @@
-import{j as t}from"./app-CdG7dugG.js";import{c as a}from"./utils-CG4pXz71.js";/* empty css            */function s({className:r,...o}){return t.jsx("div",{className:a("animate-pulse rounded-md bg-gray-200 dark:bg-gray-700",r),...o})}export{s as Skeleton};
