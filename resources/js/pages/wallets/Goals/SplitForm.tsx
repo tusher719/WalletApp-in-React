@@ -10,7 +10,7 @@ import { FALLBACK, accountOptions, sources, taka, today, type Goal, type Savings
 type Mode = 'split' | 'one';
 
 /** Percentages in hundredths, so that they add up exactly. */
-const hundredths = (value: string) => Math.round((Number(value) || 0) * 100);
+export const hundredths = (value: string) => Math.round((Number(value) || 0) * 100);
 const percent = (value: number) => String(value / 100);
 
 function equal(count: number) {
@@ -19,7 +19,7 @@ function equal(count: number) {
 }
 
 /** The same rounding as GoalService::divide(): what is left over goes to the largest shares, one paisa each. */
-function divide(amount: number, shares: number[]) {
+export function divide(amount: number, shares: number[]) {
     const total = Math.round(amount * 100);
     const parts = shares.map((share) => Math.floor((total * share) / 10000));
     if (shares.reduce((sum, share) => sum + share, 0) === 10000) {

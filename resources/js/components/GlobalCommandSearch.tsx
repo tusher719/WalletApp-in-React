@@ -23,6 +23,7 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     '/wallet/budgets': ['limit', 'monthly', 'plan'],
     '/wallet/rules': ['automatic', 'auto category', 'keyword', 'note'],
     '/wallet/goals': ['save', 'saving', 'target', 'wish'],
+    '/wallet/split': ['friends', 'share', 'tour', 'trip', 'event', 'settle'],
     '/transactions': ['lend', 'borrow', 'debt', 'owe', 'dhar', 'dar', 'pawna'],
     '/wallets/templates': ['quick', 'repeat'],
     '/tasklists': ['todo', 'project'],

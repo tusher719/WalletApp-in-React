@@ -1,0 +1,226 @@
+<?php
+
+use App\Models\Account;
+use App\Models\Record;
+use App\Models\SplitEvent;
+use App\Models\User;
+use App\Models\WalletCat;
+use App\Services\SplitService;
+
+beforeEach(function () {
+    $this->user = User::factory()->create(['name' => 'Tuli']);
+    $this->actingAs($this->user);
+});
+
+function tour($test, array $friends = ['Rafi', 'Sumon', 'Nila']): SplitEvent
+{
+    $test->post('/wallet/split', ['name' => 'Tour', 'event_date' => today()->toDateString(), 'friends' => array_map(fn ($name) => ['name' => $name], $friends)])->assertSessionHasNoErrors();
+
+    return SplitEvent::latest('id')->first();
+}
+
+/** Member ids by name. */
+function people(SplitEvent $event): array
+{
+    return $event->members()->pluck('id', 'name')->all();
+}
+
+/** `$shares`: names, or values by name. */
+function spend($test, SplitEvent $event, string $by, float $amount, array $shares, string $method = 'equal', string $title = 'Food')
+{
+    $ids = people($event);
+    $rows = $method === 'equal' ? array_map(fn ($name) => ['member_id' => $ids[$name]], $shares)
+        : array_map(fn ($name, $value) => ['member_id' => $ids[$name], 'value' => $value], array_keys($shares), $shares);
+
+    return $test->post("/wallet/split/{$event->id}/expenses", ['title' => $title, 'amount' => $amount, 'spent_on' => today()->toDateString(), 'paid_by' => $ids[$by], 'method' => $method, 'shares' => $rows]);
+}
+
+function pay($test, SplitEvent $event, string $from, string $to, float $amount)
+{
+    $ids = people($event);
+
+    return $test->post("/wallet/split/{$event->id}/payments", ['from_id' => $ids[$from], 'to_id' => $ids[$to], 'amount' => $amount, 'paid_on' => today()->toDateString()]);
+}
+
+function shown($test, SplitEvent $event): array
+{
+    return $test->get("/wallet/split/{$event->id}")->assertOk()->viewData('page')['props']['event'];
+}
+
+function balancesOf($test, SplitEvent $event): array
+{
+    return collect(shown($test, $event)['members'])->pluck('balance', 'name')->map(fn ($value) => (float) $value)->all();
+}
+
+function wholeTour($test): SplitEvent
+{
+    $event = tour($test);
+    $all = ['Tuli', 'Rafi', 'Sumon', 'Nila'];
+    spend($test, $event, 'Tuli', 6000, $all)->assertSessionHasNoErrors();
+    spend($test, $event, 'Rafi', 3000, $all)->assertSessionHasNoErrors();
+    spend($test, $event, 'Sumon', 1000, $all)->assertSessionHasNoErrors();
+
+    return $event;
+}
+
+test('a tour is settled with the fewest payments and ends even', function () {
+    $event = wholeTour($this);
+    $names = array_flip(people($event));
+
+    $now = shown($this, $event);
+    expect(balancesOf($this, $event))->toBe(['Tuli' => 3500.0, 'Rafi' => 500.0, 'Sumon' => -1500.0, 'Nila' => -2500.0])
+        ->and($now['total'])->toEqual(10000)->and($now['my_share'])->toEqual(2500)->and($now['settled'])->toBeFalse();
+    expect(array_map(fn ($row) => [$names[$row['from']], $names[$row['to']], (float) $row['amount']], $now['transfers']))
+        ->toBe([['Nila', 'Tuli', 2500.0], ['Sumon', 'Tuli', 1000.0], ['Sumon', 'Rafi', 500.0]]);
+
+    pay($this, $event, 'Nila', 'Tuli', 2500)->assertSessionHasNoErrors();
+    pay($this, $event, 'Nila', 'Tuli', 2500)->assertSessionHasErrors('amount');
+    pay($this, $event, 'Sumon', 'Tuli', 1000.01)->assertSessionHasErrors('amount');
+    pay($this, $event, 'Sumon', 'Tuli', 400)->assertSessionHasNoErrors();
+    pay($this, $event, 'Sumon', 'Tuli', 600)->assertSessionHasNoErrors();
+    pay($this, $event, 'Sumon', 'Rafi', 500)->assertSessionHasNoErrors();
+    expect(shown($this, $event))->toMatchArray(['settled' => true, 'transfers' => []]);
+
+    $this->delete("/wallet/split/{$event->id}/payments/" . $event->payments()->first()->id);
+    expect(shown($this, $event)['settled'])->toBeFalse();
+    $this->get('/wallet/split')->assertOk();
+});
+
+test('dividing and settling never loses a paisa', function () {
+    foreach ([[100, 3], [0.01, 4], [9999999999, 7], [1234.57, 8]] as [$amount, $count]) {
+        $parts = SplitService::divideEqually($amount, range(1, $count));
+        expect(array_sum(array_map(SplitService::paisa(...), $parts)))->toBe(SplitService::paisa($amount));
+    }
+    foreach ([[1 => 1, 2 => 1, 3 => -2], [1 => 0], [1 => 335, 2 => -100, 3 => -200, 4 => -35], [1 => -500, 2 => 300, 3 => 199, 4 => 1]] as $balances) {
+        $transfers = (new SplitService)->transfers($balances);
+        expect(count($transfers))->toBeLessThan(count($balances));
+        foreach ($transfers as $row) {
+            $balances[$row['from']] += $row['amount'];
+            $balances[$row['to']] -= $row['amount'];
+        }
+        expect(array_filter($balances))->toBe([]);
+    }
+});
+
+test('an expense is divided equally over some, by amount or by percent', function () {
+    $event = tour($this);
+    spend($this, $event, 'Tuli', 100, ['Tuli', 'Rafi', 'Nila'])->assertSessionHasNoErrors();
+    expect(balancesOf($this, $event))->toBe(['Tuli' => 66.66, 'Rafi' => -33.33, 'Sumon' => 0.0, 'Nila' => -33.33]);
+
+    spend($this, $event, 'Rafi', 100, ['Tuli' => 70, 'Rafi' => 20], 'amount')->assertSessionHasErrors('shares');
+    spend($this, $event, 'Rafi', 100, ['Tuli' => 70, 'Rafi' => 20], 'percent')->assertSessionHasErrors('shares');
+    spend($this, $event, 'Rafi', 100, ['Tuli' => 70, 'Rafi' => 0, 'Nila' => 30], 'amount')->assertSessionHasErrors('shares.1.value');
+    spend($this, $event, 'Rafi', 100, [])->assertSessionHasErrors('shares');
+    expect($event->expenses()->count())->toBe(1);
+
+    spend($this, $event, 'Rafi', 500, ['Tuli' => 120.5, 'Sumon' => 379.5], 'amount')->assertSessionHasNoErrors();
+    spend($this, $event, 'Rafi', 200, ['Tuli' => 25, 'Nila' => 75], 'percent')->assertSessionHasNoErrors();
+    expect(balancesOf($this, $event))->toBe(['Tuli' => -103.84, 'Rafi' => 666.67, 'Sumon' => -379.5, 'Nila' => -183.33]);
+
+    $expense = $event->expenses()->where('amount', 200)->first();
+    $this->put("/wallet/split/{$event->id}/expenses/{$expense->id}", ['title' => 'Bus', 'amount' => 10, 'spent_on' => today()->toDateString(), 'paid_by' => people($event)['Nila'], 'method' => 'equal',
+        'shares' => [['member_id' => people($event)['Nila']]]])->assertSessionHasNoErrors();
+    expect($expense->shares()->count())->toBe(1)->and(balancesOf($this, $event)['Nila'])->toBe(-33.33);
+});
+
+test('my share goes to records once, and only when everyone is even', function () {
+    $event = wholeTour($this);
+    $account = Account::create(['user_id' => $this->user->id, 'name' => 'Cash', 'slug' => 'cash', 'amount' => 5000, 'account_type' => 'cash', 'currency' => 'BDT', 'status' => 'active']);
+    $category = WalletCat::create(['user_id' => $this->user->id, 'name' => 'Travel', 'category_slug' => 'travel', 'type' => 'expense', 'status' => 'active']);
+    $income = WalletCat::create(['user_id' => $this->user->id, 'name' => 'Salary', 'category_slug' => 'salary', 'type' => 'income', 'status' => 'active']);
+    $add = fn (array $more = []) => $this->post("/wallet/split/{$event->id}/record", ['account_id' => $account->id, 'category_id' => $category->id, 'transaction_date' => today()->toDateString(), ...$more]);
+
+    $add()->assertSessionHasErrors('record');
+    pay($this, $event, 'Nila', 'Tuli', 2500);
+    pay($this, $event, 'Sumon', 'Tuli', 1000);
+    pay($this, $event, 'Sumon', 'Rafi', 500);
+    $add(['category_id' => $income->id])->assertSessionHasErrors('category_id');
+    $add()->assertSessionHasNoErrors();
+    $add()->assertSessionHasNoErrors();
+
+    expect(Record::count())->toBe(1)->and(Record::first()->only(['type', 'amount', 'note', 'status']))->toBe(['type' => 'expense', 'amount' => '2500.00', 'note' => 'Tour (my share)', 'status' => 'completed'])
+        ->and((float) $account->fresh()->amount)->toBe(2500.0);
+
+    // One more expense that changes the share: the same record follows.
+    spend($this, $event, 'Tuli', 100, ['Tuli'])->assertSessionHasNoErrors();
+    $add()->assertSessionHasNoErrors();
+    expect(Record::count())->toBe(1)->and((float) Record::first()->amount)->toBe(2600.0)->and((float) $account->fresh()->amount)->toBe(2400.0);
+
+    $this->delete('/wallet/records/' . Record::first()->id);
+    expect(shown($this, $event)['record'])->toBeNull();
+    $add()->assertSessionHasNoErrors();
+    expect(Record::count())->toBe(1)->and((float) $account->fresh()->amount)->toBe(2400.0);
+
+    $this->delete("/wallet/split/{$event->id}")->assertRedirect('/wallet/split');
+    expect(SplitEvent::count())->toBe(0)->and(Record::count())->toBe(1);
+});
+
+test('friends can be renamed and added, but not removed while they take part', function () {
+    $event = tour($this, ['Rafi', 'Nila']);
+    spend($this, $event, 'Tuli', 100, ['Tuli', 'Rafi']);
+    $ids = people($event);
+    $save = fn (array $friends) => $this->put("/wallet/split/{$event->id}", ['name' => 'Tour', 'event_date' => today()->toDateString(), 'friends' => $friends]);
+
+    $save([['id' => $ids['Nila'], 'name' => 'Nila']])->assertSessionHasErrors('friends');
+    $save([['id' => $ids['Rafi'], 'name' => 'Rafi'], ['name' => 'rafi']])->assertSessionHasErrors('friends');
+    $save([['id' => $ids['Tuli'], 'name' => 'Someone']])->assertSessionHasErrors('friends');
+    expect(people($event))->toBe($ids);
+
+    $save([['id' => $ids['Rafi'], 'name' => 'Rafiq'], ['name' => 'Mim']])->assertSessionHasNoErrors();
+    expect(array_keys(people($event)))->toBe(['Tuli', 'Rafiq', 'Mim']);
+});
+
+test('nobody reaches the events of someone else', function () {
+    $event = wholeTour($this);
+    $mine = people($event);
+    $expense = $event->expenses()->first();
+    $this->actingAs(User::factory()->create());
+    $own = tour($this);
+
+    $this->get("/wallet/split/{$event->id}")->assertForbidden();
+    $this->delete("/wallet/split/{$event->id}")->assertForbidden();
+    spend($this, $event, 'Tuli', 5, ['Tuli'])->assertForbidden();
+    pay($this, $event, 'Nila', 'Tuli', 5)->assertForbidden();
+    $this->post("/wallet/split/{$event->id}/record")->assertForbidden();
+    $this->delete("/wallet/split/{$own->id}/expenses/{$expense->id}")->assertNotFound();
+    $this->post("/wallet/split/{$own->id}/expenses", ['title' => 'x', 'amount' => 5, 'spent_on' => today()->toDateString(), 'paid_by' => $mine['Tuli'], 'method' => 'equal', 'shares' => [['member_id' => $mine['Tuli']]]])
+        ->assertSessionHasErrors('shares');
+});
+
+test('an event can go without the user, who can join or leave it later', function () {
+    $save = fn (string $method, string $url, array $friends, bool $withMe) => $this->{$method}($url, ['name' => 'Office', 'event_date' => today()->toDateString(), 'with_me' => $withMe,
+        'friends' => array_map(fn ($friend) => is_array($friend) ? $friend : ['name' => $friend], $friends)]);
+
+    $save('post', '/wallet/split', ['Rafi'], false)->assertSessionHasErrors('friends');
+    $save('post', '/wallet/split', ['Rafi', 'Nila'], false)->assertSessionHasNoErrors();
+    $event = SplitEvent::latest('id')->first();
+    expect(array_keys(people($event)))->toBe(['Rafi', 'Nila']);
+
+    spend($this, $event, 'Rafi', 100, ['Rafi', 'Nila'])->assertSessionHasNoErrors();
+    expect(shown($this, $event))->toMatchArray(['my_share' => 0, 'my_balance' => 0, 'settled' => false]);
+    $this->get('/wallet/split')->assertOk();
+    pay($this, $event, 'Nila', 'Rafi', 50)->assertSessionHasNoErrors();
+    expect(shown($this, $event)['settled'])->toBeTrue();
+    $this->post("/wallet/split/{$event->id}/record")->assertSessionHasErrors('record');
+
+    $known = fn () => $this->get("/wallet/split/{$event->id}")->viewData('page')['props']['known'];
+    tour($this, ['Mim', 'rafi']);
+    expect($known())->toBe(['rafi', 'Mim', 'Nila']);
+    $this->actingAs(User::factory()->create());
+    tour($this, ['Stranger']);
+    $this->actingAs($this->user);
+    expect($known())->not->toContain('Stranger');
+
+    $ids = people($event);
+    $friends = [['id' => $ids['Rafi'], 'name' => 'Rafi'], ['id' => $ids['Nila'], 'name' => 'Nila']];
+    $url = "/wallet/split/{$event->id}";
+    $save('put', $url, $friends, true)->assertSessionHasNoErrors();
+    expect(array_keys(people($event)))->toBe(['Tuli', 'Rafi', 'Nila']);
+    $save('put', $url, $friends, false)->assertSessionHasNoErrors();
+    expect(people($event))->toBe($ids);
+
+    $save('put', $url, $friends, true);
+    spend($this, $event, 'Tuli', 30, ['Tuli', 'Nila'])->assertSessionHasNoErrors();
+    $save('put', $url, $friends, false)->assertSessionHasErrors('friends');
+    expect(people($event))->toHaveKey('Tuli');
+});

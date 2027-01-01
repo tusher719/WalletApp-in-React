@@ -9,6 +9,16 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.122.0] - 2027-01-01
+
+### Added
+
+- Split: a new page for what you pay for together with friends, such as a tour. Add an event with friends, who need no account, and write down who paid what and for whom. You are in it from the start, but can leave yourself out. An expense is divided equally, by amount or by percent.
+- Split: Settle up shows who gives whom how much, in few payments. A payment can be marked as paid, also for a part of it, and deleted again.
+- Split: Share copies the whole account as text, to paste in WhatsApp or Messenger.
+- Split: when everyone is even, your own share can be added to Records as one expense. If the share changes later, the same record can be brought up to date.
+- Your data: the download has the events, expenses and payments of Split.
+
 ## [0.121.0] - 2026-12-29
 
 ### Changed
