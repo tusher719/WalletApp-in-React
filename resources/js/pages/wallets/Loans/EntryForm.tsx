@@ -43,13 +43,15 @@ export default function EntryForm({ person, entry, onClose }: { person: Person; 
         icon={person.icon ?? 'Wallet'} color={person.color ?? ''} name={person.name} status="active" onSubmit={submit}
         caption={after === 0 ? 'Settled' : <>{after > 0 ? 'Owes you' : 'You owe'} <Money value={after} sign="none" exact />{Number(data.amount) > 0 && ' after this'}</>}
         onReset={() => { clearErrors(); setData(initial); }} processing={processing} submitLabel={entry ? 'Save changes' : 'Add entry'}>
+        {entry?.split && <p className="wallet-form-hint">{ENTRY_LABEL[entry.type]} <Money value={entry.amount} exact />, from {entry.split.name} in Split. Change the amount there.</p>}
+        {errors.amount && entry?.split && <p className="wallet-form-error">{errors.amount}</p>}
         <WalletFields>
-            <WalletChoice label="Type" value={data.type} onChange={(value) => setData('type', value as Entry['type'])} error={errors.type}
+            {!entry?.split && <><WalletChoice label="Type" value={data.type} onChange={(value) => setData('type', value as Entry['type'])} error={errors.type}
                 options={(['expense', 'income', ...(entry?.type === 'gift' ? ['gift' as const] : [])] as const).map((value) => ({ value, label: ENTRY_LABEL[value] }))} />
             <WalletField label="Amount" error={errors.amount}>
                 <AmountInput className="wallet-form-input" required data-autofocus placeholder="0" aria-label="Amount"
                     value={data.amount} onChange={(value) => setData('amount', value)} />
-            </WalletField>
+            </WalletField></>}
             <WalletField label="Date" error={errors.date}>
                 <input className="wallet-form-input" type="date" required aria-label="Date" value={data.date} onChange={(event) => setData('date', event.target.value)} />
             </WalletField>

@@ -105,10 +105,11 @@ export default function Index({ people }: { people: Person[] }) {
             {person && open?.mode === 'delete' && <DeleteDialog title={`Delete ${person.name}?`} url={`/transactions/${person.id}`} done={`${person.name} deleted`} onClose={close}>
                 {person.entries.length > 0 && <p><strong>{plural(person.entries.length, 'entry', 'entries')}</strong> will be deleted too.
                     {person.balance !== 0 && <> <strong><Money value={person.balance} sign="none" exact /></strong> is still open.</>}</p>}
+                {person.entries.some(({ split }) => split) && <p>What came from Split is open there again.</p>}
                 <p>This can’t be undone. To keep the history, edit the person and set the status to Inactive.</p>
             </DeleteDialog>}
             {person && entry && open?.mode === 'delete-entry' && <DeleteDialog title="Delete this entry?" url={`/transactions/history/${entry.id}`} done="Entry deleted" onClose={back}>
-                <p>{ENTRY_LABEL[entry.type]} <strong><Money value={entry.amount} exact /></strong>, {shortDate(entry.date)}. {person.name}’s balance will change. This can’t be undone.</p>
+                <p>{ENTRY_LABEL[entry.type]} <strong><Money value={entry.amount} exact /></strong>, {shortDate(entry.date)}. {person.name}’s balance will change. {entry.split ? `It is open again in ${entry.split.name} in Split.` : 'This can’t be undone.'}</p>
             </DeleteDialog>}
         </AppLayout>
     );

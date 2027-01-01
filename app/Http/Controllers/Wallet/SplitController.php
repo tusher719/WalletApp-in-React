@@ -9,6 +9,7 @@ use App\Models\SplitExpense;
 use App\Models\SplitItem;
 use App\Models\SplitMember;
 use App\Models\SplitPayment;
+use App\Models\Transaction;
 use App\Models\WalletCat;
 use App\Services\GoalService;
 use App\Services\RecordService;
@@ -55,7 +56,7 @@ class SplitController extends Controller
     public function show(SplitEvent $event)
     {
         $this->authorizeOwner($event);
-        $event->load([...SplitService::RELATIONS, 'expenses.items']);
+        $event->load([...SplitService::RELATIONS, 'expenses.items', 'payments.loanEntry.transaction']);
 
         return Inertia::render('wallets/Split/Show', [
             'event' => $this->splits->format($event),
@@ -85,8 +86,12 @@ class SplitController extends Controller
                 'from' => $payment->from_id,
                 'to' => $payment->to_id,
                 'amount' => (float) $payment->amount,
+                'waived' => (float) $payment->waived,
                 'date' => $payment->paid_on->toDateString(),
+                // The name in Loans, when it was moved there.
+                'loan' => $payment->loanEntry?->transaction->name,
             ]),
+            'people' => $this->people()->orderBy('name')->get(['id', 'name']),
             // To choose from when the event is edited, the ones seen last first.
             'known' => SplitMember::where('is_me', false)->whereIn('split_event_id', SplitEvent::where('user_id', auth()->id())->select('id'))
                 ->latest('id')->pluck('name')->unique(fn ($name) => Str::lower($name))->values(),
@@ -172,19 +177,59 @@ class SplitController extends Controller
         $data = $request->validate([
             'from_id' => 'required|integer',
             'to_id' => 'required|integer|different:from_id',
-            'amount' => 'required|numeric|min:0.01|max:9999999999',
+            // Nothing at all can be given, when all of it is forgiven.
+            'amount' => 'required|numeric|min:0|max:9999999999',
+            'waived' => 'nullable|numeric|min:0|max:9999999999',
             'paid_on' => 'required|date|before_or_equal:today',
         ]);
+        $data['waived'] ??= 0;
+        if (SplitService::paisa($data['amount']) + SplitService::paisa($data['waived']) === 0) {
+            throw ValidationException::withMessages(['amount' => 'Enter an amount above zero']);
+        }
 
         DB::transaction(function () use ($event, $data) {
             // A second click finds the debt paid already.
             $this->lock($event);
-            $balances = $this->splits->balances($event);
-            $open = max(0, min(-($balances[$data['from_id']] ?? 0), $balances[$data['to_id']] ?? 0));
-            if (SplitService::paisa($data['amount']) > $open) {
-                throw ValidationException::withMessages(['amount' => $open ? 'Only ৳' . number_format($open / 100, 2) . ' is open between them' : 'Nothing is open between them any more']);
-            }
+            $this->checkOpen($event, $data);
             $event->payments()->create($data);
+        });
+
+        return back();
+    }
+
+    /** Moves what is open between the user and friends to Loans. In Split it counts as settled then. */
+    public function storeLoans(Request $request, SplitEvent $event)
+    {
+        $this->authorizeOwner($event);
+        $data = $request->validate([
+            'moves' => 'required|array|min:1|max:50',
+            'moves.*.from_id' => 'required|integer',
+            'moves.*.to_id' => 'required|integer',
+            'moves.*.amount' => 'required|numeric|min:0.01|max:9999999999',
+            // Without one, a new person is added to Loans.
+            'moves.*.person_id' => ['nullable', 'integer', Rule::in($this->people()->pluck('id'))],
+            'due_date' => 'nullable|date|after_or_equal:today',
+        ], ['moves.required' => 'Enter at least one amount', 'moves.*.person_id.*' => 'This person is gone from Loans. Reload the page and try again.']);
+
+        DB::transaction(function () use ($event, $data) {
+            foreach ($data['moves'] as $move) {
+                // Each one changes what is open for the next.
+                $this->lock($event);
+                $me = $event->members->firstWhere('is_me', true)?->id;
+                [$from, $to] = [(int) $move['from_id'], (int) $move['to_id']];
+                $friend = $event->members->firstWhere('id', $from === $me ? $to : $from);
+                if (! $me || ! in_array($me, [$from, $to], true) || ! $friend || $friend->id === $me) {
+                    throw ValidationException::withMessages(['moves' => 'Only what is open between you and a friend can go to Loans']);
+                }
+                $this->checkOpen($event, $move);
+
+                $person = empty($move['person_id']) ? Transaction::create(['user_id' => $event->user_id, 'name' => $friend->name]) : $this->people()->findOrFail($move['person_id']);
+                // An inactive person would not count in the totals.
+                $person->update(['status' => 'active'] + (empty($data['due_date']) ? [] : ['target_date' => $data['due_date']]));
+                $entry = $person->histories()->create(['type' => $to === $me ? 'expense' : 'income', 'amount' => $move['amount'], 'date' => today()->toDateString(),
+                    'payment_method' => 'other', 'status' => 'completed', 'note' => $event->name]);
+                $event->payments()->create(['from_id' => $from, 'to_id' => $to, 'amount' => $move['amount'], 'paid_on' => today()->toDateString(), 'loan_entry_id' => $entry->id]);
+            }
         });
 
         return back();
@@ -194,13 +239,18 @@ class SplitController extends Controller
     {
         $this->authorizeOwner($event);
         abort_unless($payment->split_event_id === $event->id, 404);
-        $payment->delete();
+        DB::transaction(function () use ($payment) {
+            if ($payment->loanEntry) {
+                $this->splits->takeBack($payment->loanEntry);
+            }
+            $payment->delete();
+        });
 
         return back();
     }
 
     /**
-     * Adds the user's own share to Records as one expense. Only when everyone is even: then it is exactly what left their pocket.
+     * Adds the user's own share to Records as one expense, with what they forgave. Only when everyone is even: then it is exactly what left their pocket.
      * Once it is there, this brings its amount up to date.
      */
     public function storeRecord(Request $request, SplitEvent $event, RecordService $records)
@@ -210,12 +260,12 @@ class SplitController extends Controller
         DB::transaction(function () use ($request, $event, $records) {
             $this->lock($event);
             $now = $this->splits->format($event);
-            if (! $now['settled'] || $now['my_share'] <= 0) {
-                throw ValidationException::withMessages(['record' => $now['settled'] ? 'You have no share in this' : 'Settle up first, then add your share']);
+            if (! $now['settled'] || $now['my_cost'] <= 0) {
+                throw ValidationException::withMessages(['record' => $now['settled'] ? 'This cost you nothing' : 'Settle up first, then add your share']);
             }
 
             if ($event->record) {
-                $records->updateRecord($event->record, [...$event->record->getAttributes(), 'amount' => $now['my_share']]);
+                $records->updateRecord($event->record, [...$event->record->getAttributes(), 'amount' => $now['my_cost']]);
 
                 return;
             }
@@ -225,7 +275,7 @@ class SplitController extends Controller
                 'category_id' => ['required', 'integer', Rule::in($this->categories()->pluck('id'))],
                 'transaction_date' => 'required|date|before_or_equal:today',
             ]);
-            $record = $records->createRecord([...$data, 'user_id' => $event->user_id, 'type' => 'expense', 'amount' => $now['my_share'],
+            $record = $records->createRecord([...$data, 'user_id' => $event->user_id, 'type' => 'expense', 'amount' => $now['my_cost'],
                 'transaction_time' => now()->format('H:i:s'), 'note' => "{$event->name} (my share)", 'status' => 'completed']);
             $event->update(['record_id' => $record->id]);
         });
@@ -319,11 +369,26 @@ class SplitController extends Controller
         return ['event' => collect($data)->except('friends')->all(), 'with_me' => $withMe, 'friends' => $data['friends']];
     }
 
+    /** Nobody can give more than is open. */
+    private function checkOpen(SplitEvent $event, array $payment): void
+    {
+        $open = $this->splits->open($event, (int) $payment['from_id'], (int) $payment['to_id']);
+        if (SplitService::paisa($payment['amount']) + SplitService::paisa($payment['waived'] ?? 0) > $open) {
+            throw ValidationException::withMessages(['amount' => $open ? 'Only ৳' . number_format($open / 100, 2) . ' is open between them' : 'Nothing is open between them any more']);
+        }
+    }
+
     /** One change at a time for an event, with what is in the database now. Call it in a transaction. */
     private function lock(SplitEvent $event): void
     {
         SplitEvent::whereKey($event->id)->lockForUpdate()->first();
         $event->refresh()->load(SplitService::RELATIONS);
+    }
+
+    /** The people in Loans. */
+    private function people()
+    {
+        return Transaction::where('user_id', auth()->id());
     }
 
     /** Events are in taka. */

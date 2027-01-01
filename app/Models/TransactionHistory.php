@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class TransactionHistory extends Model
 {
@@ -33,5 +34,11 @@ class TransactionHistory extends Model
     public function transaction(): BelongsTo
     {
         return $this->belongsTo(Transaction::class);
+    }
+
+    /** Only when it came from Split. */
+    public function splitPayment(): HasOne
+    {
+        return $this->hasOne(SplitPayment::class, 'loan_entry_id');
     }
 }

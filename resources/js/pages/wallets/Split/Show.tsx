@@ -3,7 +3,7 @@ import { formatDate } from '@/lib/preferences';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { notify } from '@/utils/toast';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ChevronLeft, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
+import { ChevronLeft, HandCoins, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import '../../../../css/dashboard.css';
 import '../../../../css/account.css';
@@ -15,24 +15,27 @@ import { ItemIcon, plural } from '../WalletCollection';
 import EventForm from './EventForm';
 import ExpenseForm from './ExpenseForm';
 import Expenses from './Expenses';
+import LoanForm from './LoanForm';
 import PayForm from './PayForm';
 import People from './People';
 import RecordForm from './RecordForm';
 import { Payments, Progress, Transfers } from './SettleUp';
 import ShareDialog from './ShareDialog';
-import { DeleteDialog, DeleteEvent, EventBadge, FALLBACK, colorsOf, eventUrl, memberName, taka, transferText, type Expense, type Option, type Payment, type SplitEvent, type Transfer } from './split';
+import { DeleteDialog, DeleteEvent, EventBadge, FALLBACK, colorsOf, eventUrl, memberName, taka, transferText, type Expense, type LoanPerson, type Option, type Payment, type SplitEvent, type Transfer } from './split';
 
-type Open = 'edit' | 'delete' | 'share' | 'expense' | 'record' | { edit: Expense; items?: boolean; copy?: boolean } | { remove: Expense } | { pay: Transfer } | { undo: Payment } | null;
+type Open = 'edit' | 'delete' | 'share' | 'expense' | 'record' | { edit: Expense; items?: boolean; copy?: boolean } | { remove: Expense } | { pay: Transfer } | { undo: Payment } | { loan: Transfer[] } | null;
 
-export default function Show({ event, expenses, payments, known, accounts, categories }: { event: SplitEvent; expenses: Expense[]; payments: Payment[]; known: string[]; accounts: Option[]; categories: Option[] }) {
+export default function Show({ event, expenses, payments, known, people, accounts, categories }: { event: SplitEvent; expenses: Expense[]; payments: Payment[]; known: string[]; people: LoanPerson[]; accounts: Option[]; categories: Option[] }) {
     const [open, setOpen] = useState<Open>(null);
     const [updating, setUpdating] = useState(false);
     const close = () => setOpen(null);
-    const { members, transfers, record, my_share: share, my_balance: balance } = event;
+    const { members, transfers, record, my_share: share, my_cost: cost, my_balance: balance } = event;
     const mine = members.some(({ is_me: me }) => me);
     const { auth } = usePage<SharedData>().props;
     // The same names in the same order as in the form, so that everyone has the same colour there.
     const colors = colorsOf([auth.user.name, ...known, ...members.map(({ name }) => name)]);
+    /** What the user gives or gets, and so can go to Loans. */
+    const own = transfers.filter(({ from, to }) => members.some(({ id, is_me: me }) => me && (id === from || id === to)));
     const breadcrumbs: BreadcrumbItem[] = [{ title: 'Split', href: '/wallet/split' }, { title: event.name, href: eventUrl(event) }];
     const nameOf = (id: number, inside = false) => { const member = members.find((item) => item.id === id); return !member ? '' : inside && member.is_me ? 'you' : memberName(member); };
 
@@ -74,19 +77,19 @@ export default function Show({ event, expenses, payments, known, accounts, categ
             </div>
 
             <section className="dash-panel account-list">
-                <header className="dash-head"><h2>Settle up</h2>{transfers.length > 0 && <span className="dash-share">{plural(transfers.length, 'payment')} to go</span>}</header>
+                <header className="dash-head"><h2>Settle up</h2>{transfers.length > 0 && <div className="split-go"><span className="dash-share">{plural(transfers.length, 'payment')} to go</span>{own.length > 1 && <button type="button" className="account-button" onClick={() => setOpen({ loan: own })}><HandCoins aria-hidden="true" />Move all to Loans</button>}</div>}</header>
                 {expenses.length === 0 ? <p className="split-note">Add the expenses first. Then you see here who gives whom how much.</p> : transfers.length > 0 ? <>
                     {payments.length > 0 && <Progress transfers={transfers} payments={payments} />}
-                    <Transfers members={members} colors={colors} transfers={transfers} onPay={(transfer) => setOpen({ pay: transfer })} />
+                    <Transfers members={members} colors={colors} transfers={transfers} onPay={(transfer) => setOpen({ pay: transfer })} onLoan={(transfer) => setOpen({ loan: [transfer] })} />
                     {mine && <p className="split-note">{record ? `${taka(record.amount)} is in your Records as your share.` : 'When everyone is even, you can add your share to Records.'}</p>}
                 </> : <div className="split-done">
-                    <p><strong>Everyone is even.</strong> {!mine ? '' : share <= 0 ? 'You had no share in this.' : !record ? <>Your share was <Money value={share} exact />. Add it to Records, so that your balance and budgets count it.</>
-                        : record.amount === share ? <>Your share of <Money value={share} exact /> is in Records.</> : <>Your share is now <Money value={share} exact />, but Records has <Money value={record.amount} exact />.</>}</p>
-                    {share > 0 && !record && <button type="button" className="account-button" data-primary onClick={() => setOpen('record')}><Plus aria-hidden="true" />Add to Records</button>}
-                    {share > 0 && record && record.amount !== share && <button type="button" className="account-button" data-primary disabled={updating} onClick={updateRecord}>Update the record</button>}
+                    <p><strong>Everyone is even.</strong> {event.in_loans > 0 && <><Money value={event.in_loans} exact /> of it is for later, in <Link href="/transactions">Loans</Link>. </>}{!mine ? '' : cost <= 0 ? 'This cost you nothing.' : !record ? <>{cost === share ? 'Your share was' : 'It cost you'} <Money value={cost} exact />{cost > share ? <>, with <Money value={Math.round((cost - share) * 100) / 100} exact /> you forgave</> : cost < share && <>, without <Money value={Math.round((share - cost) * 100) / 100} exact /> you were forgiven</>}. Add it to Records, so that your balance and budgets count it.</>
+                        : record.amount === cost ? <>Your share of <Money value={cost} exact /> is in Records.</> : <>Your share is now <Money value={cost} exact />, but Records has <Money value={record.amount} exact />.</>}</p>
+                    {cost > 0 && !record && <button type="button" className="account-button" data-primary onClick={() => setOpen('record')}><Plus aria-hidden="true" />Add to Records</button>}
+                    {cost > 0 && record && record.amount !== cost && <button type="button" className="account-button" data-primary disabled={updating} onClick={updateRecord}>Update the record</button>}
                 </div>}
                 {payments.length > 0 && <>
-                    <h3 className="split-sub">Paid</h3>
+                    <h3 className="split-sub">{event.in_loans > 0 ? 'Paid or in Loans' : 'Paid'}</h3>
                     <Payments members={members} colors={colors} payments={payments} onUndo={(payment) => setOpen({ undo: payment })} />
                 </>}
             </section>
@@ -99,16 +102,18 @@ export default function Show({ event, expenses, payments, known, accounts, categ
 
         {open === 'edit' && <EventForm event={event} known={known} onClose={close} />}
         {open === 'delete' && <DeleteEvent event={event} onClose={close} />}
-        {open === 'share' && <ShareDialog event={event} expenses={expenses} onClose={close} />}
+        {open === 'share' && <ShareDialog event={event} expenses={expenses} payments={payments} onClose={close} />}
         {open === 'expense' && <ExpenseForm event={event} colors={colors} onClose={close} />}
         {open === 'record' && <RecordForm event={event} accounts={accounts} categories={categories} onClose={close} />}
         {open && typeof open === 'object' && 'edit' in open && <ExpenseForm event={event} expense={open.edit} items={open.items} copy={open.copy} colors={colors} onClose={close} />}
         {open && typeof open === 'object' && 'pay' in open && <PayForm event={event} transfer={open.pay} onClose={close} />}
+        {open && typeof open === 'object' && 'loan' in open && <LoanForm event={event} transfers={open.loan} people={people} colors={colors} onClose={close} />}
         {open && typeof open === 'object' && 'remove' in open && <DeleteDialog title={`Delete ${open.remove.title}?`} url={`${eventUrl(event)}/expenses/${open.remove.id}`} done={`${open.remove.title} deleted`} onClose={close}>
             <p><strong><Money value={open.remove.amount} exact /></strong>, paid by {nameOf(open.remove.paid_by, true)}. What everyone owes changes with it.</p>
         </DeleteDialog>}
-        {open && typeof open === 'object' && 'undo' in open && <DeleteDialog title="Delete this payment?" url={`${eventUrl(event)}/payments/${open.undo.id}`} done="Payment deleted" onClose={close}>
-            <p>{transferText(members, open.undo, true)} <strong><Money value={open.undo.amount} exact /></strong>. It is open again after this.</p>
+        {open && typeof open === 'object' && 'undo' in open && <DeleteDialog title={open.undo.loan === null ? 'Delete this payment?' : 'Take back from Loans?'} confirm={open.undo.loan === null ? undefined : 'Take back'} url={`${eventUrl(event)}/payments/${open.undo.id}`} done={open.undo.loan === null ? 'Payment deleted' : 'It is open here again'} onClose={close}>
+            {open.undo.loan === null ? <p>{transferText(members, open.undo, open.undo.amount > 0)} <strong><Money value={open.undo.amount || open.undo.waived} exact /></strong>{open.undo.waived > 0 && (open.undo.amount > 0 ? <>, and <strong><Money value={open.undo.waived} exact /></strong> was forgiven</> : ', all forgiven')}. It is open again after this.</p>
+                : <p><strong><Money value={open.undo.amount} exact /></strong> of {open.undo.loan} is deleted in Loans, and is open here again.</p>}
         </DeleteDialog>}
     </AppLayout>;
 }

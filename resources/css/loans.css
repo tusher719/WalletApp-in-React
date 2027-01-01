@@ -49,6 +49,9 @@
 .loan-entry p { font-size: 0.875rem; font-weight: 550; line-height: 1.45; }
 .loan-entries small { display: block; color: var(--muted-foreground); font-size: 0.8125rem; line-height: 1.45; overflow-wrap: anywhere; }
 .loan-entries .loan-note { grid-row: 2; grid-column: 2 / 4; margin-top: 2px; color: var(--foreground); }
+.loan-entries .loan-note + .loan-note { grid-row: 3; }
+.loan-note a { color: var(--primary); font-weight: 600; }
+.loan-note a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .loan-amount { flex-shrink: 0; font-variant-numeric: tabular-nums; text-align: right; }
 .loan-amount strong { display: block; font-size: 0.9375rem; font-weight: 650; line-height: 1.4; }
 .loan-entries li[data-received] .loan-amount strong { color: var(--primary); }

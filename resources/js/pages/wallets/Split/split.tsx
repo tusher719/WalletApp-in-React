@@ -30,9 +30,13 @@ export interface SplitEvent {
     /** The user comes first, if they take part. */
     members: Member[];
     my_share: number;
+    /** The share, with what the user forgave and without what they were forgiven. This is what goes to Records. */
+    my_cost: number;
     my_balance: number;
     transfers: Transfer[];
     settled: boolean;
+    /** What was moved to Loans instead of paid. */
+    in_loans: number;
     /** The user's share in Records, once it is added. */
     record: { id: number; amount: number } | null;
 }
@@ -54,7 +58,10 @@ export interface Expense {
     items: Bought[];
 }
 
-export interface Payment extends Transfer { id: number; date: string }
+/** `waived` is what was forgiven on top of the amount. `loan` is the name in Loans, when it was moved there instead of paid. */
+export interface Payment extends Transfer { id: number; date: string; waived: number; loan: string | null }
+
+export interface LoanPerson { id: number; name: string }
 
 export interface Option { id: number; name: string; icon: string | null; color: string | null }
 
@@ -102,8 +109,9 @@ export function expenseText(expense: Expense, members: Member[]) {
 }
 
 /** The whole account as plain text, with real names, because friends read it. */
-export function eventText(event: SplitEvent, expenses: Expense[]) {
+export function eventText(event: SplitEvent, expenses: Expense[], payments: Payment[]) {
     const name = (id: number) => event.members.find((member) => member.id === id)?.name ?? '';
+    const later = payments.filter(({ loan }) => loan !== null);
     return [
         `${event.name}, ${formatDate(event.date)}`,
         `Total: ${taka(event.total)}`,
@@ -112,7 +120,8 @@ export function eventText(event: SplitEvent, expenses: Expense[]) {
         'Each person',
         ...event.members.map((member) => `- ${member.name}: paid ${taka(member.paid)}, share ${taka(member.share)}`),
         '',
-        ...(event.transfers.length ? ['To settle up', ...event.transfers.map(({ from, to, amount }) => `- ${name(from)} gives ${name(to)} ${taka(amount)}`)] : [event.settled ? 'Everyone is even.' : 'No expenses yet.']),
+        ...(event.transfers.length ? ['To settle up', ...event.transfers.map(({ from, to, amount }) => `- ${name(from)} gives ${name(to)} ${taka(amount)}`)] : later.length ? [] : [event.settled ? 'Everyone is even.' : 'No expenses yet.']),
+        ...(later.length ? [...(event.transfers.length ? [''] : []), 'To be paid back later', ...later.map(({ from, to, amount }) => `- ${name(from)} to ${name(to)}: ${taka(amount)}`)] : []),
     ].join('\n');
 }
 
@@ -135,18 +144,18 @@ export function EventBadge({ event }: { event: SplitEvent }) {
 }
 
 /** Asks first, then deletes what is at `url`. */
-export function DeleteDialog({ title, url, done, children, onClose }: { title: string; url: string; done: string; children: React.ReactNode; onClose: () => void }) {
+export function DeleteDialog({ title, confirm = 'Delete', url, done, children, onClose }: { title: string; confirm?: string; url: string; done: string; children: React.ReactNode; onClose: () => void }) {
     const [processing, setProcessing] = useState(false);
     const remove = () => router.delete(url, {
         preserveScroll: true,
         onStart: () => setProcessing(true),
         onFinish: () => setProcessing(false),
         onSuccess: () => { notify.success(done); onClose(); },
-        onError: () => notify.error('It could not be deleted', 'Please try again.'),
+        onError: (messages) => notify.error('That did not work', Object.values(messages)[0] ?? 'Please try again.'),
     });
-    return <ConfirmDialog title={title} confirmLabel="Delete" processing={processing} onConfirm={remove} onClose={onClose}>{children}</ConfirmDialog>;
+    return <ConfirmDialog title={title} confirmLabel={confirm} processing={processing} onConfirm={remove} onClose={onClose}>{children}</ConfirmDialog>;
 }
 
 export const DeleteEvent = ({ event, onClose }: { event: SplitEvent; onClose: () => void }) => <DeleteDialog title={`Delete ${event.name}?`} url={eventUrl(event)} done={`${event.name} deleted`} onClose={onClose}>
-    <p>Its friends, expenses and payments go away too. {event.record ? 'Your share stays in Records. ' : ''}This can’t be undone.</p>
+    <p>Its friends, expenses and payments go away too. {event.record ? 'Your share stays in Records. ' : ''}{event.in_loans > 0 ? `The ${taka(event.in_loans)} in Loans stays there. ` : ''}This can’t be undone.</p>
 </DeleteDialog>;

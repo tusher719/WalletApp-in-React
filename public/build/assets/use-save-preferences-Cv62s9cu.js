@@ -1,1 +1,0 @@
-import{n as e}from"./toast-BChaZZut.js";import{S as t}from"./app-D5AtiEIf.js";const n=(r,s="Saved")=>t.patch(route("preferences.update"),r,{preserveScroll:!0,preserveState:!0,onSuccess:()=>e.success(s),onError:o=>e.error(Object.values(o)[0]??"This could not be saved.")});export{n as s};
