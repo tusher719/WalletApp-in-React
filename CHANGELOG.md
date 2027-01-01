@@ -9,6 +9,17 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.125.0] - 2027-01-02
+
+### Added
+
+- Split: a guest page for each event. Who has the link sees the expenses, the shares and who owes what, without an account, and can change nothing. Your note, Loans, Records and what you forgave are not on it. The link can be turned off, and a new one is always different.
+- Split: friends can send expenses from the guest page, when you allow it. Each one waits until you approve it, change and approve it, or reject it, and counts for nothing before that. One with the same amount as an expense that is there already is pointed out. The bell tells how many wait.
+
+### Changed
+
+- Split: Share shows what is sent as a bill, and sends everything or only who owes what. It can be opened in WhatsApp, or on a phone in any other app, next to copying it. The text also says what is settled already.
+
 ## [0.124.0] - 2027-01-02
 
 ### Added

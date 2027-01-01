@@ -9,22 +9,24 @@ import { divide, hundredths } from '../Goals/SplitForm';
 import { plural } from '../WalletCollection';
 import { WalletChoice, WalletField, WalletFormDialog } from '../WalletFormUI';
 import ItemList, { costsTotal, listOf, listProblem, listTotal, toSave, withRest } from './ItemList';
-import { Avatar, divideEqually, eventUrl, memberName, taka, today, type Expense, type Method, type SplitEvent } from './split';
+import { Avatar, divideEqually, eventUrl, memberName, taka, today, type Expense, type Method, type SplitEvent, type Suggestion } from './split';
 
 /** The taka sign is too small in the font of the app, so it gets its own, as in <Money>. */
 const withTaka = (text: string) => text.split(/(৳)/).map((part, index) => (part === '৳' ? <span key={index} className="dash-taka">৳</span> : part));
 
-/** Adds an expense, or edits `expense`. With `copy` it adds a new one that starts like `expense`. `items` starts with the list. What was bought can be listed in a second step, and then gives the amount. */
-export default function ExpenseForm({ event, expense: like, copy = false, items = false, colors, onClose }: { event: SplitEvent; expense?: Expense; copy?: boolean; items?: boolean; colors: Map<string, string>; onClose: () => void }) {
+/** Adds an expense, or edits `expense`. With `copy` it adds a new one that starts like `expense`. `items` starts with the list. With `suggestion` it approves what a guest sent, with the changes. A `guest` sends it to be approved. What was bought can be listed in a second step, and then gives the amount. */
+export default function ExpenseForm({ event, expense: from, suggestion, guest, copy = false, items = false, colors, onClose }: { event: SplitEvent; expense?: Expense; suggestion?: Suggestion; guest?: { url: string; who: number }; copy?: boolean; items?: boolean; colors: Map<string, string>; onClose: () => void }) {
     const { members } = event;
+    /** What the form starts with. */
+    const like = suggestion ?? from;
     /** The one that is changed. */
-    const expense = copy ? undefined : like;
+    const expense = copy ? undefined : from;
     const shareOf = (id: number) => like?.shares.find(({ member_id: member }) => member === id);
     const { data, setData, errors, clearErrors, post, put, transform, processing, reset } = useForm({
         title: like?.title ?? '',
         // Empty when there is a list: the amount follows that.
-        amount: like && !like.items.length ? String(like.amount) : '', spent_on: expense?.date ?? (event.date < today() ? event.date : today()),
-        paid_by: String(like?.paid_by ?? members[0].id), method: (like?.method ?? 'equal') as Method,
+        amount: like && !like.items.length ? String(like.amount) : '', spent_on: expense?.date ?? suggestion?.date ?? (event.date < today() ? event.date : today()),
+        paid_by: String(like?.paid_by ?? guest?.who ?? members[0].id), method: (like?.method ?? 'equal') as Method,
         /** Who takes part when it is divided equally, and the numbers when it is not, in the order of the members. */
         joined: members.map(({ id }) => !like || Boolean(shareOf(id))),
         values: members.map(({ id }) => { const share = shareOf(id); return share && like?.method !== 'equal' ? String(like?.method === 'percent' ? share.percent : share.amount) : ''; }),
@@ -86,6 +88,7 @@ export default function ExpenseForm({ event, expense: like, copy = false, items 
         }
         transform(({ joined: on, values: numbers, ...fields }) => ({
             ...fields,
+            ...(guest && { sent_by: guest.who }),
             amount: String(amount),
             items: toSave(list),
             shares: members.map(({ id }, index) => ({ member_id: id, value: fields.method === 'equal' ? null : numbers[index], on: fields.method === 'equal' ? on[index] : hundredths(numbers[index]) > 0 }))
@@ -94,7 +97,8 @@ export default function ExpenseForm({ event, expense: like, copy = false, items 
         const visit = {
             preserveScroll: true,
             onSuccess: () => {
-                notify.success(`${data.title} ${expense ? 'saved' : 'added'}`);
+                if (guest) notify.success(`${data.title} sent`, 'It counts once it is approved.');
+                else notify.success(`${data.title} ${expense ? 'saved' : 'added'}`);
                 if (another) {
                     setData({ ...data, title: '', amount: '', values: members.map(() => ''), method: 'equal' });
                     setList(listOf());
@@ -105,21 +109,22 @@ export default function ExpenseForm({ event, expense: like, copy = false, items 
             onError: (messages: Record<string, string>) => notify.error('The expense was not saved', Object.values(messages)[0]),
         };
         if (expense) put(`${eventUrl(event)}/expenses/${expense.id}`, visit);
-        else post(`${eventUrl(event)}/expenses`, visit);
+        else post(guest?.url ?? (suggestion ? `${eventUrl(event)}/suggestions/${suggestion.id}/approve` : `${eventUrl(event)}/expenses`), visit);
     };
 
     const startOver = () => { reset(); clearErrors(); setList(listOf(like?.items)); };
-    const save = expense ? 'Save changes' : 'Add expense';
+    const save = expense ? 'Save changes' : suggestion ? 'Approve' : guest ? 'Send' : 'Add expense';
+    const title = suggestion ? 'Change and approve' : guest ? 'Add expense' : save;
     const footer = <>
         {step === 1 ? <button type="button" className="wallet-form-secondary wallet-form-reset" onClick={startOver}><RotateCcw size={15} /> Reset</button>
             : <button type="button" className="wallet-form-secondary wallet-form-reset" onClick={() => setStep(1)}><ArrowLeft size={15} /> Back</button>}
-        {expense ? <button type="button" className="wallet-form-secondary wallet-form-cancel" onClick={onClose}>Cancel</button>
+        {expense || suggestion || guest ? <button type="button" className="wallet-form-secondary wallet-form-cancel" onClick={onClose}>Cancel</button>
             : <button type="button" className="wallet-form-secondary" disabled={processing} onClick={(event) => { if (event.currentTarget.form?.reportValidity()) submit(event, true); }}>Save and add another</button>}
         {step === 1 && <button type="button" className="wallet-form-secondary split-next" onClick={(event) => { if (event.currentTarget.form?.reportValidity()) next(); }}>Next <ArrowRight size={15} /></button>}
         <button type="submit" className="wallet-form-submit" disabled={processing}>{processing ? 'Saving…' : save}</button>
     </>;
 
-    return <WalletFormDialog open onClose={onClose} title={step === 1 ? save : `${data.title.trim()}: items`} description={step === 1 ? `What was paid for in ${event.name}, and for whom.` : 'What was bought. Quantity and rate give the amount.'}
+    return <WalletFormDialog open onClose={onClose} title={step === 1 ? title : `${data.title.trim()}: items`} description={step === 1 ? (guest ? 'What was paid for, and for whom. It counts once it is approved.' : `What was paid for in ${event.name}, and for whom.`) : 'What was bought. Quantity and rate give the amount.'}
         onSubmit={submit} onReset={startOver} processing={processing} submitLabel={save} footer={footer}>
         {step === 2 ? <div className="split-step">
             <ItemList list={list} onChange={setList} />

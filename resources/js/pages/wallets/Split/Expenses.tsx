@@ -9,7 +9,8 @@ import { Avatar, expenseText, memberName, type Expense, type Member } from './sp
 /** As many avatars as fit in a row. */
 const FACES = 6;
 
-interface Props { members: Member[]; colors: Map<string, string>; onEdit: (expense: Expense, how?: { items?: boolean; copy?: boolean }) => void; onDelete: (expense: Expense) => void }
+/** Guests can't change anything: they have no `onEdit` and `onDelete`. */
+interface Props { members: Member[]; colors: Map<string, string>; onEdit?: (expense: Expense, how?: { items?: boolean; copy?: boolean }) => void; onDelete?: (expense: Expense) => void }
 
 /** All expenses, under the day they were made, so that the day is there once. */
 export default function Expenses({ expenses, ...rest }: Props & { expenses: Expense[] }) {
@@ -65,16 +66,16 @@ function Row({ expense, members, colors, onEdit, onDelete }: Props & { expense: 
             { label: view === 'all' ? 'Hide details' : 'View details', icon: view === 'all' ? EyeOff : Eye, dialog: false, run: () => show('all') },
             { label: view === 'members' ? 'Hide members' : 'Members', hint: String(sharing.length), icon: Users, dialog: false, run: () => show('members') },
         ],
-        [
+        onEdit ? [
             { label: items.length ? 'Change items' : 'Add items', hint: items.length ? String(items.length) : undefined, icon: ListPlus, dialog: true, run: () => onEdit(expense, { items: true }) },
             { label: 'Edit expense', icon: Pencil, dialog: true, run: () => onEdit(expense) },
-        ],
+        ] : [],
         [
-            { label: 'Add a copy', icon: Copy, dialog: true, run: () => onEdit(expense, { copy: true }) },
+            ...(onEdit ? [{ label: 'Add a copy', icon: Copy, dialog: true, run: () => onEdit(expense, { copy: true }) }] : []),
             { label: 'Copy as text', icon: MessageSquareText, dialog: false, run: copyText },
         ],
-        [{ label: 'Delete', icon: Trash2, dialog: true, run: () => onDelete(expense) }],
-    ];
+        onDelete ? [{ label: 'Delete', icon: Trash2, dialog: true, run: () => onDelete(expense) }] : [],
+    ].filter((group) => group.length);
 
     return <li data-open={open || undefined}>
         <div className="split-cost">
@@ -99,7 +100,7 @@ function Row({ expense, members, colors, onEdit, onDelete }: Props & { expense: 
             </div>
         </div>
         <div id={id} className="split-more" hidden={!open}>
-            {view !== 'members' && items.length === 0 && <p className="split-none">No items written down yet. <button type="button" onClick={() => onEdit(expense, { items: true })}>Add items</button></p>}
+            {view !== 'members' && items.length === 0 && <p className="split-none">No items written down yet. {onEdit && <button type="button" onClick={() => onEdit(expense, { items: true })}>Add items</button>}</p>}
             {view !== 'members' && items.length > 0 && <table aria-label={`What was bought for ${title}`}>
                 <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Rate</th><th scope="col">Amount</th></tr></thead>
                 <tbody>{items.map((item, index) => <tr key={index}>

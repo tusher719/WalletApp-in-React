@@ -48,6 +48,7 @@ use App\Http\Controllers\Wallet\DeletedRecordController;
 use App\Http\Controllers\Wallet\RecordsController;
 use App\Http\Controllers\Wallet\RecurringController;
 use App\Http\Controllers\Wallet\SplitController;
+use App\Http\Controllers\Wallet\SplitGuestController;
 use App\Http\Controllers\Wallet\SubCatController;
 use App\Http\Controllers\Wallet\TagController;
 use App\Http\Controllers\Wallet\TemplatesController;
@@ -65,6 +66,10 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
+
+// An event of Split, for friends who have the link.
+Route::get('/s/{token}', [SplitGuestController::class, 'show'])->middleware('throttle:60,1')->name('split.guest');
+Route::post('/s/{token}', [SplitGuestController::class, 'store'])->middleware('throttle:10,1')->name('split.guest.store');
 
 // ============================================
 // AUTHENTICATED ROUTES
@@ -283,6 +288,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{event}/expenses', 'storeExpense')->name('expenses.store');
             Route::put('/{event}/expenses/{expense}', 'updateExpense')->name('expenses.update');
             Route::delete('/{event}/expenses/{expense}', 'destroyExpense')->name('expenses.destroy');
+            Route::put('/{event}/guests', 'updateGuests')->name('guests');
+            Route::post('/{event}/suggestions/{suggestion}/approve', 'approveSuggestion')->name('suggestions.approve');
+            Route::delete('/{event}/suggestions/{suggestion}', 'destroySuggestion')->name('suggestions.destroy');
             Route::post('/{event}/payments', 'storePayment')->name('payments.store');
             Route::delete('/{event}/payments/{payment}', 'destroyPayment')->name('payments.destroy');
             Route::post('/{event}/loans', 'storeLoans')->name('loans');

@@ -1,6 +1,6 @@
 # Split Guide
 
-Version 0.124.0 · 2027-01-02 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.125.0 · 2027-01-02 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/wallet/split`। বন্ধুদের সাথে মিলে খরচ (tour, খাওয়া, birthday) ভাগ করার হিসাব: কে কত দিয়েছে, কে কাকে কত দেবে।
 
@@ -22,12 +22,15 @@ Frontend folder: `resources/js/pages/wallets/Split/`
 | "Paid" করার form | `PayForm.tsx` |
 | Loans-এ পাঠানোর form (একজন বা সবাই) | `LoanForm.tsx` |
 | Records-এ নিজের ভাগ যোগ করার form | `RecordForm.tsx` |
-| Share করার লেখা | `ShareDialog.tsx`, লেখাটা বানায় `split.tsx`-এর `eventText()` |
+| Guest page (login ছাড়া) | `Guest.tsx`, `SplitGuestController.php`, address `/s/{token}` |
+| Share-এর ভেতরে link চালু, বন্ধ, খরচ পাঠানোর অনুমতি | `GuestLink.tsx` |
+| Guest-এর পাঠানো খরচ approve, বদলে approve, reject | `Suggestions.tsx` |
+| Share করার লেখা | `ShareDialog.tsx`, লেখাটা বানায় `split.tsx`-এর `eventSections()` আর `eventText()`। মাফ করা টাকা এতে লেখা থাকে না |
 | Style | `resources/css/split.css` (সাথে `goals.css`, `budgets.css`, `account.css`) |
 | সব হিসাব | `app/Services/SplitService.php` |
 | Save-এর নিয়ম | `app/Http/Controllers/Wallet/SplitController.php` |
 | Test | `tests/Feature/SplitTest.php` |
-| Table | `split_events`, `split_members`, `split_expenses`, `split_shares`, `split_items`, `split_payments` |
+| Table | `split_events`, `split_members`, `split_expenses`, `split_shares`, `split_items`, `split_payments`, `split_suggestions` |
 
 ## হিসাব
 
@@ -54,6 +57,15 @@ Frontend folder: `resources/js/pages/wallets/Split/`
 - একবারই যোগ হয়। পরে ভাগ বদলালে **Update the record** ওই record-এর amount ঠিক করে।
 - Record মুছলে আবার যোগ করা যায়। Event মুছলে record থেকে যায়।
 - শুধু active BDT account আর expense category ব্যবহার করা যায়।
+
+## Guest page
+
+- **Share → Link → Make a link** দিলে event-এর একটা link তৈরি হয় (`split_events.guest_token`)। Link যার কাছে আছে, সে login ছাড়াই দেখতে পারে। তাই link-টা শুধু বন্ধুদের দিন।
+- Guest কিছু বদলাতে পারে না। Event-এর note, Loans-এর নাম, Records আর মাফ করা টাকা তাকে পাঠানোই হয় না। নতুন কিছু দেখাতে চাইলে `SplitGuestController::show()`-এ যোগ করতে হবে।
+- **Friends can send expenses** চালু করলে guest খরচ পাঠাতে পারে। সেটা `split_suggestions`-এ থাকে, approve না করা পর্যন্ত কোনো হিসাবে আসে না।
+- Guest নিজের নাম নিজে বেছে নেয়, এটা যাচাই হয় না। তাই approve করার আগে মিলিয়ে নেবেন।
+- একসাথে সর্বোচ্চ ৫০টা অপেক্ষায় থাকতে পারে, আর এক মিনিটে ১০টার বেশি পাঠানো যায় না।
+- Link বন্ধ করলে পুরোনোটা আর কখনো কাজ করে না। আবার চালু করলে নতুন link হয়।
 
 ## Loans-এর সাথে সম্পর্ক
 

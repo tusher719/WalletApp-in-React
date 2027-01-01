@@ -360,3 +360,93 @@ test('the rest of a payment can be forgiven, and counts as cost of who forgave i
     $give(60, 40, 'Tuli', 'Rafi')->assertSessionHasNoErrors();
     expect(shown($this, $event))->toMatchArray(['settled' => true, 'my_share' => 585, 'my_cost' => 1030]);
 });
+
+/** Turns the guest page on and gives its address. */
+function guestUrl($test, SplitEvent $event, bool $canAdd = false): string
+{
+    $test->put("/wallet/split/{$event->id}/guests", ['on' => true, 'can_add' => $canAdd])->assertSessionHasNoErrors();
+
+    return "/s/{$event->fresh()->guest_token}";
+}
+
+test('who has the link sees the event, but nothing private and can change nothing', function () {
+    $event = wholeTour($this);
+    $event->update(['note' => 'Secret note']);
+    $ids = people($event);
+    $loan = Transaction::create(['user_id' => $this->user->id, 'name' => 'Secret name']);
+    $this->post("/wallet/split/{$event->id}/loans", ['moves' => [['from_id' => $ids['Nila'], 'to_id' => $ids['Tuli'], 'amount' => 2500, 'person_id' => $loan->id]]])->assertSessionHasNoErrors();
+    $this->post("/wallet/split/{$event->id}/payments", ['from_id' => $ids['Sumon'], 'to_id' => $ids['Tuli'], 'amount' => 900, 'waived' => 100, 'paid_on' => today()->toDateString()])->assertSessionHasNoErrors();
+    $url = guestUrl($this, $event);
+    expect(strlen($event->fresh()->guest_token))->toBe(40);
+    $props = fn () => $this->get($url)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow')->viewData('page')['props'];
+
+    auth()->logout();
+    $page = $props();
+    expect($page['canAdd'])->toBeFalse()->and($page['event']['total'])->toEqual(10000)->and($page['expenses'])->toHaveCount(3)
+        ->and(collect($page['event']['members'])->pluck('is_me')->unique()->all())->toBe([false])
+        // What was forgiven is not told: it is settled.
+        ->and(collect($page['payments'])->pluck('amount')->map(fn ($amount) => (float) $amount)->sort()->values()->all())->toBe([1000.0, 2500.0])
+        ->and($page['auth']['user'])->toBeNull();
+    expect(json_encode($page))->not->toContain('Secret')->not->toContain($this->user->email);
+
+    $expense = ['title' => 'Tea', 'amount' => 40, 'spent_on' => today()->toDateString(), 'paid_by' => $ids['Rafi'], 'method' => 'equal', 'shares' => [['member_id' => $ids['Rafi']], ['member_id' => $ids['Nila']]]];
+    $this->post($url, [...$expense, 'sent_by' => $ids['Rafi']])->assertForbidden();
+    $this->post("/wallet/split/{$event->id}/expenses", $expense)->assertRedirect('/login');
+    $this->get('/s/' . str_repeat('x', 40))->assertNotFound();
+
+    // Turned off, the old link is gone for good.
+    $this->actingAs($this->user);
+    $this->put("/wallet/split/{$event->id}/guests", ['on' => false, 'can_add' => true]);
+    $this->get($url)->assertNotFound();
+    expect(guestUrl($this, $event))->not->toBe($url);
+    $this->actingAs(User::factory()->create());
+    $this->put("/wallet/split/{$event->id}/guests", ['on' => true, 'can_add' => true])->assertForbidden();
+});
+
+test('an expense from a guest counts only once the user approves it', function () {
+    $event = tour($this, ['Rafi', 'Nila']);
+    $ids = people($event);
+    $url = guestUrl($this, $event, true);
+    $tea = ['sent_by' => $ids['Rafi'], 'title' => 'Tea', 'amount' => 40, 'spent_on' => today()->toDateString(), 'paid_by' => $ids['Rafi'], 'method' => 'equal',
+        'shares' => [['member_id' => $ids['Rafi'], 'value' => null], ['member_id' => $ids['Nila'], 'value' => null]], 'items' => [['name' => 'Milk tea', 'qty' => 4, 'unit' => 'pcs', 'rate' => 10, 'amount' => 40, 'is_cost' => false]]];
+    $stranger = people(tour($this, ['Stranger']));
+
+    auth()->logout();
+    $this->post($url, ['sent_by' => $stranger['Stranger']] + $tea)->assertSessionHasErrors('sent_by');
+    $this->post($url, ['paid_by' => $stranger['Stranger']] + $tea)->assertSessionHasErrors('shares');
+    $this->post($url, ['amount' => 50] + $tea)->assertSessionHasErrors('items');
+    $this->post($url, $tea)->assertSessionHasNoErrors()->assertRedirect($url);
+    $this->post($url, ['title' => 'Bus', 'amount' => 90, 'items' => []] + $tea)->assertSessionHasNoErrors();
+    expect($this->get($url)->viewData('page')['props']['suggestions'])->toHaveCount(2);
+
+    $this->actingAs($this->user);
+    $page = fn () => $this->get("/wallet/split/{$event->id}")->assertOk()->viewData('page')['props'];
+    expect($page()['event']['total'])->toEqual(0)->and($page()['notices']['split'][0])->toMatchArray(['id' => $event->id, 'suggestions_count' => 2])
+        ->and($page()['suggestions'][0])->toMatchArray(['title' => 'Tea', 'sent_by' => $ids['Rafi'], 'amount' => 40.0]);
+    [$first, $second] = collect($page()['suggestions'])->pluck('id')->all();
+
+    // Nobody who is part of it can leave the event meanwhile.
+    $this->put("/wallet/split/{$event->id}", ['name' => 'Tour', 'event_date' => today()->toDateString(), 'friends' => [['id' => $ids['Rafi'], 'name' => 'Rafi']]])->assertSessionHasErrors('friends');
+
+    $approve = fn (int $id, array $changed = []) => $this->post("/wallet/split/{$event->id}/suggestions/{$id}/approve", $changed);
+    $approve($first)->assertSessionHasNoErrors();
+    $approve($first)->assertNotFound();
+    expect($page()['event']['total'])->toEqual(40)->and(SplitItem::first()->name)->toBe('Milk tea')
+        ->and(balancesOf($this, $event))->toMatchArray(['Rafi' => 20.0, 'Nila' => -20.0]);
+
+    // With a mistake nothing is lost, and then with the changes of the user.
+    $bus = collect($tea)->except('sent_by', 'items')->all();
+    $approve($second, ['title' => 'Bus', 'amount' => 0] + $bus)->assertSessionHasErrors('amount');
+    $approve($second, ['title' => 'Bus to town', 'amount' => 60] + $bus)->assertSessionHasNoErrors();
+    expect($page()['event']['total'])->toEqual(100)->and($page()['suggestions'])->toHaveCount(0)->and($page()['notices']['split'])->toHaveCount(0);
+
+    // Rejected, and by nobody else.
+    $this->post($url, $tea);
+    $third = $page()['suggestions'][0]['id'];
+    $this->actingAs(User::factory()->create());
+    $approve($third)->assertForbidden();
+    $this->delete("/wallet/split/{$event->id}/suggestions/{$third}")->assertForbidden();
+    $this->actingAs($this->user);
+    $this->delete("/wallet/split/{$event->id}/suggestions/{$third}")->assertSessionHasNoErrors();
+    expect($page()['event']['total'])->toEqual(100)->and($page()['suggestions'])->toHaveCount(0);
+});
