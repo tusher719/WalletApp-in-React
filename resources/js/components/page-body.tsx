@@ -2,7 +2,7 @@ import { PageSkeleton } from '@/components/ui/skeleton';
 import { useSlowPage } from '@/hooks/use-slow';
 import type { ReactNode } from 'react';
 
-const CARDS = ['/walletcat', '/walletsubcat', '/wallettags', '/wallets', '/transactions', '/colors', '/account/index', '/wallets/templates', '/wallet/budgets', '/wallet/goals', '/tasklists'];
+const CARDS = ['/walletcat', '/walletsubcat', '/wallettags', '/wallets', '/transactions', '/colors', '/account/index', '/wallets/templates', '/wallet/budgets', '/wallet/goals', '/wallet/split', '/tasklists'];
 
 const kindOf = (path: string) => (path === '/dashboard' || path === '/wallet/analytics' || path.startsWith('/account/activity') ? 'dashboard' as const : CARDS.includes(path) ? 'cards' as const : 'rows' as const);
 

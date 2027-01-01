@@ -47,6 +47,7 @@ use App\Http\Controllers\Wallet\ColorController;
 use App\Http\Controllers\Wallet\DeletedRecordController;
 use App\Http\Controllers\Wallet\RecordsController;
 use App\Http\Controllers\Wallet\RecurringController;
+use App\Http\Controllers\Wallet\SplitController;
 use App\Http\Controllers\Wallet\SubCatController;
 use App\Http\Controllers\Wallet\TagController;
 use App\Http\Controllers\Wallet\TemplatesController;
@@ -265,6 +266,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('/{goal}', 'destroy')->name('destroy');
             Route::post('/{goal}/entries', 'storeEntry')->name('entries.store');
             Route::delete('/{goal}/entries/{entry}', 'destroyEntry')->name('entries.destroy');
+        });
+
+    // ========================================
+    // COSTS SHARED WITH FRIENDS
+    // ========================================
+    Route::controller(SplitController::class)
+        ->prefix('wallet/split')
+        ->name('split.')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{event}', 'show')->name('show');
+            Route::put('/{event}', 'update')->name('update');
+            Route::delete('/{event}', 'destroy')->name('destroy');
+            Route::post('/{event}/expenses', 'storeExpense')->name('expenses.store');
+            Route::put('/{event}/expenses/{expense}', 'updateExpense')->name('expenses.update');
+            Route::delete('/{event}/expenses/{expense}', 'destroyExpense')->name('expenses.destroy');
+            Route::post('/{event}/payments', 'storePayment')->name('payments.store');
+            Route::delete('/{event}/payments/{payment}', 'destroyPayment')->name('payments.destroy');
+            Route::post('/{event}/record', 'storeRecord')->name('record');
         });
 
     // ========================================

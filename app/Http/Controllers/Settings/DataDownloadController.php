@@ -66,6 +66,13 @@ class DataDownloadController extends Controller
             'loans' => DB::table('transaction_histories as h')->join('transactions as p', 'p.id', '=', 'h.transaction_id')->where('p.user_id', $id)
                 ->orderBy('p.name')->orderBy('h.date')
                 ->get(['p.name as person', 'h.date', 'h.time', 'h.type', 'h.amount', 'h.charge', 'h.payment_method', 'h.transaction_ref as reference', 'h.status', 'h.note']),
+            'split' => DB::table('split_expenses as x')->join('split_events as e', 'e.id', '=', 'x.split_event_id')->join('split_members as p', 'p.id', '=', 'x.paid_by')
+                ->join('split_shares as s', 's.split_expense_id', '=', 'x.id')->join('split_members as m', 'm.id', '=', 's.split_member_id')->where('e.user_id', $id)
+                ->orderBy('e.event_date')->orderBy('e.id')->orderBy('x.spent_on')->orderBy('x.id')->orderBy('m.id')
+                ->get(['e.name as event', 'x.spent_on as date', 'x.title as expense', 'x.amount', 'p.name as paid_by', 'm.name as person', 's.amount as share']),
+            'split_payments' => DB::table('split_payments as y')->join('split_events as e', 'e.id', '=', 'y.split_event_id')->join('split_members as f', 'f.id', '=', 'y.from_id')
+                ->join('split_members as t', 't.id', '=', 'y.to_id')->where('e.user_id', $id)->orderBy('e.event_date')->orderBy('y.paid_on')->orderBy('y.id')
+                ->get(['e.name as event', 'y.paid_on as date', 'f.name as from', 't.name as to', 'y.amount']),
             'tasks' => DB::table('tasks as t')->join('task_lists as l', 'l.id', '=', 't.task_list_id')->where('l.user_id', $id)
                 ->orderBy('l.title')->orderBy('t.due_date')
                 ->get(['l.title as list', 't.title', 't.description', 't.due_date', 't.priority', 't.is_completed as done', 't.is_starred as starred']),
@@ -102,6 +109,11 @@ class DataDownloadController extends Controller
             'goal_entries' => $of('goal_entries', 'goal_id', 'goals'),
             'people' => $own('transactions'),
             'loan_entries' => $of('transaction_histories', 'transaction_id', 'transactions'),
+            'split_events' => $own('split_events'),
+            'split_members' => $of('split_members', 'split_event_id', 'split_events'),
+            'split_expenses' => $of('split_expenses', 'split_event_id', 'split_events'),
+            'split_shares' => DB::table('split_shares')->whereIn('split_expense_id', DB::table('split_expenses')->whereIn('split_event_id', DB::table('split_events')->where('user_id', $user->id)->select('id'))->select('id'))->get(),
+            'split_payments' => $of('split_payments', 'split_event_id', 'split_events'),
             'task_lists' => $own('task_lists'),
             'tasks' => $of('tasks', 'task_list_id', 'task_lists'),
             'colors' => $own('colors'),
