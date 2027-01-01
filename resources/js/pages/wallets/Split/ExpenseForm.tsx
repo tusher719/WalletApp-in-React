@@ -2,31 +2,44 @@ import AmountInput from '@/components/AmountInput';
 import Segmented from '@/components/ui/segmented';
 import { notify } from '@/utils/toast';
 import { useForm } from '@inertiajs/react';
-import { Money } from '../Dashboard/format';
+import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { Money, amountText } from '../Dashboard/format';
 import { divide, hundredths } from '../Goals/SplitForm';
 import { plural } from '../WalletCollection';
 import { WalletChoice, WalletField, WalletFormDialog } from '../WalletFormUI';
+import ItemList, { costsTotal, listOf, listProblem, listTotal, toSave, withRest } from './ItemList';
 import { Avatar, divideEqually, eventUrl, memberName, taka, today, type Expense, type Method, type SplitEvent } from './split';
 
 /** The taka sign is too small in the font of the app, so it gets its own, as in <Money>. */
 const withTaka = (text: string) => text.split(/(৳)/).map((part, index) => (part === '৳' ? <span key={index} className="dash-taka">৳</span> : part));
 
-/** Adds an expense, or edits `expense`. */
-export default function ExpenseForm({ event, expense, colors, onClose }: { event: SplitEvent; expense?: Expense; colors: Map<string, string>; onClose: () => void }) {
+/** Adds an expense, or edits `expense`. With `copy` it adds a new one that starts like `expense`. `items` starts with the list. What was bought can be listed in a second step, and then gives the amount. */
+export default function ExpenseForm({ event, expense: like, copy = false, items = false, colors, onClose }: { event: SplitEvent; expense?: Expense; copy?: boolean; items?: boolean; colors: Map<string, string>; onClose: () => void }) {
     const { members } = event;
-    const shareOf = (id: number) => expense?.shares.find(({ member_id: member }) => member === id);
+    /** The one that is changed. */
+    const expense = copy ? undefined : like;
+    const shareOf = (id: number) => like?.shares.find(({ member_id: member }) => member === id);
     const { data, setData, errors, clearErrors, post, put, transform, processing, reset } = useForm({
-        title: expense?.title ?? '', amount: expense ? String(expense.amount) : '', spent_on: expense?.date ?? (event.date < today() ? event.date : today()),
-        paid_by: String(expense?.paid_by ?? members[0].id), method: (expense?.method ?? 'equal') as Method,
+        title: like?.title ?? '',
+        // Empty when there is a list: the amount follows that.
+        amount: like && !like.items.length ? String(like.amount) : '', spent_on: expense?.date ?? (event.date < today() ? event.date : today()),
+        paid_by: String(like?.paid_by ?? members[0].id), method: (like?.method ?? 'equal') as Method,
         /** Who takes part when it is divided equally, and the numbers when it is not, in the order of the members. */
-        joined: members.map(({ id }) => !expense || Boolean(shareOf(id))),
-        values: members.map(({ id }) => { const share = shareOf(id); return share && expense?.method !== 'equal' ? String(expense?.method === 'percent' ? share.percent : share.amount) : ''; }),
+        joined: members.map(({ id }) => !like || Boolean(shareOf(id))),
+        values: members.map(({ id }) => { const share = shareOf(id); return share && like?.method !== 'equal' ? String(like?.method === 'percent' ? share.percent : share.amount) : ''; }),
     });
+    const [step, setStep] = useState<1 | 2>(items ? 2 : 1);
+    const [list, setList] = useState(() => listOf(like?.items));
     const change = (key: 'title' | 'amount' | 'spent_on' | 'paid_by', value: string) => { clearErrors(); setData(key, value); };
     const shareError = Object.entries(errors as Record<string, string>).find(([key]) => key.startsWith('shares'))?.[1];
 
     const { method, joined } = data;
-    const amount = Number(data.amount) || 0;
+    const typed = Number(data.amount) || 0;
+    const listed = listTotal(list);
+    const amount = typed || listed / 100;
+    /** What the list falls short of the typed amount, in paisa. */
+    const rest = typed && listed ? Math.round(typed * 100) - listed : 0;
     const values = data.values.map(hundredths);
     const sum = values.reduce((total, value) => total + value, 0);
     const count = joined.filter(Boolean).length;
@@ -36,12 +49,14 @@ export default function ExpenseForm({ event, expense, colors, onClose }: { event
 
     const open = (method === 'percent' ? 10000 : Math.round(amount * 100)) - sum;
     const unit = (value: number) => (method === 'percent' ? `${value / 100}%` : taka(value / 100));
-    const problem = method === 'equal' ? (count ? '' : 'Choose who it was for') : !amount ? 'Enter the amount first' : open > 0 ? `${unit(open)} left to divide` : open < 0 ? `${unit(-open)} too much` : '';
+    const problem = method === 'equal' ? (count ? '' : 'Choose who it was for') : method === 'amount' && !amount ? 'Enter the amount first' : open > 0 ? `${unit(open)} left to divide` : open < 0 ? `${unit(-open)} too much` : '';
     // What is left over goes to the first ones, so two amounts can be a paisa apart.
     const [most, least] = [equal[0], equal[count - 1]];
     const each = most === least ? taka(most) : `${taka(least)} or ${taka(most)}`;
     const people = plural(count, 'person', 'people');
     const state = problem || (method !== 'equal' ? 'It adds up' : !amount ? `For ${people}` : count === 1 ? `${each} for one person` : `${each} each, for ${people}`);
+    const sharing = members.filter((_, index) => (method === 'equal' ? joined[index] : values[index] > 0)).length;
+    const extra = costsTotal(list);
     const join = (next: boolean[]) => { clearErrors(); setData('joined', next); };
 
     const setMethod = (next: Method) => {
@@ -51,22 +66,40 @@ export default function ExpenseForm({ event, expense, colors, onClose }: { event
         setData({ ...data, method: next, values: joined.map((on, index) => { const part = on ? start[joined.slice(0, index).filter(Boolean).length] : 0; return part ? String(part) : ''; }) });
     };
 
+    const next = () => {
+        if (problem) notify.error('Not yet', problem);
+        else setStep(2);
+    };
+
     const submit = (form: React.FormEvent, another = false) => {
         form.preventDefault();
-        if (problem) {
-            notify.error('Not saved yet', problem);
+        // Without an amount it has to come from the list.
+        if (!amount && step === 1) {
+            next();
             return;
         }
-        transform(({ joined: on, values: typed, ...rest }) => ({
-            ...rest,
-            shares: members.map(({ id }, index) => ({ member_id: id, value: rest.method === 'equal' ? null : typed[index], on: rest.method === 'equal' ? on[index] : hundredths(typed[index]) > 0 }))
+        const wrong = problem || listProblem(list) || (!amount ? 'Add an item with its amount' : rest ? 'The list and the amount are not the same' : '');
+        if (wrong) {
+            notify.error('Not saved yet', wrong);
+            if (!problem) setStep(2);
+            return;
+        }
+        transform(({ joined: on, values: numbers, ...fields }) => ({
+            ...fields,
+            amount: String(amount),
+            items: toSave(list),
+            shares: members.map(({ id }, index) => ({ member_id: id, value: fields.method === 'equal' ? null : numbers[index], on: fields.method === 'equal' ? on[index] : hundredths(numbers[index]) > 0 }))
                 .filter((share) => share.on).map(({ member_id, value }) => ({ member_id, value })),
         }) as never);
         const visit = {
             preserveScroll: true,
             onSuccess: () => {
                 notify.success(`${data.title} ${expense ? 'saved' : 'added'}`);
-                if (another) setData({ ...data, title: '', amount: '', values: members.map(() => ''), method: 'equal' });
+                if (another) {
+                    setData({ ...data, title: '', amount: '', values: members.map(() => ''), method: 'equal' });
+                    setList(listOf());
+                    setStep(1);
+                }
                 else onClose();
             },
             onError: (messages: Record<string, string>) => notify.error('The expense was not saved', Object.values(messages)[0]),
@@ -75,14 +108,40 @@ export default function ExpenseForm({ event, expense, colors, onClose }: { event
         else post(`${eventUrl(event)}/expenses`, visit);
     };
 
-    return <WalletFormDialog open onClose={onClose} title={expense ? 'Edit expense' : 'Add expense'} description={`What was paid for in ${event.name}, and for whom.`}
-        onSubmit={submit} onReset={() => { reset(); clearErrors(); }} processing={processing} submitLabel={expense ? 'Save changes' : 'Add expense'} onCreateAnother={expense ? undefined : (form) => submit(form, true)}>
+    const startOver = () => { reset(); clearErrors(); setList(listOf(like?.items)); };
+    const save = expense ? 'Save changes' : 'Add expense';
+    const footer = <>
+        {step === 1 ? <button type="button" className="wallet-form-secondary wallet-form-reset" onClick={startOver}><RotateCcw size={15} /> Reset</button>
+            : <button type="button" className="wallet-form-secondary wallet-form-reset" onClick={() => setStep(1)}><ArrowLeft size={15} /> Back</button>}
+        {expense ? <button type="button" className="wallet-form-secondary wallet-form-cancel" onClick={onClose}>Cancel</button>
+            : <button type="button" className="wallet-form-secondary" disabled={processing} onClick={(event) => { if (event.currentTarget.form?.reportValidity()) submit(event, true); }}>Save and add another</button>}
+        {step === 1 && <button type="button" className="wallet-form-secondary split-next" onClick={(event) => { if (event.currentTarget.form?.reportValidity()) next(); }}>Next <ArrowRight size={15} /></button>}
+        <button type="submit" className="wallet-form-submit" disabled={processing}>{processing ? 'Saving…' : save}</button>
+    </>;
+
+    return <WalletFormDialog open onClose={onClose} title={step === 1 ? save : `${data.title.trim()}: items`} description={step === 1 ? `What was paid for in ${event.name}, and for whom.` : 'What was bought. Quantity and rate give the amount.'}
+        onSubmit={submit} onReset={startOver} processing={processing} submitLabel={save} footer={footer}>
+        {step === 2 ? <div className="split-step">
+            <ItemList list={list} onChange={setList} />
+            <div className="split-total">
+                {rest !== 0 && <div className="split-rest" role="alert">
+                    <span>{withTaka(rest > 0 ? `${taka(rest / 100)} of ${taka(typed)} is not in the list yet` : `${taka(-rest / 100)} more than the ${taka(typed)} you typed`)}</span>
+                    {rest > 0 && <button type="button" onClick={() => setList(withRest(list, rest))}>Add as other cost</button>}
+                    {/* Empty, so that it follows the list from here on. */}
+                    <button type="button" onClick={() => change('amount', '')}>{withTaka(`Make it ${taka(listed / 100)}`)}</button>
+                </div>}
+                <div className="split-bill">
+                    <p data-bad={problem ? true : undefined} aria-live="polite">{problem ? withTaka(problem) : method === 'equal' && listed > 0 && rest === 0 ? <><b>{withTaka(each)}</b> {count === 1 ? 'for' : 'each, for'} {people}</> : <>For {plural(sharing, 'person', 'people')}</>}</p>
+                    <div><small>{extra > 0 && listed > extra ? <>Total, with <Money value={extra / 100} exact /> other costs</> : typed && !listed ? <>In the list, of <Money value={typed} exact /></> : 'Total'}</small><strong data-none={listed ? undefined : true}><Money value={listed / 100} exact /></strong></div>
+                </div>
+            </div>
+        </div> : <>
         <div className="goal-pair">
             <WalletField label="What for" error={errors.title}>
                 <input className="wallet-form-input" data-autofocus required aria-label="What for" maxLength={255} placeholder="e.g. Hotel" value={data.title} onChange={(input) => change('title', input.target.value)} />
             </WalletField>
             <WalletField label="Amount" error={errors.amount}>
-                <AmountInput className="wallet-form-input" required aria-label="Amount" placeholder="0" value={data.amount} onChange={(value) => change('amount', value)} />
+                <AmountInput className="wallet-form-input" aria-label="Amount" placeholder={listed ? `${amountText(listed / 100, true)} from the items` : 'Empty: from the items'} value={data.amount} onChange={(value) => change('amount', value)} />
             </WalletField>
             <WalletChoice label="Paid by" value={data.paid_by} onChange={(value) => change('paid_by', value)} error={errors.paid_by} options={members.map((member) => ({ value: String(member.id), label: memberName(member) }))} />
             <WalletField label="Date" error={errors.spent_on}>
@@ -104,5 +163,6 @@ export default function ExpenseForm({ event, expense, colors, onClose }: { event
             <p className="split-state" data-bad={problem ? true : undefined} aria-live="polite">{withTaka(state)}</p>
             {shareError && <p className="wallet-form-error">{shareError}</p>}
         </div>
+        </>}
     </WalletFormDialog>;
 }

@@ -1,6 +1,6 @@
 # Split Guide
 
-Version 0.122.0 · 2027-01-01 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.123.0 · 2027-01-01 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/wallet/split`। বন্ধুদের সাথে মিলে খরচ (tour, খাওয়া, birthday) ভাগ করার হিসাব: কে কত দিয়েছে, কে কাকে কত দেবে।
 
@@ -11,12 +11,14 @@ Frontend folder: `resources/js/pages/wallets/Split/`
 | কী বদলাতে চান | File |
 |---|---|
 | List page, search, তিনটা যোগফল, event-এর card | `Index.tsx` |
-| Details page, খরচের list | `Show.tsx` |
+| Details page | `Show.tsx` |
+| খরচের list, দিন ধরে ভাগ করা। ক্লিক করলে কী কী কেনা হয়েছে আর কার ভাগে কত | `Expenses.tsx` |
 | Settle up: কে পাবে, কে কে দেবে, কত দেওয়া হয়েছে | `SettleUp.tsx` |
 | মানুষদের avatar, আর তার tooltip-এ কার কত | `People.tsx` |
 | Event-এর form | `EventForm.tsx` |
 | বন্ধুদের নাম লেখার box, আগের event-এর বন্ধুদের suggestion | `FriendsInput.tsx` |
 | খরচের form, ভাগ করার তিন নিয়ম | `ExpenseForm.tsx` |
+| "Next"-এর পরের item list: Item, Qty, Unit, Rate, Amount, আর Other costs | `ItemList.tsx` |
 | "Paid" করার form | `PayForm.tsx` |
 | Records-এ নিজের ভাগ যোগ করার form | `RecordForm.tsx` |
 | Share করার লেখা | `ShareDialog.tsx`, লেখাটা বানায় `split.tsx`-এর `eventText()` |
@@ -24,7 +26,7 @@ Frontend folder: `resources/js/pages/wallets/Split/`
 | সব হিসাব | `app/Services/SplitService.php` |
 | Save-এর নিয়ম | `app/Http/Controllers/Wallet/SplitController.php` |
 | Test | `tests/Feature/SplitTest.php` |
-| Table | `split_events`, `split_members`, `split_expenses`, `split_shares`, `split_payments` |
+| Table | `split_events`, `split_members`, `split_expenses`, `split_shares`, `split_items`, `split_payments` |
 
 ## হিসাব
 
@@ -33,6 +35,15 @@ Frontend folder: `resources/js/pages/wallets/Split/`
 - সব হিসাব পয়সায় হয়। সমান ভাগে পয়সা না মিললে বাকিটা প্রথম জনদের কাছে যায়। এই হিসাব দুই জায়গায় আছে: `SplitService::divideEqually()` আর `split.tsx`-এর `divideEqually()`। একটা বদলালে অন্যটাও বদলাবেন।
 - Percent-এর ভাগ Goals-এর হিসাবই ব্যবহার করে (`GoalService::divide()`)।
 - বাকির চেয়ে বেশি শোধ করা যায় না। কম দিলে বাকিটা open থাকে।
+
+## Item list
+
+- List দেওয়া বাধ্যতামূলক না। শুধু Amount লিখেও খরচ যোগ করা যায়।
+- Amount খালি রাখলে মোট টাকা list থেকে আসে। Amount লেখা থাকলে list-এর যোগফল তার সমান হতে হবে, না হলে save হয় না (server-ও দেখে)।
+- Qty আর Rate দিলে Amount হয়, Qty আর Amount দিলে Rate হয়। হিসাবে সবসময় **Amount**-টাই ধরা হয়, কারণ Rate দুই ঘর পর্যন্ত round হয়।
+- Travel, tips-এর মতো খরচও `split_items`-এ থাকে, `is_cost` = 1 দিয়ে। এদের Qty, Unit, Rate নেই।
+- Save করলে আগের list মুছে নতুনটা বসে। এক খরচে সর্বোচ্চ ২০০ লাইন।
+- সব item সবার মধ্যে একই নিয়মে ভাগ হয়। Travel-এর টাকা অন্য কেউ দিলে সেটা আলাদা খরচ হিসেবে যোগ করবেন।
 
 ## Records-এর সাথে সম্পর্ক
 

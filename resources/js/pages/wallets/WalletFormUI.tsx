@@ -7,12 +7,14 @@ import TransactionSelect from './Records/components/Form/TransactionSelect';
 import './Records/components/Modals/transaction-modal.css';
 import './WalletFormUI.css';
 
-export function WalletFormDialog({ open, onClose, title, description, icon, color, name = '', caption, status = 'active', children, onSubmit, onReset, processing, submitLabel, onCreateAnother }: {
+export function WalletFormDialog({ open, onClose, title, description, icon, color, name = '', caption, status = 'active', children, onSubmit, onReset, processing, submitLabel, onCreateAnother, footer }: {
     open: boolean; onClose: () => void; title: string; description: string;
     /** The icon sits beside the title, as it will look. With a `caption` it gets a row of its own, with the name of what the form is about. */
     icon?: string; color?: string; name?: string; caption?: ReactNode; status?: string; children: ReactNode;
     onSubmit: (event: React.FormEvent<HTMLFormElement>) => void; onReset: () => void;
     processing: boolean; submitLabel: string; onCreateAnother?: (event: React.FormEvent<HTMLFormElement>) => void;
+    /** Other buttons than the usual ones, for a form in steps. */
+    footer?: ReactNode;
 }) {
     const panel = useRef<HTMLDivElement>(null);
     const form = useRef<HTMLFormElement>(null);
@@ -78,14 +80,14 @@ export function WalletFormDialog({ open, onClose, title, description, icon, colo
                         </div>}
                         {children}
                     </div>
-                    <footer className="wallet-form-footer">
+                    <footer className="wallet-form-footer">{footer ?? <>
                         <button type="button" className="wallet-form-secondary wallet-form-reset" onClick={onReset}><RotateCcw size={15} /> Reset</button>
                         <button type="button" className="wallet-form-secondary wallet-form-cancel" onClick={onClose}>Cancel</button>
                         {/* Not a submit button, so that Enter in a field always saves and closes. */}
                         {onCreateAnother && <button type="button" className="wallet-form-secondary" disabled={processing}
                             onClick={() => { another.current = true; form.current?.requestSubmit(); }}>Save and add another</button>}
                         <button type="submit" className="wallet-form-submit" disabled={processing}>{processing ? 'Saving…' : submitLabel}</button>
-                    </footer>
+                    </>}</footer>
                 </form>
             </div>
         </div>

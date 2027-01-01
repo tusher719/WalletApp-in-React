@@ -16,4 +16,10 @@ class SplitExpense extends Model
     {
         return $this->hasMany(SplitShare::class);
     }
+
+    /** What was bought, in the order it was written down. Empty when only the total is known. */
+    public function items(): HasMany
+    {
+        return $this->hasMany(SplitItem::class)->orderBy('id');
+    }
 }

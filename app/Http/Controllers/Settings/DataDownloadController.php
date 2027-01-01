@@ -70,6 +70,9 @@ class DataDownloadController extends Controller
                 ->join('split_shares as s', 's.split_expense_id', '=', 'x.id')->join('split_members as m', 'm.id', '=', 's.split_member_id')->where('e.user_id', $id)
                 ->orderBy('e.event_date')->orderBy('e.id')->orderBy('x.spent_on')->orderBy('x.id')->orderBy('m.id')
                 ->get(['e.name as event', 'x.spent_on as date', 'x.title as expense', 'x.amount', 'p.name as paid_by', 'm.name as person', 's.amount as share']),
+            'split_items' => DB::table('split_items as i')->join('split_expenses as x', 'x.id', '=', 'i.split_expense_id')->join('split_events as e', 'e.id', '=', 'x.split_event_id')->where('e.user_id', $id)
+                ->orderBy('e.event_date')->orderBy('e.id')->orderBy('x.spent_on')->orderBy('x.id')->orderBy('i.id')
+                ->get(['e.name as event', 'x.spent_on as date', 'x.title as expense', 'i.name as item', 'i.qty', 'i.unit', 'i.rate', 'i.amount']),
             'split_payments' => DB::table('split_payments as y')->join('split_events as e', 'e.id', '=', 'y.split_event_id')->join('split_members as f', 'f.id', '=', 'y.from_id')
                 ->join('split_members as t', 't.id', '=', 'y.to_id')->where('e.user_id', $id)->orderBy('e.event_date')->orderBy('y.paid_on')->orderBy('y.id')
                 ->get(['e.name as event', 'y.paid_on as date', 'f.name as from', 't.name as to', 'y.amount']),
@@ -113,6 +116,7 @@ class DataDownloadController extends Controller
             'split_members' => $of('split_members', 'split_event_id', 'split_events'),
             'split_expenses' => $of('split_expenses', 'split_event_id', 'split_events'),
             'split_shares' => DB::table('split_shares')->whereIn('split_expense_id', DB::table('split_expenses')->whereIn('split_event_id', DB::table('split_events')->where('user_id', $user->id)->select('id'))->select('id'))->get(),
+            'split_items' => DB::table('split_items')->whereIn('split_expense_id', DB::table('split_expenses')->whereIn('split_event_id', DB::table('split_events')->where('user_id', $user->id)->select('id'))->select('id'))->get(),
             'split_payments' => $of('split_payments', 'split_event_id', 'split_events'),
             'task_lists' => $own('task_lists'),
             'tasks' => $of('tasks', 'task_list_id', 'task_lists'),

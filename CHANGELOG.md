@@ -9,6 +9,18 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.123.0] - 2027-01-01
+
+### Added
+
+- Split: Next in the expense form opens a list of what was bought, with item, quantity, unit, rate and amount. Quantity and rate give the amount, and quantity and amount give the rate. Travel, delivery and tips go under Other costs.
+- Split: the amount of an expense can be left empty, and then comes from the list. When both are there, they have to be the same.
+- Split: the text to share and the data download have the items too.
+
+### Changed
+
+- Split: the expenses stand under their day, each with who paid, what was bought, who it was for, your share and the amount. A click opens what was bought and what it comes to for each one. A menu has everything else: view it, see its members, add items, edit it, add a copy, copy it as text or delete it.
+
 ## [0.122.0] - 2027-01-01
 
 ### Added

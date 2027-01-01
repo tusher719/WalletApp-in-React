@@ -3,6 +3,7 @@
 use App\Models\Account;
 use App\Models\Record;
 use App\Models\SplitEvent;
+use App\Models\SplitItem;
 use App\Models\User;
 use App\Models\WalletCat;
 use App\Services\SplitService;
@@ -223,4 +224,38 @@ test('an event can go without the user, who can join or leave it later', functio
     spend($this, $event, 'Tuli', 30, ['Tuli', 'Nila'])->assertSessionHasNoErrors();
     $save('put', $url, $friends, false)->assertSessionHasErrors('friends');
     expect(people($event))->toHaveKey('Tuli');
+});
+
+test('the items of an expense are kept, replaced and have to come to the amount', function () {
+    $event = tour($this);
+    $ids = people($event);
+    $chicken = ['name' => 'Chicken', 'qty' => '2.125', 'unit' => 'kg', 'rate' => '210', 'amount' => '446.25', 'is_cost' => false];
+    $travel = ['name' => 'Travel', 'amount' => '53.75', 'is_cost' => true];
+    $save = fn (array $items, float $amount = 500, string $method = 'post', string $end = '') => $this->{$method}("/wallet/split/{$event->id}/expenses{$end}", ['title' => 'Bazar', 'amount' => $amount, 'spent_on' => today()->toDateString(),
+        'paid_by' => $ids['Tuli'], 'method' => 'equal', 'shares' => [['member_id' => $ids['Tuli']], ['member_id' => $ids['Nila']]], 'items' => $items]);
+    $items = fn () => $this->get("/wallet/split/{$event->id}")->viewData('page')['props']['expenses'][0]['items'];
+
+    $save([$chicken, $travel], 501)->assertSessionHasErrors('items');
+    $save([['name' => ''] + $chicken, $travel])->assertSessionHasErrors('items.0.name');
+    $save([$chicken, ['amount' => 0] + $travel])->assertSessionHasErrors('items.1.amount');
+    expect($event->expenses()->count())->toBe(0);
+
+    // A cost has no quantity, whatever is sent.
+    $save([$chicken, $travel + ['qty' => 3, 'rate' => 5]])->assertSessionHasNoErrors();
+    expect($items())->toBe([
+        ['name' => 'Chicken', 'qty' => 2.125, 'unit' => 'kg', 'rate' => 210.0, 'amount' => 446.25, 'is_cost' => false],
+        ['name' => 'Travel', 'qty' => null, 'unit' => null, 'rate' => null, 'amount' => 53.75, 'is_cost' => true],
+    ])->and(balancesOf($this, $event)['Nila'])->toBe(-250.0);
+
+    $expense = $event->expenses()->first();
+    $save([$travel], 60, 'put', "/{$expense->id}")->assertSessionHasErrors('items');
+    expect($expense->items()->count())->toBe(2);
+    $save([$travel], 53.75, 'put', "/{$expense->id}")->assertSessionHasNoErrors();
+    expect(array_column($items(), 'name'))->toBe(['Travel']);
+    $save([], 60, 'put', "/{$expense->id}")->assertSessionHasNoErrors();
+    expect($items())->toBe([]);
+
+    $save([$chicken], 446.25, 'put', "/{$expense->id}");
+    $this->delete("/wallet/split/{$event->id}/expenses/{$expense->id}");
+    expect(SplitItem::count())->toBe(0);
 });
