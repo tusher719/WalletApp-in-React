@@ -56,6 +56,8 @@ export interface Expense {
     shares: { member_id: number; amount: number; percent: number | null }[];
     /** Empty when only the total is known. */
     items: Bought[];
+    /** Where the photo of the bill is. */
+    receipt: string | null;
 }
 
 /** An expense that a guest sent and that waits to be approved. `id` is its own, not that of an expense. */

@@ -1,1 +1,0 @@
-import{i as v,k as l,l as d}from"./app-CcuoxvpC.js";function a({classNames:e,styles:s,props:o,stylesCtx:i}){const t=v();return{resolvedClassNames:e===void 0?void 0:d({theme:t,classNames:e,props:o,stylesCtx:i||void 0}),resolvedStyles:s===void 0?void 0:l({theme:t,styles:s,props:o,stylesCtx:i||void 0})}}export{a as u};

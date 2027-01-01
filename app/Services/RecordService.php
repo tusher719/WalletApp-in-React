@@ -235,8 +235,9 @@ class RecordService
             ]);
 
             // Sync tags if provided
-            if (isset($data['tags'])) {
-                $record->tags()->sync($data['tags']);
+            // Null is none: a form with a photo can't send an empty list.
+            if (array_key_exists('tags', $data)) {
+                $record->tags()->sync($data['tags'] ?? []);
             }
 
             // Apply new balance if status is completed

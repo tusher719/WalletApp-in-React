@@ -70,6 +70,7 @@ Route::get('/', function () {
 // An event of Split, for friends who have the link.
 Route::get('/s/{token}', [SplitGuestController::class, 'show'])->middleware('throttle:60,1')->name('split.guest');
 Route::post('/s/{token}', [SplitGuestController::class, 'store'])->middleware('throttle:10,1')->name('split.guest.store');
+Route::get('/s/{token}/receipt/{kind}/{id}', [SplitGuestController::class, 'receipt'])->whereIn('kind', ['expense', 'suggestion'])->whereNumber('id')->middleware('throttle:120,1')->name('split.guest.receipt');
 
 // ============================================
 // AUTHENTICATED ROUTES
@@ -212,6 +213,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/records', 'index')->name('index');
         Route::post('/records', 'store')->name('store');
         Route::get('/records/{record}', 'show')->name('show');
+        Route::get('/records/{record}/receipt', 'receipt')->name('receipt');
         Route::put('/records/{record}', 'update')->name('update');
         Route::delete('/records/{record}', 'destroy')->name('destroy');
     });
@@ -288,6 +290,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{event}/expenses', 'storeExpense')->name('expenses.store');
             Route::put('/{event}/expenses/{expense}', 'updateExpense')->name('expenses.update');
             Route::delete('/{event}/expenses/{expense}', 'destroyExpense')->name('expenses.destroy');
+            Route::get('/{event}/expenses/{expense}/receipt', 'expenseReceipt')->name('expenses.receipt');
+            Route::get('/{event}/suggestions/{suggestion}/receipt', 'suggestionReceipt')->name('suggestions.receipt');
             Route::put('/{event}/guests', 'updateGuests')->name('guests');
             Route::post('/{event}/suggestions/{suggestion}/approve', 'approveSuggestion')->name('suggestions.approve');
             Route::delete('/{event}/suggestions/{suggestion}', 'destroySuggestion')->name('suggestions.destroy');

@@ -11,6 +11,7 @@ use App\Models\SplitPayment;
 use App\Models\SplitSuggestion;
 use App\Models\Transaction;
 use App\Models\WalletCat;
+use App\Services\ReceiptService;
 use App\Services\RecordService;
 use App\Services\SplitService;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ use Inertia\Inertia;
 /** Costs shared with friends. Nothing here touches an account, except the user's own share when it is added to Records. */
 class SplitController extends Controller
 {
-    public function __construct(private SplitService $splits) {}
+    public function __construct(private SplitService $splits, private ReceiptService $receipts) {}
 
     public function index()
     {
@@ -59,9 +60,9 @@ class SplitController extends Controller
 
         return Inertia::render('wallets/Split/Show', [
             'event' => $this->splits->format($event),
-            'expenses' => $event->expenses->map($this->splits->formatExpense(...)),
+            'expenses' => $event->expenses->map(fn (SplitExpense $expense) => [...$this->splits->formatExpense($expense), 'receipt' => $this->receipts->url('split.expenses.receipt', [$event->id, $expense->id], $expense->receipt_path)]),
             // Sent by guests, and waiting to be approved.
-            'suggestions' => $event->suggestions->map($this->splits->formatSuggestion(...)),
+            'suggestions' => $event->suggestions->map(fn (SplitSuggestion $suggestion) => [...$this->splits->formatSuggestion($suggestion), 'receipt' => $this->receipts->url('split.suggestions.receipt', [$event->id, $suggestion->id], $suggestion->receipt_path)]),
             'guests' => ['url' => $event->guest_token ? route('split.guest', $event->guest_token) : null, 'can_add' => $event->guests_can_add],
             'payments' => $event->payments->map(fn (SplitPayment $payment) => [
                 'id' => $payment->id,
@@ -127,7 +128,10 @@ class SplitController extends Controller
     public function destroy(SplitEvent $event)
     {
         $this->authorizeOwner($event);
+        // The database deletes these with the event, without telling us.
+        $photos = [...$event->expenses()->pluck('receipt_path'), ...$event->suggestions()->pluck('receipt_path')];
         $event->delete();
+        $this->receipts->delete($photos);
 
         return redirect()->route('split.index');
     }
@@ -158,6 +162,23 @@ class SplitController extends Controller
         return back();
     }
 
+    /** The photo of the bill. */
+    public function expenseReceipt(SplitEvent $event, SplitExpense $expense)
+    {
+        $this->authorizeOwner($event);
+        abort_unless($expense->split_event_id === $event->id, 404);
+
+        return $this->receipts->response($expense->receipt_path);
+    }
+
+    public function suggestionReceipt(SplitEvent $event, SplitSuggestion $suggestion)
+    {
+        $this->authorizeOwner($event);
+        abort_unless($suggestion->split_event_id === $event->id, 404);
+
+        return $this->receipts->response($suggestion->receipt_path);
+    }
+
     /** Turns the guest page on or off. A new link each time it is turned on, so that an old one can be taken out of use. */
     public function updateGuests(Request $request, SplitEvent $event)
     {
@@ -173,15 +194,19 @@ class SplitController extends Controller
     {
         $this->authorizeOwner($event);
         abort_unless($suggestion->split_event_id === $event->id, 404);
+        $request->validate(ReceiptService::RULES);
         $data = $this->splits->validateExpense($request->has('title') ? $request->all() : $suggestion->data);
 
-        DB::transaction(function () use ($event, $suggestion, $data) {
+        DB::transaction(function () use ($request, $event, $suggestion, $data) {
             $this->splits->lock($event);
             // A second click must not add it twice.
             if (! $event->suggestions()->whereKey($suggestion->id)->delete()) {
                 throw ValidationException::withMessages(['title' => 'This one is answered already']);
             }
-            $this->splits->saveExpense($event, new SplitExpense(['split_event_id' => $event->id]), $data);
+            // Its photo moves along, unless the user changed that too.
+            $expense = (new SplitExpense(['split_event_id' => $event->id]))->forceFill(['receipt_path' => $suggestion->receipt_path]);
+            $this->splits->saveExpense($event, $expense, $data);
+            $this->receipts->change($expense, $request, $event->user_id);
         });
 
         return back();
@@ -310,10 +335,12 @@ class SplitController extends Controller
 
     private function saveExpense(Request $request, SplitEvent $event, SplitExpense $expense): void
     {
+        $request->validate(ReceiptService::RULES);
         $data = $this->splits->validateExpense($request->all());
-        DB::transaction(function () use ($event, $expense, $data) {
+        DB::transaction(function () use ($request, $event, $expense, $data) {
             $this->splits->lock($event);
             $this->splits->saveExpense($event, $expense, $data);
+            $this->receipts->change($expense, $request, $event->user_id);
         });
     }
 

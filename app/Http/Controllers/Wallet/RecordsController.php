@@ -13,6 +13,7 @@ use App\Models\WalletCat;
 use App\Models\WalletSubCat;
 use App\Models\Tag;
 use App\Models\RecordTemplate;
+use App\Services\ReceiptService;
 use App\Services\RecordService;
 use App\Services\RecordExportService;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class RecordsController extends Controller
     protected $recordService;
     protected $exportService;
 
-    public function __construct(RecordService $recordService, RecordExportService $exportService)
+    public function __construct(RecordService $recordService, RecordExportService $exportService, private ReceiptService $receipts)
     {
         $this->recordService = $recordService;
         $this->exportService = $exportService;
@@ -155,6 +156,14 @@ class RecordsController extends Controller
         ]);
     }
 
+    /** The photo of the bill. */
+    public function receipt(Record $record)
+    {
+        $this->authorize('view', $record);
+
+        return $this->receipts->response($record->receipt_path);
+    }
+
     /**
      * ✅ FIXED: Preserves query parameters (filters)
      */
@@ -180,6 +189,7 @@ class RecordsController extends Controller
                 $template->incrementUsage();
             }
         }
+        $this->receipts->change($record, $request, $record->user_id);
 
         DB::commit();
 
@@ -215,6 +225,7 @@ class RecordsController extends Controller
         DB::beginTransaction();
 
         $this->recordService->updateRecord($record, $validated);
+        $this->receipts->change($record, $request, $record->user_id);
 
         DB::commit();
 

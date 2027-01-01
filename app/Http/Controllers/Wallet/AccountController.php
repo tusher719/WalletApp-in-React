@@ -8,6 +8,7 @@ use App\Models\Record;
 use App\Models\RecordTemplate;
 use App\Models\RecurringTransaction;
 use App\Services\GoalService;
+use App\Services\ReceiptService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -122,7 +123,10 @@ class AccountController extends Controller
         $account = $this->find($slug);
 
         if ($account->isArchived()) {
+            // The database deletes the transactions without telling us, so their photos go here.
+            $photos = Record::withTrashed()->where('account_id', $account->id)->whereNotNull('receipt_path')->pluck('receipt_path');
             $account->delete();
+            app(ReceiptService::class)->delete($photos);
 
             return redirect()->route('account.index', ['show_archived' => 1])->with('success', 'Account permanently deleted');
         }

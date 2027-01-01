@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Models\Account;
 use App\Services\ProfileActivity;
+use App\Services\ReceiptService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,7 @@ class ProfileController extends Controller
         $user->delete();
 
         Storage::disk('local')->delete(array_filter([$user->photo_path, $user->cover_path]));
+        Storage::disk('local')->deleteDirectory(app(ReceiptService::class)->folder($user->id));
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

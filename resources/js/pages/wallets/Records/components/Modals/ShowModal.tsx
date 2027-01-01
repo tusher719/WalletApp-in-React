@@ -1,3 +1,4 @@
+import { ReceiptPhoto } from '@/components/Receipt';
 import { Money, dayTitle } from '../../../Dashboard/format';
 import { WalletDetails, detailDate } from '../../../WalletDetails';
 import { recordIcon, recordSign, recordTitle, statusLabel, timeText, type WalletRecord } from '../../types';
@@ -25,6 +26,7 @@ export default function ShowModal({ record, onClose, onCopy, onEdit, onDelete }:
             ['Reference', record.reference_number],
             ['Repeats', record.is_recurring && (words(record.recurring_frequency) || 'Yes')],
             ['Note', record.note],
+            ['Bill', record.receipt && <ReceiptPhoto url={record.receipt} title={recordTitle(record)} />],
             ['Tags', tags.map((tag) => tag.name).join(', ')],
             ['Added', detailDate(record.created_at)],
         ]} />;

@@ -1,4 +1,5 @@
 import AmountInput from '@/components/AmountInput';
+import { ReceiptField, receiptData, type ReceiptChange } from '@/components/Receipt';
 import Segmented from '@/components/ui/segmented';
 import { notify } from '@/utils/toast';
 import { useForm } from '@inertiajs/react';
@@ -33,6 +34,9 @@ export default function ExpenseForm({ event, expense: from, suggestion, guest, c
     });
     const [step, setStep] = useState<1 | 2>(items ? 2 : 1);
     const [list, setList] = useState(() => listOf(like?.items));
+    const [photo, setPhoto] = useState<ReceiptChange>();
+    /** A copy is another bill. */
+    const saved = (suggestion ?? expense)?.receipt;
     const change = (key: 'title' | 'amount' | 'spent_on' | 'paid_by', value: string) => { clearErrors(); setData(key, value); };
     const shareError = Object.entries(errors as Record<string, string>).find(([key]) => key.startsWith('shares'))?.[1];
 
@@ -89,6 +93,9 @@ export default function ExpenseForm({ event, expense: from, suggestion, guest, c
         transform(({ joined: on, values: numbers, ...fields }) => ({
             ...fields,
             ...(guest && { sent_by: guest.who }),
+            ...receiptData(photo),
+            // A file can only be sent with POST.
+            ...(photo && expense && { _method: 'put' }),
             amount: String(amount),
             items: toSave(list),
             shares: members.map(({ id }, index) => ({ member_id: id, value: fields.method === 'equal' ? null : numbers[index], on: fields.method === 'equal' ? on[index] : hundredths(numbers[index]) > 0 }))
@@ -102,17 +109,19 @@ export default function ExpenseForm({ event, expense: from, suggestion, guest, c
                 if (another) {
                     setData({ ...data, title: '', amount: '', values: members.map(() => ''), method: 'equal' });
                     setList(listOf());
+                    setPhoto(undefined);
                     setStep(1);
                 }
                 else onClose();
             },
             onError: (messages: Record<string, string>) => notify.error('The expense was not saved', Object.values(messages)[0]),
         };
-        if (expense) put(`${eventUrl(event)}/expenses/${expense.id}`, visit);
+        if (expense && !photo) put(`${eventUrl(event)}/expenses/${expense.id}`, visit);
+        else if (expense) post(`${eventUrl(event)}/expenses/${expense.id}`, visit);
         else post(guest?.url ?? (suggestion ? `${eventUrl(event)}/suggestions/${suggestion.id}/approve` : `${eventUrl(event)}/expenses`), visit);
     };
 
-    const startOver = () => { reset(); clearErrors(); setList(listOf(like?.items)); };
+    const startOver = () => { reset(); clearErrors(); setList(listOf(like?.items)); setPhoto(undefined); };
     const save = expense ? 'Save changes' : suggestion ? 'Approve' : guest ? 'Send' : 'Add expense';
     const title = suggestion ? 'Change and approve' : guest ? 'Add expense' : save;
     const footer = <>
@@ -168,6 +177,9 @@ export default function ExpenseForm({ event, expense: from, suggestion, guest, c
             <p className="split-state" data-bad={problem ? true : undefined} aria-live="polite">{withTaka(state)}</p>
             {shareError && <p className="wallet-form-error">{shareError}</p>}
         </div>
+        <WalletField label="Bill" error={(errors as Record<string, string>).receipt}>
+            <ReceiptField saved={saved} photo={photo} title={data.title.trim() || 'this expense'} onChange={(next) => { clearErrors(); setPhoto(next); }} />
+        </WalletField>
         </>}
     </WalletFormDialog>;
 }
