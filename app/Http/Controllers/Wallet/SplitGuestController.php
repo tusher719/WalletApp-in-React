@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Wallet;
 
 use App\Http\Controllers\Controller;
 use App\Models\SplitEvent;
+use App\Services\ReceiptService;
 use App\Services\SplitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ class SplitGuestController extends Controller
     /** More can't wait for an answer at once. */
     private const MOST_WAITING = 50;
 
-    public function __construct(private SplitService $splits) {}
+    public function __construct(private SplitService $splits, private ReceiptService $receipts) {}
 
     public function show(Request $request, string $token)
     {
@@ -33,14 +34,14 @@ class SplitGuestController extends Controller
                 'members' => $shown['members']->map(fn ($member) => ['is_me' => false] + $member),
                 'note' => null, 'my_share' => 0, 'my_cost' => 0, 'my_balance' => 0, 'in_loans' => 0, 'record' => null,
             ],
-            'expenses' => $event->expenses->map($this->splits->formatExpense(...)),
+            'expenses' => $event->expenses->map(fn ($expense) => [...$this->splits->formatExpense($expense), 'receipt' => $this->receipts->url('split.guest.receipt', [$event->guest_token, 'expense', $expense->id], $expense->receipt_path)]),
             // What was forgiven is between those two: here it is only settled.
             'payments' => $event->payments->map(fn ($payment) => [
                 'id' => $payment->id, 'from' => $payment->from_id, 'to' => $payment->to_id, 'date' => $payment->paid_on->toDateString(),
                 'amount' => (SplitService::paisa($payment->amount) + SplitService::paisa($payment->waived)) / 100, 'waived' => 0,
                 'loan' => $payment->loan_entry_id ? '' : null,
             ]),
-            'suggestions' => $event->suggestions->map($this->splits->formatSuggestion(...)),
+            'suggestions' => $event->suggestions->map(fn ($suggestion) => [...$this->splits->formatSuggestion($suggestion), 'receipt' => $this->receipts->url('split.guest.receipt', [$event->guest_token, 'suggestion', $suggestion->id], $suggestion->receipt_path)]),
         ])->toResponse($request);
         // A link that is shared somewhere public must not end up in a search engine.
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
@@ -48,11 +49,21 @@ class SplitGuestController extends Controller
         return $response;
     }
 
+    /** The photo of a bill of this event. */
+    public function receipt(string $token, string $kind, int $id)
+    {
+        $event = $this->find($token);
+        $item = ($kind === 'expense' ? $event->expenses() : $event->suggestions())->findOrFail($id);
+
+        return $this->receipts->response($item->receipt_path);
+    }
+
     /** Sends an expense to the user, who has to approve it. */
     public function store(Request $request, string $token)
     {
         $event = $this->find($token);
         abort_unless($event->guests_can_add, 403);
+        $request->validate(ReceiptService::RULES);
         $data = $this->splits->validateExpense($request->all());
 
         DB::transaction(function () use ($request, $event, $data) {
@@ -61,7 +72,8 @@ class SplitGuestController extends Controller
             if ($event->suggestions()->count() >= self::MOST_WAITING) {
                 throw ValidationException::withMessages(['title' => 'Too many expenses are waiting already. Try again when some are approved.']);
             }
-            $event->suggestions()->create(['sent_by' => $sender->id, 'data' => [...$data, 'parts' => $this->splits->divideExpense($event, $data)]]);
+            $suggestion = $event->suggestions()->create(['sent_by' => $sender->id, 'data' => [...$data, 'parts' => $this->splits->divideExpense($event, $data)]]);
+            $this->receipts->change($suggestion, $request, $event->user_id);
         });
 
         return redirect()->route('split.guest', $token);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ReceiptService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -29,6 +30,10 @@ class DataDownloadController extends Controller
             if ($path && Storage::disk('local')->exists($path)) {
                 $zip->addFromString($kind.'.'.pathinfo($path, PATHINFO_EXTENSION), Storage::disk('local')->get($path));
             }
+        }
+        // Under the same names as `receipt_path` in the backup.
+        foreach (Storage::disk('local')->files(app(ReceiptService::class)->folder($user->id)) as $path) {
+            $zip->addFile(Storage::disk('local')->path($path), $path);
         }
         $zip->close();
 

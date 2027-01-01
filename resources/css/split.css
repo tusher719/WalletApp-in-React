@@ -199,6 +199,7 @@
 .split-none button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .split-none button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .split-more > div { min-width: 0; flex: 1 1 280px; }
+.split-more > .split-receipt { flex: 0 0 auto; }
 .dash .split-more h4 { margin: 0; padding-bottom: 8px; color: var(--dash-muted); font-size: 0.75rem; font-weight: 600; }
 .split-more ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 7px 24px; }
 .split-more li { display: flex; min-width: 0; align-items: center; gap: 8px; font-size: 0.875rem; }

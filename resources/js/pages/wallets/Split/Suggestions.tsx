@@ -1,3 +1,4 @@
+import { ReceiptPhoto } from '@/components/Receipt';
 import { notify } from '@/utils/toast';
 import { router } from '@inertiajs/react';
 import { Check, Pencil, X } from 'lucide-react';
@@ -23,7 +24,7 @@ export default function Suggestions({ event, suggestions, expenses, members, col
     });
 
     return <ul className="split-asks">{suggestions.map((suggestion) => {
-        const { id, title, amount, shares, items, method, date } = suggestion;
+        const { id, title, amount, shares, items, method, date, receipt } = suggestion;
         /** Maybe the user wrote it down already. */
         const same = onEdit && expenses.find((expense) => expense.amount === amount);
         const parts = shares.map((share) => share.amount);
@@ -37,6 +38,7 @@ export default function Suggestions({ event, suggestions, expenses, members, col
                     <div><dt>Paid by</dt><dd>{nameOf(suggestion.paid_by)}, {inText(dayTitle(date))}</dd></div>
                     <div><dt>For</dt><dd>{sharing}, {method === 'equal' ? `${taka(Math.min(...parts))} each` : `by ${method}`}</dd></div>
                     {items.length > 0 && <div><dt>{plural(items.length, 'item')}</dt><dd>{items.map((item) => `${item.name} ${taka(item.amount)}`).join(', ')}</dd></div>}
+                    {receipt && <div><dt>Bill</dt><dd><ReceiptPhoto url={receipt} title={title} /></dd></div>}
                 </dl>
                 {method !== 'equal' && <p className="split-ask-parts">{shares.map((share) => `${nameOf(share.member_id)} ${taka(share.amount)}`).join(', ')}</p>}
                 {same && <p className="split-ask-same">{same.title} ({inText(dayTitle(same.date))}) has the same amount. Check that it is not the same expense.</p>}

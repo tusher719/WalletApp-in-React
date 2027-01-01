@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Wallet;
 
 use App\Http\Controllers\Controller;
 use App\Models\WalletCat;
+use App\Services\ReceiptService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
@@ -79,7 +80,11 @@ class CategoryController extends Controller
             ]);
         }
 
+        // Only deleted transactions are left. They go with the category, and so do their photos.
+        $photos = $walletcat->records()->onlyTrashed()->whereNotNull('receipt_path')->pluck('receipt_path');
         $walletcat->delete();
+        app(ReceiptService::class)->delete($photos);
+
         return redirect()->back()->with('success', 'Category deleted successfully');
     }
 

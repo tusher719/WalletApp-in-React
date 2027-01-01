@@ -1,6 +1,6 @@
 # Records Guide
 
-Version 0.100.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.126.0 · 2027-01-02 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/wallet/records` (সব income, expense ও transfer)।
 
@@ -62,3 +62,12 @@ Frontend folder: `resources/js/pages/wallets/Records/`
 - Delete-এর পরের message-এ **Undo** আছে (`useRecords.ts`, `reportResult()`)। এটা `POST /wallet/records/deleted/restore`-এ `record_ids` পাঠায়।
 - Delete করা transaction "Recently deleted"-এ থাকে। Restore করলে tag আর balance দুটোই ফেরে (`RecordService::restoreRecord()`)। নিজে থেকে কখনো মোছে না।
 - Amount ও fee সর্বোচ্চ 9,999,999,999, আর তারিখ ১৯৭০ থেকে ২১০০-এর মধ্যে হতে হবে।
+
+## Bill-এর ছবি
+
+- প্রতিটা record আর Split-এর প্রতিটা খরচে একটা করে ছবি রাখা যায় (`receipt_path` column)। Form-এ `resources/js/components/Receipt.tsx`, server-এ `app/Services/ReceiptService.php`।
+- পাঠানোর আগে browser ছবিটা ছোট করে নেয় (`resources/js/lib/shrink-image.ts`), এতে ছবি তোলার জায়গার তথ্যও বাদ যায়। JPG, PNG বা WebP, সর্বোচ্চ ৪ MB।
+- ছবি থাকে `storage/app/private/receipts/{user id}`-এ। সরাসরি link-এ খোলে না, controller আগে দেখে নেয় কার ছবি।
+- Record মুছলে ছবি থাকে, যাতে restore করা যায়। Recently deleted থেকেও মুছলে ছবি চলে যায়। "Add again" বা "Add a copy"-তে ছবি যায় না।
+- Database cascade দিয়ে কিছু মুছলে model event চলে না। এমন নতুন কিছু বানালে আগে `receipt_path`গুলো নিয়ে `ReceiptService::delete()` ডাকতে হবে।
+- ছবিসহ form সবসময় POST-এ যায় (`_method: put`), কারণ PHP PUT-এ file পড়ে না।

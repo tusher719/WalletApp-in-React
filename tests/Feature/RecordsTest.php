@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Models\WalletCat;
 use App\Services\RecurringService;
 use App\Services\RecordService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 function wallet(): array
 {
@@ -170,4 +172,68 @@ test('a false forwarded address does not get around the sign-in limit', function
 test('an address without a page shows the error page', function () {
     $this->actingAs(User::factory()->create())->get('/walletcat/5')->assertNotFound();
     $this->get('/nothing-here')->assertNotFound()->assertInertia(fn ($page) => $page->component('Error')->where('status', 404));
+});
+
+test('a record keeps a photo of its bill, which only its owner can open', function () {
+    Storage::fake('local');
+    $photo = fn () => UploadedFile::fake()->image('bill.jpg', 600, 900);
+    $files = fn () => Storage::disk('local')->allFiles();
+    [$user, $account, $category] = wallet();
+    $tag = App\Models\Tag::create(['user_id' => $user->id, 'name' => 'Home', 'slug' => 'home', 'color' => '#336699', 'status' => 'active']);
+    $this->actingAs($user);
+
+    // Only pictures, and nothing is saved with a wrong one.
+    $this->post('/wallet/records', recordData($account, $category, ['receipt' => UploadedFile::fake()->create('bill.php', 5)]))->assertSessionHasErrors('receipt');
+    expect(Record::count())->toBe(0)->and($files())->toBe([]);
+
+    $this->post('/wallet/records', recordData($account, $category, ['receipt' => $photo(), 'tags' => [$tag->id]]))->assertSessionHasNoErrors();
+    $record = Record::first();
+    $url = "/wallet/records/{$record->id}/receipt";
+    expect($files())->toBe([$record->receipt_path])->and($record->receipt)->toStartWith($url)->and($record->toArray())->not->toHaveKey('receipt_path');
+    $this->get($record->receipt)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+
+    // Editing leaves it, a new one takes its place. Null tags are no tags.
+    $this->put("/wallet/records/{$record->id}", recordData($account, $category, ['amount' => 50]))->assertSessionHasNoErrors();
+    expect($files())->toBe([$record->receipt_path])->and($record->tags()->count())->toBe(1);
+    $this->post("/wallet/records/{$record->id}", recordData($account, $category, ['_method' => 'put', 'tags' => '', 'receipt' => $photo()]))->assertSessionHasNoErrors();
+    expect($files())->toBe([$record->fresh()->receipt_path])->not->toBe([$record->receipt_path])->and($record->tags()->count())->toBe(0);
+
+    $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
+    auth()->logout();
+    $this->get($url)->assertRedirect('/login');
+    $this->actingAs($user);
+
+    $this->put("/wallet/records/{$record->id}", recordData($account, $category, ['remove_receipt' => true]))->assertSessionHasNoErrors();
+    expect($files())->toBe([]);
+    $this->get($url)->assertNotFound();
+});
+
+test('the photo stays while a deleted record can be restored, and goes with it for good', function () {
+    Storage::fake('local');
+    [$user, $account, $category] = wallet();
+    $this->actingAs($user);
+    $add = function () use ($account, $category) {
+        $this->post('/wallet/records', recordData($account, $category, ['receipt' => UploadedFile::fake()->image('bill.png')]))->assertSessionHasNoErrors();
+
+        return Record::latest('id')->first();
+    };
+    $count = fn () => count(Storage::disk('local')->allFiles());
+
+    [$one, $two, $three, $kept] = [$add(), $add(), $add(), $add()];
+    foreach ([$one, $two, $three] as $record) {
+        $this->delete("/wallet/records/{$record->id}");
+    }
+    expect($count())->toBe(4);
+    $this->post("/wallet/records/deleted/{$three->id}/restore");
+    $this->get($three->receipt)->assertOk();
+    $this->delete("/wallet/records/deleted/{$one->id}");
+    expect($count())->toBe(3);
+    $this->delete('/wallet/records/deleted');
+    expect($count())->toBe(2);
+
+    // An account that is deleted for good takes its transactions along.
+    $this->delete(route('account.destroy', $account->slug));
+    expect($count())->toBe(2);
+    $this->delete(route('account.destroy', $account->slug));
+    expect(Record::withTrashed()->count())->toBe(0)->and($count())->toBe(0);
 });

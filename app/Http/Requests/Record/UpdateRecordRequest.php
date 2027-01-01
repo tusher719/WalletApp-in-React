@@ -5,6 +5,7 @@
 namespace App\Http\Requests\Record;
 
 use App\Models\WalletSubCat;
+use App\Services\ReceiptService;
 use Illuminate\Validation\Rule;
 
 class UpdateRecordRequest extends BaseRecordRequest
@@ -17,6 +18,7 @@ class UpdateRecordRequest extends BaseRecordRequest
         $userId = auth()->id();
 
         return [
+            ...ReceiptService::RULES,
             'type' => 'required|in:income,expense,transfer',
             'amount' => 'required|numeric|min:0.01|max:9999999999',
 

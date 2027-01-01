@@ -1,3 +1,4 @@
+import { ReceiptMark, ReceiptPhoto } from '@/components/Receipt';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { notify } from '@/utils/toast';
 import { Copy, EllipsisVertical, Eye, EyeOff, ListPlus, MessageSquareText, Pencil, Trash2, Users, type LucideIcon } from 'lucide-react';
@@ -33,7 +34,7 @@ function Row({ expense, members, colors, onEdit, onDelete }: Props & { expense: 
     /** A dialog takes the focus, so the menu must not take it back. */
     const dialog = useRef(false);
     const id = useId();
-    const { title, amount, items, shares, method } = expense;
+    const { title, amount, items, shares, method, receipt } = expense;
     const payer = members.find((member) => member.id === expense.paid_by);
     const sharing = members.flatMap((member) => shares.filter((share) => share.member_id === member.id).map((share) => ({ member, share })));
     const mine = sharing.find(({ member }) => member.is_me)?.share.amount;
@@ -81,7 +82,7 @@ function Row({ expense, members, colors, onEdit, onDelete }: Props & { expense: 
         <div className="split-cost">
             <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setView(open ? null : 'all')}>
                 <Avatar name={payer?.name ?? ''} colors={colors} />
-                <span className="split-cost-name">{title}<small>{payer && memberName(payer)} paid<span> for {who}</span>{items.length > 0 && <em>{plural(items.length, 'item')}</em>}</small></span>
+                <span className="split-cost-name">{title}{receipt && <> <ReceiptMark /></>}<small>{payer && memberName(payer)} paid<span> for {who}</span>{items.length > 0 && <em>{plural(items.length, 'item')}</em>}</small></span>
                 <span className="split-cost-items">{items.length ? <><span>{items.map(({ name }) => name).join(', ')}</span><small>{plural(items.length, 'item')}</small></> : <small>No items yet</small>}</span>
                 <span className="split-cost-for"><span>{sharing.slice(0, faces).map(({ member }) => <Avatar key={member.id} name={member.name} colors={colors} />)}{sharing.length > faces && <i>+{sharing.length - faces}</i>}</span><small>{people}, {method === 'equal' ? 'equally' : `by ${method}`}</small></span>
                 {members.some(({ is_me: me }) => me) && <span className="split-cost-mine">{mine === undefined ? 'None' : <Money value={mine} exact />}<small>your share</small></span>}
@@ -110,6 +111,7 @@ function Row({ expense, members, colors, onEdit, onDelete }: Props & { expense: 
                     <td><Money value={item.amount} exact /></td>
                 </tr>)}</tbody>
             </table>}
+            {view !== 'members' && receipt && <div className="split-receipt"><h4>Bill</h4><ReceiptPhoto url={receipt} title={title} /></div>}
             <div>
                 <h4>{method === 'equal' ? 'Divided equally' : `Divided by ${method}`}</h4>
                 <ul>{sharing.map(({ member, share }) => <li key={member.id}><Avatar name={member.name} colors={colors} /><span>{memberName(member)}{member.id === expense.paid_by && <em>paid</em>}{share.percent !== null && <small>{share.percent}%</small>}</span><b><Money value={share.amount} exact /></b></li>)}</ul>

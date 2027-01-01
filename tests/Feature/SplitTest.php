@@ -10,6 +10,8 @@ use App\Models\TransactionHistory;
 use App\Models\User;
 use App\Models\WalletCat;
 use App\Services\SplitService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->user = User::factory()->create(['name' => 'Tuli']);
@@ -449,4 +451,55 @@ test('an expense from a guest counts only once the user approves it', function (
     $this->actingAs($this->user);
     $this->delete("/wallet/split/{$event->id}/suggestions/{$third}")->assertSessionHasNoErrors();
     expect($page()['event']['total'])->toEqual(100)->and($page()['suggestions'])->toHaveCount(0);
+});
+
+test('an expense keeps a photo of its bill, also one that a guest sent', function () {
+    Storage::fake('local');
+    $photo = fn () => UploadedFile::fake()->image('bill.jpg', 600, 900);
+    $files = fn () => count(Storage::disk('local')->allFiles());
+    $event = tour($this, ['Rafi']);
+    $ids = people($event);
+    $food = ['title' => 'Food', 'amount' => 100, 'spent_on' => today()->toDateString(), 'paid_by' => $ids['Rafi'], 'method' => 'equal', 'shares' => [['member_id' => $ids['Rafi']], ['member_id' => $ids['Tuli']]]];
+    $page = fn () => $this->get("/wallet/split/{$event->id}")->assertOk()->viewData('page')['props'];
+    $base = "/wallet/split/{$event->id}";
+
+    $this->post("{$base}/expenses", ['receipt' => UploadedFile::fake()->create('bill.pdf', 5)] + $food)->assertSessionHasErrors('receipt');
+    $this->post("{$base}/expenses", ['receipt' => $photo()] + $food)->assertSessionHasNoErrors();
+    $expense = $page()['expenses'][0];
+    $this->get($expense['receipt'])->assertOk();
+    // Changed without a word about the photo, and then with another one.
+    $this->put("{$base}/expenses/{$expense['id']}", ['amount' => 120] + $food)->assertSessionHasNoErrors();
+    expect($page()['expenses'][0]['receipt'])->toBe($expense['receipt']);
+    $this->post("{$base}/expenses/{$expense['id']}", ['_method' => 'put', 'receipt' => $photo()] + $food)->assertSessionHasNoErrors();
+    expect($page()['expenses'][0]['receipt'])->not->toBe($expense['receipt'])->and($files())->toBe(1);
+
+    // Two from a guest: who has the link sees the photos, and only those of this event.
+    $url = guestUrl($this, $event, true);
+    $other = guestUrl($this, tour($this, ['Nila']));
+    auth()->logout();
+    foreach ([1, 2, 3] as $_) {
+        $this->post($url, ['sent_by' => $ids['Rafi'], 'receipt' => $photo()] + $food)->assertSessionHasNoErrors();
+    }
+    $guest = $this->get($url)->viewData('page')['props'];
+    $this->get($guest['expenses'][0]['receipt'])->assertOk();
+    $this->get($guest['suggestions'][0]['receipt'])->assertOk();
+    $this->get("{$other}/receipt/expense/{$expense['id']}")->assertNotFound();
+    $this->get("{$base}/expenses/{$expense['id']}/receipt")->assertRedirect('/login');
+
+    // Approved it moves along, with a new one the old one goes, and rejected it goes too.
+    $this->actingAs($this->user);
+    [$first, $second, $third] = collect($page()['suggestions'])->pluck('id')->all();
+    expect($files())->toBe(4);
+    $this->post("{$base}/suggestions/{$first}/approve")->assertSessionHasNoErrors();
+    $this->post("{$base}/suggestions/{$second}/approve", ['receipt' => $photo()] + $food)->assertSessionHasNoErrors();
+    expect($files())->toBe(4)->and(collect($page()['expenses'])->pluck('receipt')->filter())->toHaveCount(3);
+    $this->get($page()['expenses'][0]['receipt'])->assertOk();
+    $this->delete("{$base}/suggestions/{$third}");
+    expect($files())->toBe(3);
+
+    $this->actingAs(User::factory()->create())->get("{$base}/expenses/{$expense['id']}/receipt")->assertForbidden();
+    $this->actingAs($this->user)->put("{$base}/expenses/{$expense['id']}", ['remove_receipt' => true] + $food);
+    expect($files())->toBe(2);
+    $this->delete($base);
+    expect($files())->toBe(0);
 });

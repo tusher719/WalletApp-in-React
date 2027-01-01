@@ -4,6 +4,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasReceipt;
+use App\Services\ReceiptService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -11,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Record extends Model
 {
-    use SoftDeletes;
+    use HasReceipt, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -31,6 +33,11 @@ class Record extends Model
         'recurring_frequency',
         'status',
     ];
+
+    /** The pages get the address in `receipt` instead. */
+    protected $hidden = ['receipt_path'];
+
+    protected $appends = ['receipt'];
 
     protected $casts = [
         'amount' => 'decimal:2',
@@ -83,6 +90,12 @@ class Record extends Model
     // =============================================
     // ACCESSORS & MUTATORS
     // =============================================
+
+    /** Where the photo of the bill is opened. Null when there is none, or when that column was not asked for. */
+    public function getReceiptAttribute(): ?string
+    {
+        return app(ReceiptService::class)->url('record.receipt', ['record' => $this->id], $this->attributes['receipt_path'] ?? null);
+    }
 
     /**
      * ✅ CRITICAL FIX: Get transaction_date as Y-m-d string (no timezone conversion)

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Wallet;
 
 use App\Http\Controllers\Controller;
 use App\Models\Record;
+use App\Services\ReceiptService;
 use App\Services\RecordService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,9 +47,11 @@ class DeletedRecordController extends Controller
         return back();
     }
 
-    public function empty()
+    public function empty(ReceiptService $receipts)
     {
+        $photos = $this->own()->whereNotNull('receipt_path')->pluck('receipt_path');
         $this->own()->forceDelete();
+        $receipts->delete($photos);
 
         return back();
     }

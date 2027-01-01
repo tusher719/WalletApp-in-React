@@ -22,6 +22,8 @@ export interface WalletRecord {
     subcategory?: Subcategory | null;
     tags: Named[];
     created_at?: string;
+    /** Where the photo of the bill is. */
+    receipt?: string | null;
 }
 
 export interface RecordPage {

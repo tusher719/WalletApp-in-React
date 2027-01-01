@@ -1,4 +1,5 @@
 import AmountInput from '@/components/AmountInput';
+import { ReceiptField, receiptData, type ReceiptChange } from '@/components/Receipt';
 import { preferences } from '@/lib/preferences';
 import { currentQuery } from '@/hooks/useFilters';
 import { reportResult } from '@/hooks/useRecords';
@@ -103,11 +104,13 @@ function Field({ label, error, wide, children }: { label: string; error?: string
     </div>;
 }
 
-export default function RecordForm({ accounts, categories, tags, noteSuggestions = [], template, initial, recordId, onSuccess, onCancel }: FormLists & {
+export default function RecordForm({ accounts, categories, tags, noteSuggestions = [], template, initial, recordId, receipt, onSuccess, onCancel }: FormLists & {
     template?: Template | null;
     /** The transaction to change or to copy. */
     initial?: Values;
     recordId?: number;
+    /** The photo of the bill it has already. */
+    receipt?: string | null;
     onSuccess: () => void;
     onCancel: () => void;
 }) {
@@ -131,6 +134,7 @@ export default function RecordForm({ accounts, categories, tags, noteSuggestions
         };
     });
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [photo, setPhoto] = useState<ReceiptChange>();
     const [saving, setSaving] = useState(false);
     const [suggesting, setSuggesting] = useState(false);
     const rules = (usePage<SharedData>().props.globalTransactionData as { rules?: CategoryRule[] } | null)?.rules ?? [];
@@ -211,11 +215,14 @@ export default function RecordForm({ accounts, categories, tags, noteSuggestions
             ...Object.fromEntries(Object.entries(sent).map(([key, value]) => [key, value === '' ? null : value])),
             template_id: template?.id ?? null,
             _filters: currentQuery(),
+            ...receiptData(photo),
+            // A file can only be sent with POST, and an empty list not at all.
+            ...(photo && { ...(editing && { _method: 'put' }), ...(!sent.tags.length && { tags: null }) }),
         };
         // A failed save keeps the form open with everything typed in it.
         const failed = (page: { props: { errors?: object; flash?: unknown } }) =>
             Object.keys(page.props.errors ?? {}).length > 0 || !!(page.props.flash as { error?: string } | undefined)?.error;
-        router[editing ? 'put' : 'post'](editing ? route('record.update', recordId) : route('record.store'), data as never, {
+        router[editing && !photo ? 'put' : 'post'](editing ? route('record.update', recordId) : route('record.store'), data as never, {
             preserveState: failed,
             preserveScroll: (page) => editing || failed(page),
             onStart: () => setSaving(true),
@@ -309,6 +316,9 @@ export default function RecordForm({ accounts, categories, tags, noteSuggestions
                         {/* Pressing would first take the focus from the note and close this list. */}
                         {suggestions.map((note) => <button key={note} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { change('note', note); setSuggesting(false); }}>{note}</button>)}
                     </div>}
+                </Field>
+                <Field label="Bill" error={errors.receipt} wide>
+                    <ReceiptField saved={receipt} photo={photo} title={values.note.trim() || 'this transaction'} onChange={(next) => { setPhoto(next); setErrors((current) => ({ ...current, receipt: '' })); }} />
                 </Field>
             </div>
         </div>

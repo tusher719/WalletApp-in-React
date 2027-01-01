@@ -9,6 +9,14 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.126.0] - 2027-01-02
+
+### Added
+
+- Records and Split: a photo of the bill with each transaction and each expense. Take it with the phone or choose one, open it large from the details, and change or remove it when you edit. A small mark in the list shows which ones have it.
+- Split: friends can send the photo along with an expense from the guest page, so you can check it before you approve. Who has the link sees the photos of that event.
+- The photos are made smaller before they are sent, without the place where they were taken. They are private, are deleted together with what they belong to, and are in the download of your data.
+
 ## [0.125.0] - 2027-01-02
 
 ### Added
