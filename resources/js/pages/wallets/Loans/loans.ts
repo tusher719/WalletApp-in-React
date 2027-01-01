@@ -13,6 +13,8 @@ export interface Entry {
     transaction_ref: string | null;
     status: 'completed' | 'pending' | 'failed';
     note: string | null;
+    /** The event it was moved from. Its amount can't be changed in Loans. */
+    split: { id: number; name: string } | null;
 }
 
 export interface Person {

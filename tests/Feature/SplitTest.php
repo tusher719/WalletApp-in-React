@@ -4,6 +4,9 @@ use App\Models\Account;
 use App\Models\Record;
 use App\Models\SplitEvent;
 use App\Models\SplitItem;
+use App\Models\SplitPayment;
+use App\Models\Transaction;
+use App\Models\TransactionHistory;
 use App\Models\User;
 use App\Models\WalletCat;
 use App\Services\SplitService;
@@ -258,4 +261,102 @@ test('the items of an expense are kept, replaced and have to come to the amount'
     $save([$chicken], 446.25, 'put', "/{$expense->id}");
     $this->delete("/wallet/split/{$event->id}/expenses/{$expense->id}");
     expect(SplitItem::count())->toBe(0);
+});
+
+test('what is open can go to loans, and comes back until it is paid back there', function () {
+    $event = wholeTour($this);
+    $ids = people($event);
+    $url = "/wallet/split/{$event->id}";
+    $old = Transaction::create(['user_id' => $this->user->id, 'name' => 'Sumon vai', 'status' => 'inactive']);
+    $row = fn (string $from, string $to, float $amount, ?int $person = null) => ['from_id' => $ids[$from], 'to_id' => $ids[$to], 'amount' => $amount, 'person_id' => $person];
+    $move = fn (array $moves, array $more = []) => $this->post("{$url}/loans", ['moves' => $moves, ...$more]);
+    $loans = fn () => collect($this->get('/transactions')->assertOk()->viewData('page')['props']['people'])->keyBy('name');
+
+    $move([$row('Sumon', 'Rafi', 500)])->assertSessionHasErrors('moves');
+    $move([])->assertSessionHasErrors('moves');
+    $stranger = Transaction::create(['user_id' => User::factory()->create()->id, 'name' => 'Stranger']);
+    $move([$row('Nila', 'Tuli', 5, $stranger->id)])->assertSessionHasErrors('moves.0.person_id');
+    // One that is wrong, and none is moved.
+    $move([$row('Nila', 'Tuli', 2500), $row('Sumon', 'Tuli', 1000.01)])->assertSessionHasErrors('amount');
+    expect(TransactionHistory::count())->toBe(0)->and(Transaction::count())->toBe(2);
+
+    $due = today()->addWeek()->toDateString();
+    $move([$row('Nila', 'Tuli', 2500), $row('Sumon', 'Tuli', 1000, $old->id)], ['due_date' => $due])->assertSessionHasNoErrors();
+    expect($loans()['Nila'])->toMatchArray(['balance' => 2500.0, 'due_date' => $due])
+        ->and($loans()['Nila']['entries'][0]['split'])->toBe(['id' => $event->id, 'name' => 'Tour'])
+        ->and($loans()['Sumon vai'])->toMatchArray(['balance' => 1000.0, 'status' => 'active']);
+    pay($this, $event, 'Sumon', 'Rafi', 500)->assertSessionHasNoErrors();
+    expect(shown($this, $event))->toMatchArray(['settled' => true, 'in_loans' => 3500]);
+
+    // In Loans only the amount and the direction are fixed.
+    $nila = Transaction::firstWhere('name', 'Nila');
+    $entry = $nila->histories()->first();
+    $values = ['type' => 'expense', 'amount' => 2500, 'date' => today()->toDateString(), 'payment_method' => 'other', 'note' => 'In January'];
+    $this->put("/transactions/history/{$entry->id}", ['amount' => 2000] + $values)->assertSessionHasErrors('amount');
+    $this->put("/transactions/history/{$entry->id}", ['type' => 'income'] + $values)->assertSessionHasErrors('amount');
+    $this->put("/transactions/history/{$entry->id}", $values)->assertSessionHasNoErrors();
+
+    // Paid back in part: it can't be taken back from either side.
+    $this->post('/transactions/history', ['transaction_id' => $nila->id, 'type' => 'income', 'amount' => 100] + $values)->assertSessionHasNoErrors();
+    $payment = SplitPayment::firstWhere('loan_entry_id', $entry->id);
+    $this->delete("{$url}/payments/{$payment->id}")->assertSessionHasErrors('loan');
+    $this->delete("/transactions/history/{$entry->id}")->assertSessionHasErrors('loan');
+    expect($payment->fresh())->not->toBeNull();
+
+    $this->delete('/transactions/history/' . $nila->histories()->where('type', 'income')->first()->id)->assertSessionHasNoErrors();
+    $this->delete("{$url}/payments/{$payment->id}")->assertSessionHasNoErrors();
+    expect($entry->fresh())->toBeNull()->and(balancesOf($this, $event)['Nila'])->toBe(-2500.0);
+
+    // Deleted in Loans, the entry or the whole person: open in Split again.
+    $move([$row('Nila', 'Tuli', 2000, $nila->id)])->assertSessionHasNoErrors();
+    $this->delete('/transactions/history/' . $nila->histories()->first()->id)->assertSessionHasNoErrors();
+    $this->delete("/transactions/{$old->id}")->assertSessionHasNoErrors();
+    expect(balancesOf($this, $event))->toMatchArray(['Nila' => -2500.0, 'Sumon' => -1000.0])->and($event->payments()->count())->toBe(1);
+
+    // The debt stays when the event goes, and can be changed then.
+    $move([$row('Nila', 'Tuli', 2500, $nila->id)]);
+    $this->delete($url);
+    expect($loans()['Nila'])->toMatchArray(['balance' => 2500.0])->and($loans()['Nila']['entries'][0]['split'])->toBeNull();
+    $this->put('/transactions/history/' . $nila->histories()->first()->id, ['amount' => 2000] + $values)->assertSessionHasNoErrors();
+});
+
+test('what the user owes goes to loans as received', function () {
+    $event = tour($this, ['Rafi']);
+    spend($this, $event, 'Rafi', 100, ['Tuli', 'Rafi']);
+    $ids = people($event);
+    $this->post("/wallet/split/{$event->id}/loans", ['moves' => [['from_id' => $ids['Tuli'], 'to_id' => $ids['Rafi'], 'amount' => 50]]])->assertSessionHasNoErrors();
+    expect(TransactionHistory::first()->only(['type', 'amount', 'note']))->toBe(['type' => 'income', 'amount' => '50.00', 'note' => 'Tour'])->and(shown($this, $event)['settled'])->toBeTrue();
+
+    $this->actingAs(User::factory()->create());
+    $this->post("/wallet/split/{$event->id}/loans", ['moves' => [['from_id' => $ids['Tuli'], 'to_id' => $ids['Rafi'], 'amount' => 50]]])->assertForbidden();
+});
+
+test('the rest of a payment can be forgiven, and counts as cost of who forgave it', function () {
+    $event = tour($this, ['Rafi']);
+    spend($this, $event, 'Tuli', 970, ['Tuli', 'Rafi']);
+    $ids = people($event);
+    $give = fn (float $amount, float $waived, string $from = 'Rafi', string $to = 'Tuli') => $this->post("/wallet/split/{$event->id}/payments",
+        ['from_id' => $ids[$from], 'to_id' => $ids[$to], 'amount' => $amount, 'waived' => $waived, 'paid_on' => today()->toDateString()]);
+
+    $give(450, 35.01)->assertSessionHasErrors('amount');
+    $give(0, 0)->assertSessionHasErrors('amount');
+    $give(450, -5)->assertSessionHasErrors('waived');
+    $give(450, 35)->assertSessionHasNoErrors();
+    expect(shown($this, $event))->toMatchArray(['settled' => true, 'my_share' => 485, 'my_cost' => 520]);
+
+    $account = Account::create(['user_id' => $this->user->id, 'name' => 'Cash', 'slug' => 'cash', 'amount' => 5000, 'account_type' => 'cash', 'currency' => 'BDT', 'status' => 'active']);
+    $category = WalletCat::create(['user_id' => $this->user->id, 'name' => 'Travel', 'category_slug' => 'travel', 'type' => 'expense', 'status' => 'active']);
+    $this->post("/wallet/split/{$event->id}/record", ['account_id' => $account->id, 'category_id' => $category->id, 'transaction_date' => today()->toDateString()])->assertSessionHasNoErrors();
+    expect((float) Record::first()->amount)->toBe(520.0);
+
+    // Deleting the payment opens all of it again. Then all of it is forgiven.
+    $this->delete("/wallet/split/{$event->id}/payments/" . $event->payments()->first()->id);
+    expect(balancesOf($this, $event)['Rafi'])->toBe(-485.0);
+    $give(0, 485)->assertSessionHasNoErrors();
+    expect(shown($this, $event))->toMatchArray(['settled' => true, 'my_cost' => 970]);
+
+    // The other way round it comes off the user's cost.
+    spend($this, $event, 'Rafi', 200, ['Tuli', 'Rafi']);
+    $give(60, 40, 'Tuli', 'Rafi')->assertSessionHasNoErrors();
+    expect(shown($this, $event))->toMatchArray(['settled' => true, 'my_share' => 585, 'my_cost' => 1030]);
 });

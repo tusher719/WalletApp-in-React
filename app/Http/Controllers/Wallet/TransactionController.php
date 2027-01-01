@@ -21,7 +21,7 @@ class TransactionController extends Controller
 {
     public function index()
     {
-        $people = Transaction::with(['histories' => fn ($query) => $query->orderByDesc('id')])
+        $people = Transaction::with(['histories' => fn ($query) => $query->with('splitPayment.event')->orderByDesc('id')])
             ->where('user_id', auth()->id())
             ->orderByDesc('id')
             ->get()
@@ -53,6 +53,8 @@ class TransactionController extends Controller
                         'transaction_ref' => $entry->transaction_ref,
                         'status' => $entry->status,
                         'note' => $entry->note,
+                        // The event it was moved from.
+                        'split' => $entry->splitPayment?->event->only(['id', 'name']),
                     ])->values(),
                 ];
             });

@@ -1,12 +1,12 @@
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { notify } from '@/utils/toast';
 import { useRef } from 'react';
-import { eventText, type Expense, type SplitEvent } from './split';
+import { eventText, type Expense, type Payment, type SplitEvent } from './split';
 
 /** The account as text, to paste in WhatsApp or Messenger. */
-export default function ShareDialog({ event, expenses, onClose }: { event: SplitEvent; expenses: Expense[]; onClose: () => void }) {
+export default function ShareDialog({ event, expenses, payments, onClose }: { event: SplitEvent; expenses: Expense[]; payments: Payment[]; onClose: () => void }) {
     const field = useRef<HTMLTextAreaElement>(null);
-    const text = eventText(event, expenses);
+    const text = eventText(event, expenses, payments);
     const copy = async () => {
         try {
             await navigator.clipboard.writeText(text);

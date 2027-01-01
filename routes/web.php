@@ -285,6 +285,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('/{event}/expenses/{expense}', 'destroyExpense')->name('expenses.destroy');
             Route::post('/{event}/payments', 'storePayment')->name('payments.store');
             Route::delete('/{event}/payments/{payment}', 'destroyPayment')->name('payments.destroy');
+            Route::post('/{event}/loans', 'storeLoans')->name('loans');
             Route::post('/{event}/record', 'storeRecord')->name('record');
         });
 

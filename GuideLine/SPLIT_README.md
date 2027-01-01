@@ -1,6 +1,6 @@
 # Split Guide
 
-Version 0.123.0 · 2027-01-01 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.124.0 · 2027-01-02 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/wallet/split`। বন্ধুদের সাথে মিলে খরচ (tour, খাওয়া, birthday) ভাগ করার হিসাব: কে কত দিয়েছে, কে কাকে কত দেবে।
 
@@ -20,6 +20,7 @@ Frontend folder: `resources/js/pages/wallets/Split/`
 | খরচের form, ভাগ করার তিন নিয়ম | `ExpenseForm.tsx` |
 | "Next"-এর পরের item list: Item, Qty, Unit, Rate, Amount, আর Other costs | `ItemList.tsx` |
 | "Paid" করার form | `PayForm.tsx` |
+| Loans-এ পাঠানোর form (একজন বা সবাই) | `LoanForm.tsx` |
 | Records-এ নিজের ভাগ যোগ করার form | `RecordForm.tsx` |
 | Share করার লেখা | `ShareDialog.tsx`, লেখাটা বানায় `split.tsx`-এর `eventText()` |
 | Style | `resources/css/split.css` (সাথে `goals.css`, `budgets.css`, `account.css`) |
@@ -34,7 +35,8 @@ Frontend folder: `resources/js/pages/wallets/Split/`
 - **Settle up**: যে সবচেয়ে বেশি দেবে, সে আগে দেয় যে সবচেয়ে বেশি পাবে তাকে। তাই payment সবসময় মানুষের সংখ্যার চেয়ে কম।
 - সব হিসাব পয়সায় হয়। সমান ভাগে পয়সা না মিললে বাকিটা প্রথম জনদের কাছে যায়। এই হিসাব দুই জায়গায় আছে: `SplitService::divideEqually()` আর `split.tsx`-এর `divideEqually()`। একটা বদলালে অন্যটাও বদলাবেন।
 - Percent-এর ভাগ Goals-এর হিসাবই ব্যবহার করে (`GoalService::divide()`)।
-- বাকির চেয়ে বেশি শোধ করা যায় না। কম দিলে বাকিটা open থাকে।
+- বাকির চেয়ে বেশি শোধ করা যায় না। কম দিলে বাকিটা open থাকে, অথবা **Forgive the other** দিয়ে মাফ করা যায় (৪৮৫-এর জায়গায় ৪৫০ দিলে ৩৫ মাফ)। Amount 0 দিলে পুরোটাই মাফ হয়।
+- মাফ করা টাকা একই payment-এর `split_payments.waived`-এ থাকে, তাই payment মুছলে দুটোই ফিরে আসে।
 
 ## Item list
 
@@ -48,14 +50,24 @@ Frontend folder: `resources/js/pages/wallets/Split/`
 ## Records-এর সাথে সম্পর্ক
 
 - Split-এর কোনো খরচ বা payment account-এর balance বদলায় না।
-- সবাই সমান হলে **Add to Records** আসে। শুধু নিজের ভাগটা একটা expense হয়, কারণ তখন পকেট থেকে ঠিক ওইটুকুই গেছে।
+- সবাই সমান হলে **Add to Records** আসে। শুধু নিজের ভাগটা একটা expense হয়, কারণ তখন পকেট থেকে ঠিক ওইটুকুই গেছে। আপনি কাউকে মাফ করলে সেটা যোগ হয়, কেউ আপনাকে মাফ করলে বাদ যায় (`my_cost`)।
 - একবারই যোগ হয়। পরে ভাগ বদলালে **Update the record** ওই record-এর amount ঠিক করে।
 - Record মুছলে আবার যোগ করা যায়। Event মুছলে record থেকে যায়।
 - শুধু active BDT account আর expense category ব্যবহার করা যায়।
+
+## Loans-এর সাথে সম্পর্ক
+
+- যে পরে দেবে, তার বাকি **Move to Loans** দিয়ে Loans-এ পাঠানো যায়। শুধু "You"-এর সাথে যে বাকি, সেটা। দুই বন্ধুর নিজেদের বাকি যায় না।
+- পাঠালে Split-এ `split_payments`-এর একটা row হয় (`loan_entry_id` সহ), আর Loans-এ একটা entry। তাই Split-এ শোধ, Loans-এ বাকি: টাকা দুবার গোনা হয় না।
+- একই নামের মানুষ Loans-এ থাকলে সে আগে থেকেই select করা থাকে। না থাকলে নতুন মানুষ হয়। Inactive থাকলে Active হয়ে যায়।
+- ফেরত দিলে সেটা Loans-এ লিখবেন, Split-এ না।
+- Split থেকে ফেরানো, Loans-এর entry মোছা, বা মানুষটাকে মোছা: তিনটাতেই Split-এ আবার বাকি দেখায়। ফেরালে নতুন বানানো মানুষটা Loans-এ থেকে যায়।
+- কিছু টাকা ফেরত এসে গেলে আর ফেরানো যায় না, আগে ওই entry মুছতে হয় (`SplitService::takeBack()`)। পুরো মানুষটাকে মুছলে এই বাধা নেই।
+- Loans-এ এই entry-র amount আর type বদলানো যায় না। Event মুছলে entry থেকে যায়, তখন বদলানো যায়।
+- Account-এর balance বদলায় না।
 
 ## মনে রাখবেন
 
 - বন্ধুরা শুধু নাম, তাদের account লাগে না। এক event-এ একই নাম দুবার দেওয়া যায় না।
 - "You" শুরুতেই থাকে, কিন্তু বাদ দেওয়া যায় (অন্যদের হিসাব শুধু রাখার জন্য)। Box-এ ক্লিক করলে dropdown থেকে আবার আনা যায়। You না থাকলে অন্তত দুজন লাগে।
 - যে বন্ধু কোনো খরচ বা payment-এ আছে, তাকে বাদ দেওয়া যায় না।
-- Loans page-এর সাথে এখনো কোনো সম্পর্ক নেই।

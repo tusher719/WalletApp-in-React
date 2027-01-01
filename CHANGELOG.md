@@ -9,6 +9,15 @@ The current version lives in `package.json` and is shown under the app name and 
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [0.124.0] - 2027-01-02
+
+### Added
+
+- Split: what is open between you and a friend can be moved to Loans, for who pays later. Move one or all of them, the whole amount or a part, to someone who is already in Loans or a new person, with a date to pay it back by. In Split it counts as settled then. The balance of your accounts does not change.
+- Split: what was moved can be taken back, and is open in Split again. The same happens when it is deleted in Loans. Once some of it is paid back in Loans, that has to be deleted first.
+- Split: when someone gives less than they owe, the rest can be forgiven in Mark as paid, also all of it. Then nothing stays open. What you forgive is added to your cost in Records, and what you are forgiven comes off it.
+- Loans: an entry that came from Split has a link to its event. Its amount can't be changed in Loans.
+
 ## [0.123.0] - 2027-01-01
 
 ### Added

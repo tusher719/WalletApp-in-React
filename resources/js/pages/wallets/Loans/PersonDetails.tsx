@@ -1,6 +1,7 @@
 import ProgressBar from '@/components/ui/progress';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ArrowDownLeft, ArrowUpRight, MoreVertical, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Link } from '@inertiajs/react';
 import { useRef } from 'react';
 import { Money } from '../Dashboard/format';
 import { plural } from '../WalletCollection';
@@ -77,6 +78,7 @@ function EntryRow({ entry, balance, onEdit, onDelete }: { entry: Entry; balance:
                 <DropdownMenuItem variant="destructive" onSelect={() => { chosen.current = onDelete; }}><Trash2 />Delete</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
-        {entry.note && <small className="loan-note">{entry.note}</small>}
+        {entry.split && <small className="loan-note">From <Link href={`/wallet/split/${entry.split.id}`}>{entry.split.name}</Link> in Split</small>}
+        {entry.note && entry.note !== entry.split?.name && <small className="loan-note">{entry.note}</small>}
     </li>;
 }

@@ -1,6 +1,6 @@
 # Loans (ধার / পাওনা) Guide
 
-Version 0.86.0 · 2026-12-23 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 0.124.0 · 2027-01-02 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/transactions`। আগে এর নাম ছিল "Savings Goals", কিন্তু data ছিল ধারের হিসাব। তাই page-টা ধারের জন্য বানানো।
 
@@ -33,3 +33,4 @@ Frontend folder: `resources/js/pages/wallets/Loans/`
 
 - মানুষ delete করলে তার সব entry-ও মুছে যায় (database cascade)। হিসাব রাখতে চাইলে Inactive করুন।
 - এই page-এর entry Records বা Accounts-এর balance বদলায় না।
+- Split থেকে আসা entry-তে event-এর link থাকে। এর amount আর type এখানে বদলানো যায় না, মুছলে Split-এ আবার বাকি দেখায়। বিস্তারিত: [SPLIT_README.md](SPLIT_README.md)

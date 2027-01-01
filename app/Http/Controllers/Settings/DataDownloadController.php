@@ -75,7 +75,7 @@ class DataDownloadController extends Controller
                 ->get(['e.name as event', 'x.spent_on as date', 'x.title as expense', 'i.name as item', 'i.qty', 'i.unit', 'i.rate', 'i.amount']),
             'split_payments' => DB::table('split_payments as y')->join('split_events as e', 'e.id', '=', 'y.split_event_id')->join('split_members as f', 'f.id', '=', 'y.from_id')
                 ->join('split_members as t', 't.id', '=', 'y.to_id')->where('e.user_id', $id)->orderBy('e.event_date')->orderBy('y.paid_on')->orderBy('y.id')
-                ->get(['e.name as event', 'y.paid_on as date', 'f.name as from', 't.name as to', 'y.amount']),
+                ->select(['e.name as event', 'y.paid_on as date', 'f.name as from', 't.name as to', 'y.amount', 'y.waived as forgiven'])->selectRaw('case when y.loan_entry_id is null then 0 else 1 end as moved_to_loans')->get(),
             'tasks' => DB::table('tasks as t')->join('task_lists as l', 'l.id', '=', 't.task_list_id')->where('l.user_id', $id)
                 ->orderBy('l.title')->orderBy('t.due_date')
                 ->get(['l.title as list', 't.title', 't.description', 't.due_date', 't.priority', 't.is_completed as done', 't.is_starred as starred']),
