@@ -39,6 +39,9 @@ export interface SplitEvent {
 
 export type Method = 'equal' | 'amount' | 'percent';
 
+/** One line of what was bought. A cost, such as travel, has only a name and an amount. */
+export interface Bought { name: string; qty: number | null; unit: string | null; rate: number | null; amount: number; is_cost: boolean }
+
 export interface Expense {
     id: number;
     title: string;
@@ -47,6 +50,8 @@ export interface Expense {
     paid_by: number;
     method: Method;
     shares: { member_id: number; amount: number; percent: number | null }[];
+    /** Empty when only the total is known. */
+    items: Bought[];
 }
 
 export interface Payment extends Transfer { id: number; date: string }
@@ -81,13 +86,28 @@ export function divideEqually(amount: number, count: number) {
     return Array.from({ length: count }, (_, index) => (each + (index < total - each * count ? 1 : 0)) / 100);
 }
 
+/** An expense and its items, a line each. */
+const expenseLines = ({ title, amount, items }: Expense, payer: string) => [`- ${title}: ${taka(amount)}, paid by ${payer}`,
+    ...items.map((item) => `   ${item.name}${item.qty === null ? '' : `, ${item.qty} ${item.unit ?? ''}`.trimEnd()}: ${taka(item.amount)}`)];
+
+/** One expense as plain text, with the share of each one. */
+export function expenseText(expense: Expense, members: Member[]) {
+    const name = (id: number) => members.find((member) => member.id === id)?.name ?? '';
+    return [
+        ...expenseLines(expense, name(expense.paid_by)).map((line, index) => (index ? line.trimStart() : `${line.slice(2)}, ${formatDate(expense.date)}`)),
+        '',
+        'Each person',
+        ...members.flatMap(({ id }) => expense.shares.filter((share) => share.member_id === id).map((share) => `- ${name(id)}: ${taka(share.amount)}`)),
+    ].join('\n');
+}
+
 /** The whole account as plain text, with real names, because friends read it. */
 export function eventText(event: SplitEvent, expenses: Expense[]) {
     const name = (id: number) => event.members.find((member) => member.id === id)?.name ?? '';
     return [
         `${event.name}, ${formatDate(event.date)}`,
         `Total: ${taka(event.total)}`,
-        ...(expenses.length ? ['', 'Expenses', ...[...expenses].reverse().map(({ title, amount, paid_by: by }) => `- ${title}: ${taka(amount)}, paid by ${name(by)}`)] : []),
+        ...(expenses.length ? ['', 'Expenses', ...[...expenses].reverse().flatMap((expense) => expenseLines(expense, name(expense.paid_by)))] : []),
         '',
         'Each person',
         ...event.members.map((member) => `- ${member.name}: paid ${taka(member.paid)}, share ${taka(member.share)}`),

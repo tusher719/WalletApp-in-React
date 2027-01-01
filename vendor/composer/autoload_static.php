@@ -586,6 +586,7 @@ class ComposerStaticInit1f262bac50023658481a1d68f40a3e69
         'App\\Models\\RecurringTransaction' => __DIR__ . '/../..' . '/app/Models/RecurringTransaction.php',
         'App\\Models\\SplitEvent' => __DIR__ . '/../..' . '/app/Models/SplitEvent.php',
         'App\\Models\\SplitExpense' => __DIR__ . '/../..' . '/app/Models/SplitExpense.php',
+        'App\\Models\\SplitItem' => __DIR__ . '/../..' . '/app/Models/SplitItem.php',
         'App\\Models\\SplitMember' => __DIR__ . '/../..' . '/app/Models/SplitMember.php',
         'App\\Models\\SplitPayment' => __DIR__ . '/../..' . '/app/Models/SplitPayment.php',
         'App\\Models\\SplitShare' => __DIR__ . '/../..' . '/app/Models/SplitShare.php',

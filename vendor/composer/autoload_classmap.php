@@ -69,6 +69,7 @@ return array(
     'App\\Models\\RecurringTransaction' => $baseDir . '/app/Models/RecurringTransaction.php',
     'App\\Models\\SplitEvent' => $baseDir . '/app/Models/SplitEvent.php',
     'App\\Models\\SplitExpense' => $baseDir . '/app/Models/SplitExpense.php',
+    'App\\Models\\SplitItem' => $baseDir . '/app/Models/SplitItem.php',
     'App\\Models\\SplitMember' => $baseDir . '/app/Models/SplitMember.php',
     'App\\Models\\SplitPayment' => $baseDir . '/app/Models/SplitPayment.php',
     'App\\Models\\SplitShare' => $baseDir . '/app/Models/SplitShare.php',

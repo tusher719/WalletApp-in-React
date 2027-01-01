@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\SplitEvent;
 use App\Models\SplitExpense;
+use App\Models\SplitItem;
 use App\Models\SplitMember;
 use App\Models\SplitPayment;
 use App\Models\WalletCat;
@@ -54,7 +55,7 @@ class SplitController extends Controller
     public function show(SplitEvent $event)
     {
         $this->authorizeOwner($event);
-        $event->load(SplitService::RELATIONS);
+        $event->load([...SplitService::RELATIONS, 'expenses.items']);
 
         return Inertia::render('wallets/Split/Show', [
             'event' => $this->splits->format($event),
@@ -69,6 +70,14 @@ class SplitController extends Controller
                     'member_id' => $share->split_member_id,
                     'amount' => (float) $share->amount,
                     'percent' => $share->percent === null ? null : (float) $share->percent,
+                ]),
+                'items' => $expense->items->map(fn (SplitItem $item) => [
+                    'name' => $item->name,
+                    'qty' => $item->qty === null ? null : (float) $item->qty,
+                    'unit' => $item->unit,
+                    'rate' => $item->rate === null ? null : (float) $item->rate,
+                    'amount' => (float) $item->amount,
+                    'is_cost' => $item->is_cost,
                 ]),
             ]),
             'payments' => $event->payments->map(fn (SplitPayment $payment) => [
@@ -236,9 +245,22 @@ class SplitController extends Controller
             'shares.*.member_id' => 'required|integer|distinct',
             // The amount or the percent. Not used when it is divided equally.
             'shares.*.value' => 'required_unless:method,equal|nullable|numeric|min:0.01|max:9999999999',
-        ], ['shares.required' => 'Choose who it was for', 'shares.*.value.*' => 'Enter a number above zero for everyone who takes part']);
+            // What was bought. Optional, but when it is there it has to come to the amount.
+            'items' => 'nullable|array|max:200',
+            'items.*.name' => 'required|string|max:255',
+            'items.*.qty' => 'nullable|numeric|min:0|max:99999999',
+            'items.*.unit' => 'nullable|string|max:20',
+            'items.*.rate' => 'nullable|numeric|min:0|max:9999999999',
+            'items.*.amount' => 'required|numeric|min:0.01|max:9999999999',
+            'items.*.is_cost' => 'boolean',
+        ], ['items.max' => 'A list can have 200 lines at most', 'items.*.name.required' => 'Give every line a name', 'items.*.amount.*' => 'Every line needs an amount above zero', 'shares.required' => 'Choose who it was for', 'shares.*.value.*' => 'Enter a number above zero for everyone who takes part']);
 
-        DB::transaction(function () use ($event, $expense, $data) {
+        $items = collect($data['items'] ?? []);
+        if ($items->isNotEmpty() && $items->sum(fn ($item) => SplitService::paisa($item['amount'])) !== SplitService::paisa($data['amount'])) {
+            throw ValidationException::withMessages(['items' => 'The list and the amount are not the same']);
+        }
+
+        DB::transaction(function () use ($event, $expense, $data, $items) {
             $this->lock($event);
             $values = collect($data['shares'])->mapWithKeys(fn ($share) => [(int) $share['member_id'] => round((float) ($share['value'] ?? 0), 2)])->all();
             $members = $event->members->pluck('id');
@@ -260,11 +282,13 @@ class SplitController extends Controller
                 'percent' => GoalService::divide((float) $data['amount'], $values),
                 'amount' => $values,
             };
-            $expense->fill(collect($data)->except('shares')->all())->save();
+            $expense->fill(collect($data)->except('shares', 'items')->all())->save();
             $expense->shares()->delete();
             foreach ($parts as $id => $amount) {
                 $expense->shares()->create(['split_member_id' => $id, 'amount' => $amount, 'percent' => $data['method'] === 'percent' ? $values[$id] : null]);
             }
+            $expense->items()->delete();
+            $expense->items()->createMany($items->map(fn ($item) => ! empty($item['is_cost']) ? ['qty' => null, 'unit' => null, 'rate' => null] + $item : $item)->all());
         });
     }
 

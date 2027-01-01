@@ -10,10 +10,11 @@ import '../../../../css/account.css';
 import '../../../../css/budgets.css';
 import '../../../../css/goals.css';
 import '../../../../css/split.css';
-import { Money, dayTitle } from '../Dashboard/format';
+import { Money } from '../Dashboard/format';
 import { ItemIcon, plural } from '../WalletCollection';
 import EventForm from './EventForm';
 import ExpenseForm from './ExpenseForm';
+import Expenses from './Expenses';
 import PayForm from './PayForm';
 import People from './People';
 import RecordForm from './RecordForm';
@@ -21,7 +22,7 @@ import { Payments, Progress, Transfers } from './SettleUp';
 import ShareDialog from './ShareDialog';
 import { DeleteDialog, DeleteEvent, EventBadge, FALLBACK, colorsOf, eventUrl, memberName, taka, transferText, type Expense, type Option, type Payment, type SplitEvent, type Transfer } from './split';
 
-type Open = 'edit' | 'delete' | 'share' | 'expense' | 'record' | { edit: Expense } | { remove: Expense } | { pay: Transfer } | { undo: Payment } | null;
+type Open = 'edit' | 'delete' | 'share' | 'expense' | 'record' | { edit: Expense; items?: boolean; copy?: boolean } | { remove: Expense } | { pay: Transfer } | { undo: Payment } | null;
 
 export default function Show({ event, expenses, payments, known, accounts, categories }: { event: SplitEvent; expenses: Expense[]; payments: Payment[]; known: string[]; accounts: Option[]; categories: Option[] }) {
     const [open, setOpen] = useState<Open>(null);
@@ -34,7 +35,6 @@ export default function Show({ event, expenses, payments, known, accounts, categ
     const colors = colorsOf([auth.user.name, ...known, ...members.map(({ name }) => name)]);
     const breadcrumbs: BreadcrumbItem[] = [{ title: 'Split', href: '/wallet/split' }, { title: event.name, href: eventUrl(event) }];
     const nameOf = (id: number, inside = false) => { const member = members.find((item) => item.id === id); return !member ? '' : inside && member.is_me ? 'you' : memberName(member); };
-    const sharedBy = ({ shares }: Expense) => (shares.length === members.length ? 'for everyone' : `for ${shares.map(({ member_id: id }) => nameOf(id, true)).join(', ')}`);
 
     const updateRecord = () => router.post(`${eventUrl(event)}/record`, {}, {
         preserveScroll: true,
@@ -93,14 +93,7 @@ export default function Show({ event, expenses, payments, known, accounts, categ
 
             <section className="dash-panel account-list">
                 <header className="dash-head"><h2>Expenses</h2><button type="button" className="account-button" data-primary onClick={() => setOpen('expense')}><Plus aria-hidden="true" />Add expense</button></header>
-                {expenses.length === 0 ? <p className="dash-empty">Nothing paid yet. Add the first expense to start.</p> : <ul className="split-rows">{expenses.map((expense) => <li key={expense.id}>
-                    <p>{expense.title}<small>{dayTitle(expense.date)}, {nameOf(expense.paid_by, true)} paid {sharedBy(expense)}{expense.method !== 'equal' && `, by ${expense.method}`}</small></p>
-                    <b><Money value={expense.amount} exact /></b>
-                    <span>
-                        <button type="button" aria-label={`Edit ${expense.title}`} title="Edit" onClick={() => setOpen({ edit: expense })}><Pencil aria-hidden="true" /></button>
-                        <button type="button" aria-label={`Delete ${expense.title}`} title="Delete" data-danger onClick={() => setOpen({ remove: expense })}><Trash2 aria-hidden="true" /></button>
-                    </span>
-                </li>)}</ul>}
+                {expenses.length === 0 ? <p className="dash-empty">Nothing paid yet. Add the first expense to start.</p> : <Expenses expenses={expenses} members={members} colors={colors} onEdit={(expense, how) => setOpen({ edit: expense, ...how })} onDelete={(expense) => setOpen({ remove: expense })} />}
             </section>
         </div>
 
@@ -109,7 +102,7 @@ export default function Show({ event, expenses, payments, known, accounts, categ
         {open === 'share' && <ShareDialog event={event} expenses={expenses} onClose={close} />}
         {open === 'expense' && <ExpenseForm event={event} colors={colors} onClose={close} />}
         {open === 'record' && <RecordForm event={event} accounts={accounts} categories={categories} onClose={close} />}
-        {open && typeof open === 'object' && 'edit' in open && <ExpenseForm event={event} expense={open.edit} colors={colors} onClose={close} />}
+        {open && typeof open === 'object' && 'edit' in open && <ExpenseForm event={event} expense={open.edit} items={open.items} copy={open.copy} colors={colors} onClose={close} />}
         {open && typeof open === 'object' && 'pay' in open && <PayForm event={event} transfer={open.pay} onClose={close} />}
         {open && typeof open === 'object' && 'remove' in open && <DeleteDialog title={`Delete ${open.remove.title}?`} url={`${eventUrl(event)}/expenses/${open.remove.id}`} done={`${open.remove.title} deleted`} onClose={close}>
             <p><strong><Money value={open.remove.amount} exact /></strong>, paid by {nameOf(open.remove.paid_by, true)}. What everyone owes changes with it.</p>
