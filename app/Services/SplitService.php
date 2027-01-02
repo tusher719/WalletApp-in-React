@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 /** Who paid, who owes. Everything is counted in paisa, so that nothing is lost by rounding. */
 class SplitService
 {
-    public const RELATIONS = ['members', 'expenses.shares', 'payments', 'record'];
+    public const RELATIONS = ['members.friend', 'expenses.shares', 'payments', 'record'];
 
     /** Load RELATIONS first. */
     public function format(SplitEvent $event): array
@@ -38,6 +38,8 @@ class SplitService
                 'id' => $member->id,
                 'name' => $member->name,
                 'is_me' => $member->is_me,
+                'friend' => $member->split_friend_id,
+                'photo' => $member->friend?->photo_path ? route('split.friends.photo', [$member->friend->id, 'v' => substr(md5($member->friend->photo_path), 0, 8)], false) : null,
                 'paid' => $paid->get($member->id, 0) / 100,
                 'share' => $shares->get($member->id, 0) / 100,
                 // Above zero: still gets this much. Below zero: still owes it.

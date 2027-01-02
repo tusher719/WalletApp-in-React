@@ -209,9 +209,9 @@ test('an event can go without the user, who can join or leave it later', functio
     expect(shown($this, $event)['settled'])->toBeTrue();
     $this->post("/wallet/split/{$event->id}/record")->assertSessionHasErrors('record');
 
-    $known = fn () => $this->get("/wallet/split/{$event->id}")->viewData('page')['props']['known'];
+    $known = fn () => array_column($this->get("/wallet/split/{$event->id}")->viewData('page')['props']['known'], 'name');
     tour($this, ['Mim', 'rafi']);
-    expect($known())->toBe(['rafi', 'Mim', 'Nila']);
+    expect($known())->toBe(['Rafi', 'Mim', 'Nila']);
     $this->actingAs(User::factory()->create());
     tour($this, ['Stranger']);
     $this->actingAs($this->user);

@@ -24,6 +24,11 @@
     "typescript-eslint": "^8.23.0"
   },
   "dependencies": {
+    "@dicebear/avataaars": "^9.4.3",
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/lorelei": "^9.4.3",
+    "@dicebear/notionists": "^9.4.3",
+    "@dicebear/open-peeps": "^9.4.3",
     "@headlessui/react": "^2.2.9",
     "@inertiajs/react": "^2.0.14",
     "@mantine/core": "^9.7.3",

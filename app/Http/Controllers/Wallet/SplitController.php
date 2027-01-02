@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\SplitEvent;
 use App\Models\SplitExpense;
-use App\Models\SplitMember;
 use App\Models\SplitPayment;
 use App\Models\SplitSuggestion;
 use App\Models\Transaction;
 use App\Models\WalletCat;
 use App\Services\ReceiptService;
 use App\Services\RecordService;
+use App\Services\SplitFriendService;
 use App\Services\SplitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,13 +24,14 @@ use Inertia\Inertia;
 /** Costs shared with friends. Nothing here touches an account, except the user's own share when it is added to Records. */
 class SplitController extends Controller
 {
-    public function __construct(private SplitService $splits, private ReceiptService $receipts) {}
+    public function __construct(private SplitService $splits, private ReceiptService $receipts, private SplitFriendService $friends) {}
 
     public function index()
     {
         return Inertia::render('wallets/Split/Index', [
             'events' => SplitEvent::where('user_id', auth()->id())->with(SplitService::RELATIONS)->orderByDesc('event_date')->orderByDesc('id')->get()
                 ->map(fn (SplitEvent $event) => $this->splits->format($event)),
+            'known' => $this->friends->known(auth()->id()),
         ]);
     }
 
@@ -44,7 +45,7 @@ class SplitController extends Controller
                 $event->members()->create(['name' => auth()->user()->name, 'is_me' => true]);
             }
             foreach ($data['friends'] as $friend) {
-                $event->members()->create(['name' => $friend['name']]);
+                $event->members()->create(['name' => $friend['name'], 'split_friend_id' => $this->friends->named($event->user_id, $friend['name'])->id]);
             }
 
             return $event;
@@ -78,8 +79,7 @@ class SplitController extends Controller
             ]),
             'people' => $this->people()->orderBy('name')->get(['id', 'name']),
             // To choose from when the event is edited, the ones seen last first.
-            'known' => SplitMember::where('is_me', false)->whereIn('split_event_id', SplitEvent::where('user_id', auth()->id())->select('id'))
-                ->latest('id')->pluck('name')->unique(fn ($name) => Str::lower($name))->values(),
+            'known' => $this->friends->known(auth()->id()),
             'accounts' => $this->accounts()->orderBy('name')->get(['id', 'name', 'icon', 'color']),
             'categories' => $this->categories()->orderBy('name')->get(['id', 'name', 'category_icon as icon', 'color']),
         ]);
@@ -116,10 +116,10 @@ class SplitController extends Controller
             }
             foreach ($data['friends'] as $friend) {
                 if (empty($friend['id'])) {
-                    $event->members()->create(['name' => $friend['name']]);
+                    $event->members()->create(['name' => $friend['name'], 'split_friend_id' => $this->friends->named($event->user_id, $friend['name'])->id]);
                 } else {
                     $member = $friends->get($friend['id']) ?? throw ValidationException::withMessages(['friends' => 'One of these friends is gone. Reload the page and try again.']);
-                    $member->update(['name' => $friend['name']]);
+                    $this->friends->rename($member, $friend['name'], $event->user_id);
                 }
             }
         });

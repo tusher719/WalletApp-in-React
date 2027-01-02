@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ReceiptService;
+use App\Services\SplitFriendService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -31,9 +32,11 @@ class DataDownloadController extends Controller
                 $zip->addFromString($kind.'.'.pathinfo($path, PATHINFO_EXTENSION), Storage::disk('local')->get($path));
             }
         }
-        // Under the same names as `receipt_path` in the backup.
-        foreach (Storage::disk('local')->files(app(ReceiptService::class)->folder($user->id)) as $path) {
-            $zip->addFile(Storage::disk('local')->path($path), $path);
+        // Under the same names as `receipt_path` and `photo_path` in the backup.
+        foreach ([app(ReceiptService::class), app(SplitFriendService::class)] as $service) {
+            foreach (Storage::disk('local')->files($service->folder($user->id)) as $path) {
+                $zip->addFile(Storage::disk('local')->path($path), $path);
+            }
         }
         $zip->close();
 
@@ -71,6 +74,7 @@ class DataDownloadController extends Controller
             'loans' => DB::table('transaction_histories as h')->join('transactions as p', 'p.id', '=', 'h.transaction_id')->where('p.user_id', $id)
                 ->orderBy('p.name')->orderBy('h.date')
                 ->get(['p.name as person', 'h.date', 'h.time', 'h.type', 'h.amount', 'h.charge', 'h.payment_method', 'h.transaction_ref as reference', 'h.status', 'h.note']),
+            'friends' => DB::table('split_friends')->where('user_id', $id)->orderBy('name')->get(['name', 'phone', 'email', 'note']),
             'split' => DB::table('split_expenses as x')->join('split_events as e', 'e.id', '=', 'x.split_event_id')->join('split_members as p', 'p.id', '=', 'x.paid_by')
                 ->join('split_shares as s', 's.split_expense_id', '=', 'x.id')->join('split_members as m', 'm.id', '=', 's.split_member_id')->where('e.user_id', $id)
                 ->orderBy('e.event_date')->orderBy('e.id')->orderBy('x.spent_on')->orderBy('x.id')->orderBy('m.id')
@@ -117,6 +121,7 @@ class DataDownloadController extends Controller
             'goal_entries' => $of('goal_entries', 'goal_id', 'goals'),
             'people' => $own('transactions'),
             'loan_entries' => $of('transaction_histories', 'transaction_id', 'transactions'),
+            'split_friends' => $own('split_friends'),
             'split_events' => $own('split_events'),
             'split_members' => $of('split_members', 'split_event_id', 'split_events'),
             'split_expenses' => $of('split_expenses', 'split_event_id', 'split_events'),

@@ -7,6 +7,7 @@ import { type SharedData } from '@/types';
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import { initializeTheme } from './hooks/use-appearance';
+import { watchBackButton } from './hooks/use-back-to-close';
 import { TransactionModalProvider } from '@/contexts/TransactionModalContext';
 import OfflineNotice from '@/components/OfflineNotice';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -17,6 +18,8 @@ import { setPreferences } from '@/lib/preferences';
 import { mantineTheme, syncedColorSchemeManager } from '@/lib/mantine';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+watchBackButton();
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,

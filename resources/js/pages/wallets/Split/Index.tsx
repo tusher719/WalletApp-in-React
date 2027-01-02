@@ -1,8 +1,8 @@
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/preferences';
-import { type BreadcrumbItem } from '@/types';
-import { Head, Link } from '@inertiajs/react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { type BreadcrumbItem, type SharedData } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Pencil, Trash2, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import '../../../../css/budgets.css';
 import '../../../../css/goals.css';
@@ -10,7 +10,7 @@ import '../../../../css/split.css';
 import { Money } from '../Dashboard/format';
 import { CollectionDropdown, ItemIcon, WalletCollectionToolbar, WalletEmpty, plural } from '../WalletCollection';
 import EventForm from './EventForm';
-import { DeleteEvent, EventBadge, FALLBACK, IDEAS, eventUrl, type SplitEvent } from './split';
+import { DeleteEvent, EventBadge, FALLBACK, Faces, IDEAS, eventUrl, facesOf, type Known, type SplitEvent } from './split';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Split', href: '/wallet/split' }];
 
@@ -36,7 +36,8 @@ function EventCard({ event, onEdit, onDelete }: { event: SplitEvent; onEdit: () 
     </article>;
 }
 
-export default function Index({ events }: { events: SplitEvent[] }) {
+export default function Index({ events, known }: { events: SplitEvent[]; known: Known[] }) {
+    const { user } = usePage<SharedData>().props.auth;
     const [search, setSearch] = useState('');
     const [show, setShow] = useState('all');
     const [open, setOpen] = useState<Open>(null);
@@ -49,14 +50,13 @@ export default function Index({ events }: { events: SplitEvent[] }) {
         { key: 'settled', title: 'Settled', items: shown.filter(({ settled }) => settled) },
     ].filter(({ key, items }) => items.length && (show === 'all' || show === key));
 
-    // The newest events come first, so the friends seen last do too.
-    const known = [...new Map(events.flatMap(({ members }) => members.filter(({ is_me: me }) => !me).map(({ name }) => [name.toLowerCase(), name] as const)).reverse()).values()].reverse();
+    const names = known.map(({ name }) => name);
     const unsettled = events.filter(({ settled }) => !settled);
     const gets = events.filter(({ my_balance: balance }) => balance > 0);
     const owes = events.filter(({ my_balance: balance }) => balance < 0);
     const sum = (items: SplitEvent[]) => items.reduce((total, { my_balance: balance }) => total + Math.abs(balance), 0);
 
-    return <AppLayout breadcrumbs={breadcrumbs}>
+    return <AppLayout breadcrumbs={breadcrumbs}><Faces.Provider value={facesOf([...known, { name: user.name, photo: user.avatar }])}>
         <Head title="Split" />
 
         <div className="bud-page">
@@ -70,9 +70,9 @@ export default function Index({ events }: { events: SplitEvent[] }) {
                 </section>
             </> : <>
                 <WalletCollectionToolbar title="Split" description={unsettled.length ? `${plural(unsettled.length, 'event')} to settle` : 'Everything is settled'} item="event" onCreate={() => setOpen({ mode: 'new' })}
-                    controls={{ search, setSearch }} placeholder="Search events and friends" filters={<CollectionDropdown label="Show" prefix="Show" value={show} onChange={setShow} options={[
+                    controls={{ search, setSearch }} placeholder="Search events and friends" filters={<><Link href="/wallet/split/friends" className="col-dropdown split-friends-link"><UsersRound aria-hidden="true" />Friends</Link><CollectionDropdown label="Show" prefix="Show" value={show} onChange={setShow} options={[
                         { value: 'all', label: 'All' }, { value: 'open', label: 'Open' }, { value: 'settled', label: 'Settled' },
-                    ]} />} />
+                    ]} /></>} />
                 <dl className="bud-totals">
                     <div><dt>Your share<small>In {plural(events.filter(({ members }) => members.some(({ is_me: me }) => me)).length, 'event')}</small></dt><dd><Money value={events.reduce((total, event) => total + event.my_share, 0)} /></dd></div>
                     <div data-over={owes.length > 0 || undefined}><dt>You owe<small>{owes.length ? `In ${plural(owes.length, 'event')}` : 'Nothing open'}</small></dt><dd><Money value={sum(owes)} /></dd></div>
@@ -86,8 +86,8 @@ export default function Index({ events }: { events: SplitEvent[] }) {
             </>}
         </div>
 
-        {open?.mode === 'new' && <EventForm start={open.start} known={known} onClose={close} />}
-        {open?.mode === 'edit' && <EventForm event={open.event} known={known} onClose={close} />}
+        {open?.mode === 'new' && <EventForm start={open.start} known={names} onClose={close} />}
+        {open?.mode === 'edit' && <EventForm event={open.event} known={names} onClose={close} />}
         {open?.mode === 'delete' && <DeleteEvent event={open.event} onClose={close} />}
-    </AppLayout>;
+    </Faces.Provider></AppLayout>;
 }

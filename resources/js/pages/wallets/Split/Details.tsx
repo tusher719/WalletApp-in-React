@@ -1,8 +1,10 @@
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { useBackToClose } from '@/hooks/use-back-to-close';
+import { Link } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Money, dayTitle } from '../Dashboard/format';
-import { Avatar, memberName, paymentNote, taka, transferText, withTaka, type Expense, type Member, type Payment, type Transfer } from './split';
+import { Avatar, friendUrl, memberName, paymentNote, taka, transferText, withTaka, type Expense, type Member, type Payment, type Transfer } from './split';
 
 interface Line { key: string; text: string; note?: string; amount: number }
 
@@ -11,7 +13,7 @@ const sum = (lines: Line[]) => lines.reduce((total, { amount }) => total + Math.
 /** One step of the sum, with what it is made of. */
 function Part({ title, sign, lines, empty }: { title: string; sign: '+' | '−'; lines: Line[]; empty?: string }) {
     if (!lines.length && !empty) return null;
-    return <section>
+    return <section data-state={!lines.length ? undefined : sign === '+' ? 'gets' : 'owes'}>
         <h3>{title}<b>{lines.length > 0 && sign} <Money value={sum(lines)} exact /></b></h3>
         {lines.length ? <ul>{lines.map(({ key, text, note, amount }) => <li key={key}><span>{text}{note && <small>{withTaka(note)}</small>}</span><Money value={amount} exact /></li>)}</ul> : <p>{empty}</p>}
     </section>;
@@ -19,6 +21,7 @@ function Part({ title, sign, lines, empty }: { title: string; sign: '+' | '−';
 
 /** Everything about one person, next to the page: what they paid, what they used, and what they gave and got. It adds up to what they get or owe. */
 export default function Details({ members, expenses, payments, transfers, colors, start, onPay, onClose }: { members: Member[]; expenses: Expense[]; payments: Payment[]; transfers: Transfer[]; colors: Map<string, string>; start: number; onPay?: (from: number, to: number) => void; onClose: () => void }) {
+    useBackToClose(onClose);
     const [who, setWho] = useState(start);
     const member = members.find(({ id }) => id === who) ?? members[0];
     const { id, is_me: me, balance } = member;
@@ -42,10 +45,11 @@ export default function Details({ members, expenses, payments, transfers, colors
                 <div className="split-sheet-sum" data-state={balance > 0 ? 'gets' : balance < 0 ? 'owes' : undefined}>
                     <Avatar name={member.name} colors={colors} />
                     <p>{memberName(member)}<span>{state}</span></p>
+                    {member.friend && <Link href={friendUrl({ id: member.friend })} replace>Profile</Link>}
                 </div>
                 {plan.length > 0 && <section>
                     <h3>To be even</h3>
-                    <ul className="split-sheet-plan">{plan.map((transfer) => <li key={`${transfer.from}-${transfer.to}`}>
+                    <ul className="split-sheet-plan">{plan.map((transfer) => <li key={`${transfer.from}-${transfer.to}`} data-state={transfer.to === id ? 'gets' : 'owes'}>
                         <span>{transferText(members, transfer)}<small><Money value={transfer.amount} exact /></small></span>
                         {onPay && <button type="button" onClick={() => onPay(transfer.from, transfer.to)}><Check aria-hidden="true" />Mark paid</button>}
                     </li>)}</ul>

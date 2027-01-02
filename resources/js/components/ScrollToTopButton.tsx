@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import ScrollProgressLine from './ScrollProgressLine';
 
 /**
  * Scroll Back To Top Button
@@ -28,6 +29,7 @@ export default function ScrollToTopButton() {
 
     return (
         <button type="button" onClick={scrollToTop} className="back-to-top" data-visible={visible} aria-hidden={!visible} tabIndex={visible ? 0 : -1}>
+            <ScrollProgressLine />
             <span className="back-to-top-icon">
                 <ArrowUp size={15} strokeWidth={2.5} aria-hidden="true" />
             </span>

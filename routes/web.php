@@ -48,6 +48,7 @@ use App\Http\Controllers\Wallet\DeletedRecordController;
 use App\Http\Controllers\Wallet\RecordsController;
 use App\Http\Controllers\Wallet\RecurringController;
 use App\Http\Controllers\Wallet\SplitController;
+use App\Http\Controllers\Wallet\SplitFriendController;
 use App\Http\Controllers\Wallet\SplitGuestController;
 use App\Http\Controllers\Wallet\SubCatController;
 use App\Http\Controllers\Wallet\TagController;
@@ -70,6 +71,7 @@ Route::get('/', function () {
 // An event of Split, for friends who have the link.
 Route::get('/s/{token}', [SplitGuestController::class, 'show'])->middleware('throttle:60,1')->name('split.guest');
 Route::post('/s/{token}', [SplitGuestController::class, 'store'])->middleware('throttle:10,1')->name('split.guest.store');
+Route::get('/s/{token}/picture/{id}', [SplitGuestController::class, 'picture'])->whereNumber('id')->middleware('throttle:240,1')->name('split.guest.picture');
 Route::get('/s/{token}/receipt/{kind}/{id}', [SplitGuestController::class, 'receipt'])->whereIn('kind', ['expense', 'suggestion'])->whereNumber('id')->middleware('throttle:120,1')->name('split.guest.receipt');
 
 // ============================================
@@ -278,6 +280,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ========================================
     // COSTS SHARED WITH FRIENDS
     // ========================================
+    Route::controller(SplitFriendController::class)
+        ->prefix('wallet/split/friends')
+        ->name('split.friends.')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('/photos', 'storePhotos')->name('photos.store');
+            Route::get('/{friend}', 'show')->name('show');
+            Route::put('/{friend}', 'update')->name('update');
+            Route::delete('/{friend}', 'destroy')->name('destroy');
+            Route::get('/{friend}/photo', 'photo')->name('photo');
+            Route::post('/{friend}/photo', 'storePhoto')->name('photo.store');
+            Route::delete('/{friend}/photo', 'destroyPhoto')->name('photo.destroy');
+        });
+
     Route::controller(SplitController::class)
         ->prefix('wallet/split')
         ->name('split.')

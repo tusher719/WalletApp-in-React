@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 
 const FOLLOW_MS = 90;
 
-/** The line at the very top that shows how far down the page is. It glides to its place on every frame, without rendering React. */
-export default function ScrollProgressBar() {
-    const bar = useRef<HTMLDivElement>(null);
+/** The line around the "Back to top" button that shows how far down the page is. It glides to its place on every frame, without rendering React. */
+export default function ScrollProgressLine() {
+    const line = useRef<SVGRectElement>(null);
 
     useEffect(() => {
         const page = document.documentElement;
@@ -22,7 +22,7 @@ export default function ScrollProgressBar() {
             if (still || Math.abs(target - shown) < 0.0005) shown = target;
             last = now;
 
-            if (bar.current) bar.current.style.transform = `scaleX(${shown})`;
+            if (line.current) line.current.style.strokeDasharray = `${shown} 2`;
             frame = shown === target ? 0 : requestAnimationFrame(draw);
         };
         const start = () => {
@@ -45,5 +45,5 @@ export default function ScrollProgressBar() {
         };
     }, []);
 
-    return <div ref={bar} className="scroll-progress" aria-hidden="true" />;
+    return <svg className="back-to-top-line" aria-hidden="true"><rect ref={line} pathLength={1} /></svg>;
 }

@@ -16,7 +16,7 @@ import Expenses from './Expenses';
 import People from './People';
 import { Payments, Progress, Transfers } from './SettleUp';
 import Suggestions from './Suggestions';
-import { Avatar, EventBadge, FALLBACK, colorsOf, type Expense, type Payment, type SplitEvent, type Suggestion } from './split';
+import { Avatar, EventBadge, FALLBACK, Faces, colorsOf, facesOf, type Expense, type Payment, type SplitEvent, type Suggestion } from './split';
 
 /** Remembered on this device only. */
 const keyOf = (event: SplitEvent) => `split-guest-${event.id}`;
@@ -50,7 +50,7 @@ export default function Guest({ token, canAdd, event: shared, expenses, payments
     const me = members.find(({ is_me: mine }) => mine);
     const { transfers } = event;
 
-    return <div className="split-guest">
+    return <Faces.Provider value={facesOf(members)}><div className="split-guest">
         <Head title={event.name}><meta name="robots" content="noindex, nofollow" /></Head>
         <header><p><i aria-hidden="true"><Wallet /></i>Wallet App</p><AppearanceToggleDropdown /></header>
         <main className="dash">
@@ -95,5 +95,5 @@ export default function Guest({ token, canAdd, event: shared, expenses, payments
         </main>
         {details !== null && <Details members={members} expenses={expenses} payments={payments} transfers={transfers} colors={colors} start={details} onClose={() => setDetails(null)} />}
         {adding && me && <ExpenseForm event={event} guest={{ url: `/s/${token}`, who: me.id }} colors={colors} onClose={() => setAdding(false)} />}
-    </div>;
+    </div></Faces.Provider>;
 }
