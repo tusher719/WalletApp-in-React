@@ -1,7 +1,7 @@
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { formatDate } from '@/lib/preferences';
 import { Head } from '@inertiajs/react';
-import { Plus, Wallet } from 'lucide-react';
+import { Plus, UserRoundSearch, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import '../../../../css/dashboard.css';
 import '../../../../css/account.css';
@@ -10,6 +10,7 @@ import '../../../../css/goals.css';
 import '../../../../css/split.css';
 import { Money } from '../Dashboard/format';
 import { ItemIcon, plural } from '../WalletCollection';
+import Details from './Details';
 import ExpenseForm from './ExpenseForm';
 import Expenses from './Expenses';
 import People from './People';
@@ -32,6 +33,7 @@ function remembered(event: SplitEvent) {
 export default function Guest({ token, canAdd, event: shared, expenses, payments, suggestions }: { token: string; canAdd: boolean; event: SplitEvent; expenses: Expense[]; payments: Payment[]; suggestions: Suggestion[] }) {
     const [who, setWho] = useState(() => remembered(shared));
     const [adding, setAdding] = useState(false);
+    const [details, setDetails] = useState<number | null>(null);
     const choose = (id: number | null) => {
         setWho(id);
         try {
@@ -78,10 +80,10 @@ export default function Guest({ token, canAdd, event: shared, expenses, payments
             </section>}
 
             <section className="dash-panel account-list">
-                <header className="dash-head"><h2>Settle up</h2>{transfers.length > 0 && <span className="dash-share">{plural(transfers.length, 'payment')} to go</span>}</header>
+                <header className="dash-head"><h2>Settle up</h2><div className="split-go">{transfers.length > 0 && <span className="dash-share">{plural(transfers.length, 'payment')} to go</span>}{expenses.length > 0 && <button type="button" className="account-button" onClick={() => setDetails(who ?? members[0].id)}><UserRoundSearch aria-hidden="true" />Full details</button>}</div></header>
                 {transfers.length > 0 ? <>
                     {payments.length > 0 && <Progress transfers={transfers} payments={payments} />}
-                    <Transfers members={members} colors={colors} transfers={transfers} />
+                    <Transfers members={members} colors={colors} transfers={transfers} onShow={setDetails} />
                 </> : <p className="split-note">{event.settled ? 'Everyone is even.' : 'There are no expenses yet.'}</p>}
                 {payments.length > 0 && <><h3 className="split-sub">Settled already</h3><Payments members={members} colors={colors} payments={payments} expenses={expenses} /></>}
             </section>
@@ -91,6 +93,7 @@ export default function Guest({ token, canAdd, event: shared, expenses, payments
                 {expenses.length === 0 ? <p className="dash-empty">Nothing paid yet.</p> : <Expenses expenses={expenses} payments={payments} members={members} colors={colors} />}
             </section>
         </main>
+        {details !== null && <Details members={members} expenses={expenses} payments={payments} transfers={transfers} colors={colors} start={details} onClose={() => setDetails(null)} />}
         {adding && me && <ExpenseForm event={event} guest={{ url: `/s/${token}`, who: me.id }} colors={colors} onClose={() => setAdding(false)} />}
     </div>;
 }

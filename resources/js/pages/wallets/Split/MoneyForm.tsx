@@ -3,13 +3,8 @@ import { notify } from '@/utils/toast';
 import { useForm } from '@inertiajs/react';
 import { hundredths } from '../Goals/SplitForm';
 import { WalletChoice, WalletField, WalletFormDialog } from '../WalletFormUI';
-import { eventUrl, memberName, paymentNote, taka, today, transferText, withTaka, type Member, type SplitEvent } from './split';
-
-/** In paisa, what someone gets (above zero) or owes. */
-const standing = (member: Member, balance: number) => {
-    const [name, s] = [memberName(member), member.is_me ? '' : 's'];
-    return balance === 0 ? `${name} ${member.is_me ? 'are' : 'is'} even` : `${name} ${balance > 0 ? `get${s}` : `owe${s}`} ${taka(Math.abs(balance) / 100)}`;
-};
+import Effect from './Effect';
+import { eventUrl, memberName, taka, today, transferText, withTaka, type Member, type SplitEvent } from './split';
 
 /** Money that went from anyone to anyone, also when they owe each other nothing, or when one passes on what another owes. */
 export default function MoneyForm({ event, onClose }: { event: SplitEvent; onClose: () => void }) {
@@ -24,7 +19,7 @@ export default function MoneyForm({ event, onClose }: { event: SplitEvent; onClo
     /** Whose money it is. */
     const owner = data.owner ? find(data.owner) : giver;
     const via = owner === giver ? null : giver.id;
-    const payment = { from: owner.id, to: getter.id, amount: Number(data.amount) || 0, via, expense: null };
+    const payment = { from: owner.id, to: getter.id, amount: Number(data.amount) || 0 };
 
     const change = (next: Partial<typeof data>) => {
         clearErrors();
@@ -39,8 +34,7 @@ export default function MoneyForm({ event, onClose }: { event: SplitEvent; onClo
     };
 
     const given = hundredths(data.amount);
-    const before = (member: Member) => Math.round(member.balance * 100);
-    const owes = Math.max(0, -before(owner));
+    const owes = Math.max(0, -Math.round(owner.balance * 100));
 
     const save = (form: React.FormEvent) => {
         form.preventDefault();
@@ -69,11 +63,6 @@ export default function MoneyForm({ event, onClose }: { event: SplitEvent; onClo
         {members.length > 2 && <WalletChoice label="Whose money was it" value={data.owner} onChange={(value) => change({ owner: value })}
             options={[{ value: '', label: giver.is_me ? 'Your own' : `${giver.name}’s own` }, ...options(members.filter((member) => member !== giver && member !== getter))]}
             hint={via ? `It counts as given by ${owner.is_me ? 'you' : owner.name}. ${memberName(giver)} only passed it on.` : undefined} />}
-        {given > 0 && <div className="split-after" aria-live="polite">
-            <p>{transferText(members, payment, true)} <b>{withTaka(taka(payment.amount))}</b>{paymentNote(members, [], payment)}</p>
-            <ul>{[[owner, before(owner) + given], [getter, before(getter) - given]].map(([member, after]) => <li key={(member as Member).id}>
-                {withTaka(standing(member as Member, after as number))}<small>{withTaka(`Before: ${standing(member as Member, before(member as Member)).replace(`${memberName(member as Member)} `, '')}`)}</small>
-            </li>)}</ul>
-        </div>}
+        <Effect members={members} from={owner} to={getter} amount={data.amount} via={via} />
     </WalletFormDialog>;
 }
