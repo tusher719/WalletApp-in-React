@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'laravel/react-starter-kit',
-        'pretty_version' => 'dev-cc8c69641c21a823a75281b43dd9c23b137a14b2',
-        'version' => 'dev-cc8c69641c21a823a75281b43dd9c23b137a14b2',
-        'reference' => 'cc8c69641c21a823a75281b43dd9c23b137a14b2',
+        'pretty_version' => 'dev-1d534c5909990d0d4d726128c3446b2077adc04f',
+        'version' => 'dev-1d534c5909990d0d4d726128c3446b2077adc04f',
+        'reference' => '1d534c5909990d0d4d726128c3446b2077adc04f',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -407,9 +407,9 @@
             'dev_requirement' => false,
         ),
         'laravel/react-starter-kit' => array(
-            'pretty_version' => 'dev-cc8c69641c21a823a75281b43dd9c23b137a14b2',
-            'version' => 'dev-cc8c69641c21a823a75281b43dd9c23b137a14b2',
-            'reference' => 'cc8c69641c21a823a75281b43dd9c23b137a14b2',
+            'pretty_version' => 'dev-1d534c5909990d0d4d726128c3446b2077adc04f',
+            'version' => 'dev-1d534c5909990d0d4d726128c3446b2077adc04f',
+            'reference' => '1d534c5909990d0d4d726128c3446b2077adc04f',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

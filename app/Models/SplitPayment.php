@@ -5,10 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Money one member gave another to settle up, or what was moved to Loans instead. */
+/** Money one member gave another, or what was moved to Loans instead. */
 class SplitPayment extends Model
 {
-    protected $fillable = ['split_event_id', 'from_id', 'to_id', 'amount', 'waived', 'paid_on', 'loan_entry_id'];
+    protected $fillable = ['split_event_id', 'from_id', 'to_id', 'amount', 'waived', 'paid_on', 'loan_entry_id', 'via_id', 'split_expense_id'];
 
     protected $casts = ['amount' => 'decimal:2', 'waived' => 'decimal:2', 'paid_on' => 'date'];
 

@@ -67,7 +67,11 @@ export interface Suggestion extends Expense { sent_by: number; sent_on: string }
 export interface Guests { url: string | null; can_add: boolean }
 
 /** `waived` is what was forgiven on top of the amount. `loan` is the name in Loans, when it was moved there instead of paid. Guests get it without the name. */
-export interface Payment extends Transfer { id: number; date: string; waived: number; loan: string | null }
+export interface Payment extends Transfer { id: number; date: string; waived: number; loan: string | null;
+    /** Who only passed it on. */
+    via: number | null;
+    /** The expense it was a part of, when it was given for that. */
+    expense: number | null }
 
 export interface LoanPerson { id: number; name: string }
 
@@ -84,6 +88,8 @@ export const IDEAS = [
 export const eventUrl = (event: { id: number }) => `/wallet/split/${event.id}`;
 export const today = () => dayjs().format('YYYY-MM-DD');
 export const taka = (value: number) => `৳${amountText(value, true)}`;
+/** The taka sign is too small in the font of the app, so it gets its own, as in <Money>. */
+export const withTaka = (text: string) => text.split(/(৳)/).map((part, index) => (part === '৳' ? <span key={index} className="dash-taka">৳</span> : part));
 export const memberName = ({ name, is_me: me }: Member) => (me ? 'You' : name);
 
 /** "You give Rafi", "Nila gives you". */
@@ -92,6 +98,13 @@ export function transferText(members: Member[], { from, to }: Transfer, past = f
     const getter = members.find(({ id }) => id === to);
     if (!giver || !getter) return '';
     return `${memberName(giver)} ${past ? 'gave' : giver.is_me ? 'give' : 'gives'} ${getter.is_me ? 'you' : getter.name}`;
+}
+
+/** What a payment was for and who passed it on: ", for Food", ", through Rafi". */
+export function paymentNote(members: Member[], expenses: Expense[], { via, expense }: Pick<Payment, 'via' | 'expense'>) {
+    const carrier = members.find(({ id }) => id === via);
+    const cost = expenses.find(({ id }) => id === expense);
+    return `${cost ? `, for ${cost.title}` : ''}${carrier ? `, through ${carrier.is_me ? 'you' : carrier.name}` : ''}`;
 }
 
 /** The same rounding as SplitService::divideEqually(): what is left over goes to the first ones, one paisa each. */
@@ -108,10 +121,11 @@ const expenseLines = ({ title, amount, items }: Expense, payer: string) => [`- $
     ...items.map((item) => `   ${itemLabel(item)}: ${taka(item.amount)}`)];
 
 /** One expense as plain text, with the share of each one. */
-export function expenseText(expense: Expense, members: Member[]) {
+export function expenseText(expense: Expense, members: Member[], payments: Payment[]) {
     const name = (id: number) => members.find((member) => member.id === id)?.name ?? '';
     return [
         ...expenseLines(expense, name(expense.paid_by)).map((line, index) => (index ? line.trimStart() : `${line.slice(2)}, ${formatDate(expense.date)}`)),
+        ...payments.filter((payment) => payment.expense === expense.id).map(({ from, amount }) => `${name(from)} gave ${taka(amount)} of it`),
         '',
         'Each person',
         ...members.flatMap(({ id }) => expense.shares.filter((share) => share.member_id === id).map((share) => `- ${name(id)}: ${taka(share.amount)}`)),
@@ -134,7 +148,8 @@ export function eventSections(event: SplitEvent, expenses: Expense[], payments: 
         { title: 'Still to pay', rows: pairs(event.transfers, 'gives') },
         { title: 'To be paid back later', rows: pairs(payments.filter(({ loan }) => loan !== null), 'gives') },
         // What was forgiven is between those two: here it is only settled.
-        { title: 'Already settled', rows: pairs(payments.filter(({ loan }) => loan === null).map((payment) => ({ ...payment, amount: Math.round((payment.amount + payment.waived) * 100) / 100 })), 'to') },
+        { title: 'Already settled', rows: payments.filter(({ loan }) => loan === null).map((payment) => ({ ...pairs([payment], 'to')[0], amount: Math.round((payment.amount + payment.waived) * 100) / 100,
+            note: paymentNote(event.members.map((member) => ({ ...member, is_me: false })), expenses, payment).slice(2) || undefined })) },
     ].filter(({ rows }) => rows.length);
     return event.settled && !event.in_loans ? [...sections, { title: 'Everyone is even', rows: [] }] : expenses.length ? sections : [{ title: 'No expenses yet', rows: [] }];
 }

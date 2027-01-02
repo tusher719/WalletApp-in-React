@@ -5,13 +5,13 @@ import { Copy, EllipsisVertical, Eye, EyeOff, ListPlus, MessageSquareText, Penci
 import { useId, useRef, useState } from 'react';
 import { Money, dayTitle } from '../Dashboard/format';
 import { plural } from '../WalletCollection';
-import { Avatar, expenseText, memberName, type Expense, type Member } from './split';
+import { Avatar, expenseText, memberName, type Expense, type Member, type Payment } from './split';
 
 /** As many avatars as fit in a row. */
 const FACES = 6;
 
 /** Guests can't change anything: they have no `onEdit` and `onDelete`. */
-interface Props { members: Member[]; colors: Map<string, string>; onEdit?: (expense: Expense, how?: { items?: boolean; copy?: boolean }) => void; onDelete?: (expense: Expense) => void }
+interface Props { members: Member[]; payments: Payment[]; colors: Map<string, string>; onEdit?: (expense: Expense, how?: { items?: boolean; copy?: boolean }) => void; onDelete?: (expense: Expense) => void }
 
 /** All expenses, under the day they were made, so that the day is there once. */
 export default function Expenses({ expenses, ...rest }: Props & { expenses: Expense[] }) {
@@ -26,7 +26,7 @@ export default function Expenses({ expenses, ...rest }: Props & { expenses: Expe
 }
 
 /** Opens to what was bought and what it comes to for each one. */
-function Row({ expense, members, colors, onEdit, onDelete }: Props & { expense: Expense }) {
+function Row({ expense, members, payments, colors, onEdit, onDelete }: Props & { expense: Expense }) {
     /** What is open under the row: everything, or only who it is for. */
     const [view, setView] = useState<'all' | 'members' | null>(null);
     const open = view !== null;
@@ -35,6 +35,8 @@ function Row({ expense, members, colors, onEdit, onDelete }: Props & { expense: 
     const dialog = useRef(false);
     const id = useId();
     const { title, amount, items, shares, method, receipt } = expense;
+    /** What others gave the one who paid, as a part of it. */
+    const given = payments.filter((payment) => payment.expense === expense.id);
     const payer = members.find((member) => member.id === expense.paid_by);
     const sharing = members.flatMap((member) => shares.filter((share) => share.member_id === member.id).map((share) => ({ member, share })));
     const mine = sharing.find(({ member }) => member.is_me)?.share.amount;
@@ -43,7 +45,7 @@ function Row({ expense, members, colors, onEdit, onDelete }: Props & { expense: 
 
     const left = members.filter(({ id: member }) => !shares.some((share) => share.member_id === member));
     const copyText = async () => {
-        const text = expenseText(expense, members);
+        const text = expenseText(expense, members, payments);
         try {
             await navigator.clipboard.writeText(text);
         } catch {
@@ -115,6 +117,7 @@ function Row({ expense, members, colors, onEdit, onDelete }: Props & { expense: 
             <div>
                 <h4>{method === 'equal' ? 'Divided equally' : `Divided by ${method}`}</h4>
                 <ul>{sharing.map(({ member, share }) => <li key={member.id}><Avatar name={member.name} colors={colors} /><span>{memberName(member)}{member.id === expense.paid_by && <em>paid</em>}{share.percent !== null && <small>{share.percent}%</small>}</span><b><Money value={share.amount} exact /></b></li>)}</ul>
+                {given.map((payment) => <p key={payment.id}>{members.filter(({ id: member }) => member === payment.from).map(memberName)} gave {payer?.is_me ? 'you' : payer?.name} <b><Money value={payment.amount} exact /></b> of it.</p>)}
                 {left.length > 0 && <p>Not in this: {left.map(({ is_me: me, name }) => (me ? 'you' : name)).join(', ')}</p>}
                 {payer && !sharing.some(({ member }) => member === payer) && <p>{memberName(payer)} paid, without a share in it.</p>}
             </div>

@@ -3,7 +3,7 @@ import { formatDate } from '@/lib/preferences';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { notify } from '@/utils/toast';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ChevronLeft, HandCoins, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, HandCoins, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import '../../../../css/dashboard.css';
 import '../../../../css/account.css';
@@ -16,15 +16,16 @@ import EventForm from './EventForm';
 import ExpenseForm from './ExpenseForm';
 import Expenses from './Expenses';
 import LoanForm from './LoanForm';
+import MoneyForm from './MoneyForm';
 import PayForm from './PayForm';
 import People from './People';
 import RecordForm from './RecordForm';
 import { Payments, Progress, Transfers } from './SettleUp';
 import ShareDialog from './ShareDialog';
 import Suggestions from './Suggestions';
-import { DeleteDialog, DeleteEvent, EventBadge, FALLBACK, colorsOf, eventUrl, memberName, taka, transferText, type Expense, type Guests, type LoanPerson, type Option, type Payment, type SplitEvent, type Suggestion, type Transfer } from './split';
+import { DeleteDialog, DeleteEvent, EventBadge, FALLBACK, colorsOf, eventUrl, memberName, paymentNote, taka, transferText, type Expense, type Guests, type LoanPerson, type Option, type Payment, type SplitEvent, type Suggestion, type Transfer } from './split';
 
-type Open = 'edit' | 'delete' | 'share' | 'expense' | 'record' | { edit: Expense; items?: boolean; copy?: boolean } | { remove: Expense } | { pay: Transfer } | { undo: Payment } | { loan: Transfer[] } | { change: Suggestion } | { reject: Suggestion } | null;
+type Open = 'edit' | 'delete' | 'share' | 'expense' | 'money' | 'record' | { edit: Expense; items?: boolean; copy?: boolean } | { remove: Expense } | { pay: Transfer } | { undo: Payment } | { loan: Transfer[] } | { change: Suggestion } | { reject: Suggestion } | null;
 
 export default function Show({ event, expenses, payments, suggestions, guests, known, people, accounts, categories }: { event: SplitEvent; expenses: Expense[]; payments: Payment[]; suggestions: Suggestion[]; guests: Guests; known: string[]; people: LoanPerson[]; accounts: Option[]; categories: Option[] }) {
     const [open, setOpen] = useState<Open>(null);
@@ -83,8 +84,8 @@ export default function Show({ event, expenses, payments, suggestions, guests, k
             </section>}
 
             <section className="dash-panel account-list">
-                <header className="dash-head"><h2>Settle up</h2>{transfers.length > 0 && <div className="split-go"><span className="dash-share">{plural(transfers.length, 'payment')} to go</span>{own.length > 1 && <button type="button" className="account-button" onClick={() => setOpen({ loan: own })}><HandCoins aria-hidden="true" />Move all to Loans</button>}</div>}</header>
-                {expenses.length === 0 ? <p className="split-note">Add the expenses first. Then you see here who gives whom how much.</p> : transfers.length > 0 ? <>
+                <header className="dash-head"><h2>Settle up</h2><div className="split-go">{transfers.length > 0 && <span className="dash-share">{plural(transfers.length, 'payment')} to go</span>}{members.length > 1 && <button type="button" className="account-button" onClick={() => setOpen('money')}><ArrowLeftRight aria-hidden="true" />Money given</button>}{own.length > 1 && <button type="button" className="account-button" onClick={() => setOpen({ loan: own })}><HandCoins aria-hidden="true" />Move all to Loans</button>}</div></header>
+                {expenses.length === 0 && !transfers.length ? <p className="split-note">Add the expenses first. Then you see here who gives whom how much.</p> : transfers.length > 0 ? <>
                     {payments.length > 0 && <Progress transfers={transfers} payments={payments} />}
                     <Transfers members={members} colors={colors} transfers={transfers} onPay={(transfer) => setOpen({ pay: transfer })} onLoan={(transfer) => setOpen({ loan: [transfer] })} />
                     {mine && <p className="split-note">{record ? `${taka(record.amount)} is in your Records as your share.` : 'When everyone is even, you can add your share to Records.'}</p>}
@@ -96,13 +97,13 @@ export default function Show({ event, expenses, payments, suggestions, guests, k
                 </div>}
                 {payments.length > 0 && <>
                     <h3 className="split-sub">{event.in_loans > 0 ? 'Paid or in Loans' : 'Paid'}</h3>
-                    <Payments members={members} colors={colors} payments={payments} onUndo={(payment) => setOpen({ undo: payment })} />
+                    <Payments members={members} colors={colors} payments={payments} expenses={expenses} onUndo={(payment) => setOpen({ undo: payment })} />
                 </>}
             </section>
 
             <section className="dash-panel account-list">
                 <header className="dash-head"><h2>Expenses</h2><button type="button" className="account-button" data-primary onClick={() => setOpen('expense')}><Plus aria-hidden="true" />Add expense</button></header>
-                {expenses.length === 0 ? <p className="dash-empty">Nothing paid yet. Add the first expense to start.</p> : <Expenses expenses={expenses} members={members} colors={colors} onEdit={(expense, how) => setOpen({ edit: expense, ...how })} onDelete={(expense) => setOpen({ remove: expense })} />}
+                {expenses.length === 0 ? <p className="dash-empty">Nothing paid yet. Add the first expense to start.</p> : <Expenses expenses={expenses} payments={payments} members={members} colors={colors} onEdit={(expense, how) => setOpen({ edit: expense, ...how })} onDelete={(expense) => setOpen({ remove: expense })} />}
             </section>
         </div>
 
@@ -110,8 +111,9 @@ export default function Show({ event, expenses, payments, suggestions, guests, k
         {open === 'delete' && <DeleteEvent event={event} onClose={close} />}
         {open === 'share' && <ShareDialog event={event} guests={guests} expenses={expenses} payments={payments} onClose={close} />}
         {open === 'expense' && <ExpenseForm event={event} colors={colors} onClose={close} />}
+        {open === 'money' && <MoneyForm event={event} onClose={close} />}
         {open === 'record' && <RecordForm event={event} accounts={accounts} categories={categories} onClose={close} />}
-        {open && typeof open === 'object' && 'edit' in open && <ExpenseForm event={event} expense={open.edit} items={open.items} copy={open.copy} colors={colors} onClose={close} />}
+        {open && typeof open === 'object' && 'edit' in open && <ExpenseForm event={event} payments={payments} expense={open.edit} items={open.items} copy={open.copy} colors={colors} onClose={close} />}
         {open && typeof open === 'object' && 'change' in open && <ExpenseForm event={event} suggestion={open.change} colors={colors} onClose={close} />}
         {open && typeof open === 'object' && 'reject' in open && <DeleteDialog title={`Reject ${open.reject.title}?`} confirm="Reject" url={`${eventUrl(event)}/suggestions/${open.reject.id}`} done={`${open.reject.title} rejected`} onClose={close}>
             <p><strong><Money value={open.reject.amount} exact /></strong>, sent by {nameOf(open.reject.sent_by, true)}. It is deleted and never counts.</p>
@@ -119,10 +121,10 @@ export default function Show({ event, expenses, payments, suggestions, guests, k
         {open && typeof open === 'object' && 'pay' in open && <PayForm event={event} transfer={open.pay} onClose={close} />}
         {open && typeof open === 'object' && 'loan' in open && <LoanForm event={event} transfers={open.loan} people={people} colors={colors} onClose={close} />}
         {open && typeof open === 'object' && 'remove' in open && <DeleteDialog title={`Delete ${open.remove.title}?`} url={`${eventUrl(event)}/expenses/${open.remove.id}`} done={`${open.remove.title} deleted`} onClose={close}>
-            <p><strong><Money value={open.remove.amount} exact /></strong>, paid by {nameOf(open.remove.paid_by, true)}. What everyone owes changes with it.</p>
+            <p><strong><Money value={open.remove.amount} exact /></strong>, paid by {nameOf(open.remove.paid_by, true)}. What everyone owes changes with it.{payments.some(({ expense }) => expense === open.remove.id) && ' The money that others gave for it is deleted too.'}</p>
         </DeleteDialog>}
         {open && typeof open === 'object' && 'undo' in open && <DeleteDialog title={open.undo.loan === null ? 'Delete this payment?' : 'Take back from Loans?'} confirm={open.undo.loan === null ? undefined : 'Take back'} url={`${eventUrl(event)}/payments/${open.undo.id}`} done={open.undo.loan === null ? 'Payment deleted' : 'It is open here again'} onClose={close}>
-            {open.undo.loan === null ? <p>{transferText(members, open.undo, open.undo.amount > 0)} <strong><Money value={open.undo.amount || open.undo.waived} exact /></strong>{open.undo.waived > 0 && (open.undo.amount > 0 ? <>, and <strong><Money value={open.undo.waived} exact /></strong> was forgiven</> : ', all forgiven')}. It is open again after this.</p>
+            {open.undo.loan === null ? <p>{transferText(members, open.undo, open.undo.amount > 0)} <strong><Money value={open.undo.amount || open.undo.waived} exact /></strong>{open.undo.waived > 0 && (open.undo.amount > 0 ? <>, and <strong><Money value={open.undo.waived} exact /></strong> was forgiven</> : ', all forgiven')}{paymentNote(members, expenses, open.undo)}. What everyone owes changes with it.</p>
                 : <p><strong><Money value={open.undo.amount} exact /></strong> of {open.undo.loan} is deleted in Loans, and is open here again.</p>}
         </DeleteDialog>}
     </AppLayout>;

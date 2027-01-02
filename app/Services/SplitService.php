@@ -133,6 +133,10 @@ class SplitService
             'items.*.rate' => 'nullable|numeric|min:0|max:9999999999',
             'items.*.amount' => 'required|numeric|min:0.01|max:9999999999',
             'items.*.is_cost' => 'boolean',
+            // What others gave the one who paid, for this. Left out, it stays as it is.
+            'advances' => 'nullable|array|max:100',
+            'advances.*.member_id' => 'required|integer|distinct',
+            'advances.*.amount' => 'required|numeric|min:0.01|max:9999999999',
         ], ['items.max' => 'A list can have 200 lines at most', 'items.*.name.required' => 'Give every line a name', 'items.*.amount.*' => 'Every line needs an amount above zero', 'shares.required' => 'Choose who it was for', 'shares.*.value.*' => 'Enter a number above zero for everyone who takes part'])->validate();
 
         $items = collect($data['items'] ?? []);
@@ -179,7 +183,20 @@ class SplitService
     {
         $parts = $this->divideExpense($event, $data);
         $items = collect($data['items'] ?? []);
-        $expense->fill(collect($data)->except('shares', 'items')->all())->save();
+        $advances = collect(array_key_exists('advances', $data) ? $data['advances']
+            : $expense->advances()->get()->map(fn ($payment) => ['member_id' => $payment->from_id, 'amount' => $payment->amount]))
+            // Who paid it all can't have given a part to themselves.
+            ->reject(fn ($advance) => (int) $advance['member_id'] === (int) $data['paid_by']);
+        if ($advances->pluck('member_id')->diff($event->members->pluck('id'))->isNotEmpty()) {
+            throw ValidationException::withMessages(['advances' => 'One of these friends is gone. Reload the page and try again.']);
+        }
+        if ($advances->sum(fn ($advance) => self::paisa($advance['amount'])) > self::paisa($data['amount'])) {
+            throw ValidationException::withMessages(['advances' => 'Others gave more for it than it cost']);
+        }
+
+        $expense->fill(collect($data)->except('shares', 'items', 'advances')->all())->save();
+        $expense->advances()->delete();
+        $expense->advances()->createMany($advances->map(fn ($advance) => ['split_event_id' => $event->id, 'from_id' => $advance['member_id'], 'to_id' => $data['paid_by'], 'amount' => $advance['amount'], 'paid_on' => $data['spent_on']])->all());
         $expense->shares()->delete();
         $expense->shares()->createMany(array_map(fn ($part) => ['split_member_id' => $part['member_id']] + $part, $parts));
         $expense->items()->delete();
