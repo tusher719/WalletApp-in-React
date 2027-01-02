@@ -13,6 +13,15 @@ use Illuminate\Support\Facades\DB;
 
 class RecordService
 {
+    /** What the list and the details show of a record. */
+    public const SHOWN_WITH = [
+        'account:id,name,icon,color',
+        'toAccount:id,name,icon,color',
+        'category:id,name,category_icon,color',
+        'subcategory:id,name,subcat_icon,color',
+        'tags:id,name,icon,color',
+    ];
+
     /** Every filter of the Records page. A list may come as an array or as comma-separated text. */
     public const FILTERS = [
         'search', 'type', 'account_id', 'status', 'category_id', 'subcategory_id', 'tag_ids',
@@ -107,13 +116,7 @@ class RecordService
 
     public function getFilteredRecords(array $filters, int $userId, int $perPage = 50): LengthAwarePaginator
     {
-        $query = $this->filteredQuery($filters, $userId)->with([
-            'account:id,name,icon,color',
-            'toAccount:id,name,icon,color',
-            'category:id,name,category_icon,color',
-            'subcategory:id,name,subcat_icon,color',
-            'tags:id,name,icon,color',
-        ]);
+        $query = $this->filteredQuery($filters, $userId)->with(self::SHOWN_WITH);
 
         return $this->sortRecords($query, $filters['sort_by'] ?? null)->paginate($perPage)->withQueryString();
     }

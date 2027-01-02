@@ -41,11 +41,12 @@ interface Props {
     noteSuggestions?: string[];
     filters: Record<string, unknown>;
     exportHistory?: PastExport[];
+    shown?: WalletRecord | null;
 }
 
 type Open = { mode: 'create'; template?: Named; copy?: WalletRecord } | { mode: 'show' | 'edit' | 'delete'; record: WalletRecord } | null;
 
-export default function Index({ records, totals, dayTotals, accounts, categories, tags, templates = [], noteSuggestions = [], filters: serverFilters, exportHistory = [] }: Props) {
+export default function Index({ records, totals, dayTotals, accounts, categories, tags, templates = [], noteSuggestions = [], filters: serverFilters, exportHistory = [], shown }: Props) {
     const { filters, isLoading, change, clear } = useFilters(serverFilters);
     const selection = useRecords(records.data.map((record) => record.id));
     const slow = useSlow(isLoading);
@@ -66,6 +67,9 @@ export default function Index({ records, totals, dayTotals, accounts, categories
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // The link of one transaction opens its details.
+    useEffect(() => { if (shown) setOpen({ mode: 'show', record: shown }); }, [shown]);
 
     const show = useCallback((record: WalletRecord) => setOpen({ mode: 'show', record }), []);
     const copy = useCallback((record: WalletRecord) => setOpen({ mode: 'create', copy: record }), []);
