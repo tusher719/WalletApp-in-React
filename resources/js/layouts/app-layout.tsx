@@ -5,7 +5,6 @@ import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { AppHorizontalHeader } from '@/components/app-horizontal-header';
 import ThemeCustomizerDrawer from '@/components/ThemeCustomizerDrawer';
 import GlobalTransactionModal from '@/components/GlobalTransactionModal';
-import ScrollProgressBar from '@/components/ScrollProgressBar';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import HelpCenter from '@/components/HelpCenter';
 import PageBody from '@/components/page-body';
@@ -44,9 +43,6 @@ export default function AppLayout({ children, breadcrumbs = [], ...props }: AppL
                 },
             }}
         >
-            {/* Scroll Reading Depth Progress Indicator */}
-            <ScrollProgressBar />
-
             {/* Accessibility: Skip to Content link */}
             <a
                 href="#main-content"

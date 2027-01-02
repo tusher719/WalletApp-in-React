@@ -24,19 +24,21 @@ import RecordForm from './RecordForm';
 import { Payments, Progress, Transfers } from './SettleUp';
 import ShareDialog from './ShareDialog';
 import Suggestions from './Suggestions';
-import { DeleteDialog, DeleteEvent, EventBadge, FALLBACK, colorsOf, eventUrl, memberName, paymentNote, taka, transferText, type Expense, type Guests, type LoanPerson, type Option, type Payment, type SplitEvent, type Suggestion, type Transfer } from './split';
+import { DeleteDialog, DeleteEvent, EventBadge, FALLBACK, Faces, colorsOf, eventUrl, facesOf, memberName, paymentNote, taka, transferText, type Expense, type Guests, type Known, type LoanPerson, type Option, type Payment, type SplitEvent, type Suggestion, type Transfer } from './split';
 
 type Open = 'edit' | 'delete' | 'share' | 'expense' | 'money' | 'record' | { edit: Expense; items?: boolean; copy?: boolean } | { remove: Expense } | { pay: number; to?: number } | { who: number } | { undo: Payment } | { loan: Transfer[] } | { change: Suggestion } | { reject: Suggestion } | null;
 
-export default function Show({ event, expenses, payments, suggestions, guests, known, people, accounts, categories }: { event: SplitEvent; expenses: Expense[]; payments: Payment[]; suggestions: Suggestion[]; guests: Guests; known: string[]; people: LoanPerson[]; accounts: Option[]; categories: Option[] }) {
+export default function Show({ event, expenses, payments, suggestions, guests, known, people, accounts, categories }: { event: SplitEvent; expenses: Expense[]; payments: Payment[]; suggestions: Suggestion[]; guests: Guests; known: Known[]; people: LoanPerson[]; accounts: Option[]; categories: Option[] }) {
     const [open, setOpen] = useState<Open>(null);
     const [updating, setUpdating] = useState(false);
     const close = () => setOpen(null);
     const { members, transfers, record, my_share: share, my_cost: cost, my_balance: balance } = event;
     const mine = members.some(({ is_me: me }) => me);
     const { auth } = usePage<SharedData>().props;
+    const names = known.map(({ name }) => name);
+    const faces = facesOf([...known, ...members, { name: auth.user.name, photo: auth.user.avatar }]);
     // The same names in the same order as in the form, so that everyone has the same colour there.
-    const colors = colorsOf([auth.user.name, ...known, ...members.map(({ name }) => name)]);
+    const colors = colorsOf([auth.user.name, ...names, ...members.map(({ name }) => name)]);
     /** What the user gives or gets, and so can go to Loans. */
     const own = transfers.filter(({ from, to }) => members.some(({ id, is_me: me }) => me && (id === from || id === to)));
     const breadcrumbs: BreadcrumbItem[] = [{ title: 'Split', href: '/wallet/split' }, { title: event.name, href: eventUrl(event) }];
@@ -50,7 +52,7 @@ export default function Show({ event, expenses, payments, suggestions, guests, k
         onError: (messages) => notify.error('The record was not changed', Object.values(messages)[0]),
     });
 
-    return <AppLayout breadcrumbs={breadcrumbs}>
+    return <AppLayout breadcrumbs={breadcrumbs}><Faces.Provider value={faces}>
         <Head title={event.name} />
 
         <div className="dash">
@@ -108,7 +110,7 @@ export default function Show({ event, expenses, payments, suggestions, guests, k
             </section>
         </div>
 
-        {open === 'edit' && <EventForm event={event} known={known} onClose={close} />}
+        {open === 'edit' && <EventForm event={event} known={names} onClose={close} />}
         {open === 'delete' && <DeleteEvent event={event} onClose={close} />}
         {open === 'share' && <ShareDialog event={event} guests={guests} expenses={expenses} payments={payments} onClose={close} />}
         {open === 'expense' && <ExpenseForm event={event} colors={colors} onClose={close} />}
@@ -129,5 +131,5 @@ export default function Show({ event, expenses, payments, suggestions, guests, k
             {open.undo.loan === null ? <p>{transferText(members, open.undo, open.undo.amount > 0)} <strong><Money value={open.undo.amount || open.undo.waived} exact /></strong>{open.undo.waived > 0 && (open.undo.amount > 0 ? <>, and <strong><Money value={open.undo.waived} exact /></strong> was forgiven</> : ', all forgiven')}{paymentNote(members, expenses, open.undo)}. What everyone owes changes with it.</p>
                 : <p><strong><Money value={open.undo.amount} exact /></strong> of {open.undo.loan} is deleted in Loans, and is open here again.</p>}
         </DeleteDialog>}
-    </AppLayout>;
+    </Faces.Provider></AppLayout>;
 }

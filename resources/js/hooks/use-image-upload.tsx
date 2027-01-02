@@ -36,8 +36,8 @@ async function cut(file: File, area: Area, width: number, height: number): Promi
     return new File([blob], 'picture.jpg', { type: 'image/jpeg' });
 }
 
-/** Choosing a picture opens the crop dialog; the chosen part is then saved at once. */
-export function useImageUpload(kind: keyof typeof KINDS): ImageUpload {
+/** Choosing a picture opens the crop dialog; the chosen part is then saved at once as the user's own, or handed to `onFile`. */
+export function useImageUpload(kind: keyof typeof KINDS, onFile?: (file: File) => void): ImageUpload {
     const { label, width, height, round } = KINDS[kind];
     const [busy, setBusy] = useState(false);
     const [source, setSource] = useState<{ file: File; url: string }>();
@@ -72,6 +72,12 @@ export function useImageUpload(kind: keyof typeof KINDS): ImageUpload {
         } catch {
             setBusy(false);
             notify.error('The picture could not be saved. Please try again.');
+            return;
+        }
+        if (onFile) {
+            setBusy(false);
+            close();
+            onFile(image);
             return;
         }
         router.post(route('profile.image.update', kind), { image }, {

@@ -1,15 +1,15 @@
 {
-  "_AccountForm-T72zwyfi.js": {
-    "file": "assets/AccountForm-T72zwyfi.js",
+  "_AccountForm-DWUFQdr9.js": {
+    "file": "assets/AccountForm-DWUFQdr9.js",
     "name": "AccountForm",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletCollection-BkgUvYak.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_dialog-J61UHKVy.js",
+      "_WalletCollection-BjWpagAP.js",
       "_AmountInput-DT7-3et9.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_format-ak-2q0Ks.js"
+      "_WalletFormUI-BB2Yos3J.js",
+      "_format-BgX9Ad3m.js"
     ]
   },
   "_AmountInput-DT7-3et9.js": {
@@ -19,191 +19,209 @@
       "_vendor-voTBd6tx.js"
     ]
   },
-  "_Calculator-CDrCV2uv.js": {
-    "file": "assets/Calculator-CDrCV2uv.js",
+  "_Calculator-d_aiDVaD.js": {
+    "file": "assets/Calculator-d_aiDVaD.js",
     "name": "Calculator",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_format-ak-2q0Ks.js",
-      "_icons-C1ASjGY2.js"
+      "_format-BgX9Ad3m.js",
+      "_icons-RrcEuaJL.js"
     ]
   },
-  "_EventForm-DN0JhI74.js": {
-    "file": "assets/EventForm-DN0JhI74.js",
+  "_EventForm-Dx-IfTTt.js": {
+    "file": "assets/EventForm-Dx-IfTTt.js",
     "name": "EventForm",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_split-iInLLFUB.js",
-      "_icons-C1ASjGY2.js"
+      "_dialog-J61UHKVy.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_split-8VHp2gM-.js",
+      "_icons-RrcEuaJL.js"
     ]
   },
-  "_IconDisplay-CZJnUuDo.js": {
-    "file": "assets/IconDisplay-CZJnUuDo.js",
+  "_IconDisplay-CKTPZhSR.js": {
+    "file": "assets/IconDisplay-CKTPZhSR.js",
     "name": "IconDisplay",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_icons-C1ASjGY2.js",
-      "_segmented-BjE2CbJr.js"
+      "_icons-RrcEuaJL.js",
+      "_segmented-CTDP5CuX.js"
     ],
     "dynamicImports": [
       "_lucide-react-Bs1YwgNV.js"
     ]
   },
-  "_MoneyForm-C04V79L4.js": {
-    "file": "assets/MoneyForm-C04V79L4.js",
+  "_MoneyForm-CvPClVWs.js": {
+    "file": "assets/MoneyForm-CvPClVWs.js",
     "name": "MoneyForm",
     "imports": [
       "_vendor-voTBd6tx.js",
       "_AmountInput-DT7-3et9.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_goals-BpgMZme9.js",
-      "_segmented-BjE2CbJr.js",
-      "_icons-C1ASjGY2.js"
+      "_dialog-J61UHKVy.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_goals-BhcdVE5g.js",
+      "_segmented-CTDP5CuX.js",
+      "_icons-RrcEuaJL.js"
     ]
   },
-  "_Receipt-BE09Ju_O.js": {
-    "file": "assets/Receipt-BE09Ju_O.js",
-    "name": "Receipt",
+  "_PictureForm-dIhtu7oc.js": {
+    "file": "assets/PictureForm-dIhtu7oc.js",
+    "name": "PictureForm",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_dialog--Zhb3Zay.js",
-      "_icons-C1ASjGY2.js"
+      "_dialog-J61UHKVy.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_split-8VHp2gM-.js",
+      "_use-image-upload-D-GYu-51.js",
+      "_icons-RrcEuaJL.js"
     ],
-    "css": [
-      "assets/Receipt-CAFySVk8.css"
+    "dynamicImports": [
+      "node_modules/@dicebear/avataaars/lib/index.js",
+      "node_modules/@dicebear/lorelei/lib/index.js",
+      "node_modules/@dicebear/notionists/lib/index.js",
+      "node_modules/@dicebear/open-peeps/lib/index.js"
     ]
   },
   "_Receipt-CAFySVk8.css": {
     "file": "assets/Receipt-CAFySVk8.css",
     "src": "_Receipt-CAFySVk8.css"
   },
-  "_RecordForm-CjpPMCEO.js": {
-    "file": "assets/RecordForm-CjpPMCEO.js",
+  "_Receipt-Cvo69gtx.js": {
+    "file": "assets/Receipt-Cvo69gtx.js",
+    "name": "Receipt",
+    "imports": [
+      "_vendor-voTBd6tx.js",
+      "_dialog-J61UHKVy.js",
+      "_icons-RrcEuaJL.js"
+    ],
+    "css": [
+      "assets/Receipt-CAFySVk8.css"
+    ]
+  },
+  "_RecordForm-0HA4JpCV.js": {
+    "file": "assets/RecordForm-0HA4JpCV.js",
     "name": "RecordForm",
     "imports": [
       "_vendor-voTBd6tx.js",
       "_AmountInput-DT7-3et9.js",
-      "_Receipt-BE09Ju_O.js",
+      "_Receipt-Cvo69gtx.js",
       "resources/js/app.tsx",
       "_useFilters-BooRqQjj.js",
-      "_useRecords-JAFZ6sCK.js",
+      "_useRecords-Dqx7VVbu.js",
       "_category-rules-89RW8zPb.js",
-      "_dialog--Zhb3Zay.js",
+      "_dialog-J61UHKVy.js",
       "_dates-BiO3KjxY.js",
-      "_format-ak-2q0Ks.js",
-      "_Calculator-CDrCV2uv.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_icons-C1ASjGY2.js"
+      "_format-BgX9Ad3m.js",
+      "_Calculator-d_aiDVaD.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_icons-RrcEuaJL.js"
     ]
   },
-  "_SearchAndFilters-DvpbhQK4.js": {
-    "file": "assets/SearchAndFilters-DvpbhQK4.js",
+  "_SearchAndFilters-8zGCP0mm.js": {
+    "file": "assets/SearchAndFilters-8zGCP0mm.js",
     "name": "SearchAndFilters",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
-      "_use-save-preferences-CxLi9508.js",
+      "_app-layout-B-rfy7sI.js",
+      "_use-save-preferences-xpTQ4qdy.js",
       "_useFilters-BooRqQjj.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "_AmountInput-DT7-3et9.js",
-      "_WalletCollection-BkgUvYak.js",
+      "_WalletCollection-BjWpagAP.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_IconDisplay-CZJnUuDo.js"
+      "_IconDisplay-CKTPZhSR.js"
     ]
   },
-  "_SplitForm-D2jjO1lh.js": {
-    "file": "assets/SplitForm-D2jjO1lh.js",
+  "_SplitForm-B98QghhR.js": {
+    "file": "assets/SplitForm-B98QghhR.js",
     "name": "SplitForm",
     "imports": [
       "_vendor-voTBd6tx.js",
       "_AmountInput-DT7-3et9.js",
-      "_segmented-BjE2CbJr.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_goals-BpgMZme9.js"
+      "_segmented-CTDP5CuX.js",
+      "_dialog-J61UHKVy.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_goals-BhcdVE5g.js"
     ]
   },
-  "_Suggestions-DKytVnAB.js": {
-    "file": "assets/Suggestions-DKytVnAB.js",
+  "_Suggestions-D-svMtjs.js": {
+    "file": "assets/Suggestions-D-svMtjs.js",
     "name": "Suggestions",
     "imports": [
       "_vendor-voTBd6tx.js",
       "_AmountInput-DT7-3et9.js",
-      "_Receipt-BE09Ju_O.js",
-      "_segmented-BjE2CbJr.js",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_SplitForm-D2jjO1lh.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_icons-C1ASjGY2.js",
-      "_split-iInLLFUB.js",
+      "_Receipt-Cvo69gtx.js",
+      "_segmented-CTDP5CuX.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_SplitForm-B98QghhR.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_icons-RrcEuaJL.js",
+      "_split-8VHp2gM-.js",
       "_ui-r9iGg4p2.js"
     ]
   },
-  "_TaskForm-_jE6datY.js": {
-    "file": "assets/TaskForm-_jE6datY.js",
+  "_TaskForm-kFWTwQEQ.js": {
+    "file": "assets/TaskForm-kFWTwQEQ.js",
     "name": "TaskForm",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_tasks-Bw7KmtAq.js"
+      "_dialog-J61UHKVy.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_tasks-Ct2xOvsV.js"
     ]
   },
-  "_TransactionDialog-D14JoCtn.js": {
-    "file": "assets/TransactionDialog-D14JoCtn.js",
+  "_TransactionDialog-AWvEJVRT.js": {
+    "file": "assets/TransactionDialog-AWvEJVRT.js",
     "name": "TransactionDialog",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_icons-C1ASjGY2.js"
+      "_transaction-modal-ituWoR_5.js",
+      "_icons-RrcEuaJL.js"
     ]
   },
   "_WalletCollection-BXodlqMm.css": {
     "file": "assets/WalletCollection-BXodlqMm.css",
     "src": "_WalletCollection-BXodlqMm.css"
   },
-  "_WalletCollection-BkgUvYak.js": {
-    "file": "assets/WalletCollection-BkgUvYak.js",
+  "_WalletCollection-BjWpagAP.js": {
+    "file": "assets/WalletCollection-BjWpagAP.js",
     "name": "WalletCollection",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_segmented-BjE2CbJr.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_icons-C1ASjGY2.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_icons-RrcEuaJL.js"
     ],
     "css": [
       "assets/WalletCollection-BXodlqMm.css"
     ]
   },
-  "_WalletDetails-CKXpO1As.js": {
-    "file": "assets/WalletDetails-CKXpO1As.js",
+  "_WalletDetails-BJ0OiNnp.js": {
+    "file": "assets/WalletDetails-BJ0OiNnp.js",
     "name": "WalletDetails",
     "imports": [
       "_vendor-voTBd6tx.js",
       "resources/js/app.tsx",
-      "_dialog--Zhb3Zay.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_icons-C1ASjGY2.js"
+      "_dialog-J61UHKVy.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_icons-RrcEuaJL.js"
     ]
   },
-  "_WalletFormUI-BVWPr32K.js": {
-    "file": "assets/WalletFormUI-BVWPr32K.js",
+  "_WalletFormUI-BB2Yos3J.js": {
+    "file": "assets/WalletFormUI-BB2Yos3J.js",
     "name": "WalletFormUI",
     "imports": [
       "_vendor-voTBd6tx.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_icons-C1ASjGY2.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_icons-RrcEuaJL.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
       "assets/WalletFormUI-Qt18gWRW.css",
@@ -222,21 +240,17 @@
     "file": "assets/account-LtxLJHLh.css",
     "src": "_account-LtxLJHLh.css"
   },
-  "_app-layout-BJfBeC4L.css": {
-    "file": "assets/app-layout-BJfBeC4L.css",
-    "src": "_app-layout-BJfBeC4L.css"
-  },
-  "_app-layout-DYGGIzrO.js": {
-    "file": "assets/app-layout-DYGGIzrO.js",
+  "_app-layout-B-rfy7sI.js": {
+    "file": "assets/app-layout-B-rfy7sI.js",
     "name": "app-layout",
     "imports": [
       "_vendor-voTBd6tx.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_dialog--Zhb3Zay.js",
-      "_segmented-BjE2CbJr.js",
-      "_icons-C1ASjGY2.js",
+      "_dialog-J61UHKVy.js",
+      "_segmented-CTDP5CuX.js",
+      "_icons-RrcEuaJL.js",
       "resources/js/app.tsx"
     ],
     "dynamicImports": [
@@ -245,6 +259,10 @@
     "css": [
       "assets/app-layout-BJfBeC4L.css"
     ]
+  },
+  "_app-layout-BJfBeC4L.css": {
+    "file": "assets/app-layout-BJfBeC4L.css",
+    "src": "_app-layout-BJfBeC4L.css"
   },
   "_auth-layout-HO11DayD.js": {
     "file": "assets/auth-layout-HO11DayD.js",
@@ -260,16 +278,16 @@
     "file": "assets/auth-layout-x-2Jxo65.css",
     "src": "_auth-layout-x-2Jxo65.css"
   },
-  "_budgets-1fIE2grr.js": {
-    "file": "assets/budgets-1fIE2grr.js",
+  "_budgets-DwuSsRYD.js": {
+    "file": "assets/budgets-DwuSsRYD.js",
     "name": "budgets",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
+      "_app-layout-B-rfy7sI.js",
       "resources/js/app.tsx",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js"
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js"
     ]
   },
   "_budgets-zyJ__537.css": {
@@ -296,26 +314,26 @@
       "_vendor-voTBd6tx.js"
     ]
   },
-  "_checkbox-6xVZo7uq.js": {
-    "file": "assets/checkbox-6xVZo7uq.js",
+  "_checkbox-CB_Lzc_U.js": {
+    "file": "assets/checkbox-CB_Lzc_U.js",
     "name": "checkbox",
     "imports": [
       "_vendor-voTBd6tx.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
-      "_icons-C1ASjGY2.js"
+      "_icons-RrcEuaJL.js"
     ]
   },
   "_confirm-dialog-C0XhPb5K.css": {
     "file": "assets/confirm-dialog-C0XhPb5K.css",
     "src": "_confirm-dialog-C0XhPb5K.css"
   },
-  "_confirm-dialog-pMtX-0bI.js": {
-    "file": "assets/confirm-dialog-pMtX-0bI.js",
+  "_confirm-dialog-DJj0yWZ2.js": {
+    "file": "assets/confirm-dialog-DJj0yWZ2.js",
     "name": "confirm-dialog",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_dialog--Zhb3Zay.js"
+      "_dialog-J61UHKVy.js"
     ],
     "css": [
       "assets/confirm-dialog-C0XhPb5K.css"
@@ -332,55 +350,55 @@
       "_vendor-voTBd6tx.js"
     ]
   },
-  "_dialog--Zhb3Zay.js": {
-    "file": "assets/dialog--Zhb3Zay.js",
+  "_dialog-J61UHKVy.js": {
+    "file": "assets/dialog-J61UHKVy.js",
     "name": "dialog",
     "imports": [
       "_vendor-voTBd6tx.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
-      "_icons-C1ASjGY2.js"
+      "_icons-RrcEuaJL.js"
     ]
   },
-  "_format-ak-2q0Ks.js": {
-    "file": "assets/format-ak-2q0Ks.js",
+  "_format-BgX9Ad3m.js": {
+    "file": "assets/format-BgX9Ad3m.js",
     "name": "format",
     "imports": [
       "_vendor-voTBd6tx.js",
       "resources/js/app.tsx"
     ]
   },
-  "_goals-BpgMZme9.js": {
-    "file": "assets/goals-BpgMZme9.js",
+  "_goals-BhcdVE5g.js": {
+    "file": "assets/goals-BhcdVE5g.js",
     "name": "goals",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
+      "_confirm-dialog-DJj0yWZ2.js",
       "resources/js/app.tsx",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js"
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js"
     ]
   },
   "_goals-CvMbhrO4.css": {
     "file": "assets/goals-CvMbhrO4.css",
     "src": "_goals-CvMbhrO4.css"
   },
-  "_icons-C1ASjGY2.js": {
-    "file": "assets/icons-C1ASjGY2.js",
+  "_icons-RrcEuaJL.js": {
+    "file": "assets/icons-RrcEuaJL.js",
     "name": "icons",
     "imports": [
       "_vendor-voTBd6tx.js"
     ]
   },
-  "_index-BSuABuA6.js": {
-    "file": "assets/index-BSuABuA6.js",
+  "_index-DEm9L9f4.js": {
+    "file": "assets/index-DEm9L9f4.js",
     "name": "index",
     "imports": [
       "_vendor-voTBd6tx.js",
       "resources/js/app.tsx",
       "_dates-BiO3KjxY.js",
-      "_icons-C1ASjGY2.js"
+      "_icons-RrcEuaJL.js"
     ]
   },
   "_input-error-CcOH4Q8t.js": {
@@ -400,27 +418,21 @@
       "_utils-DyM_teMs.js"
     ]
   },
-  "_layout-DVMQ_-HK.js": {
-    "file": "assets/layout-DVMQ_-HK.js",
+  "_layout-gi1Iw8BM.js": {
+    "file": "assets/layout-gi1Iw8BM.js",
     "name": "layout",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
-      "_dialog--Zhb3Zay.js",
-      "_icons-C1ASjGY2.js",
+      "_use-image-upload-D-GYu-51.js",
+      "_app-layout-B-rfy7sI.js",
       "resources/js/app.tsx",
-      "_use-save-preferences-CxLi9508.js"
-    ],
-    "css": [
-      "assets/layout-DekSIgnK.css"
+      "_dialog-J61UHKVy.js",
+      "_use-save-preferences-xpTQ4qdy.js",
+      "_icons-RrcEuaJL.js"
     ]
   },
-  "_layout-DekSIgnK.css": {
-    "file": "assets/layout-DekSIgnK.css",
-    "src": "_layout-DekSIgnK.css"
-  },
-  "_loans-Di5qpLgC.js": {
-    "file": "assets/loans-Di5qpLgC.js",
+  "_loans-BrqG--5C.js": {
+    "file": "assets/loans-BrqG--5C.js",
     "name": "loans",
     "imports": [
       "resources/js/app.tsx",
@@ -435,13 +447,13 @@
       "_vendor-voTBd6tx.js"
     ]
   },
-  "_pagination-BkE2uV92.js": {
-    "file": "assets/pagination-BkE2uV92.js",
+  "_pagination-B7yHeMrO.js": {
+    "file": "assets/pagination-B7yHeMrO.js",
     "name": "pagination",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_icons-C1ASjGY2.js"
+      "_WalletCollection-BjWpagAP.js",
+      "_icons-RrcEuaJL.js"
     ]
   },
   "_react-masonry-css.module-CU8nzHQ_.js": {
@@ -455,58 +467,58 @@
     "file": "assets/records-COlnU-Z_.css",
     "src": "_records-COlnU-Z_.css"
   },
-  "_recurring-DFBU2rEL.js": {
-    "file": "assets/recurring-DFBU2rEL.js",
+  "_recurring-Ddy0UG_2.js": {
+    "file": "assets/recurring-Ddy0UG_2.js",
     "name": "recurring",
     "imports": [
       "resources/js/app.tsx",
       "_vendor-voTBd6tx.js",
-      "_WalletCollection-BkgUvYak.js"
+      "_WalletCollection-BjWpagAP.js"
     ]
   },
-  "_segmented-BjE2CbJr.js": {
-    "file": "assets/segmented-BjE2CbJr.js",
+  "_segmented-CTDP5CuX.js": {
+    "file": "assets/segmented-CTDP5CuX.js",
     "name": "segmented",
     "imports": [
       "_vendor-voTBd6tx.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "resources/js/app.tsx"
     ]
   },
-  "_split-BegUpYgy.css": {
-    "file": "assets/split-BegUpYgy.css",
-    "src": "_split-BegUpYgy.css"
-  },
-  "_split-iInLLFUB.js": {
-    "file": "assets/split-iInLLFUB.js",
+  "_split-8VHp2gM-.js": {
+    "file": "assets/split-8VHp2gM-.js",
     "name": "split",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
+      "_confirm-dialog-DJj0yWZ2.js",
       "resources/js/app.tsx",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js"
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js"
     ]
+  },
+  "_split-J59qf7vM.css": {
+    "file": "assets/split-J59qf7vM.css",
+    "src": "_split-J59qf7vM.css"
   },
   "_tasks-BGf1adH1.css": {
     "file": "assets/tasks-BGf1adH1.css",
     "src": "_tasks-BGf1adH1.css"
   },
-  "_tasks-Bw7KmtAq.js": {
-    "file": "assets/tasks-Bw7KmtAq.js",
+  "_tasks-Ct2xOvsV.js": {
+    "file": "assets/tasks-Ct2xOvsV.js",
     "name": "tasks",
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
+      "_app-layout-B-rfy7sI.js",
       "resources/js/app.tsx",
-      "_checkbox-6xVZo7uq.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_icons-C1ASjGY2.js"
+      "_checkbox-CB_Lzc_U.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_dialog-J61UHKVy.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_icons-RrcEuaJL.js"
     ],
     "css": [
       "assets/tasks-BGf1adH1.css"
@@ -524,14 +536,14 @@
     "file": "assets/transaction-modal-BCwY4JqV.css",
     "src": "_transaction-modal-BCwY4JqV.css"
   },
-  "_transaction-modal-DK2SEUEc.js": {
-    "file": "assets/transaction-modal-DK2SEUEc.js",
+  "_transaction-modal-ituWoR_5.js": {
+    "file": "assets/transaction-modal-ituWoR_5.js",
     "name": "transaction-modal",
     "imports": [
       "_vendor-voTBd6tx.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_icons-C1ASjGY2.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_icons-RrcEuaJL.js"
     ],
     "css": [
       "assets/transaction-modal-BCwY4JqV.css"
@@ -548,11 +560,27 @@
       "_vendor-voTBd6tx.js"
     ]
   },
-  "_use-save-preferences-CxLi9508.js": {
-    "file": "assets/use-save-preferences-CxLi9508.js",
+  "_use-image-upload-D-GYu-51.js": {
+    "file": "assets/use-image-upload-D-GYu-51.js",
+    "name": "use-image-upload",
+    "imports": [
+      "_vendor-voTBd6tx.js",
+      "_dialog-J61UHKVy.js",
+      "_icons-RrcEuaJL.js"
+    ],
+    "css": [
+      "assets/use-image-upload-DekSIgnK.css"
+    ]
+  },
+  "_use-image-upload-DekSIgnK.css": {
+    "file": "assets/use-image-upload-DekSIgnK.css",
+    "src": "_use-image-upload-DekSIgnK.css"
+  },
+  "_use-save-preferences-xpTQ4qdy.js": {
+    "file": "assets/use-save-preferences-xpTQ4qdy.js",
     "name": "use-save-preferences",
     "imports": [
-      "_dialog--Zhb3Zay.js",
+      "_dialog-J61UHKVy.js",
       "_vendor-voTBd6tx.js"
     ]
   },
@@ -563,11 +591,11 @@
       "_vendor-voTBd6tx.js"
     ]
   },
-  "_useRecords-JAFZ6sCK.js": {
-    "file": "assets/useRecords-JAFZ6sCK.js",
+  "_useRecords-Dqx7VVbu.js": {
+    "file": "assets/useRecords-Dqx7VVbu.js",
     "name": "useRecords",
     "imports": [
-      "_dialog--Zhb3Zay.js",
+      "_dialog-J61UHKVy.js",
       "_vendor-voTBd6tx.js",
       "_useFilters-BooRqQjj.js"
     ]
@@ -583,19 +611,112 @@
     "file": "assets/vendor-voTBd6tx.js",
     "name": "vendor"
   },
+  "node_modules/@dicebear/avataaars/lib/index.js": {
+    "file": "assets/lib-DdAFFY1O.js",
+    "name": "lib",
+    "src": "node_modules/@dicebear/avataaars/lib/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_PictureForm-dIhtu7oc.js",
+      "_vendor-voTBd6tx.js",
+      "_dialog-J61UHKVy.js",
+      "_ui-r9iGg4p2.js",
+      "_utils-DyM_teMs.js",
+      "_icons-RrcEuaJL.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "resources/js/app.tsx",
+      "_IconDisplay-CKTPZhSR.js",
+      "_segmented-CTDP5CuX.js",
+      "_button-BzVZwCyn.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_split-8VHp2gM-.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_format-BgX9Ad3m.js",
+      "_use-image-upload-D-GYu-51.js"
+    ],
+    "css": [
+      "assets/app-D6o81wZn.css",
+      "assets/WalletFormUI-CmofDzuA.css"
+    ]
+  },
+  "node_modules/@dicebear/lorelei/lib/index.js": {
+    "file": "assets/lib-D1MmOJFc.js",
+    "name": "lib",
+    "src": "node_modules/@dicebear/lorelei/lib/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_PictureForm-dIhtu7oc.js",
+      "_vendor-voTBd6tx.js",
+      "_dialog-J61UHKVy.js",
+      "_ui-r9iGg4p2.js",
+      "_utils-DyM_teMs.js",
+      "_icons-RrcEuaJL.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "resources/js/app.tsx",
+      "_IconDisplay-CKTPZhSR.js",
+      "_segmented-CTDP5CuX.js",
+      "_button-BzVZwCyn.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_split-8VHp2gM-.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_format-BgX9Ad3m.js",
+      "_use-image-upload-D-GYu-51.js"
+    ],
+    "css": [
+      "assets/app-D6o81wZn.css",
+      "assets/WalletFormUI-CmofDzuA.css"
+    ]
+  },
+  "node_modules/@dicebear/notionists/lib/index.js": {
+    "file": "assets/lib-DSBpqGXP.js",
+    "name": "lib",
+    "src": "node_modules/@dicebear/notionists/lib/index.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/@dicebear/open-peeps/lib/index.js": {
+    "file": "assets/lib-Cn_SjFyZ.js",
+    "name": "lib",
+    "src": "node_modules/@dicebear/open-peeps/lib/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_PictureForm-dIhtu7oc.js",
+      "_vendor-voTBd6tx.js",
+      "_dialog-J61UHKVy.js",
+      "_ui-r9iGg4p2.js",
+      "_utils-DyM_teMs.js",
+      "_icons-RrcEuaJL.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "resources/js/app.tsx",
+      "_IconDisplay-CKTPZhSR.js",
+      "_segmented-CTDP5CuX.js",
+      "_button-BzVZwCyn.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_split-8VHp2gM-.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_format-BgX9Ad3m.js",
+      "_use-image-upload-D-GYu-51.js"
+    ],
+    "css": [
+      "assets/app-D6o81wZn.css",
+      "assets/WalletFormUI-CmofDzuA.css"
+    ]
+  },
   "resources/css/app.css": {
-    "file": "assets/app-CZeRhf3x.css",
+    "file": "assets/app-D6o81wZn.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-cofF6DD0.js",
+    "file": "assets/app-CmNZtf5o.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_icons-C1ASjGY2.js"
+      "_icons-RrcEuaJL.js"
     ],
     "dynamicImports": [
       "resources/js/pages/Error.tsx",
@@ -629,6 +750,8 @@
       "resources/js/pages/wallets/Recurring/Index.tsx",
       "resources/js/pages/wallets/Rules/Index.tsx",
       "resources/js/pages/wallets/Split/Details.tsx",
+      "resources/js/pages/wallets/Split/Friend.tsx",
+      "resources/js/pages/wallets/Split/Friends.tsx",
       "resources/js/pages/wallets/Split/Guest.tsx",
       "resources/js/pages/wallets/Split/Index.tsx",
       "resources/js/pages/wallets/Split/Show.tsx",
@@ -641,84 +764,84 @@
     ],
     "css": [
       "assets/app-Dx7ysTgh.css",
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/Error.tsx": {
-    "file": "assets/Error-n3xHJtrc.js",
+    "file": "assets/Error-DXXPuk31.js",
     "name": "Error",
     "src": "resources/js/pages/Error.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
       "resources/js/app.tsx",
-      "_icons-C1ASjGY2.js"
+      "_icons-RrcEuaJL.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/Task & List/Lists/Index.tsx": {
-    "file": "assets/Index-DccpTaY9.js",
+    "file": "assets/Index-CmpVDFay.js",
     "name": "Index",
     "src": "resources/js/pages/Task & List/Lists/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
+      "_app-layout-B-rfy7sI.js",
       "_react-masonry-css.module-CU8nzHQ_.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_TaskForm-_jE6datY.js",
-      "_tasks-Bw7KmtAq.js",
-      "_icons-C1ASjGY2.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletFormUI-BVWPr32K.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_TaskForm-kFWTwQEQ.js",
+      "_tasks-Ct2xOvsV.js",
+      "_icons-RrcEuaJL.js",
+      "_dialog-J61UHKVy.js",
+      "_WalletFormUI-BB2Yos3J.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_checkbox-6xVZo7uq.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_checkbox-CB_Lzc_U.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/Task & List/Tasks/Index.tsx": {
-    "file": "assets/Index-BL4yMUYw.js",
+    "file": "assets/Index-lS_JX8-x.js",
     "name": "Index",
     "src": "resources/js/pages/Task & List/Tasks/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_tasks-Bw7KmtAq.js",
-      "_TaskForm-_jE6datY.js",
-      "_icons-C1ASjGY2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_tasks-Ct2xOvsV.js",
+      "_TaskForm-kFWTwQEQ.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_dialog--Zhb3Zay.js",
-      "_segmented-BjE2CbJr.js",
+      "_dialog-J61UHKVy.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_checkbox-6xVZo7uq.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_checkbox-CB_Lzc_U.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/auth/confirm-password.tsx": {
-    "file": "assets/confirm-password-CYjf77F0.js",
+    "file": "assets/confirm-password-aa1z_Lu2.js",
     "name": "confirm-password",
     "src": "resources/js/pages/auth/confirm-password.tsx",
     "isDynamicEntry": true,
@@ -728,13 +851,13 @@
       "_button-BzVZwCyn.js",
       "_label-9mLSQDhY.js",
       "_auth-layout-HO11DayD.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "_utils-DyM_teMs.js",
       "_ui-r9iGg4p2.js"
     ]
   },
   "resources/js/pages/auth/forgot-password.tsx": {
-    "file": "assets/forgot-password-DhSgkIps.js",
+    "file": "assets/forgot-password-Cxa1CCXt.js",
     "name": "forgot-password",
     "src": "resources/js/pages/auth/forgot-password.tsx",
     "isDynamicEntry": true,
@@ -745,13 +868,13 @@
       "_button-BzVZwCyn.js",
       "_label-9mLSQDhY.js",
       "_auth-layout-HO11DayD.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "_utils-DyM_teMs.js",
       "_ui-r9iGg4p2.js"
     ]
   },
   "resources/js/pages/auth/login.tsx": {
-    "file": "assets/login-DLF74wLT.js",
+    "file": "assets/login-Do1sq4jS.js",
     "name": "login",
     "src": "resources/js/pages/auth/login.tsx",
     "isDynamicEntry": true,
@@ -760,16 +883,16 @@
       "_input-error-CcOH4Q8t.js",
       "_text-link-CnsJILVz.js",
       "_button-BzVZwCyn.js",
-      "_checkbox-6xVZo7uq.js",
+      "_checkbox-CB_Lzc_U.js",
       "_label-9mLSQDhY.js",
       "_auth-layout-HO11DayD.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "_utils-DyM_teMs.js",
       "_ui-r9iGg4p2.js"
     ]
   },
   "resources/js/pages/auth/register.tsx": {
-    "file": "assets/register-DfB3uSuO.js",
+    "file": "assets/register-nRxtWuuU.js",
     "name": "register",
     "src": "resources/js/pages/auth/register.tsx",
     "isDynamicEntry": true,
@@ -780,13 +903,13 @@
       "_button-BzVZwCyn.js",
       "_label-9mLSQDhY.js",
       "_auth-layout-HO11DayD.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "_utils-DyM_teMs.js",
       "_ui-r9iGg4p2.js"
     ]
   },
   "resources/js/pages/auth/reset-password.tsx": {
-    "file": "assets/reset-password-Bw4gVcMK.js",
+    "file": "assets/reset-password-C27QKTz3.js",
     "name": "reset-password",
     "src": "resources/js/pages/auth/reset-password.tsx",
     "isDynamicEntry": true,
@@ -796,13 +919,13 @@
       "_button-BzVZwCyn.js",
       "_label-9mLSQDhY.js",
       "_auth-layout-HO11DayD.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "_utils-DyM_teMs.js",
       "_ui-r9iGg4p2.js"
     ]
   },
   "resources/js/pages/auth/verify-email.tsx": {
-    "file": "assets/verify-email-D0ywnCU8.js",
+    "file": "assets/verify-email-B8P1j3Pg.js",
     "name": "verify-email",
     "src": "resources/js/pages/auth/verify-email.tsx",
     "isDynamicEntry": true,
@@ -811,101 +934,103 @@
       "_text-link-CnsJILVz.js",
       "_button-BzVZwCyn.js",
       "_auth-layout-HO11DayD.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "_utils-DyM_teMs.js",
       "_ui-r9iGg4p2.js"
     ]
   },
   "resources/js/pages/dashboard.tsx": {
-    "file": "assets/dashboard-DFL704VW.js",
+    "file": "assets/dashboard-BqOu6fQY.js",
     "name": "dashboard",
     "src": "resources/js/pages/dashboard.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
+      "_app-layout-B-rfy7sI.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_dialog--Zhb3Zay.js",
-      "_icons-C1ASjGY2.js",
-      "_segmented-BjE2CbJr.js",
+      "_dialog-J61UHKVy.js",
+      "_icons-RrcEuaJL.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/messages/Index.tsx": {
-    "file": "assets/Index-BLX6MsMn.js",
+    "file": "assets/Index-u-cWh6Se.js",
     "name": "Index",
     "src": "resources/js/pages/messages/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_app-layout-DYGGIzrO.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_app-layout-B-rfy7sI.js",
       "resources/js/app.tsx",
-      "_dialog--Zhb3Zay.js",
-      "_icons-C1ASjGY2.js",
+      "_dialog-J61UHKVy.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js"
+      "_segmented-CTDP5CuX.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/settings/appearance.tsx": {
-    "file": "assets/appearance-Cs4mFlmo.js",
+    "file": "assets/appearance-DjLjY89v.js",
     "name": "appearance",
     "src": "resources/js/pages/settings/appearance.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
+      "_app-layout-B-rfy7sI.js",
       "resources/js/app.tsx",
-      "_layout-DVMQ_-HK.js",
-      "_icons-C1ASjGY2.js",
+      "_layout-gi1Iw8BM.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_dialog--Zhb3Zay.js",
-      "_segmented-BjE2CbJr.js",
-      "_use-save-preferences-CxLi9508.js"
+      "_dialog-J61UHKVy.js",
+      "_segmented-CTDP5CuX.js",
+      "_use-image-upload-D-GYu-51.js",
+      "_use-save-preferences-xpTQ4qdy.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/settings/password.tsx": {
-    "file": "assets/password-BMJLd1i7.js",
+    "file": "assets/password-DPcjS4I6.js",
     "name": "password",
     "src": "resources/js/pages/settings/password.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
       "_input-error-CcOH4Q8t.js",
-      "_app-layout-DYGGIzrO.js",
-      "_layout-DVMQ_-HK.js",
-      "_dialog--Zhb3Zay.js",
+      "_app-layout-B-rfy7sI.js",
+      "_layout-gi1Iw8BM.js",
+      "_dialog-J61UHKVy.js",
       "resources/js/app.tsx",
-      "_WalletCollection-BkgUvYak.js",
-      "_icons-C1ASjGY2.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_icons-RrcEuaJL.js",
       "_utils-DyM_teMs.js",
       "_ui-r9iGg4p2.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
-      "_use-save-preferences-CxLi9508.js",
-      "_IconDisplay-CZJnUuDo.js"
+      "_segmented-CTDP5CuX.js",
+      "_use-image-upload-D-GYu-51.js",
+      "_use-save-preferences-xpTQ4qdy.js",
+      "_IconDisplay-CKTPZhSR.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/settings/profile.tsx": {
-    "file": "assets/profile-DVfTCZHJ.js",
+    "file": "assets/profile-D-2qN8oD.js",
     "name": "profile",
     "src": "resources/js/pages/settings/profile.tsx",
     "isDynamicEntry": true,
@@ -914,327 +1039,328 @@
       "_input-error-CcOH4Q8t.js",
       "_button-BzVZwCyn.js",
       "_label-9mLSQDhY.js",
-      "_dialog--Zhb3Zay.js",
-      "_icons-C1ASjGY2.js",
-      "_app-layout-DYGGIzrO.js",
-      "_layout-DVMQ_-HK.js",
+      "_dialog-J61UHKVy.js",
+      "_icons-RrcEuaJL.js",
+      "_app-layout-B-rfy7sI.js",
+      "_layout-gi1Iw8BM.js",
       "resources/js/app.tsx",
       "_dates-BiO3KjxY.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_use-save-preferences-CxLi9508.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_use-save-preferences-xpTQ4qdy.js",
+      "_use-image-upload-D-GYu-51.js",
       "_utils-DyM_teMs.js",
       "_ui-r9iGg4p2.js",
-      "_segmented-BjE2CbJr.js",
-      "_IconDisplay-CZJnUuDo.js"
+      "_segmented-CTDP5CuX.js",
+      "_IconDisplay-CKTPZhSR.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/Account/Details.tsx": {
-    "file": "assets/Details-Ddc6ELnJ.js",
+    "file": "assets/Details-C5Q74hU5.js",
     "name": "Details",
     "src": "resources/js/pages/wallets/Account/Details.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_index-BSuABuA6.js",
-      "_app-layout-DYGGIzrO.js",
-      "_loans-Di5qpLgC.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_AccountForm-T72zwyfi.js",
-      "_format-ak-2q0Ks.js",
+      "_index-DEm9L9f4.js",
+      "_app-layout-B-rfy7sI.js",
+      "_loans-BrqG--5C.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_AccountForm-DWUFQdr9.js",
+      "_format-BgX9Ad3m.js",
       "_charts-BShUiq36.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_icons-C1ASjGY2.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_icons-RrcEuaJL.js",
       "resources/js/app.tsx",
       "_dates-BiO3KjxY.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_dialog--Zhb3Zay.js",
-      "_segmented-BjE2CbJr.js",
-      "_confirm-dialog-pMtX-0bI.js",
+      "_dialog-J61UHKVy.js",
+      "_segmented-CTDP5CuX.js",
+      "_confirm-dialog-DJj0yWZ2.js",
       "_AmountInput-DT7-3et9.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_WalletFormUI-BB2Yos3J.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
       "assets/dashboard-BqKjVdro.css",
       "assets/account-LtxLJHLh.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Account/Index.tsx": {
-    "file": "assets/Index-BnnDKv56.js",
+    "file": "assets/Index-DUq3qiXY.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Account/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_AccountForm-T72zwyfi.js",
-      "_icons-C1ASjGY2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_AccountForm-DWUFQdr9.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_dialog--Zhb3Zay.js",
-      "_segmented-BjE2CbJr.js",
+      "_dialog-J61UHKVy.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_confirm-dialog-pMtX-0bI.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_confirm-dialog-DJj0yWZ2.js",
       "_AmountInput-DT7-3et9.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_WalletFormUI-BB2Yos3J.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
       "assets/account-LtxLJHLh.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Analytics/Index.tsx": {
-    "file": "assets/Index-BeYSZHNK.js",
+    "file": "assets/Index-I81h8DqW.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Analytics/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_index-BSuABuA6.js",
-      "_dialog--Zhb3Zay.js",
+      "_index-DEm9L9f4.js",
+      "_dialog-J61UHKVy.js",
       "_useFilters-BooRqQjj.js",
-      "_app-layout-DYGGIzrO.js",
-      "_SearchAndFilters-DvpbhQK4.js",
-      "_WalletCollection-BkgUvYak.js",
+      "_app-layout-B-rfy7sI.js",
+      "_SearchAndFilters-8zGCP0mm.js",
+      "_WalletCollection-BjWpagAP.js",
       "resources/js/app.tsx",
-      "_format-ak-2q0Ks.js",
+      "_format-BgX9Ad3m.js",
       "_charts-BShUiq36.js",
-      "_segmented-BjE2CbJr.js",
-      "_icons-C1ASjGY2.js",
+      "_segmented-CTDP5CuX.js",
+      "_icons-RrcEuaJL.js",
       "_types-DyA5KNeq.js",
       "_dates-BiO3KjxY.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_use-save-preferences-CxLi9508.js",
+      "_use-save-preferences-xpTQ4qdy.js",
       "_AmountInput-DT7-3et9.js",
-      "_IconDisplay-CZJnUuDo.js"
+      "_IconDisplay-CKTPZhSR.js"
     ],
     "css": [
       "assets/Index-D1_2aZCT.css",
       "assets/dashboard-BqKjVdro.css",
       "assets/records-COlnU-Z_.css",
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/Budget/Form.tsx": {
-    "file": "assets/Form-CCtt7ZvH.js",
+    "file": "assets/Form-DbG6GksF.js",
     "name": "Form",
     "src": "resources/js/pages/wallets/Budget/Form.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
       "_AmountInput-DT7-3et9.js",
-      "_app-layout-DYGGIzrO.js",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_Calculator-CDrCV2uv.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_budgets-1fIE2grr.js",
-      "_icons-C1ASjGY2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_Calculator-d_aiDVaD.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_budgets-DwuSsRYD.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_confirm-dialog-pMtX-0bI.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_confirm-dialog-DJj0yWZ2.js"
     ],
     "css": [
       "assets/budgets-zyJ__537.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Budget/Index.tsx": {
-    "file": "assets/Index-DtzLCKYR.js",
+    "file": "assets/Index-DtBFhTw-.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Budget/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_budgets-1fIE2grr.js",
-      "_icons-C1ASjGY2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_budgets-DwuSsRYD.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_dialog--Zhb3Zay.js",
-      "_segmented-BjE2CbJr.js",
+      "_dialog-J61UHKVy.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_confirm-dialog-pMtX-0bI.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_confirm-dialog-DJj0yWZ2.js"
     ],
     "css": [
       "assets/budgets-zyJ__537.css",
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/Budget/Show.tsx": {
-    "file": "assets/Show-Kumzz22G.js",
+    "file": "assets/Show-N-VW3Sdu.js",
     "name": "Show",
     "src": "resources/js/pages/wallets/Budget/Show.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
+      "_app-layout-B-rfy7sI.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
       "_charts-BShUiq36.js",
       "resources/js/app.tsx",
-      "_budgets-1fIE2grr.js",
-      "_segmented-BjE2CbJr.js",
-      "_icons-C1ASjGY2.js",
+      "_budgets-DwuSsRYD.js",
+      "_segmented-CTDP5CuX.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_dialog--Zhb3Zay.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_confirm-dialog-pMtX-0bI.js"
+      "_dialog-J61UHKVy.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_confirm-dialog-DJj0yWZ2.js"
     ],
     "css": [
       "assets/dashboard-BqKjVdro.css",
       "assets/account-LtxLJHLh.css",
       "assets/budgets-zyJ__537.css",
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/Dashboard/Index.tsx": {
-    "file": "assets/Index-Dm2GwB51.js",
+    "file": "assets/Index-DR67SR0l.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Dashboard/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_index-BSuABuA6.js",
+      "_index-DEm9L9f4.js",
       "_button-BzVZwCyn.js",
       "resources/js/app.tsx",
-      "_app-layout-DYGGIzrO.js",
-      "_format-ak-2q0Ks.js",
+      "_app-layout-B-rfy7sI.js",
+      "_format-BgX9Ad3m.js",
       "_charts-BShUiq36.js",
-      "_segmented-BjE2CbJr.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_tasks-Bw7KmtAq.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_recurring-DFBU2rEL.js",
-      "_icons-C1ASjGY2.js",
+      "_segmented-CTDP5CuX.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_tasks-Ct2xOvsV.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_recurring-Ddy0UG_2.js",
+      "_icons-RrcEuaJL.js",
       "_dates-BiO3KjxY.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
-      "_dialog--Zhb3Zay.js",
-      "_checkbox-6xVZo7uq.js",
-      "_confirm-dialog-pMtX-0bI.js"
+      "_dialog-J61UHKVy.js",
+      "_checkbox-CB_Lzc_U.js",
+      "_confirm-dialog-DJj0yWZ2.js"
     ],
     "css": [
       "assets/dashboard-BqKjVdro.css",
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/Goals/Index.tsx": {
-    "file": "assets/Index-rpvZYrAU.js",
+    "file": "assets/Index-Dbt1eVPT.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Goals/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_app-layout-DYGGIzrO.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_goals-BpgMZme9.js",
-      "_icons-C1ASjGY2.js",
-      "_MoneyForm-C04V79L4.js",
-      "_SplitForm-D2jjO1lh.js",
-      "_dialog--Zhb3Zay.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_goals-BhcdVE5g.js",
+      "_icons-RrcEuaJL.js",
+      "_MoneyForm-CvPClVWs.js",
+      "_SplitForm-B98QghhR.js",
+      "_dialog-J61UHKVy.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
+      "_IconDisplay-CKTPZhSR.js",
       "_AmountInput-DT7-3et9.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_WalletFormUI-BB2Yos3J.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
       "assets/budgets-zyJ__537.css",
       "assets/goals-CvMbhrO4.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Goals/Show.tsx": {
-    "file": "assets/Show-Bmshy1aD.js",
+    "file": "assets/Show-rcJ1mtWe.js",
     "name": "Show",
     "src": "resources/js/pages/wallets/Goals/Show.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_app-layout-DYGGIzrO.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_app-layout-B-rfy7sI.js",
       "resources/js/app.tsx",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_MoneyForm-C04V79L4.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_MoneyForm-CvPClVWs.js",
       "_charts-BShUiq36.js",
-      "_goals-BpgMZme9.js",
-      "_icons-C1ASjGY2.js",
+      "_goals-BhcdVE5g.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
-      "_IconDisplay-CZJnUuDo.js",
+      "_segmented-CTDP5CuX.js",
+      "_IconDisplay-CKTPZhSR.js",
       "_AmountInput-DT7-3et9.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_WalletFormUI-BB2Yos3J.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
       "assets/dashboard-BqKjVdro.css",
       "assets/account-LtxLJHLh.css",
       "assets/budgets-zyJ__537.css",
       "assets/goals-CvMbhrO4.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Import/Index.tsx": {
-    "file": "assets/Index-DNrbcCVR.js",
+    "file": "assets/Index-B9SzBU4g.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Import/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
-      "_segmented-BjE2CbJr.js",
-      "_confirm-dialog-pMtX-0bI.js",
+      "_app-layout-B-rfy7sI.js",
+      "_segmented-CTDP5CuX.js",
+      "_confirm-dialog-DJj0yWZ2.js",
       "resources/js/app.tsx",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_icons-C1ASjGY2.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_IconDisplay-CZJnUuDo.js"
+      "_IconDisplay-CKTPZhSR.js"
     ],
     "css": [
       "assets/Index-CeQPzojv.css",
@@ -1242,124 +1368,124 @@
       "assets/account-LtxLJHLh.css",
       "assets/records-COlnU-Z_.css",
       "assets/WalletFormUI-CmofDzuA.css",
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/Index.tsx": {
-    "file": "assets/Index-DcRVjdfF.js",
+    "file": "assets/Index-MRgq35Bu.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_app-layout-DYGGIzrO.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_WalletDetails-CKXpO1As.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_dialog-J61UHKVy.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_WalletDetails-BJ0OiNnp.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
-      "_icons-C1ASjGY2.js",
+      "_segmented-CTDP5CuX.js",
+      "_icons-RrcEuaJL.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Loans/Index.tsx": {
-    "file": "assets/Index-D4h4R0RE.js",
+    "file": "assets/Index-BQwmQjt0.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Loans/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_app-layout-DYGGIzrO.js",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
       "_AmountInput-DT7-3et9.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_loans-Di5qpLgC.js",
-      "_icons-C1ASjGY2.js",
-      "_segmented-BjE2CbJr.js",
-      "_WalletDetails-CKXpO1As.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_loans-BrqG--5C.js",
+      "_icons-RrcEuaJL.js",
+      "_segmented-CTDP5CuX.js",
+      "_WalletDetails-BJ0OiNnp.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
       "assets/Index-DBJcg_hT.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Records/Deleted.tsx": {
-    "file": "assets/Deleted-Dxk2Y-DB.js",
+    "file": "assets/Deleted-C7n0H6Fh.js",
     "name": "Deleted",
     "src": "resources/js/pages/wallets/Records/Deleted.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_pagination-BkE2uV92.js",
-      "_app-layout-DYGGIzrO.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_pagination-B7yHeMrO.js",
+      "_app-layout-B-rfy7sI.js",
       "resources/js/app.tsx",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
       "_types-DyA5KNeq.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
-      "_IconDisplay-CZJnUuDo.js"
+      "_segmented-CTDP5CuX.js",
+      "_IconDisplay-CKTPZhSR.js"
     ],
     "css": [
       "assets/dashboard-BqKjVdro.css",
       "assets/records-COlnU-Z_.css",
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/Records/Index.tsx": {
-    "file": "assets/Index-DAte7FoO.js",
+    "file": "assets/Index-B-casINg.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Records/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_pagination-BkE2uV92.js",
-      "_app-layout-DYGGIzrO.js",
-      "_dialog--Zhb3Zay.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_pagination-B7yHeMrO.js",
+      "_app-layout-B-rfy7sI.js",
+      "_dialog-J61UHKVy.js",
       "_useFilters-BooRqQjj.js",
-      "_useRecords-JAFZ6sCK.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_segmented-BjE2CbJr.js",
+      "_useRecords-Dqx7VVbu.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_segmented-CTDP5CuX.js",
       "_types-DyA5KNeq.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "resources/js/app.tsx",
-      "_SearchAndFilters-DvpbhQK4.js",
-      "_Receipt-BE09Ju_O.js",
-      "_WalletDetails-CKXpO1As.js",
-      "_index-BSuABuA6.js",
+      "_SearchAndFilters-8zGCP0mm.js",
+      "_Receipt-Cvo69gtx.js",
+      "_WalletDetails-BJ0OiNnp.js",
+      "_index-DEm9L9f4.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_use-save-preferences-CxLi9508.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_use-save-preferences-xpTQ4qdy.js",
       "_AmountInput-DT7-3et9.js",
       "_dates-BiO3KjxY.js"
     ],
@@ -1370,399 +1496,467 @@
     "css": [
       "assets/dashboard-BqKjVdro.css",
       "assets/records-COlnU-Z_.css",
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/Records/components/Modals/CreateModal.tsx": {
-    "file": "assets/CreateModal-CQReIgYD.js",
+    "file": "assets/CreateModal-whj9kWiF.js",
     "name": "CreateModal",
     "src": "resources/js/pages/wallets/Records/components/Modals/CreateModal.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_RecordForm-CjpPMCEO.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_TransactionDialog-D14JoCtn.js",
+      "_RecordForm-0HA4JpCV.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_TransactionDialog-AWvEJVRT.js",
       "_AmountInput-DT7-3et9.js",
-      "_Receipt-BE09Ju_O.js",
-      "_dialog--Zhb3Zay.js",
+      "_Receipt-Cvo69gtx.js",
+      "_dialog-J61UHKVy.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "resources/js/app.tsx",
       "_useFilters-BooRqQjj.js",
-      "_useRecords-JAFZ6sCK.js",
+      "_useRecords-Dqx7VVbu.js",
       "_category-rules-89RW8zPb.js",
       "_dates-BiO3KjxY.js",
-      "_format-ak-2q0Ks.js",
-      "_Calculator-CDrCV2uv.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_segmented-BjE2CbJr.js",
+      "_format-BgX9Ad3m.js",
+      "_Calculator-d_aiDVaD.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_segmented-CTDP5CuX.js",
       "_button-BzVZwCyn.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/Records/components/Modals/EditModal.tsx": {
-    "file": "assets/EditModal-BDKK5fs3.js",
+    "file": "assets/EditModal-Ciqh_WEZ.js",
     "name": "EditModal",
     "src": "resources/js/pages/wallets/Records/components/Modals/EditModal.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_RecordForm-CjpPMCEO.js",
-      "_TransactionDialog-D14JoCtn.js",
+      "_RecordForm-0HA4JpCV.js",
+      "_TransactionDialog-AWvEJVRT.js",
       "_AmountInput-DT7-3et9.js",
-      "_Receipt-BE09Ju_O.js",
-      "_dialog--Zhb3Zay.js",
+      "_Receipt-Cvo69gtx.js",
+      "_dialog-J61UHKVy.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "resources/js/app.tsx",
       "_useFilters-BooRqQjj.js",
-      "_useRecords-JAFZ6sCK.js",
+      "_useRecords-Dqx7VVbu.js",
       "_category-rules-89RW8zPb.js",
       "_dates-BiO3KjxY.js",
-      "_format-ak-2q0Ks.js",
-      "_Calculator-CDrCV2uv.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_segmented-BjE2CbJr.js",
+      "_format-BgX9Ad3m.js",
+      "_Calculator-d_aiDVaD.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_segmented-CTDP5CuX.js",
       "_button-BzVZwCyn.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/Recurring/Index.tsx": {
-    "file": "assets/Index-BQy0s96l.js",
+    "file": "assets/Index-BBLcBMjT.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Recurring/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_useRecords-JAFZ6sCK.js",
-      "_app-layout-DYGGIzrO.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_useRecords-Dqx7VVbu.js",
+      "_app-layout-B-rfy7sI.js",
       "resources/js/app.tsx",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
       "_AmountInput-DT7-3et9.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_recurring-DFBU2rEL.js",
-      "_icons-C1ASjGY2.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_recurring-Ddy0UG_2.js",
+      "_icons-RrcEuaJL.js",
       "_useFilters-BooRqQjj.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
-      "_IconDisplay-CZJnUuDo.js"
+      "_segmented-CTDP5CuX.js",
+      "_IconDisplay-CKTPZhSR.js"
     ],
     "css": [
       "assets/Index-DR_TAKY8.css",
       "assets/budgets-zyJ__537.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Rules/Index.tsx": {
-    "file": "assets/Index-BecUMSl-.js",
+    "file": "assets/Index-BBlMXxmo.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Rules/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_app-layout-DYGGIzrO.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_app-layout-B-rfy7sI.js",
       "_category-rules-89RW8zPb.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_icons-C1ASjGY2.js",
+      "_dialog-J61UHKVy.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js"
+      "_IconDisplay-CKTPZhSR.js"
     ],
     "css": [
       "assets/Index-5dOwBSYR.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Split/Details.tsx": {
-    "file": "assets/Details-BdDeWBUt.js",
+    "file": "assets/Details-DkZI9dVv.js",
     "name": "Details",
     "src": "resources/js/pages/wallets/Split/Details.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_split-iInLLFUB.js",
-      "_icons-C1ASjGY2.js",
+      "_dialog-J61UHKVy.js",
+      "resources/js/app.tsx",
+      "_format-BgX9Ad3m.js",
+      "_split-8VHp2gM-.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
-      "resources/js/app.tsx",
-      "_confirm-dialog-pMtX-0bI.js"
+      "_confirm-dialog-DJj0yWZ2.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
+    ]
+  },
+  "resources/js/pages/wallets/Split/Friend.tsx": {
+    "file": "assets/Friend-BJGEZwAr.js",
+    "name": "Friend",
+    "src": "resources/js/pages/wallets/Split/Friend.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor-voTBd6tx.js",
+      "_app-layout-B-rfy7sI.js",
+      "resources/js/app.tsx",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_PictureForm-dIhtu7oc.js",
+      "_split-8VHp2gM-.js",
+      "_icons-RrcEuaJL.js",
+      "_ui-r9iGg4p2.js",
+      "_utils-DyM_teMs.js",
+      "_button-BzVZwCyn.js",
+      "_dialog-J61UHKVy.js",
+      "_segmented-CTDP5CuX.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_use-image-upload-D-GYu-51.js",
+      "_confirm-dialog-DJj0yWZ2.js"
+    ],
+    "css": [
+      "assets/dashboard-BqKjVdro.css",
+      "assets/account-LtxLJHLh.css",
+      "assets/budgets-zyJ__537.css",
+      "assets/goals-CvMbhrO4.css",
+      "assets/split-J59qf7vM.css",
+      "assets/app-D6o81wZn.css",
+      "assets/WalletFormUI-CmofDzuA.css"
+    ]
+  },
+  "resources/js/pages/wallets/Split/Friends.tsx": {
+    "file": "assets/Friends-DVGp7aI0.js",
+    "name": "Friends",
+    "src": "resources/js/pages/wallets/Split/Friends.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor-voTBd6tx.js",
+      "_app-layout-B-rfy7sI.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_PictureForm-dIhtu7oc.js",
+      "_split-8VHp2gM-.js",
+      "_icons-RrcEuaJL.js",
+      "_ui-r9iGg4p2.js",
+      "_utils-DyM_teMs.js",
+      "_button-BzVZwCyn.js",
+      "_segmented-CTDP5CuX.js",
+      "resources/js/app.tsx",
+      "_IconDisplay-CKTPZhSR.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_use-image-upload-D-GYu-51.js",
+      "_confirm-dialog-DJj0yWZ2.js"
+    ],
+    "css": [
+      "assets/budgets-zyJ__537.css",
+      "assets/goals-CvMbhrO4.css",
+      "assets/split-J59qf7vM.css",
+      "assets/app-D6o81wZn.css",
+      "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Split/Guest.tsx": {
-    "file": "assets/Guest-0nV3RGTV.js",
+    "file": "assets/Guest-CUtJhTRv.js",
     "name": "Guest",
     "src": "resources/js/pages/wallets/Split/Guest.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_segmented-BjE2CbJr.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
       "resources/js/pages/wallets/Split/Details.tsx",
-      "_Suggestions-DKytVnAB.js",
-      "_split-iInLLFUB.js",
-      "_icons-C1ASjGY2.js",
+      "_Suggestions-D-svMtjs.js",
+      "_split-8VHp2gM-.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_dialog--Zhb3Zay.js",
-      "_confirm-dialog-pMtX-0bI.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_dialog-J61UHKVy.js",
+      "_confirm-dialog-DJj0yWZ2.js",
       "_AmountInput-DT7-3et9.js",
-      "_Receipt-BE09Ju_O.js",
-      "_SplitForm-D2jjO1lh.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_goals-BpgMZme9.js"
+      "_Receipt-Cvo69gtx.js",
+      "_SplitForm-B98QghhR.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_goals-BhcdVE5g.js"
     ],
     "css": [
       "assets/dashboard-BqKjVdro.css",
       "assets/account-LtxLJHLh.css",
       "assets/budgets-zyJ__537.css",
       "assets/goals-CvMbhrO4.css",
-      "assets/split-BegUpYgy.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/split-J59qf7vM.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Split/Index.tsx": {
-    "file": "assets/Index-CrYnw8m4.js",
+    "file": "assets/Index-CHnIG83j.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Split/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
+      "_app-layout-B-rfy7sI.js",
       "resources/js/app.tsx",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_EventForm-DN0JhI74.js",
-      "_split-iInLLFUB.js",
-      "_icons-C1ASjGY2.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_EventForm-Dx-IfTTt.js",
+      "_split-8VHp2gM-.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_dialog--Zhb3Zay.js",
-      "_segmented-BjE2CbJr.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_confirm-dialog-pMtX-0bI.js"
+      "_dialog-J61UHKVy.js",
+      "_segmented-CTDP5CuX.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_confirm-dialog-DJj0yWZ2.js"
     ],
     "css": [
       "assets/budgets-zyJ__537.css",
       "assets/goals-CvMbhrO4.css",
-      "assets/split-BegUpYgy.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/split-J59qf7vM.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Split/Show.tsx": {
-    "file": "assets/Show-CN6-ohu3.js",
+    "file": "assets/Show-Dbo8VaKi.js",
     "name": "Show",
     "src": "resources/js/pages/wallets/Split/Show.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
+      "_app-layout-B-rfy7sI.js",
       "resources/js/app.tsx",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
       "resources/js/pages/wallets/Split/Details.tsx",
-      "_EventForm-DN0JhI74.js",
-      "_Suggestions-DKytVnAB.js",
+      "_EventForm-Dx-IfTTt.js",
+      "_Suggestions-D-svMtjs.js",
       "_AmountInput-DT7-3et9.js",
-      "_SplitForm-D2jjO1lh.js",
-      "_WalletFormUI-BVWPr32K.js",
-      "_split-iInLLFUB.js",
-      "_icons-C1ASjGY2.js",
+      "_SplitForm-B98QghhR.js",
+      "_WalletFormUI-BB2Yos3J.js",
+      "_split-8VHp2gM-.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_Receipt-BE09Ju_O.js",
-      "_goals-BpgMZme9.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_segmented-CTDP5CuX.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_Receipt-Cvo69gtx.js",
+      "_goals-BhcdVE5g.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
       "assets/dashboard-BqKjVdro.css",
       "assets/account-LtxLJHLh.css",
       "assets/budgets-zyJ__537.css",
       "assets/goals-CvMbhrO4.css",
-      "assets/split-BegUpYgy.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/split-J59qf7vM.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/SubCategory.tsx": {
-    "file": "assets/SubCategory-CtEadIoc.js",
+    "file": "assets/SubCategory-XvGVpEh2.js",
     "name": "SubCategory",
     "src": "resources/js/pages/wallets/SubCategory.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_app-layout-DYGGIzrO.js",
-      "_dialog--Zhb3Zay.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_WalletDetails-CKXpO1As.js",
-      "_WalletFormUI-BVWPr32K.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_dialog-J61UHKVy.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_WalletDetails-BJ0OiNnp.js",
+      "_WalletFormUI-BB2Yos3J.js",
       "_react-masonry-css.module-CU8nzHQ_.js",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Templates/Index.tsx": {
-    "file": "assets/Index-BLrkgvdV.js",
+    "file": "assets/Index-DlBU9816.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/Templates/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
+      "_confirm-dialog-DJj0yWZ2.js",
       "resources/js/app.tsx",
-      "_app-layout-DYGGIzrO.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_segmented-BjE2CbJr.js",
-      "_format-ak-2q0Ks.js",
-      "_icons-C1ASjGY2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_dialog-J61UHKVy.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_segmented-CTDP5CuX.js",
+      "_format-BgX9Ad3m.js",
+      "_icons-RrcEuaJL.js",
       "_AmountInput-DT7-3et9.js",
-      "_Calculator-CDrCV2uv.js",
-      "_RecordForm-CjpPMCEO.js",
-      "_transaction-modal-DK2SEUEc.js",
-      "_WalletFormUI-BVWPr32K.js",
+      "_Calculator-d_aiDVaD.js",
+      "_RecordForm-0HA4JpCV.js",
+      "_transaction-modal-ituWoR_5.js",
+      "_WalletFormUI-BB2Yos3J.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_Receipt-BE09Ju_O.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_Receipt-Cvo69gtx.js",
       "_useFilters-BooRqQjj.js",
-      "_useRecords-JAFZ6sCK.js",
+      "_useRecords-Dqx7VVbu.js",
       "_category-rules-89RW8zPb.js",
       "_dates-BiO3KjxY.js"
     ],
     "css": [
       "assets/Index-DHQ7_vuU.css",
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },
   "resources/js/pages/wallets/Wallets.tsx": {
-    "file": "assets/Wallets-DfxdfZf0.js",
+    "file": "assets/Wallets-bOYrHOZZ.js",
     "name": "Wallets",
     "src": "resources/js/pages/wallets/Wallets.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_app-layout-DYGGIzrO.js",
+      "_app-layout-B-rfy7sI.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_dialog--Zhb3Zay.js",
-      "_icons-C1ASjGY2.js",
-      "_segmented-BjE2CbJr.js",
+      "_dialog-J61UHKVy.js",
+      "_icons-RrcEuaJL.js",
+      "_segmented-CTDP5CuX.js",
       "resources/js/app.tsx"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/colors/Index.tsx": {
-    "file": "assets/Index-vbjAZCMH.js",
+    "file": "assets/Index-vadjvGAS.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/colors/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_app-layout-DYGGIzrO.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_WalletFormUI-BVWPr32K.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_dialog-J61UHKVy.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_WalletFormUI-BB2Yos3J.js",
       "resources/js/app.tsx",
-      "_icons-C1ASjGY2.js",
+      "_icons-RrcEuaJL.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
-      "_IconDisplay-CZJnUuDo.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_segmented-CTDP5CuX.js",
+      "_IconDisplay-CKTPZhSR.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
       "assets/Index-DcdLac6-.css",
       "assets/WalletFormUI-CmofDzuA.css",
-      "assets/app-CZeRhf3x.css"
+      "assets/app-D6o81wZn.css"
     ]
   },
   "resources/js/pages/wallets/tags/Index.tsx": {
-    "file": "assets/Index-BJMPbO5t.js",
+    "file": "assets/Index-CHa_uWdf.js",
     "name": "Index",
     "src": "resources/js/pages/wallets/tags/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-voTBd6tx.js",
-      "_confirm-dialog-pMtX-0bI.js",
-      "_app-layout-DYGGIzrO.js",
-      "_dialog--Zhb3Zay.js",
-      "_WalletCollection-BkgUvYak.js",
-      "_format-ak-2q0Ks.js",
-      "_WalletDetails-CKXpO1As.js",
-      "_WalletFormUI-BVWPr32K.js",
+      "_confirm-dialog-DJj0yWZ2.js",
+      "_app-layout-B-rfy7sI.js",
+      "_dialog-J61UHKVy.js",
+      "_WalletCollection-BjWpagAP.js",
+      "_format-BgX9Ad3m.js",
+      "_WalletDetails-BJ0OiNnp.js",
+      "_WalletFormUI-BB2Yos3J.js",
       "_ui-r9iGg4p2.js",
       "_utils-DyM_teMs.js",
       "_button-BzVZwCyn.js",
-      "_segmented-BjE2CbJr.js",
-      "_icons-C1ASjGY2.js",
+      "_segmented-CTDP5CuX.js",
+      "_icons-RrcEuaJL.js",
       "resources/js/app.tsx",
-      "_IconDisplay-CZJnUuDo.js",
-      "_transaction-modal-DK2SEUEc.js"
+      "_IconDisplay-CKTPZhSR.js",
+      "_transaction-modal-ituWoR_5.js"
     ],
     "css": [
-      "assets/app-CZeRhf3x.css",
+      "assets/app-D6o81wZn.css",
       "assets/WalletFormUI-CmofDzuA.css"
     ]
   },

@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { LoaderCircle, ZoomIn, ZoomOut } from 'lucide-react';
 import { useState } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
+import '../../css/settings.css';
 
 export type { Area };
 

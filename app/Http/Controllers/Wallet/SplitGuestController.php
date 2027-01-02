@@ -31,7 +31,8 @@ class SplitGuestController extends Controller
             'event' => [
                 ...collect($shown)->only(['id', 'name', 'date', 'icon', 'color', 'total', 'transfers', 'settled'])->all(),
                 // Nobody is "You" until the guest says who they are. The note, Loans and Records are the user's own.
-                'members' => $shown['members']->map(fn ($member) => ['is_me' => false] + $member),
+                // A photo of a friend is private too, but a drawn picture is not.
+                'members' => $shown['members']->map(fn ($member) => ['is_me' => false, 'friend' => null, 'photo' => $this->drawn($event, $member['id'])] + $member),
                 'note' => null, 'my_share' => 0, 'my_cost' => 0, 'my_balance' => 0, 'in_loans' => 0, 'record' => null,
             ],
             'expenses' => $event->expenses->map(fn ($expense) => [...$this->splits->formatExpense($expense), 'receipt' => $this->receipts->url('split.guest.receipt', [$event->guest_token, 'expense', $expense->id], $expense->receipt_path)]),
@@ -49,6 +50,22 @@ class SplitGuestController extends Controller
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
         return $response;
+    }
+
+    /** The drawn picture of someone in this event. */
+    public function picture(string $token, int $id)
+    {
+        $friend = $this->find($token)->members()->findOrFail($id)->friend;
+        abort_unless($friend?->photo_made, 404);
+
+        return $this->receipts->response($friend->photo_path);
+    }
+
+    private function drawn(SplitEvent $event, int $id): ?string
+    {
+        $friend = $event->members->firstWhere('id', $id)->friend;
+
+        return $friend?->photo_made ? $this->receipts->url('split.guest.picture', [$event->guest_token, $id], $friend->photo_path) : null;
     }
 
     /** The photo of a bill of this event. */

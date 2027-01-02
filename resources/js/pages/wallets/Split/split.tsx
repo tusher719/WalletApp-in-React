@@ -3,18 +3,33 @@ import { formatDate } from '@/lib/preferences';
 import { notify } from '@/utils/toast';
 import { router } from '@inertiajs/react';
 import dayjs from 'dayjs';
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { amountText } from '../Dashboard/format';
 
 export interface Member {
     id: number;
     name: string;
     is_me: boolean;
+    /** Who it is in all events. Null for the user, and for guests. */
+    friend: number | null;
+    photo: string | null;
     paid: number;
     share: number;
     /** Above zero: still gets this much. Below zero: still owes it. */
     balance: number;
 }
+
+/** A friend with what only the user sees. */
+export interface FriendInfo { id: number; name: string; phone: string | null; email: string | null; note: string | null; photo: string | null; photo_made: boolean }
+
+/** Someone in the same event. The user has no `friend`. */
+export interface Companion { name: string; is_me: boolean; friend: number | null }
+
+/** What a friend has to do with one event. `open` is what is left with each one, below zero when the friend gives it. `with_me` above zero: the user gets it from them. */
+export interface FriendPart { event: { id: number; name: string; date: string; icon: string | null; color: string | null; settled: boolean }; paid: number; share: number; balance: number; with_me: number; open: (Companion & { amount: number })[]; people: Companion[] }
+
+/** A name to choose, with a face. */
+export interface Known { name: string; photo: string | null }
 
 /** Who gives whom how much, so that everyone is even. */
 export interface Transfer { from: number; to: number; amount: number }
@@ -86,6 +101,8 @@ export const IDEAS = [
 ];
 
 export const eventUrl = (event: { id: number }) => `/wallet/split/${event.id}`;
+export const friendUrl = (friend: { id: number }) => `/wallet/split/friends/${friend.id}`;
+export const sumOf = (parts: FriendPart[], key: 'paid' | 'share' | 'balance' | 'with_me') => parts.reduce((total, part) => total + Math.round(part[key] * 100), 0) / 100;
 export const today = () => dayjs().format('YYYY-MM-DD');
 export const taka = (value: number) => `৳${amountText(value, true)}`;
 /** The taka sign is too small in the font of the app, so it gets its own, as in <Money>. */
@@ -170,9 +187,16 @@ export function colorsOf(names: string[]) {
     return new Map(unique.map((name, index) => [name, COLORS[index % COLORS.length]]));
 }
 
+/** Pictures by name, for every avatar inside. */
+export const Faces = createContext<Map<string, string>>(new Map());
+export const facesOf = (people: { name: string; photo?: string | null }[]) => new Map(people.flatMap(({ name, photo }) => (photo ? [[name.trim().toLowerCase(), photo] as const] : [])));
+
+/** The picture, or the first letter when there is none. */
 export function Avatar({ name, colors }: { name: string; colors: Map<string, string> }) {
     const key = name.trim().toLowerCase();
-    return <i aria-hidden="true" style={{ background: colors.get(key) }}>{[...key][0]?.toUpperCase()}</i>;
+    const face = useContext(Faces).get(key);
+    const [broken, setBroken] = useState<string>();
+    return <i aria-hidden="true" style={{ background: colors.get(key) }}>{face && face !== broken ? <img src={face} alt="" onError={() => setBroken(face)} /> : [...key][0]?.toUpperCase()}</i>;
 }
 
 export function EventBadge({ event }: { event: SplitEvent }) {

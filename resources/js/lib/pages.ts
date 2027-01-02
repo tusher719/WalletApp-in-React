@@ -11,6 +11,7 @@ const pages = import.meta.glob([
     '../pages/**/{Index,Show,Details,Deleted,Guest}.tsx',
     '../pages/wallets/{SubCategory,Wallets}.tsx',
     '../pages/wallets/Budget/Form.tsx',
+    '../pages/wallets/Split/{Friend,Friends}.tsx',
 ]);
 
 export const resolvePage = (name: string) => resolvePageComponent(`../pages/${name}.tsx`, pages);
