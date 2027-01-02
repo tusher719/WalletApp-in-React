@@ -94,6 +94,14 @@ textarea.wallet-form-input { display: block; max-height: 160px; field-sizing: co
 .wallet-form-field .col-dropdown { width: 100%; min-width: 0; min-height: var(--control); padding: 0 11px; border-radius: 8px; background: var(--background); font-weight: 400; }
 .wallet-form-field .col-dropdown:hover { border-color: color-mix(in srgb, var(--foreground) 28%, var(--border)); }
 .dark .wallet-form-field .col-dropdown { background: var(--secondary); }
+/* The same look as TransactionSelect (transaction-modal.css). */
+.wallet-form-field .col-dropdown[data-state='open'] { border-color: var(--primary); outline: 0; box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent); }
+.wallet-form-field .col-dropdown > svg { box-sizing: content-box; flex-shrink: 0; margin-right: -7px; padding: 6px; border-radius: 50%; }
+.wallet-form-field .col-dropdown:hover > svg { background: color-mix(in srgb, var(--foreground) 10%, transparent); color: var(--foreground); }
+.wallet-choice-menu { border-radius: var(--radius); box-shadow: 0 10px 30px rgb(0 0 0 / 28%); }
+.wallet-choice-menu .wallet-filter-option { min-height: 38px; padding: 5px 8px; border-radius: calc(var(--radius) - 3px); font-weight: 550; cursor: pointer; }
+.wallet-choice-menu .wallet-filter-option:focus { background: color-mix(in srgb, var(--primary) 11%, transparent); color: inherit; }
+.wallet-choice-menu .wallet-filter-option[data-state='checked'] { background: color-mix(in srgb, var(--primary) 30%, transparent); }
 .wallet-form-error { color: #dc2626; font-size: .75rem; }
 .wallet-form-footer { border-top: 1px solid var(--border); padding-block: 12px; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .wallet-form-secondary, .wallet-form-submit { min-height: var(--control); padding: 0 14px; font-size: .8125rem; font-weight: 600; }

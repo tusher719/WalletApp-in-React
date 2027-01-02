@@ -119,7 +119,7 @@ export function WalletChoice({ label, value, onChange, options, error, hint }: {
     label: string; value: string; onChange: (value: string) => void; options: { value: string; label: string }[]; error?: string; hint?: string;
 }) {
     return <WalletField label={label} error={error}>
-        <CollectionDropdown label={label} value={value} onChange={onChange} options={options} />
+        <CollectionDropdown field label={label} value={value} onChange={onChange} options={options} />
         {hint && <p className="wallet-form-hint">{hint}</p>}
     </WalletField>;
 }
@@ -141,7 +141,7 @@ export function WalletAppearance({ icon, color, onIcon, onColor, recentColors = 
     recentColors?: string[]; iconError?: string; colorError?: string;
 }) {
     return <div className="wallet-form-appearance">
-        <IconPicker compact label="Icon" selectedIcon={icon} onSelectIcon={onIcon} error={iconError} />
+        <IconPicker compact label="Icon" color={color} selectedIcon={icon} onSelectIcon={onIcon} error={iconError} />
         <WalletColorPicker value={color} onChange={onColor} error={colorError} recentColors={recentColors} />
     </div>;
 }

@@ -1,0 +1,64 @@
+/* The icon picker of the forms: categories beside the icons, and the name of an icon below them. */
+.icon-picker { display: flex; overflow: hidden; flex-direction: column; border: 1px solid var(--border); background: var(--background); color: var(--foreground); box-shadow: 0 20px 65px rgb(0 0 0 / 30%); }
+.dark .icon-picker { background: var(--popover); }
+/* Always the same height, so nothing jumps between categories or while searching. */
+.icon-picker-body { display: flex; height: min(600px, 86dvh); flex-direction: column; }
+.icon-picker button { cursor: pointer; }
+.icon-picker button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+.icon-picker-head { display: grid; flex-shrink: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 14px 20px 16px; border-bottom: 1px solid var(--border); }
+.icon-picker-head h2 { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; }
+.icon-picker-head > button, .icon-picker-search button { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; color: var(--muted-foreground); }
+.icon-picker-head > button { margin-right: -8px; }
+.icon-picker-head button:hover { background: color-mix(in srgb, var(--foreground) 10%, transparent); color: var(--foreground); }
+.icon-picker-head svg { width: 17px; height: 17px; }
+.icon-picker-search { display: flex; min-height: 42px; grid-column: 1 / -1; align-items: center; gap: 9px; padding: 0 5px 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); }
+.dark .icon-picker-search { background: var(--secondary); }
+.icon-picker-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent); }
+.icon-picker-search > svg { flex-shrink: 0; color: var(--muted-foreground); }
+.icon-picker-search input { width: 100%; min-width: 0; height: 40px; border: 0; outline: 0; background: none; color: var(--foreground); font-size: 0.875rem; text-overflow: ellipsis; }
+.icon-picker-search input::placeholder { color: var(--muted-foreground); }
+.icon-picker-search button { width: 30px; height: 30px; flex-shrink: 0; }
+
+.icon-picker-main { display: grid; min-height: 0; flex: 1; grid-template-columns: 172px minmax(0, 1fr); }
+.icon-picker-tabs { overflow-y: auto; padding: 10px; border-right: 1px solid var(--border); scrollbar-width: thin; }
+.icon-picker-tabs button { display: flex; width: 100%; min-height: 36px; align-items: center; gap: 10px; padding: 0 10px; border-radius: calc(var(--radius) - 2px); color: var(--muted-foreground); font-size: 0.875rem; font-weight: 550; text-align: left; white-space: nowrap; }
+.icon-picker-tabs svg { width: 16px; height: 16px; flex-shrink: 0; }
+.icon-picker-tabs small { margin-left: auto; font-size: 0.75rem; font-weight: 400; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.icon-picker-tabs button:hover { background: color-mix(in srgb, var(--primary) 11%, transparent); color: var(--foreground); }
+.icon-picker-tabs button[aria-pressed='true'] { background: color-mix(in srgb, var(--primary) 30%, transparent); color: var(--foreground); }
+
+.icon-picker-list { overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 16px; scrollbar-width: thin; }
+.icon-picker-list h3 { padding: 2px 4px 6px; color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 600; }
+.icon-picker-list section + section { margin-top: 16px; }
+.icon-picker-count { padding: 0 4px 8px; color: var(--muted-foreground); font-size: 0.8125rem; }
+.icon-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 4px; }
+.icon-picker-grid button { display: grid; height: 50px; scroll-margin: 14px; place-items: center; border-radius: var(--radius); color: color-mix(in srgb, var(--foreground) 82%, transparent); transition: background-color 120ms ease; }
+.icon-picker-grid svg { width: 22px; height: 22px; }
+.icon-picker-grid button:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--foreground); }
+.icon-picker-grid button[aria-pressed='true'] { background: color-mix(in srgb, var(--primary) 30%, transparent); box-shadow: inset 0 0 0 2px var(--primary); color: var(--foreground); }
+
+.icon-picker-empty { display: grid; min-height: 100%; place-content: center; justify-items: center; gap: 10px; color: var(--muted-foreground); font-size: 0.875rem; text-align: center; overflow-wrap: anywhere; }
+.icon-picker-empty svg { width: 26px; height: 26px; opacity: 0.6; }
+.icon-picker-empty button { min-height: 36px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--foreground); font-weight: 600; }
+.icon-picker-empty button:hover { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
+
+.icon-picker-foot { display: flex; flex-shrink: 0; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--border); }
+.icon-picker-foot i { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: var(--radius); background: var(--primary); color: var(--primary-foreground); }
+.icon-picker-foot svg { width: 20px; height: 20px; }
+.icon-picker-foot div { display: grid; min-width: 0; line-height: 1.35; }
+.icon-picker-foot strong { overflow: hidden; font-size: 0.875rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.icon-picker-foot small { color: var(--muted-foreground); font-size: 0.8125rem; }
+
+/* On a phone the categories are one row to swipe, above the icons. */
+@media (max-width: 600px) {
+    .icon-picker-head { padding: 10px 14px 12px; }
+    .icon-picker-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .icon-picker-tabs { display: flex; gap: 4px; overflow: auto hidden; padding: 8px 14px; border-right: 0; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+    .icon-picker-tabs button { width: auto; flex-shrink: 0; gap: 7px; padding: 0 12px; }
+    .icon-picker-tabs small { display: none; }
+    .icon-picker-list { padding: 10px; }
+    .icon-picker-foot { padding: 8px 14px; }
+    /* Smaller text makes a phone zoom in on the field. */
+    .icon-picker-search input { font-size: 1rem; }
+}
