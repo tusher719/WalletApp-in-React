@@ -44,7 +44,7 @@ export default function SubCategoryForm({ isOpen, onClose, categories, selectedC
         onCreateAnother={subcategory ? undefined : (event) => submit(event, true)}>
         <WalletFields>
             <WalletName value={data.name} onChange={(value) => setData('name', value)} error={errors.name} placeholder="e.g. Groceries" />
-            <WalletSelect label="Category" value={String(data.category_id || '')} options={parents.map((category) => ({ value: category.id, label: category.name }))}
+            <WalletSelect label="Category" value={String(data.category_id || '')} options={parents.map((category) => ({ value: category.id, label: category.name, icon: category.category_icon || undefined, color: category.color || undefined }))}
                 onChange={(value) => setData('category_id', Number(value))} error={errors.category_id} />
             <WalletChoice label="Nature" value={data.nature} options={natureOptions} onChange={(value) => setData('nature', value)} error={errors.nature} />
             {subcategory && <WalletStatus value={data.status} onChange={(value) => setData('status', value)} archive error={errors.status}

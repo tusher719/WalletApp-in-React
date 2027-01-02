@@ -47,9 +47,9 @@ export function useWalletCollection<T extends Item>(items: T[], { text, nature, 
 
 type CollectionControls = ReturnType<typeof useWalletCollection>;
 
-/** `prefix` names the filter on the button itself, so that two of them never both read "All". */
-export function CollectionDropdown({ label, prefix, icon, value, onChange, options }: {
-    label: string; prefix?: string; icon?: ReactNode; value: string; onChange: (value: string) => void; options: { value: string; label: string }[];
+/** `prefix` names the filter on the button itself, so that two of them never both read "All". `field` is for a form, where the list looks like the one of TransactionSelect. */
+export function CollectionDropdown({ label, prefix, icon, value, onChange, options, field = false }: {
+    label: string; prefix?: string; icon?: ReactNode; value: string; onChange: (value: string) => void; options: { value: string; label: string }[]; field?: boolean;
 }) {
     const triggerRef = useRef<HTMLButtonElement>(null);
     const selected = options.find((option) => option.value === value)?.label ?? 'All';
@@ -60,7 +60,7 @@ export function CollectionDropdown({ label, prefix, icon, value, onChange, optio
                 <ChevronDown className="h-4 w-4 transition-transform duration-200 ease-out group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
             </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" side="bottom" sideOffset={5} className="wallet-filter-menu min-w-[max(8rem,var(--radix-dropdown-menu-trigger-width))]"
+        <DropdownMenuContent align="start" side="bottom" sideOffset={5} className={`wallet-filter-menu min-w-[max(8rem,var(--radix-dropdown-menu-trigger-width))] ${field ? 'wallet-choice-menu' : ''}`}
             onCloseAutoFocus={(event) => {
                 event.preventDefault();
                 const active = document.activeElement;
