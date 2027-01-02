@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>No internet</title>
+    <!-- Shown by sw.js when there is no internet, so everything is in this one file. Give CACHE in sw.js a new number after a change here. -->
+    <script>
+        try {
+            const mode = localStorage.getItem('appearance') || 'system';
+            const root = document.documentElement;
+            if (mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
+            if (localStorage.getItem('wallet-animations') === 'reduced') root.classList.add('reduce-motion');
+            const color = localStorage.getItem('wallet-accent-color') === 'custom' && localStorage.getItem('wallet-custom-hex');
+            if (color) root.style.setProperty('--primary', color);
+        } catch (error) {}
+    </script>
+    <style>
+        :root { color-scheme: light; --background: #fff; --foreground: #171717; --muted-foreground: #666; --border: #ddd; --primary: #059669; --primary-foreground: #fff; --radius: 8px; }
+        .dark { color-scheme: dark; --background: #1a1a1a; --foreground: #f5f5f5; --muted-foreground: #a3a3a3; --border: #3d3d3d; --primary: #10b981; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; }
+        body { background: var(--background); font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }
+        button { background: none; color: inherit; font-family: inherit; }
+        .status-page { position: relative; display: grid; min-height: 100dvh; place-items: center; overflow: hidden; padding: 24px; background: var(--background); color: var(--foreground); text-align: center; }
+        .status-page::before { position: absolute; top: 50%; left: 50%; width: min(640px, 120vw); aspect-ratio: 1; margin-top: -90px; background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 18%, transparent), transparent); content: ''; translate: -50% -50%; animation: scene-glow 6s ease-in-out infinite; }
+        .status-page > div { position: relative; width: 100%; max-width: 460px; }
+        .status-page > div > :not(svg) { animation: scene-in .5s ease-out backwards; }
+        .status-page h1 { margin-top: 4px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+        .status-page p { color: var(--muted-foreground); text-wrap: pretty; }
+        .status-page .status-code { font-size: 14px; }
+        .status-page h1 + p { margin-top: 8px; }
+        .status-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+        .status-actions > * { display: inline-flex; min-height: 44px; align-items: center; padding: 0 18px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .15s, filter .15s; }
+        .status-actions > :hover { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+        .status-actions > .is-main { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+        .status-actions > .is-main:hover { filter: brightness(1.08); }
+        .status-actions > :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .status-page .status-check { font-size: 13px; }
+        .status-scene { display: block; width: 100%; max-width: 400px; margin: 0 auto 12px; overflow: visible; }
+        .status-scene :is(g, path, text, ellipse) { transform-box: fill-box; transform-origin: center; }
+        .scene-shadow { fill: var(--foreground); opacity: .14; animation: scene-shadow 3.6s ease-in-out infinite; }
+        .scene-wallet { animation: scene-float 3.6s ease-in-out infinite; }
+        .scene-body { fill: var(--primary); }
+        .scene-flap { fill: color-mix(in srgb, var(--primary) 70%, #000); }
+        .scene-clasp { fill: color-mix(in srgb, var(--primary) 62%, #000); }
+        .scene-button, .scene-eyes > ellipse { fill: #fff; }
+        .scene-pupils { fill: #0b2b20; animation: scene-look 5s ease-in-out infinite; }
+        .scene-eyes { animation: scene-blink 4.2s infinite; }
+        .scene-seam { fill: none; stroke: #fff; stroke-dasharray: 5 5; stroke-linecap: round; stroke-width: 2; opacity: .45; }
+        .scene-line { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3.5; }
+        .status-scene .scene-wrench { transform-origin: 90% 90%; }
+        @keyframes scene-in { from { opacity: 0; transform: translateY(10px); } }
+        @keyframes scene-glow { 50% { opacity: .6; scale: 1.1; } }
+        @keyframes scene-float { 50% { transform: translateY(-8px) rotate(-1.5deg); } }
+        @keyframes scene-shadow { 50% { opacity: .08; transform: scaleX(.84); } }
+        @keyframes scene-look { 0%, 15%, 100% { transform: translateX(-3px); } 35%, 55% { transform: translateX(3px); } 75% { transform: translateY(-3px); } }
+        @keyframes scene-blink { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+        .wave { fill: none; stroke: var(--primary); stroke-linecap: round; stroke-width: 6; animation: wave 2.4s ease-in-out infinite; }
+        .wave:nth-of-type(2) { animation-delay: .25s; }
+        .wave:nth-of-type(3) { animation-delay: .5s; }
+        .cross { stroke: #ef4444; stroke-linecap: round; stroke-width: 6; animation: cross 2.4s ease-in-out infinite; }
+        .cloud { fill: color-mix(in srgb, var(--foreground) 16%, var(--background)); animation: drift 7s ease-in-out infinite; }
+        .cloud.is-late { animation-delay: -3.5s; }
+        .cord { fill: none; stroke: color-mix(in srgb, var(--foreground) 45%, var(--background)); stroke-linecap: round; stroke-width: 5; }
+        .plug { fill: color-mix(in srgb, var(--foreground) 45%, var(--background)); }
+        .left { animation: left 2.4s ease-in-out infinite; }
+        .right { animation: right 2.4s ease-in-out infinite; }
+        .spark { fill: none; stroke: #f59e0b; stroke-linecap: round; stroke-width: 3.5; animation: spark 2.4s infinite; }
+        @keyframes wave { 0%, 100% { opacity: .15; } 40% { opacity: 1; } }
+        @keyframes cross { 0%, 55%, 100% { opacity: 0; transform: scale(.5); } 65%, 90% { opacity: 1; transform: none; } }
+        @keyframes drift { 50% { transform: translateX(16px); } }
+        @keyframes left { 50% { transform: translateX(7px); } }
+        @keyframes right { 50% { transform: translateX(-7px); } }
+        @keyframes spark { 0%, 42%, 62%, 100% { opacity: 0; } 48%, 56% { opacity: 1; } }
+        .reduce-motion * , .reduce-motion *::before { animation: none !important; }
+        @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
+    </style>
+</head>
+<body>
+    <main class="status-page">
+        <div>
+            <svg class="status-scene" viewBox="0 0 360 210" aria-hidden="true">
+                <path class="cloud" d="M48 84a14 14 0 0 1 2-28 20 20 0 0 1 38-4 16 16 0 0 1 2 32z" /><path class="cloud is-late" d="M262 70a12 12 0 0 1 2-24 17 17 0 0 1 32-3 14 14 0 0 1 2 27z" />
+                <ellipse class="scene-shadow" cx="180" cy="172" rx="62" ry="7" />
+                <g><path class="wave" d="M172 42q8 -7 16 0" /><path class="wave" d="M161 31q19 -17 38 0" /><path class="wave" d="M150 20q30 -27 60 0" /></g>
+                <path class="cross" d="m214 34 14 14m0-14-14 14" />
+                <g class="scene-wallet">
+                <path class="scene-flap" d="M132 72 196 52a10 10 0 0 1 13 9v14z" /><rect class="scene-body" x="122" y="68" width="106" height="84" rx="18" /><path class="scene-seam" d="M134 80h82" />
+                <g class="scene-eyes"><ellipse cx="157" cy="103" rx="8" ry="9" /><ellipse cx="185" cy="103" rx="8" ry="9" /><g class="scene-pupils"><circle cx="158" cy="104" r="4" /><circle cx="186" cy="104" r="4" /></g></g>
+                <path class="scene-line" d="M166 127q9 -8 18 0" /><rect class="scene-clasp" x="204" y="98" width="34" height="24" rx="12" /><circle class="scene-button" cx="216" cy="110" r="4" />
+            </g>
+                <g class="left"><path class="cord" d="M30 196h100" /><path class="plug" d="M130 184h16a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-16z" /><path class="cord" d="M156 191h7m-7 10h7" /></g>
+                <g class="right"><path class="cord" d="M330 196H226" /><path class="plug" d="M226 184h-16a8 8 0 0 0-8 8v8a8 8 0 0 0 8 8h16z" /></g>
+                <path class="spark" d="M182 178v-9m-9 12-6-7m24 7 6-7" />
+            </svg>
+            <h1>No internet</h1>
+            <p id="text">Check your Wi-Fi or mobile data. Your data is safe.</p>
+            <div class="status-actions"><button type="button" class="is-main" onclick="location.reload()">Try again</button></div>
+            <p id="check" class="status-check" role="status" style="margin-top: 14px">This page opens by itself when you are online again.</p>
+        </div>
+    </main>
+    <script>
+        // This file stands in for the page that was asked for, so loading again opens that page.
+        const open = () => {
+            document.getElementById('check').textContent = 'You are online again. Opening your page…';
+            setTimeout(() => location.reload(), 900);
+        };
+        addEventListener('online', open);
+        // The internet may work while the site can't be reached. Then the browser tells nothing, so look now and then.
+        setInterval(() => navigator.onLine && fetch('/up', { method: 'HEAD', cache: 'no-store' }).then((answer) => answer.ok && open(), () => {}), 10000);
+    </script>
+</body>
+</html>
