@@ -73,6 +73,8 @@ class SplitController extends Controller
                 'date' => $payment->paid_on->toDateString(),
                 // The name in Loans, when it was moved there.
                 'loan' => $payment->loanEntry?->transaction->name,
+                'via' => $payment->via_id,
+                'expense' => $payment->split_expense_id,
             ]),
             'people' => $this->people()->orderBy('name')->get(['id', 'name']),
             // To choose from when the event is edited, the ones seen last first.
@@ -98,7 +100,7 @@ class SplitController extends Controller
             $gone = $friends->except($kept->all())->values()->when($me && ! $data['with_me'], fn ($gone) => $gone->push($me));
             foreach ($gone as $friend) {
                 $used = $event->expenses->contains(fn ($expense) => $expense->paid_by === $friend->id || $expense->shares->contains('split_member_id', $friend->id))
-                    || $event->payments->contains(fn ($payment) => in_array($friend->id, [$payment->from_id, $payment->to_id], true));
+                    || $event->payments->contains(fn ($payment) => in_array($friend->id, [$payment->from_id, $payment->to_id, $payment->via_id], true));
                 // Someone who leaves would take an expense that waits away with them, or make it impossible to approve.
                 $waits = $event->suggestions->contains(fn ($suggestion) => in_array($friend->id, [$suggestion->sent_by, (int) $suggestion->data['paid_by'], ...array_map(intval(...), array_column($suggestion->data['shares'], 'member_id'))], true));
                 if ($waits) {
@@ -231,16 +233,27 @@ class SplitController extends Controller
             'amount' => 'required|numeric|min:0|max:9999999999',
             'waived' => 'nullable|numeric|min:0|max:9999999999',
             'paid_on' => 'required|date|before_or_equal:today',
+            // Who only passed it on.
+            'via_id' => 'nullable|integer|different:from_id|different:to_id',
+            // Any amount between any two, not only what is open between them.
+            'free' => 'boolean',
         ]);
+        $free = $request->boolean('free');
+        unset($data['free']);
         $data['waived'] ??= 0;
         if (SplitService::paisa($data['amount']) + SplitService::paisa($data['waived']) === 0) {
             throw ValidationException::withMessages(['amount' => 'Enter an amount above zero']);
         }
 
-        DB::transaction(function () use ($event, $data) {
-            // A second click finds the debt paid already.
+        DB::transaction(function () use ($event, $data, $free) {
             $this->splits->lock($event);
-            $this->checkOpen($event, $data);
+            if (collect([$data['from_id'], $data['to_id'], $data['via_id'] ?? null])->filter()->diff($event->members->pluck('id'))->isNotEmpty()) {
+                throw ValidationException::withMessages(['from_id' => 'One of these friends is gone. Reload the page and try again.']);
+            }
+            // A second click finds the debt paid already. Only what is open can be forgiven.
+            if (! $free || $data['waived'] > 0) {
+                $this->checkOpen($event, $data);
+            }
             $event->payments()->create($data);
         });
 

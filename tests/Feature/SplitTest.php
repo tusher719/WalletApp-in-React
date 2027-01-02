@@ -503,3 +503,64 @@ test('an expense keeps a photo of its bill, also one that a guest sent', functio
     $this->delete($base);
     expect($files())->toBe(0);
 });
+
+test('money can go between any two, also through someone else', function () {
+    $event = wholeTour($this);
+    $ids = people($event);
+    $give = fn (string $from, string $to, float $amount, array $more = []) => $this->post("/wallet/split/{$event->id}/payments", ['from_id' => $ids[$from], 'to_id' => $ids[$to], 'amount' => $amount, 'paid_on' => today()->toDateString(), 'free' => true, ...$more]);
+    expect(balancesOf($this, $event))->toBe(['Tuli' => 3500.0, 'Rafi' => 500.0, 'Sumon' => -1500.0, 'Nila' => -2500.0]);
+
+    // Both owe, so nothing is open between them. Nila now has to give the money of Sumon too.
+    pay($this, $event, 'Sumon', 'Nila', 1500)->assertSessionHasErrors('amount');
+    $give('Sumon', 'Nila', 1500)->assertSessionHasNoErrors();
+    expect(balancesOf($this, $event))->toBe(['Tuli' => 3500.0, 'Rafi' => 500.0, 'Sumon' => 0.0, 'Nila' => -4000.0]);
+
+    // Rafi only passes on what Nila owes.
+    $give('Nila', 'Tuli', 1000, ['via_id' => $ids['Rafi']])->assertSessionHasNoErrors();
+    expect(balancesOf($this, $event))->toBe(['Tuli' => 2500.0, 'Rafi' => 500.0, 'Sumon' => 0.0, 'Nila' => -3000.0])
+        ->and(SplitPayment::latest('id')->first()->via_id)->toBe($ids['Rafi']);
+
+    // More than is open turns it around.
+    $give('Nila', 'Tuli', 3100)->assertSessionHasNoErrors();
+    expect(balancesOf($this, $event))->toBe(['Tuli' => -600.0, 'Rafi' => 500.0, 'Sumon' => 0.0, 'Nila' => 100.0]);
+
+    // Never to oneself, through one of the two, to a stranger, or with more forgiven than is open.
+    $other = tour($this, ['Mitu']);
+    $give('Nila', 'Nila', 10)->assertSessionHasErrors('to_id');
+    $give('Nila', 'Tuli', 10, ['via_id' => $ids['Nila']])->assertSessionHasErrors('via_id');
+    $give('Nila', 'Tuli', 10, ['to_id' => people($other)['Mitu']])->assertSessionHasErrors('from_id');
+    $give('Nila', 'Tuli', 10, ['via_id' => people($other)['Mitu']])->assertSessionHasErrors('from_id');
+    $give('Nila', 'Tuli', 0, ['waived' => 50])->assertSessionHasErrors('amount');
+    expect(SplitPayment::count())->toBe(3);
+});
+
+test('others can give a part of an expense to who pays it', function () {
+    $event = tour($this, ['Rafi', 'Sumon']);
+    $ids = people($event);
+    $data = fn (array $more = []) => ['title' => 'Bazar', 'amount' => 3000, 'spent_on' => today()->toDateString(), 'paid_by' => $ids['Tuli'], 'method' => 'equal', 'shares' => array_map(fn ($id) => ['member_id' => $id], array_values($ids)), ...$more];
+    $given = fn (float $amount, string $by = 'Rafi') => ['advances' => [['member_id' => $ids[$by], 'amount' => $amount]]];
+
+    $this->post("/wallet/split/{$event->id}/expenses", $data($given(3001)))->assertSessionHasErrors('advances');
+    expect($event->expenses()->count())->toBe(0);
+
+    $this->post("/wallet/split/{$event->id}/expenses", $data($given(500)))->assertSessionHasNoErrors();
+    expect(balancesOf($this, $event))->toBe(['Tuli' => 1500.0, 'Rafi' => -500.0, 'Sumon' => -1000.0]);
+    $url = "/wallet/split/{$event->id}/expenses/{$event->expenses()->value('id')}";
+
+    // Left out, it stays. It follows who paid, and never goes to oneself.
+    $this->put($url, $data(['title' => 'Market']))->assertSessionHasNoErrors();
+    expect(balancesOf($this, $event)['Rafi'])->toBe(-500.0);
+    $this->put($url, $data(['paid_by' => $ids['Sumon']]))->assertSessionHasNoErrors();
+    expect(balancesOf($this, $event))->toBe(['Tuli' => -1000.0, 'Rafi' => -500.0, 'Sumon' => 1500.0]);
+    $this->put($url, $data(['paid_by' => $ids['Rafi']]))->assertSessionHasNoErrors();
+    expect(SplitPayment::count())->toBe(0);
+
+    // Changed, emptied, and gone with its expense.
+    $this->put($url, $data($given(700, 'Sumon')))->assertSessionHasNoErrors();
+    expect(SplitPayment::count())->toBe(1)->and(balancesOf($this, $event)['Sumon'])->toBe(-300.0);
+    $this->put($url, $data(['advances' => null]))->assertSessionHasNoErrors();
+    expect(SplitPayment::count())->toBe(0);
+    $this->put($url, $data($given(700)));
+    $this->delete($url)->assertSessionHasNoErrors();
+    expect(SplitPayment::count())->toBe(0);
+});

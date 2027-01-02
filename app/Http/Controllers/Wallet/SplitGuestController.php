@@ -40,6 +40,8 @@ class SplitGuestController extends Controller
                 'id' => $payment->id, 'from' => $payment->from_id, 'to' => $payment->to_id, 'date' => $payment->paid_on->toDateString(),
                 'amount' => (SplitService::paisa($payment->amount) + SplitService::paisa($payment->waived)) / 100, 'waived' => 0,
                 'loan' => $payment->loan_entry_id ? '' : null,
+                'via' => $payment->via_id,
+                'expense' => $payment->split_expense_id,
             ]),
             'suggestions' => $event->suggestions->map(fn ($suggestion) => [...$this->splits->formatSuggestion($suggestion), 'receipt' => $this->receipts->url('split.guest.receipt', [$event->guest_token, 'suggestion', $suggestion->id], $suggestion->receipt_path)]),
         ])->toResponse($request);
@@ -64,7 +66,8 @@ class SplitGuestController extends Controller
         $event = $this->find($token);
         abort_unless($event->guests_can_add, 403);
         $request->validate(ReceiptService::RULES);
-        $data = $this->splits->validateExpense($request->all());
+        // Only the user says who gave money to whom.
+        $data = $this->splits->validateExpense($request->except('advances'));
 
         DB::transaction(function () use ($request, $event, $data) {
             $this->splits->lock($event);

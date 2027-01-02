@@ -20,6 +20,12 @@ class SplitExpense extends Model
         return $this->hasMany(SplitShare::class);
     }
 
+    /** What others gave the one who paid, as their part of it. */
+    public function advances(): HasMany
+    {
+        return $this->hasMany(SplitPayment::class);
+    }
+
     /** What was bought, in the order it was written down. Empty when only the total is known. */
     public function items(): HasMany
     {

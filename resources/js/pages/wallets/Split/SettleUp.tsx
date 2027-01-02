@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Check, HandCoins, Trash2, Undo2 } from 'lucide-react';
 import { Money, dayTitle } from '../Dashboard/format';
-import { Avatar, memberName, taka, transferText, type Member, type Payment, type Transfer } from './split';
+import { Avatar, memberName, paymentNote, taka, transferText, type Expense, type Member, type Payment, type Transfer } from './split';
 
 interface Props { members: Member[]; colors: Map<string, string> }
 
@@ -33,10 +33,10 @@ export function Progress({ transfers, payments }: { transfers: Transfer[]; payme
     </div>;
 }
 
-export function Payments({ members, colors, payments, onUndo }: Props & { payments: Payment[]; onUndo?: (payment: Payment) => void }) {
+export function Payments({ members, colors, payments, expenses, onUndo }: Props & { payments: Payment[]; expenses: Expense[]; onUndo?: (payment: Payment) => void }) {
     return <ul className="split-tiles">{payments.map((payment) => <li key={payment.id}>
         <Avatar name={members.find(({ id }) => id === payment.from)?.name ?? ''} colors={colors} />
-        <p>{transferText(members, payment, payment.loan === null && payment.amount > 0)}<small>{payment.amount > 0 && <><b><Money value={payment.amount} exact /></b>, </>}{payment.waived > 0 && <><Money value={payment.waived} exact /> forgiven, </>}{payment.loan === null ? dayTitle(payment.date) : onUndo ? <>later, <Link href="/transactions">in Loans</Link></> : 'to be paid later'}</small></p>
+        <p>{transferText(members, payment, payment.loan === null && payment.amount > 0)}<small>{payment.amount > 0 && <><b><Money value={payment.amount} exact /></b>, </>}{payment.waived > 0 && <><Money value={payment.waived} exact /> forgiven, </>}{payment.loan === null ? dayTitle(payment.date) : onUndo ? <>later, <Link href="/transactions">in Loans</Link></> : 'to be paid later'}{paymentNote(members, expenses, payment)}</small></p>
         {onUndo && <button type="button" className="split-undo" aria-label={`${payment.loan === null ? 'Delete payment' : 'Take back from Loans'}: ${transferText(members, payment, true)} ${taka(payment.amount)}`} title={payment.loan === null ? 'Delete' : 'Take back from Loans'} onClick={() => onUndo(payment)}>{payment.loan === null ? <Trash2 aria-hidden="true" /> : <Undo2 aria-hidden="true" />}</button>}
     </li>)}</ul>;
 }

@@ -83,12 +83,12 @@ export default function Guest({ token, canAdd, event: shared, expenses, payments
                     {payments.length > 0 && <Progress transfers={transfers} payments={payments} />}
                     <Transfers members={members} colors={colors} transfers={transfers} />
                 </> : <p className="split-note">{event.settled ? 'Everyone is even.' : 'There are no expenses yet.'}</p>}
-                {payments.length > 0 && <><h3 className="split-sub">Settled already</h3><Payments members={members} colors={colors} payments={payments} /></>}
+                {payments.length > 0 && <><h3 className="split-sub">Settled already</h3><Payments members={members} colors={colors} payments={payments} expenses={expenses} /></>}
             </section>
 
             <section className="dash-panel account-list">
                 <header className="dash-head"><h2>Expenses</h2></header>
-                {expenses.length === 0 ? <p className="dash-empty">Nothing paid yet.</p> : <Expenses expenses={expenses} members={members} colors={colors} />}
+                {expenses.length === 0 ? <p className="dash-empty">Nothing paid yet.</p> : <Expenses expenses={expenses} payments={payments} members={members} colors={colors} />}
             </section>
         </main>
         {adding && me && <ExpenseForm event={event} guest={{ url: `/s/${token}`, who: me.id }} colors={colors} onClose={() => setAdding(false)} />}

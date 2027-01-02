@@ -387,3 +387,15 @@
     .split-guest > main { padding: 0 12px 32px; }
     .split-ask-do > * { flex: 1; }
 }
+
+/* A suggestion to press in a form */
+.split-fill { margin: -4px 0 0; }
+.split-fill button { color: var(--primary); font-size: 0.875rem; font-weight: 600; text-align: left; cursor: pointer; }
+.split-fill button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.split-fill button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* What a payment changes, before it is saved */
+.split-after { padding: 11px 12px; border-radius: var(--radius); background: color-mix(in srgb, var(--foreground) 5%, transparent); font-size: 0.875rem; }
+.split-after p { margin: 0 0 8px; }
+.split-after ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+.split-after li { font-weight: 600; }
+.split-after small { display: block; color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 400; }
