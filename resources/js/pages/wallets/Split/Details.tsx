@@ -37,7 +37,7 @@ export default function Details({ members, expenses, payments, transfers, colors
     return <Sheet open onOpenChange={(open) => !open && onClose()}>
         <SheetContent className="split-sheet">
             <header><SheetTitle>Full details</SheetTitle><SheetDescription>How the amount of each person comes about.</SheetDescription></header>
-            <div className="split-sheet-who" role="group" aria-label="Whose details">{members.map((other) => <button key={other.id} type="button" aria-pressed={other === member} onClick={() => setWho(other.id)}><Avatar name={other.name} colors={colors} /><span>{memberName(other)}</span></button>)}</div>
+            <div className="split-sheet-who" role="group" aria-label="Whose details">{members.map((other) => <button key={other.id} type="button" aria-pressed={other === member} aria-label={memberName(other)} title={memberName(other)} onClick={() => setWho(other.id)}><Avatar name={other.name} colors={colors} /></button>)}</div>
             <div className="split-sheet-body" key={id}>
                 <div className="split-sheet-sum" data-state={balance > 0 ? 'gets' : balance < 0 ? 'owes' : undefined}>
                     <Avatar name={member.name} colors={colors} />

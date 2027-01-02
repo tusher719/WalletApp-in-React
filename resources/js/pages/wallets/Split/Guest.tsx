@@ -80,9 +80,9 @@ export default function Guest({ token, canAdd, event: shared, expenses, payments
             </section>}
 
             <section className="dash-panel account-list">
-                <header className="dash-head"><h2>Settle up</h2><div className="split-go">{transfers.length > 0 && <span className="dash-share">{plural(transfers.length, 'payment')} to go</span>}{expenses.length > 0 && <button type="button" className="account-button" onClick={() => setDetails(who ?? members[0].id)}><UserRoundSearch aria-hidden="true" />Full details</button>}</div></header>
+                <header className="dash-head"><h2>Settle up</h2><div className="split-go">{expenses.length > 0 && <button type="button" className="account-button" onClick={() => setDetails(who ?? members[0].id)}><UserRoundSearch aria-hidden="true" />Full details</button>}</div></header>
                 {transfers.length > 0 ? <>
-                    {payments.length > 0 && <Progress transfers={transfers} payments={payments} />}
+                    <Progress transfers={transfers} payments={payments} />
                     <Transfers members={members} colors={colors} transfers={transfers} onShow={setDetails} />
                 </> : <p className="split-note">{event.settled ? 'Everyone is even.' : 'There are no expenses yet.'}</p>}
                 {payments.length > 0 && <><h3 className="split-sub">Settled already</h3><Payments members={members} colors={colors} payments={payments} expenses={expenses} /></>}
