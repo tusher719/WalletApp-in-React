@@ -2,12 +2,98 @@
 
 All notable changes to WalletApp. Newest first.
 
-**Version rule:** `0.<commit number>.0`. The middle number is the number of commits in the project,
-so version 0.81.0 is commit 81. The first number becomes 1 at the first stable release.
+**Version rule:** `major.feature.fix`, by what changed for the people who use the app.
+
+| What changed | Number | Example |
+|---|---|---|
+| Something new that can be done (Added) | the middle one goes up, the last one starts at 0 | 1.0.1 → 1.1.0 |
+| Design, wording or speed (Changed), or a bug (Fixed) | the last one goes up | 1.0.1 → 1.0.2 |
+| A change that turns the app around | the first one goes up | 1.4.2 → 2.0.0 |
+
+One release has one number, named after the largest change in it. Up to 0.126.0 the middle number was the number of commits.
 
 The current version lives in `package.json` and is shown under the app name and in the Help dialog.
+The About page (`/about`) is made from this file, so write for the people who use the app.
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
+
+## [1.0.0] - 2027-01-02
+
+### Added
+
+- About: a page with what is new in each version, what the app is for, and the facts about the app and your browser that help with a problem. It opens from the version under the app name, the menu of your account, Help and the search.
+- A dot beside the version shows that there is something new to read.
+
+### Changed
+
+- Split: when friends have no picture, the Friends page says so in one quiet line instead of a green bar.
+- The version number says what kind of change it was: a new feature, or a better design or a fix. It starts at 1.0.0 now.
+
+## [0.130.0] - 2027-01-02
+
+### Added
+
+- Split: a Friends page, and a profile for each friend with phone, email, a note, totals, who was there too and what is open in every event. The same person is one friend in all events.
+- Split: a picture for each friend, drawn or a photo of your own. It can be chosen in the form of the friend too, and shows everywhere in Split. Guests see only drawn pictures, and never the phone number, email or note.
+- Split: the history of a friend, with the sum behind the balance, each expense and payment under its day, what was due after it, and filters for expenses and payments.
+- Your data: the download has the friends of Split.
+
+### Changed
+
+- Split: Full details shows in green what comes to a person and in red what they owe or used.
+- The line that shows how far a page is scrolled goes around the Back to top button.
+
+### Fixed
+
+- Split: on a phone, the back button left the page when Full details was open. It closes Full details now, and the buttons in it are large enough for a finger.
+
+## [0.129.1] - 2027-01-02
+
+### Changed
+
+- Split: Settle up has a card for each person who gets money, with who gives it. The pictures at the top of Full details overlap.
+
+## [0.129.0] - 2027-01-02
+
+### Added
+
+- Split: Mark paid asks who the money went to, also when that is someone else than planned.
+- Split: Full details opens beside the page and shows how the amount of each person comes about.
+
+### Changed
+
+- Split: a new layout for Settle up.
+
+## [0.128.0] - 2027-01-02
+
+### Added
+
+- Split: Money given writes down money that anyone gave anyone, also through someone else. An expense can say what others gave the one who paid.
+
+## [0.127.1] - 2027-01-02
+
+### Fixed
+
+- Records: the link of a single transaction opens its details. It had no page before.
+
+## [0.127.0] - 2027-01-02
+
+### Added
+
+- Moving pictures on the pages for an update, a wrong link and an error, and a page of our own when there is no internet.
+
+## [0.126.2] - 2027-01-02
+
+### Changed
+
+- Pages load with far fewer files, built files stay in the browser for a year, and the icon library is no longer loaded as a whole.
+
+## [0.126.1] - 2027-01-02
+
+### Changed
+
+- The dropdowns in forms can be searched, and chosen tags show as chips.
+- The icon picker has more icons and a new layout.
 
 ## [0.126.0] - 2027-01-02
 

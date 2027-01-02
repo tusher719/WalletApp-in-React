@@ -171,26 +171,27 @@ Page হঠাৎ সাদা বা কালো হয়ে গেলে, �
 
 ## নতুন version দেওয়ার নিয়ম
 
-Version হলো `0.<commit number>.0`। মাঝের সংখ্যাটা project-এর মোট commit, তাই 85 নম্বর commit মানে version 0.85.0। নিচের উদাহরণ পরের commit (86)-এর জন্য।
+Version হলো `major.feature.fix`। কী বদলেছে, সেটা দেখে সংখ্যা বাড়ে:
 
-1. এখন মোট কয়টা commit আছে দেখুন। নতুন version-এর মাঝের সংখ্যা হবে তার চেয়ে ১ বেশি:
+| কী বদলেছে | কোন সংখ্যা | উদাহরণ |
+|---|---|---|
+| নতুন feature | মাঝেরটা, শেষেরটা আবার 0 হয় | 1.0.1 → 1.1.0 |
+| UI/UX, speed বা bug fix | শেষেরটা | 1.0.1 → 1.0.2 |
+| পুরো app বদলানো | প্রথমটা | 1.4.2 → 2.0.0 |
 
-```powershell
-git rev-list --count HEAD
-```
-
-2. `CHANGELOG.md`-এর উপরে নতুন version আর কী বদলেছে লিখুন।
+1. একসাথে কয়েক রকম বদল হলে সবচেয়ে বড়টা ধরুন।
+2. `CHANGELOG.md`-এর উপরে নতুন version আর কী বদলেছে লিখুন। About page (`/about`) এই file থেকেই What's new দেখায়, তাই সহজ ভাষায় লিখুন।
 3. Version বদলান। এটা `package.json` ও `package-lock.json` দুটোই বদলায়:
 
 ```powershell
-npm version 0.86.0 --no-git-tag-version
+npm version 1.1.0 --no-git-tag-version
 ```
 
 4. Dashboard-এর গঠন বা হিসাব বদলালে এই guide-ও update করুন।
 5. Commit করে tag দিন:
 
 ```powershell
-git tag -a v0.86.0 -m "Version 0.86.0"
+git tag -a v1.1.0 -m "Version 1.1.0"
 ```
 
 ## জানা সমস্যা

@@ -1,6 +1,6 @@
 import { IMAGE_TYPES, useImageUpload } from '@/hooks/use-image-upload';
 import { notify } from '@/utils/toast';
-import { Shuffle, Trash2, Undo2, Upload, UserRound, WandSparkles } from 'lucide-react';
+import { Shuffle, Smile, Trash2, Undo2, Upload, UserRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { LOOKS, draw, toFile, type Look } from './pictures';
 import type { FriendInfo } from './split';
@@ -80,7 +80,7 @@ export default function PictureField({ seed, picture, open = false }: { seed: st
                 <p>Picture<small aria-live="polite">{state}</small></p>
                 <div>
                     <label className="wallet-form-secondary split-upload"><Upload aria-hidden="true" />Upload photo<input type="file" className="sr-only" accept={IMAGE_TYPES} onChange={picture.fromInput} /></label>
-                    {!open && <button type="button" className="wallet-form-secondary" aria-expanded={drawings} onClick={() => setDrawings(!drawings)}><WandSparkles aria-hidden="true" />{drawings ? 'Hide drawings' : 'Drawings'}</button>}
+                    {!open && <button type="button" className="wallet-form-secondary" aria-expanded={drawings} onClick={() => setDrawings(!drawings)}><Smile aria-hidden="true" />{drawings ? 'Hide drawings' : 'Drawings'}</button>}
                     {choice ? <button type="button" className="wallet-form-secondary" onClick={() => choose(null)}><Undo2 aria-hidden="true" />Undo</button>
                         : saved && <button type="button" className="wallet-form-secondary" onClick={() => choose('none')}><Trash2 aria-hidden="true" />Remove</button>}
                 </div>

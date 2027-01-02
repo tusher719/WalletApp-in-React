@@ -5,6 +5,7 @@
 .help :is(h3, p) { margin: 0; }
 .help [data-slot='dialog-title'] { margin: 0; font-size: 1.0625rem; font-weight: 650; line-height: 1.4; }
 .help [data-slot='dialog-description'] { margin: 0; color: var(--muted-foreground); font-size: 0.8125rem; }
+.help [data-slot='dialog-description'] a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
 .help :is(section, form) { padding: 16px 20px 18px; }
 .help section { padding-bottom: 8px; }
 .help :is(h3, form > label) { display: block; font-size: 0.875rem; font-weight: 600; }

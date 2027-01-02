@@ -1,6 +1,6 @@
 # Split Guide
 
-Version 0.126.0 · 2027-01-02 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
+Version 1.0.0 · 2027-01-02 · সব পরিবর্তনের তালিকা: [CHANGELOG.md](../CHANGELOG.md)
 
 Page: `/wallet/split`। বন্ধুদের সাথে মিলে খরচ (tour, খাওয়া, birthday) ভাগ করার হিসাব: কে কত দিয়েছে, কে কাকে কত দেবে।
 
@@ -26,11 +26,15 @@ Frontend folder: `resources/js/pages/wallets/Split/`
 | Share-এর ভেতরে link চালু, বন্ধ, খরচ পাঠানোর অনুমতি | `GuestLink.tsx` |
 | Guest-এর পাঠানো খরচ approve, বদলে approve, reject | `Suggestions.tsx` |
 | Share করার লেখা | `ShareDialog.tsx`, লেখাটা বানায় `split.tsx`-এর `eventSections()` আর `eventText()`। মাফ করা টাকা এতে লেখা থাকে না |
+| একজনের পুরো হিসাব, পাশে খোলে (Full details) | `Details.tsx` |
+| Friends page, আর একজন বন্ধুর profile ও history | `Friends.tsx`, `Friend.tsx` |
+| বন্ধুর form, আর তার ছবি বেছে নেওয়া | `FriendForm.tsx`, `PictureField.tsx`, `PictureForm.tsx`, ছবি আঁকে `pictures.ts` |
+| বন্ধুদের হিসাব আর save-এর নিয়ম | `SplitFriendService.php`, `SplitFriendController.php` |
 | Style | `resources/css/split.css` (সাথে `goals.css`, `budgets.css`, `account.css`) |
 | সব হিসাব | `app/Services/SplitService.php` |
 | Save-এর নিয়ম | `app/Http/Controllers/Wallet/SplitController.php` |
-| Test | `tests/Feature/SplitTest.php` |
-| Table | `split_events`, `split_members`, `split_expenses`, `split_shares`, `split_items`, `split_payments`, `split_suggestions` |
+| Test | `tests/Feature/SplitTest.php`, `tests/Feature/SplitFriendTest.php` |
+| Table | `split_events`, `split_members`, `split_expenses`, `split_shares`, `split_items`, `split_payments`, `split_suggestions`, `split_friends` |
 
 ## হিসাব
 
@@ -81,7 +85,9 @@ Frontend folder: `resources/js/pages/wallets/Split/`
 
 ## মনে রাখবেন
 
-- বন্ধুরা শুধু নাম, তাদের account লাগে না। এক event-এ একই নাম দুবার দেওয়া যায় না।
+- বন্ধুদের account লাগে না। একই নামের মানুষ সব event-এ একজনই বন্ধু (`split_friends`), তাই নাম বদলালে সব event-এ বদলায়।
+- Guest শুধু আঁকা ছবি দেখে। Upload করা ছবি, phone, email আর note তাকে পাঠানো হয় না।
+- এক event-এ একই নাম দুবার দেওয়া যায় না।
 - "You" শুরুতেই থাকে, কিন্তু বাদ দেওয়া যায় (অন্যদের হিসাব শুধু রাখার জন্য)। Box-এ ক্লিক করলে dropdown থেকে আবার আনা যায়। You না থাকলে অন্তত দুজন লাগে।
 - যে বন্ধু কোনো খরচ বা payment-এ আছে, তাকে বাদ দেওয়া যায় না।
 

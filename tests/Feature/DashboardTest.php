@@ -19,3 +19,9 @@ test('authenticated users can visit the dashboard', function () {
 test('no page sends the list of files to load as a header, which is too large for the live server', function () {
     expect(app(Kernel::class)->getMiddlewareGroups()['web'])->not->toContain(AddLinkHeadersForPreloadedAssets::class);
 });
+
+test('the about page is for users only and names the server', function () {
+    $this->get('/about')->assertRedirect('/login');
+    $this->actingAs(User::factory()->create())->get('/about')->assertOk()
+        ->assertInertia(fn ($page) => $page->component('about')->where('laravel', app()->version()));
+});
