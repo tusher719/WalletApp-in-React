@@ -7,19 +7,40 @@ interface Props { members: Member[]; colors: Map<string, string> }
 
 const sum = (list: Transfer[]) => list.reduce((total, { amount }) => total + Math.round(amount * 100), 0) / 100;
 
-/** Who still has to give, and for the owner what to do about it, under the one who gets it, so that the name of that one is there once. The user comes first. */
-export function Transfers({ members, colors, transfers, onPay, onLoan }: Props & { transfers: Transfer[]; onPay?: (transfer: Transfer) => void; onLoan?: (transfer: Transfer) => void }) {
-    const groups = members.map((getter) => ({ getter, list: transfers.filter(({ to }) => to === getter.id) })).filter(({ list }) => list.length);
-    return groups.map(({ getter, list }) => <div key={getter.id} className="split-group">
-        <h3><Avatar name={getter.name} colors={colors} /><span>{memberName(getter)} {getter.is_me ? 'get' : 'gets'} <strong className="is-good"><Money value={sum(list)} exact /></strong></span></h3>
-        <ul className="split-tiles">{members.flatMap((giver) => list.filter(({ from }) => from === giver.id).map((transfer) => <li key={giver.id}>
-            <Avatar name={giver.name} colors={colors} />
-            <p>{memberName(giver)}<small>{giver.is_me ? 'give' : 'gives'} <b><Money value={transfer.amount} exact /></b></small></p>
-            {/* Loans is only about the user's own debts. */}
-            {onLoan && (giver.is_me || getter.is_me) && <button type="button" className="split-undo" data-loan aria-label={`Move to Loans: ${transferText(members, transfer)} ${taka(transfer.amount)}`} title="Move to Loans" onClick={() => onLoan(transfer)}><HandCoins aria-hidden="true" /></button>}
-            {onPay && <button type="button" className="account-button" aria-label={`Mark as paid: ${transferText(members, transfer)} ${taka(transfer.amount)}`} onClick={() => onPay(transfer)}><Check aria-hidden="true" />Mark paid</button>}
-        </li>))}</ul>
-    </div>);
+/** Who gets, and under it a row for everyone who still has to give. A press on a person shows how their amount comes about. */
+export function Transfers({ members, colors, transfers, onShow, onPay, onLoan }: Props & { transfers: Transfer[]; onShow: (id: number) => void; onPay?: (from: number) => void; onLoan?: (transfers: Transfer[]) => void }) {
+    const me = members.find(({ is_me: mine }) => mine)?.id;
+    const getters = members.filter(({ balance }) => balance > 0);
+    const givers = members.filter(({ balance }) => balance < 0);
+    const even = members.filter(({ balance }) => balance === 0);
+    return <div className="split-settle">
+        <div>
+            <h3>{getters.length > 1 ? 'Get money' : 'Gets money'}</h3>
+            <ul className="split-getters">{getters.map((getter) => <li key={getter.id}><button type="button" onClick={() => onShow(getter.id)}>
+                <Avatar name={getter.name} colors={colors} />
+                <span>{memberName(getter)}<small>from {transfers.filter(({ to }) => to === getter.id).map(({ from }) => members.find(({ id }) => id === from)).map((giver) => (giver?.is_me ? 'you' : giver?.name)).join(', ')}</small></span>
+                <b><Money value={getter.balance} exact /></b>
+            </button></li>)}</ul>
+        </div>
+        <div>
+            <h3>Still to give</h3>
+            <ul className="split-givers">{givers.map((giver) => {
+                const list = transfers.filter(({ from }) => from === giver.id);
+                // Loans is only about the user's own debts.
+                const own = list.filter(({ from, to }) => me && (from === me || to === me));
+                return <li key={giver.id}>
+                    <button type="button" onClick={() => onShow(giver.id)} aria-label={`Details of ${memberName(giver)}`}>
+                        <Avatar name={giver.name} colors={colors} />
+                        <span>{memberName(giver)}<small>{list.map(({ to, amount }, index) => <span key={to}>{index > 0 && ', '}to {members.filter(({ id }) => id === to).map((getter) => (getter.is_me ? 'you' : getter.name))}{list.length > 1 && <> <Money value={amount} exact /></>}</span>)}</small></span>
+                        <b><Money value={-giver.balance} exact /></b>
+                    </button>
+                    {onLoan && own.length > 0 && <button type="button" className="split-undo" data-loan aria-label={`Move to Loans: ${own.map((transfer) => `${transferText(members, transfer)} ${taka(transfer.amount)}`).join(', ')}`} title="Move to Loans" onClick={() => onLoan(own)}><HandCoins aria-hidden="true" /></button>}
+                    {onPay && <button type="button" className="account-button" aria-label={`Mark as paid: ${memberName(giver)} ${taka(-giver.balance)}`} onClick={() => onPay(giver.id)}><Check aria-hidden="true" />Mark paid</button>}
+                </li>;
+            })}</ul>
+            {even.length > 0 && <p className="split-note">Even: {even.map((member) => (member.is_me ? 'you' : member.name)).join(', ')}</p>}
+        </div>
+    </div>;
 }
 
 /** How much of the money between friends has changed hands. */

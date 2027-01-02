@@ -1,0 +1,1 @@
+import{j as i,ae as l}from"./vendor-voTBd6tx.js";function m({value:a,onChange:t,negative:e=!1,...o}){return i.jsx(l,{...o,type:"text",inputMode:e?void 0:"decimal",autoComplete:"off",valueIsNumericString:!0,value:String(a??""),thousandSeparator:",",decimalSeparator:".",decimalScale:2,allowNegative:e,onValueChange:({value:r},{source:u})=>{u==="event"&&t(r)}})}export{m as A};
