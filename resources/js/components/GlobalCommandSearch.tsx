@@ -4,7 +4,7 @@ import { useAppearance } from '@/hooks/use-appearance';
 import { compoItems, mainNavItems, taskItems, walletItems } from '@/lib/navigation';
 import { router } from '@inertiajs/react';
 import { Command, defaultFilter } from 'cmdk';
-import { FileUp, HelpCircle, KeyRound, type LucideIcon, Moon, Plus, Search, SlidersHorizontal, Sun, UserRound } from 'lucide-react';
+import { FileUp, HelpCircle, Info, KeyRound, type LucideIcon, Moon, Plus, Search, SlidersHorizontal, Sun, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import '../../css/command-search.css';
 
@@ -99,7 +99,8 @@ export default function GlobalCommandSearch() {
                 { title: 'Appearance', icon: SlidersHorizontal, keywords: ['theme', 'color', 'text size', 'layout'], run: send('wallet-open-customizer') },
                 { title: 'Profile', icon: UserRound, keywords: ['account', 'name', 'email'], run: visit('/settings/profile') },
                 { title: 'Password', icon: KeyRound, keywords: ['security', 'change'], run: visit('/settings/password') },
-                { title: 'Help', icon: HelpCircle, keywords: ['faq', 'support', 'version'], run: send('wallet-open-help') },
+                { title: 'Help', icon: HelpCircle, keywords: ['faq', 'support'], run: send('wallet-open-help') },
+                { title: 'About', icon: Info, keywords: ['what’s new', 'whats new', 'version', 'update', 'changelog', 'app info'], run: visit('/about') },
             ],
         },
     ];

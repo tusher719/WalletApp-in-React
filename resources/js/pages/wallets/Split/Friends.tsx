@@ -2,7 +2,7 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { notify } from '@/utils/toast';
 import { Head, Link, router } from '@inertiajs/react';
-import { ImagePlus, Pencil, Sparkles } from 'lucide-react';
+import { ImagePlus, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import '../../../../css/budgets.css';
 import '../../../../css/goals.css';
@@ -57,8 +57,8 @@ export default function Friends({ friends }: { friends: Friend[] }) {
             <div className="bud-page">
                 <WalletCollectionToolbar title="Friends" description={plural(friends.length, 'friend')} item="friend" onCreate={() => setOpen({})} controls={{ search, setSearch }} placeholder="Search friends and events"
                     filters={<CollectionDropdown label="Show" prefix="Show" value={show} onChange={setShow} options={[{ value: 'all', label: 'All' }, { value: 'open', label: 'Open' }, { value: 'even', label: 'Even' }]} />} />
-                {bare.length > 0 && <p className="split-bare"><span>{bare.length === 1 ? `${bare[0].name} has no picture yet.` : `${bare.length} friends have no picture yet.`}</span>
-                    <button type="button" disabled={drawing} onClick={drawAll}><Sparkles aria-hidden="true" />{drawing ? 'Making…' : bare.length === 1 ? 'Make one' : 'Make pictures for all'}</button></p>}
+                {bare.length > 0 && <p className="split-bare">{bare.length === 1 ? `${bare[0].name} has no picture.` : `${bare.length} friends have no picture.`}{' '}
+                    <button type="button" disabled={drawing} onClick={drawAll}>{drawing ? 'Drawing…' : bare.length === 1 ? 'Draw one' : 'Draw them all'}</button></p>}
                 {shown.length === 0 && <WalletEmpty label={friends.length ? 'No friends match these filters.' : 'Friends you share costs with show up here.'} onCreate={friends.length ? undefined : () => setOpen({})} createLabel="Add a friend" />}
                 <div className="col-grid">{shown.map((friend) => {
                     const balance = sumOf(friend.parts, 'balance');

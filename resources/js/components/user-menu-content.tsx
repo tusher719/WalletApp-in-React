@@ -4,7 +4,7 @@ import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import type { Notices } from '@/components/NoticeBell';
 import { type User } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { HelpCircle, LogOut, MessageSquare, Settings } from 'lucide-react';
+import { HelpCircle, Info, LogOut, MessageSquare, Settings } from 'lucide-react';
 
 interface UserMenuContentProps {
     user: User;
@@ -46,6 +46,12 @@ export function UserMenuContent({ user, onHelp }: UserMenuContentProps) {
                         Help
                     </DropdownMenuItem>
                 )}
+                <DropdownMenuItem asChild>
+                    <Link className="block w-full" href="/about" as="button" onClick={cleanup}>
+                        <Info className="mr-2" />
+                        About
+                    </Link>
+                </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>

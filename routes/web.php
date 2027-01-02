@@ -84,6 +84,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ========================================
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/wallets', [WalletsController::class, 'Wallets'])->name('wallets');
+    Route::get('/about', fn () => Inertia::render('about', ['laravel' => app()->version()]))->name('about');
 
     // ========================================
     // WALLET - CATEGORY MANAGEMENT

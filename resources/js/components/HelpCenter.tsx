@@ -1,10 +1,10 @@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { SharedData } from '@/types';
 import { notify } from '@/utils/toast';
-import { useForm, usePage } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { version } from '../../../package.json';
+import { version } from '@/lib/version';
 import '../../css/help.css';
 
 const FAQS = [
@@ -51,7 +51,7 @@ export default function HelpCenter() {
         <DialogContent className="help" tabIndex={-1} onOpenAutoFocus={(event) => { event.preventDefault(); (event.currentTarget as HTMLElement).focus(); }}>
             <header>
                 <DialogTitle>Help</DialogTitle>
-                <DialogDescription>Common questions, or write to us. Version {version}</DialogDescription>
+                <DialogDescription>Common questions, or write to us. <Link href="/about" onClick={() => setOpen(false)}>Version {version}, what’s new</Link></DialogDescription>
             </header>
             <section>
                 <h3>Common questions</h3>
