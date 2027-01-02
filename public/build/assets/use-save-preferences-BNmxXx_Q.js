@@ -1,1 +1,0 @@
-import{n as e}from"./dialog-C_Oh52YB.js";import{a4 as t}from"./vendor-aCTp2d73.js";const n=(r,s="Saved")=>t.patch(route("preferences.update"),r,{preserveScroll:!0,preserveState:!0,onSuccess:()=>e.success(s),onError:o=>e.error(Object.values(o)[0]??"This could not be saved.")});export{n as s};

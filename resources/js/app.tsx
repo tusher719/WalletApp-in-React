@@ -8,6 +8,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import { initializeTheme } from './hooks/use-appearance';
 import { TransactionModalProvider } from '@/contexts/TransactionModalContext';
+import OfflineNotice from '@/components/OfflineNotice';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
@@ -26,6 +27,7 @@ createInertiaApp({
         root.render(
             <MantineProvider theme={mantineTheme} colorSchemeManager={syncedColorSchemeManager} defaultColorScheme="auto">
                 <Notifications position="top-right" zIndex={1000} limit={4} classNames={{ progress: 'ui-toast-time' }} />
+                <OfflineNotice />
                 <ThemeProvider>
                     <TransactionModalProvider>
                         <App {...props}>
@@ -46,3 +48,8 @@ createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
+
+// Shows public/offline.html when a page is opened without internet. Not while developing, where the page comes from Vite.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
