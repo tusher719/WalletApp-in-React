@@ -17,6 +17,13 @@ The About page (`/about`) is made from this file, so write for the people who us
 Versions before 0.81.0 were assigned afterwards from the git history; they were never tagged.
 Each one is numbered by the last commit of its period.
 
+## [1.0.1] - 2027-01-02
+
+### Changed
+
+- Help: more questions, sorted by subject, with a search and a link to the place where you can do it.
+- Help: writing to us has a page of its own. Say if it is a problem, an idea or a question, and choose whether the version and your browser are sent along.
+
 ## [1.0.0] - 2027-01-02
 
 ### Added

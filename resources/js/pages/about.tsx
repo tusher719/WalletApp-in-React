@@ -1,5 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { releases, type Kind } from '@/lib/changelog';
+import { device } from '@/lib/device';
 import { markVersionSeen, version } from '@/lib/version';
 import { type BreadcrumbItem } from '@/types';
 import { notify } from '@/utils/toast';
@@ -29,15 +30,6 @@ function Text({ children }: { children: string }) {
     const area = children.match(/^([A-Z][\w ,&]{2,24}): /);
     const rest = area ? children.slice(area[0].length) : children;
     return <p>{area && <b>{area[1]} </b>}{(area ? rest[0].toUpperCase() + rest.slice(1) : rest).split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, index) => index % 2 === 0 ? <Fragment key={index}>{part}</Fragment> : part[0] === '`' ? <code key={index}>{part.slice(1, -1)}</code> : <b key={index}>{part.slice(2, -2)}</b>)}</p>;
-}
-
-/** The browser and system in words, for a message about a problem. */
-function device() {
-    const agent = navigator.userAgent;
-    const browser = agent.match(/(Edg|OPR|SamsungBrowser|Firefox|Chrome)\/(\d+)/) ?? agent.match(/(Version)\/(\d+).*Safari/);
-    const names: Record<string, string> = { Edg: 'Edge', OPR: 'Opera', SamsungBrowser: 'Samsung Internet', Version: 'Safari' };
-    const system = ([['Android', /Android/], ['iPhone or iPad', /iPhone|iPad/], ['Windows', /Windows/], ['Mac', /Mac OS/], ['Linux', /Linux/]] as const).find(([, test]) => test.test(agent))?.[0];
-    return [browser ? `${names[browser[1]] ?? browser[1]} ${browser[2]}` : 'Unknown browser', system].filter(Boolean).join(' on ');
 }
 
 const windowSize = () => `${window.innerWidth} × ${window.innerHeight}`;

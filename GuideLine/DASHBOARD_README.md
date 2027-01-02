@@ -51,6 +51,7 @@ Dashboard-এর বাইরে, সব page-এ চলে:
 | জিনিস | File |
 |---|---|
 | Help dialog, message পাঠানোর form | `resources/js/components/HelpCenter.tsx` |
+| Help-এর প্রশ্ন ও উত্তর | `resources/js/lib/help.ts` |
 | Messages page (`/messages`), শুধু owner দেখে | `resources/js/pages/messages/Index.tsx`, `app/Http/Controllers/SupportMessageController.php` |
 | উপরের bell | `resources/js/components/NoticeBell.tsx`, style `resources/css/help.css` |
 | Sidebar-এর নিচের profile menu (Settings, Help, Log out) | `resources/js/components/nav-user.tsx`, `user-menu-content.tsx` |
@@ -187,8 +188,9 @@ Version হলো `major.feature.fix`। কী বদলেছে, সেটা
 npm version 1.1.0 --no-git-tag-version
 ```
 
-4. Dashboard-এর গঠন বা হিসাব বদলালে এই guide-ও update করুন।
-5. Commit করে tag দিন:
+4. `README.md`-এর উপরের version আর তারিখ বদলান। Commit message-এ version লিখবেন না।
+5. Dashboard-এর গঠন বা হিসাব বদলালে এই guide-ও update করুন।
+6. Commit করে tag দিন:
 
 ```powershell
 git tag -a v1.1.0 -m "Version 1.1.0"
