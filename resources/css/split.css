@@ -223,29 +223,34 @@
 .split-cost-mine { width: 92px; text-align: right; font-weight: 550; }
 .split-cost-sum { width: 104px; }
 .split-cost-sum small { display: none; }
-/* Settle up: who gets beside who still has to give. A press on a person opens their details */
-.split-settle { display: grid; grid-template-columns: minmax(230px, 2fr) 3fr; align-items: start; gap: 18px 24px; }
-.split-settle > div { min-width: 0; }
-.dash .split-settle h3 { margin: 4px 0 0; padding-bottom: 8px; color: var(--dash-muted); font-size: 0.8125rem; font-weight: 600; }
-.split-settle ul { display: grid; gap: 8px; }
-.split-settle li { display: flex; min-width: 0; align-items: center; gap: 6px; padding-right: 8px; border-radius: var(--radius); background: color-mix(in srgb, var(--foreground) 5%, transparent); }
-.split-getters li { padding-right: 0; background: color-mix(in srgb, var(--primary) 13%, transparent); }
-.split-settle li > button:first-child { display: flex; min-width: 0; min-height: 58px; flex: 1; align-items: center; gap: 11px; padding: 9px 8px 9px 12px; border-radius: inherit; text-align: left; cursor: pointer; }
-.split-getters li > button:first-child { padding-right: 14px; }
-.split-settle li > button:first-child:hover { background: color-mix(in srgb, var(--foreground) 5%, transparent); }
-.split-settle li > button:first-child:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.split-settle i { width: 36px; height: 36px; font-size: 0.9375rem; }
-.split-settle li > button > span { min-width: 0; flex: 1; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+/* Settle up: a card for everyone who gets, with a row for each payment to them. A press on a person opens their details */
+.split-settle { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; gap: 14px; }
+.split-settle > section { min-width: 0; overflow: hidden; border: 1px solid var(--dash-line); border-radius: var(--radius); }
+.split-settle button:is(.split-getter, .split-giver) { display: flex; min-width: 0; align-items: center; gap: 11px; text-align: left; cursor: pointer; }
+.split-settle button:is(.split-getter, .split-giver):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.split-settle button > span { min-width: 0; flex: 1; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.split-settle button > b { flex-shrink: 0; font-size: 0.9375rem; font-weight: 650; white-space: nowrap; }
 .split-settle small { display: block; color: var(--dash-muted); font-size: 0.8125rem; font-weight: 400; }
-.split-settle li b { flex-shrink: 0; font-size: 1rem; font-weight: 650; white-space: nowrap; }
-.split-getters b { color: var(--dash-good); }
+.split-settle .split-getter { width: 100%; padding: 12px 16px; background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.split-settle [data-me] > .split-getter { background: color-mix(in srgb, var(--primary) 13%, transparent); }
+.split-settle .split-getter:hover { background: color-mix(in srgb, var(--foreground) 9%, transparent); }
+.split-settle [data-me] > .split-getter:hover { background: color-mix(in srgb, var(--primary) 19%, transparent); }
+.split-getter i { width: 38px; height: 38px; font-size: 1rem; }
+.split-settle .split-getter b { color: var(--dash-good); font-size: 1.125rem; }
+.split-settle ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); }
+.split-settle li { display: flex; min-width: 0; align-items: center; gap: 6px; padding-right: 12px; border-top: 1px solid var(--dash-line); }
+.split-settle li:hover { background: color-mix(in srgb, var(--foreground) 4%, transparent); }
+.split-settle .split-giver { min-height: 56px; flex: 1; padding: 8px 8px 8px 18px; }
+.split-giver i { width: 34px; height: 34px; font-size: 0.875rem; }
 .split-settle li > .account-button { flex-shrink: 0; }
-.split-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 8px; }
+.dash .split-even { display: flex; align-items: center; gap: 7px; margin: 12px 0 0; color: var(--dash-muted); font-size: 0.875rem; }
+.split-even svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--dash-good); }
+.split-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 8px 14px; }
 .split-tiles li { display: flex; min-width: 0; align-items: center; gap: 11px; padding: 9px 10px 9px 12px; border-radius: var(--radius); background: color-mix(in srgb, var(--foreground) 5%, transparent); }
 .split-tiles i { width: 34px; height: 34px; font-size: 0.875rem; }
 .split-tiles p { min-width: 0; flex: 1; margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .split-tiles p small { display: block; color: var(--dash-muted); font-size: 0.8125rem; font-weight: 400; }
-.split-tiles p b { color: var(--foreground); font-size: 0.875rem; font-weight: 650; white-space: nowrap; }
+.split-tiles li > b { flex-shrink: 0; font-size: 0.9375rem; font-weight: 650; white-space: nowrap; }
 .split-tiles button { flex-shrink: 0; }
 .split-undo { display: grid; width: var(--control-small); height: var(--control-small); place-items: center; border-radius: calc(var(--radius) - 3px); color: var(--dash-muted); cursor: pointer; }
 .split-undo:hover { background: color-mix(in srgb, #dc2626 15%, transparent); color: var(--dash-bad); }
@@ -277,24 +282,30 @@
     .split-loans li + li { padding-top: 8px; border-top: 1px solid var(--border); }
     .split-loans li > div { grid-row: 2; grid-column: 2 / 4; }
 }
-.split-progress { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
-.split-progress > div { height: 6px; flex: 1; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--foreground) 12%, transparent); }
+.split-progress { margin: 4px 0 16px; }
+.dash .split-progress p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin: 0; color: var(--dash-muted); font-size: 0.875rem; }
+.split-progress strong { margin-right: 2px; color: var(--foreground); font-size: 1.25rem; font-weight: 700; }
+.split-progress small { font-size: 0.8125rem; }
+.split-progress > div { height: 6px; overflow: hidden; margin-top: 9px; border-radius: 3px; background: color-mix(in srgb, var(--foreground) 12%, transparent); }
 .split-progress > div span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width 300ms ease; }
-.split-progress small { flex-shrink: 0; color: var(--dash-muted); font-size: 0.8125rem; }
 .dash .split-sub { margin: 18px 0 0; padding-bottom: 8px; color: var(--dash-muted); font-size: 0.8125rem; font-weight: 600; }
 .dash .split-note { margin: 12px 0 0; color: var(--dash-muted); font-size: 0.875rem; }
 .split-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .split-done p { min-width: 0; margin: 0; flex: 1 1 320px; font-size: 0.875rem; }
 
 @container dash (max-width: 860px) {
-    .split-settle { grid-template-columns: minmax(0, 1fr); }
     .split-cost > button > .split-cost-items { display: none; }
     .split-cost-name em { display: inline-block; }
 }
 @container dash (max-width: 620px) {
-    /* The buttons go under the name */
-    .split-givers li { flex-wrap: wrap; justify-content: flex-end; padding-bottom: 8px; }
-    .split-givers li > button:first-child { flex-basis: 100%; }
+    /* The amount goes under the name, so that the buttons fit beside it */
+    .split-settle .split-getter { padding: 11px 12px; }
+    .split-settle .split-giver { padding-left: 12px; }
+    .split-settle li:has(.account-button) > button.split-giver { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 10px; }
+    .split-giver i { grid-row: 1 / 3; }
+    .split-settle li:has(.account-button) .split-giver > b { grid-column: 2; grid-row: 2; align-self: start; font-size: 0.875rem; }
+    .split-settle li:has(.account-button) .split-giver small { display: none; }
+    .split-settle li { padding-right: 10px; }
     .dash .split-people { padding: 14px 16px 16px; }
     .split-cost { padding-right: 4px; }
     .split-cost > button:first-child { gap: 10px; padding: 10px 4px 10px 10px; }
@@ -420,12 +431,14 @@
 .split-sheet > header { padding: 16px 48px 12px 20px; }
 .split-sheet > header h2 { font-size: 1.0625rem; font-weight: 650; }
 .split-sheet > header p { margin: 2px 0 0; color: var(--muted-foreground); font-size: 0.8125rem; }
-.split-sheet-who { display: grid; max-height: 176px; flex-shrink: 0; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 2px; padding: 0 14px 10px; overflow-y: auto; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
-.split-sheet-who button { display: grid; min-width: 0; justify-items: center; gap: 5px; padding: 8px 4px; border-radius: var(--radius); color: var(--muted-foreground); font-size: 0.75rem; cursor: pointer; }
-.split-sheet-who button:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
-.split-sheet-who button[aria-pressed='true'] { background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--foreground); font-weight: 600; }
-.split-sheet-who span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
-.split-sheet-who i { width: 34px; height: 34px; font-size: 0.875rem; }
+/* Avatars that overlap, as at the top of the page. The chosen one stands out in front */
+.split-sheet-who { display: flex; max-height: 176px; flex-shrink: 0; flex-wrap: wrap; gap: 10px 0; padding: 8px 20px 16px; overflow-y: auto; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
+.split-sheet-who button { position: relative; border-radius: 50%; box-shadow: 0 0 0 3px var(--background); cursor: pointer; transition: transform 140ms ease; }
+.split-sheet-who button + button { margin-left: -10px; }
+.split-sheet-who i { width: 42px; height: 42px; font-size: 1rem; }
+.split-sheet-who button:is(:hover, :focus-visible) { z-index: 1; transform: translateY(-3px); }
+.split-sheet-who button[aria-pressed='true'] { z-index: 2; margin-inline: 2px 12px; box-shadow: 0 0 0 3px var(--background), 0 0 0 5px var(--primary); }
+.split-sheet-who button[aria-pressed='true']:first-child { margin-left: 0; }
 .split-sheet button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .split-sheet-body { min-height: 0; flex: 1; padding: 16px 20px 24px; overflow-y: auto; }
 .split-sheet-sum { display: flex; align-items: center; gap: 13px; padding-bottom: 4px; }
