@@ -2,8 +2,8 @@
 // VERSION: 3.0 - ADDED: Secondary text with custom color support
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Check, ChevronDown, Search, X } from 'lucide-react';
-import * as Icon from 'lucide-react';
+import { Check, ChevronDown, Circle, Search, X } from 'lucide-react';
+import { ItemIcon } from '@/lib/icons';
 
 interface Option {
     value: string | number;
@@ -110,15 +110,12 @@ export function SearchableSelect({
                                         backgroundColor: selectedOption.color ? `${selectedOption.color}20` : undefined
                                     }}
                                 >
-                                    {(() => {
-                                        const IconComponent = (Icon as unknown as Record<string, React.ElementType | undefined>)[selectedOption.icon] || Icon.Circle;
-                                        return (
-                                            <IconComponent
-                                                className="w-3 h-3"
-                                                style={{ color: selectedOption.color }}
-                                            />
-                                        );
-                                    })()}
+                                    <ItemIcon
+                                        name={selectedOption.icon}
+                                        missing={<Circle className="w-3 h-3" style={{ color: selectedOption.color }} />}
+                                        className="w-3 h-3"
+                                        style={{ color: selectedOption.color }}
+                                    />
                                 </div>
                             )}
                             <div className="flex flex-col items-start min-w-0 flex-1">
@@ -189,7 +186,6 @@ export function SearchableSelect({
                         {filteredOptions.length > 0 ? (
                             filteredOptions.map((option) => {
                                 const isSelected = String(option.value) === String(value);
-                                const IconComponent = option.icon ? (Icon as unknown as Record<string, React.ElementType | undefined>)[option.icon] || Icon.Circle : null;
 
                                 return (
                                     <button
@@ -211,14 +207,16 @@ export function SearchableSelect({
                                         `}
                                     >
                                         <div className="flex items-center gap-2 min-w-0 flex-1">
-                                            {IconComponent && (
+                                            {option.icon && (
                                                 <div
                                                     className="flex-shrink-0 w-5 h-5 rounded flex items-center justify-center"
                                                     style={{
                                                         backgroundColor: option.color ? `${option.color}20` : undefined
                                                     }}
                                                 >
-                                                    <IconComponent
+                                                    <ItemIcon
+                                                        name={option.icon}
+                                                        missing={<Circle className="w-3 h-3" style={{ color: option.color }} />}
                                                         className="w-3 h-3"
                                                         style={{ color: option.color }}
                                                     />

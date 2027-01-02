@@ -1,5 +1,5 @@
 import React from 'react';
-import * as Icons from 'lucide-react';
+import { ItemIcon } from '@/lib/icons';
 import {
     Tooltip,
     TooltipContent,
@@ -31,24 +31,22 @@ const IconDisplay: React.FC<IconDisplayProps> = ({
         xl: 'w-8 h-8',
     };
 
-    // Get icon component from lucide-react
-    const IconComponent = iconName ? (Icons as unknown as Record<string, React.ElementType | undefined>)[iconName] : null;
-
     // If icon not found, show placeholder
-    if (!IconComponent) {
-        return (
-            <div
-                className={`${sizeClasses[size]} ${className} flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded text-gray-500 dark:text-gray-400 text-xs font-mono`}
-                style={style}
-                title={iconName}
-            >
-                ?
-            </div>
-        );
-    }
+    const missing = (
+        <div
+            className={`${sizeClasses[size]} ${className} flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded text-gray-500 dark:text-gray-400 text-xs font-mono`}
+            style={style}
+            title={iconName}
+        >
+            ?
+        </div>
+    );
+    if (!iconName) return missing;
 
     const iconElement = (
-        <IconComponent
+        <ItemIcon
+            name={iconName}
+            missing={missing}
             className={`${sizeClasses[size]} ${className}`}
             style={style}
         />
