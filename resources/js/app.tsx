@@ -5,13 +5,13 @@ import '../css/app.css';
 
 import { type SharedData } from '@/types';
 import { createInertiaApp } from '@inertiajs/react';
-import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { initializeTheme } from './hooks/use-appearance';
 import { TransactionModalProvider } from '@/contexts/TransactionModalContext';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
+import { resolvePage } from '@/lib/pages';
 import { setPreferences } from '@/lib/preferences';
 import { mantineTheme, syncedColorSchemeManager } from '@/lib/mantine';
 
@@ -19,7 +19,7 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
-    resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
+    resolve: resolvePage,
     setup({ el, App, props }) {
         const root = createRoot(el);
 

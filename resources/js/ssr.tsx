@@ -1,11 +1,11 @@
 import { createInertiaApp } from '@inertiajs/react';
 import createServer from '@inertiajs/react/server';
-import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import ReactDOMServer from 'react-dom/server';
 import { type RouteName, route } from 'ziggy-js';
 
 import { MantineProvider } from '@mantine/core';
 import { mantineTheme } from '@/lib/mantine';
+import { resolvePage } from '@/lib/pages';
 import { setPreferences } from '@/lib/preferences';
 import { type SharedData } from '@/types';
 
@@ -16,7 +16,7 @@ createServer((page) =>
         page,
         render: ReactDOMServer.renderToString,
         title: (title) => `${title} - ${appName}`,
-        resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
+        resolve: resolvePage,
         setup: ({ App, props }) => {
             /* eslint-disable */
             // @ts-expect-error

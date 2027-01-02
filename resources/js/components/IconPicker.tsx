@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as LucideIcons from 'lucide-react';
-import { ChevronDown, LayoutGrid, Search, X } from 'lucide-react';
+import { ChevronDown, LayoutGrid, Search, Wallet, X } from 'lucide-react';
 import { Modal, Badge } from '@mantine/core';
 import { textOn } from '@/hooks/use-appearance';
+import { ICONS, ItemIcon } from '@/lib/icons';
 import '../../css/icon-picker.css';
 
 export interface IconPickerProps {
@@ -17,6 +17,7 @@ export interface IconPickerProps {
     color?: string;
 }
 
+/** Every icon here is also in lib/icons.tsx. */
 const CATEGORIES: Record<string, string[]> = {
     Popular: [
         'Wallet', 'DollarSign', 'CreditCard', 'PiggyBank', 'Banknote', 'Coins', 'Receipt', 'TrendingUp', 'TrendingDown', 'ShoppingCart',
@@ -133,8 +134,6 @@ const WORDS: Record<string, string> = {
     Cat: 'pet', Dog: 'pet', Baby: 'child kid', HandHeart: 'donation zakat charity', Dumbbell: 'gym fitness', Scissors: 'haircut salon', MonitorSmartphone: 'computer pc', Monitor: 'computer pc', Laptop: 'computer pc', Gem: 'jewellery gold', Moon: 'islam ramadan eid',
 };
 
-const component = (name: string) => (LucideIcons as unknown as Record<string, React.ElementType | undefined>)[name];
-
 /** "ShoppingCart" as "Shopping cart". */
 const readable = (name: string) => {
     const words = name.replace(/([a-z])([A-Z0-9])/g, '$1 $2');
@@ -190,9 +189,8 @@ export default function IconPicker({
     }, [query, tab]);
     const shown = sections.flatMap(({ names }) => names);
 
-    const CurrentIconComponent = (component(currentIcon) || LucideIcons.Wallet) as React.ElementType;
     // Some icons have two names, such as Home and House.
-    const isCurrent = (name: string) => component(name) === CurrentIconComponent;
+    const isCurrent = (name: string) => name === currentIcon || (!!ICONS[name] && ICONS[name] === ICONS[currentIcon]);
     // Tab stops once in the list, and the arrow keys go through it.
     const stop = shown.find(isCurrent) ?? shown[0];
 
@@ -237,7 +235,6 @@ export default function IconPicker({
     };
 
     const preview = pointed ?? currentIcon;
-    const PreviewIcon = (component(preview) || LucideIcons.Wallet) as React.ElementType;
 
     return (
         <div>
@@ -256,7 +253,7 @@ export default function IconPicker({
                 {compact ? (
                     <>
                         <span className="flex min-w-0 items-center gap-2">
-                            <CurrentIconComponent className="h-5 w-5 shrink-0 text-primary" />
+                            <ItemIcon name={currentIcon} missing={<Wallet className="h-5 w-5 shrink-0 text-primary" />} className="h-5 w-5 shrink-0 text-primary" />
                             <span className="truncate text-sm font-medium">{readable(currentIcon)}</span>
                         </span>
                         <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500" />
@@ -264,7 +261,7 @@ export default function IconPicker({
                 ) : <>
                 <div className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <CurrentIconComponent className="h-5 w-5" />
+                        <ItemIcon name={currentIcon} missing={<Wallet className="h-5 w-5" />} className="h-5 w-5" />
                     </div>
                     <div className="text-left">
                         <p className="text-xs text-neutral-500 dark:text-neutral-400">Selected Icon</p>
@@ -304,7 +301,7 @@ export default function IconPicker({
                 <div className="icon-picker-main">
                     <nav className="icon-picker-tabs" aria-label="Icon categories">
                         {[...Object.keys(CATEGORIES), 'All'].map((name) => {
-                            const TabIcon = component(TAB_ICONS[name]) ?? LayoutGrid;
+                            const TabIcon = ICONS[TAB_ICONS[name]] ?? LayoutGrid;
                             return <button key={name} type="button" aria-pressed={!query && tab === name}
                                 onClick={() => { setSearch(''); setPointed(null); setTab(name); }}>
                                 <TabIcon aria-hidden="true" /><span>{name}</span><small>{(CATEGORIES[name] ?? ALL_ICONS).length}</small>
@@ -317,9 +314,8 @@ export default function IconPicker({
                             {title && <h3>{title}</h3>}
                             <div className="icon-picker-grid">
                                 {names.map((name) => {
-                                    const Icon = (component(name) || LucideIcons.HelpCircle) as React.ElementType;
                                     return <button key={name} type="button" title={readable(name)} aria-label={readable(name)} aria-pressed={isCurrent(name)} tabIndex={name === stop ? 0 : -1}
-                                        onMouseEnter={() => setPointed(name)} onFocus={() => setPointed(name)} onClick={() => handleSelect(name)}><Icon aria-hidden="true" /></button>;
+                                        onMouseEnter={() => setPointed(name)} onFocus={() => setPointed(name)} onClick={() => handleSelect(name)}><ItemIcon name={name} missing={null} aria-hidden="true" /></button>;
                                 })}
                             </div>
                         </section>)}
@@ -331,7 +327,7 @@ export default function IconPicker({
                     </div>
                 </div>
                 <footer className="icon-picker-foot">
-                    <i style={color ? { background: color, color: textOn(color) } : undefined}><PreviewIcon aria-hidden="true" /></i>
+                    <i style={color ? { background: color, color: textOn(color) } : undefined}><ItemIcon name={preview} missing={<Wallet aria-hidden="true" />} aria-hidden="true" /></i>
                     <div><strong>{readable(preview)}</strong><small>{isCurrent(preview) ? 'Chosen now' : 'Click to choose'}</small></div>
                 </footer>
             </Modal>

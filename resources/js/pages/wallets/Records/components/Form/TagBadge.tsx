@@ -5,7 +5,8 @@
 
 import React from 'react';
 import { Badge } from '@/components/ui/badge';
-import * as Icon from 'lucide-react';
+import { Tag as TagIcon } from 'lucide-react';
+import { ItemIcon } from '@/lib/icons';
 
 interface Tag {
     id: number;
@@ -29,8 +30,6 @@ export default function TagBadge({
     showIcon = true,
     size = 'md'
 }: TagBadgeProps) {
-    const TagIcon = (Icon as unknown as Record<string, React.ElementType | undefined>)[tag.icon] || Icon.Tag;
-
     const sizeClasses = {
         sm: 'text-xs px-2 py-0.5',
         md: 'text-xs px-3 py-1',
@@ -61,7 +60,7 @@ export default function TagBadge({
                 color: tag.color
             }}
         >
-            {showIcon && <TagIcon className={`mr-1 ${iconSizes[size]}`} />}
+            {showIcon && <ItemIcon name={tag.icon} missing={<TagIcon className={`mr-1 ${iconSizes[size]}`} />} className={`mr-1 ${iconSizes[size]}`} />}
             {tag.name}
         </Badge>
     );
