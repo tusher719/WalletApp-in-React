@@ -174,6 +174,20 @@ test('an address without a page shows the error page', function () {
     $this->get('/nothing-here')->assertNotFound()->assertInertia(fn ($page) => $page->component('Error')->where('status', 404));
 });
 
+test('the link of a record opens its details, only for its owner', function () {
+    [$user, $account, $category] = wallet();
+    $this->actingAs($user)->post('/wallet/records', recordData($account, $category));
+    $record = Record::first();
+
+    $this->get("/wallet/records/{$record->id}")->assertRedirect('/wallet/records');
+    $this->get('/wallet/records')->assertInertia(fn ($page) => $page->component('wallets/Records/Index')->where('shown.id', $record->id)->where('shown.category.name', 'Rent'));
+    // Only once.
+    $this->get('/wallet/records')->assertInertia(fn ($page) => $page->where('shown', null));
+    $this->get('/wallet/records/999')->assertNotFound();
+
+    $this->actingAs(User::factory()->create())->get("/wallet/records/{$record->id}")->assertForbidden();
+});
+
 test('a record keeps a photo of its bill, which only its owner can open', function () {
     Storage::fake('local');
     $photo = fn () => UploadedFile::fake()->image('bill.jpg', 600, 900);

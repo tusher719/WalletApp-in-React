@@ -137,23 +137,20 @@ class RecordsController extends Controller
             'noteSuggestions' => $noteSuggestions,
             'filters' => (object) $filters,
             'exportHistory' => $exportHistory,
+            // Who opened the link of one record comes here from show(). It may be on another page of the list.
+            'shown' => ($shown = $request->session()->get('shown_record'))
+                ? Record::where('user_id', $userId)->with(RecordService::SHOWN_WITH)->find($shown)
+                : null,
         ]);
 
     }
 
+    /** A record has no page of its own. Its link opens the details over the list, once: not in the address, or every next page would open them again. */
     public function show(Record $record)
     {
         $this->authorize('view', $record);
 
-        return Inertia::render('wallets/Records/Show', [
-            'record' => $record->load([
-                'account:id,name,icon,color,account_type',
-                'toAccount:id,name,icon,color,account_type',
-                'category:id,name,category_icon,color',
-                'subcategory:id,name,subcat_icon,color',
-                'tags:id,name,icon,color'
-            ]),
-        ]);
+        return redirect()->route('record.index')->with('shown_record', $record->id);
     }
 
     /** The photo of the bill. */
